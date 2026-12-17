@@ -209,4 +209,7 @@ async function main(){
     await browser.close();
   }
 }
-main().catch(error=>{console.error(error);process.exitCode=1;});
+main().then(async()=>{
+  // Exercise the new overview on the PR build even before it reaches production.
+  if(base==='http://127.0.0.1:4173')await require('./verify-snowmobile-atlas-browser.cjs')();
+}).catch(error=>{console.error(error);process.exitCode=1;});

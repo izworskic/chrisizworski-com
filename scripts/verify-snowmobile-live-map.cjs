@@ -46,10 +46,15 @@ async function main(){
       page.on('pageerror',error=>errors.push(String(error.message||error)));
       await page.goto(url,{waitUntil:'domcontentloaded',timeout:45000});
       await page.locator('#state-map').waitFor({state:'visible',timeout:30000});
-      await page.waitForFunction(()=>document.querySelector('#state-map .sled-overview')?.naturalWidth>0);
-      assert.equal(await page.locator('#state-map .sled-pin').count(),7);
-      assert.equal(await page.locator('#state-map .leaflet-tile').count(),0,'overview needs no external tiles');
-      await page.locator('#atlas-roads').click();
+      // PRs probe the currently deployed site, which may still be the always-on
+      // road layer. Both designs must load real road tiles and zoom in and out.
+      const localOverview=await page.locator('#atlas-roads').count()===1;
+      if(localOverview){
+        await page.waitForFunction(()=>document.querySelector('#state-map .sled-overview')?.naturalWidth>0);
+        assert.equal(await page.locator('#state-map .sled-pin').count(),7);
+        assert.equal(await page.locator('#state-map .leaflet-tile').count(),0,'overview needs no external tiles');
+        await page.locator('#atlas-roads').click();
+      }
       await page.waitForFunction(()=>{
         const images=[...document.querySelectorAll('#state-map img.leaflet-tile')];
         return images.filter(i=>i.complete&&i.naturalWidth>0).length>=4;
@@ -71,7 +76,7 @@ async function main(){
       assert.ok(overflow<=1,'no horizontal overflow at '+viewport.width+'px');
       assert.equal(errors.length,0,'no JavaScript exceptions: '+errors.join('; '));
       await page.screenshot({path:path.join(artifactDir,viewport.name+'.png'),fullPage:true});
-      results.push({viewport:viewport.name,width:viewport.width,initialLoadedTiles:initial.length,initialZoom,zoomInLevels,zoomOutLevels,markers,attribution,horizontalOverflowPx:overflow,pageErrors:errors.length});
+      results.push({viewport:viewport.name,localOverview,width:viewport.width,initialLoadedTiles:initial.length,initialZoom,zoomInLevels,zoomOutLevels,markers,attribution,horizontalOverflowPx:overflow,pageErrors:errors.length});
       await page.close();
     }
     fs.writeFileSync(path.join(artifactDir,'acceptance.json'),JSON.stringify({url,results},null,2));

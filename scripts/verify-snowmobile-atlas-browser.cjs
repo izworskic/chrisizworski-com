@@ -28,6 +28,15 @@ async function run(){
         if(u.origin!==origin)return r.abort();
         if(mode==='no-leaflet'&&u.pathname.endsWith('/leaflet.js'))return r.abort();
         if(u.pathname==='/api/snowmobile'){
+          if(u.searchParams.has('region')){
+            const features=[-89,-88.5].map((x,i)=>({type:'Feature',
+              geometry:{type:'LineString',coordinates:[[x,46.4],[x+.03,46.45]]},
+              properties:{id:'segment-'+i,trailNetwork:'UP 8',band:'CLOSED',reasons:['Reported restriction '+(i+1)]}}));
+            return r.fulfill({json:{generatedAt:at,season:data.season,region:{...data.regions[0],
+              mapCenter:[46.4,-89],closures:{verified:true,matched:{features:[]}},
+              scoredGeometry:{type:'FeatureCollection',features},routeJunctions:{type:'FeatureCollection',features:[]},
+              weather:{},segments:[],reports:[]}}});
+          }
           if(mode==='hold')await hold;
           if(mode==='valid')return r.fulfill({json:data});
           if(mode==='stale')return r.fulfill({json:{...data,generatedAt:'2026-12-17T11:00:00Z'}});
@@ -79,6 +88,19 @@ async function run(){
       assert.match(await notice.getAttribute('href'),/#restriction-UP%208$/);
       await p.getByText(/without adding depth/).waitFor();
       assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+      if(width===390||width===1440){
+        await notice.click();
+        const lines=p.locator('#map .restriction-focus');
+        await lines.first().waitFor({timeout:6000,state:'attached'});
+        assert.equal(await lines.count(),2);
+        await p.getByRole('button',{name:'Show notice 2 on map'}).click();
+        assert.equal(await lines.count(),1);
+        assert.match(await p.locator('#restriction-label').innerText(),/UP 8.*Notice 2/);
+        await p.locator('#map-reset').click();
+        assert.equal(await lines.count(),0);
+        assert.equal(await p.locator('#restriction-detail').isVisible(),false);
+        await p.goto(url+'#ride-'+selected);
+      }
       mode='stale';await p.reload();
       await p.locator('#ride-retry').waitFor();
       assert.equal(await notice.count(),0);
@@ -99,4 +121,5 @@ async function run(){
     console.log('PASS static overview and regional directory, no script errors');
   }finally{await browser.close();}
 }
-run().catch(error=>{console.error(error);process.exitCode=1;});
+module.exports=run;
+if(require.main===module)run().catch(error=>{console.error(error);process.exitCode=1;});

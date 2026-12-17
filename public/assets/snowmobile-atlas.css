@@ -132,3 +132,6 @@ html:has(#map:target),html:has(#parkingPlanner:target){scroll-behavior:auto}
 #parkingPlanner{scroll-margin-top:64px}
 #map .leaflet-control-zoom a{height:42px;width:42px;line-height:42px}
 #depth-key{padding:9px;border-bottom:1px solid #bccdca}
+#restriction-label{display:inline-block;color:#862706;font-size:14px;padding:12px 0}
+#restriction-detail button{font:700 14px system-ui;min-height:44px;background:#fffdf9;color:#862706;border:1px solid #a3765f;border-radius:5px;padding:8px 10px;margin:7px 0 0;cursor:pointer}
+#restriction-detail button:focus-visible{outline:3px solid #134b46}

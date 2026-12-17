@@ -1,6 +1,7 @@
 const $=s=>document.querySelector(s);
 let ORIGIN_SEARCH=null;
 let DATA=null,MAP=null,LAYER=null,CLOSURE_LAYER=null,SNOW_LAYER=null,CLOSURES=null,JUNCTION_LAYER=null;
+let RESTRICTION_FOCUS=null;
 let ROUTE_MODE=false,ROUTE_POINTS=[],ROUTE_MARKERS=[],ROUTE_LINE=null;
 let JUNCTIONS_BY_ID=new Map();
 const ROUTE_CLICK_EVENTS=new WeakSet();
@@ -11,6 +12,7 @@ function regionFresh(){return !REGION_EXPIRED&&window.SnowmobileComparison?.bund
 function expireRegion(){
  if(REGION_EXPIRED)return;
  REGION_EXPIRED=true;
+ clearRestrictionFocus();
  for(const id of ['#segment-notices','#restriction-detail','#map-reset','#depth-key']){
    const item=$(id);if(item)item.hidden=true;
  }
@@ -323,11 +325,17 @@ function setupBase(d){
     reset.onclick=()=>{
       if(!regionFresh()||!LAYER)return;
       MAP.closePopup();MAP.fitBounds(LAYER.getBounds(),{padding:[18,18]});
-      const note=$('#restriction-detail');if(note)note.hidden=true;
+      clearRestrictionFocus();
       if(location.hash.startsWith('#restriction-'))history.replaceState(null,'','#map');
       if(!ROUTE_MODE)mapStatus('Showing the regional trail network.');
     };
   }
+}
+function clearRestrictionFocus(){
+  RESTRICTION_FOCUS?.remove();RESTRICTION_FOCUS=null;
+  const detail=$('#restriction-detail');
+  if(detail){detail.hidden=true;detail.replaceChildren?.();}
+  const label=$('#restriction-label');if(label)label.remove?.();
 }
 function checkRestrictions(d){
   const host=$('#segment-notices');
@@ -344,24 +352,60 @@ function checkRestrictions(d){
   const open=trail=>{
     if(!regionFresh()||!groups.has(trail))return;
     const matches=groups.get(trail);
-    const bounds=L.latLngBounds([]);
-    LAYER?.eachLayer(l=>{if(matches.includes(l.feature)&&l.getBounds)bounds.extend(l.getBounds());});
-    if(!bounds.isValid())return;
-    MAP.fitBounds(bounds,{padding:[32,32],maxZoom:13,animate:false});
-    const notes=[...new Set(matches.map(f=>f.properties.reasons?.[0]).filter(Boolean))];
+    const notices=new Map();
+    for(const feature of matches){
+      const text=feature.properties.reasons?.[0]||'DNR restriction. Check the latest agency notice for details.';
+      if(!notices.has(text))notices.set(text,[]);
+      notices.get(text).push(feature);
+    }
+    clearRestrictionFocus();
     const note=$('#restriction-detail');
+    const label=document.createElement('strong');
+    label.id='restriction-label';label.className='ui';
+    $('#map-reset').before(label);
+    const focus=(features,part)=>{
+      if(!regionFresh())return;
+      const lines={type:'FeatureCollection',features};
+      // A high-contrast pattern distinguishes the selection without hiding
+      // other closures or taking clicks away from the original trail layers.
+      const outline=L.geoJSON(lines,{interactive:false,style:{color:'#fff',weight:11}});
+      const bounds=outline.getBounds();
+      if(!bounds.isValid())return;
+      const highlight=L.geoJSON(lines,{interactive:false,style:{color:'#931f0e',weight:8}});
+      const dashes=L.geoJSON(lines,{interactive:false,style:{color:'#fff',weight:3,dashArray:'2 7',className:'restriction-focus'}});
+      RESTRICTION_FOCUS?.remove();
+      RESTRICTION_FOCUS=L.layerGroup([outline,highlight,dashes]).addTo(MAP);
+      label.textContent=trail+' · '+(part?'Notice '+part:'Affected segments');
+      MAP.closePopup();
+      MAP.fitBounds(bounds,{padding:[32,32],maxZoom:13,animate:false});
+      $('#map').focus({preventScroll:true});
+      $('#map').scrollIntoView({block:'start',behavior:'instant'});
+    };
     note.hidden=false;
     note.innerHTML='<strong>'+esc(trail)+' · '+matches.length+' affected segment'+(matches.length===1?'':'s')+'</strong>'+
-      notes.map(n=>'<p>'+esc(n)+'</p>').join('')+
-      '<a href="https://www.michigan.gov/dnr/about/newsroom/closures">Verify the latest DNR notices</a>';
-    $('#map').focus({preventScroll:true});
-    $('#map').scrollIntoView({block:'start',behavior:'instant'});
+      '<p>The white dots mark the selected sections in red.</p>';
+    let index=0;
+    for(const [text,features] of notices){
+      const number=++index;
+      if(notices.size>1){
+        const button=document.createElement('button');button.type='button';
+        button.textContent='Show notice '+number+' on map';
+        button.onclick=()=>focus(features,number);
+        note.append(button);
+      }
+      const paragraph=document.createElement('p');paragraph.textContent=text;note.append(paragraph);
+    }
+    const agency=document.createElement('a');
+    agency.href='https://www.michigan.gov/dnr/about/newsroom/closures';
+    agency.textContent='Verify the latest DNR notices';note.append(agency);
+    focus(matches);
   };
   function restore(){
-    if(!location.hash.startsWith('#restriction-')||!regionFresh())return;
+    if(!location.hash.startsWith('#restriction-')||!regionFresh()){clearRestrictionFocus();return;}
     const trail=requested();
     if(trail)open(trail);
     else{
+      clearRestrictionFocus();
       mapStatus('That restriction was not located in this update. Verify the DNR map before choosing a route.');
       $('#map').scrollIntoView({block:'start',behavior:'instant'});
     }
