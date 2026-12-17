@@ -1,13 +1,13 @@
 {
   "schemaVersion": "glwu-research-cycle-summary-v1",
-  "generatedAt": "2026-12-17T08:46:58.000Z",
+  "generatedAt": "2026-12-17T19:14:25.000Z",
   "status": "MULTIPLE_ISSUES_AVAILABLE_FOR_RESEARCH",
   "source": "NOAA_GLWU_MODEL_OUTPUT",
   "modelCycleCounts": {
     "500m-greatlakes": {
       "cycles": 28,
       "analysis": 28,
-      "issuedForecasts": 1146,
+      "issuedForecasts": 1144,
       "distinctCells": 1,
       "readyFor14DayBaseline": false
     }
@@ -34,35 +34,8 @@
     "500m-greatlakes": {
       "grid": "500m-greatlakes",
       "matchedPairs": 60,
-      "unmatchedForecastRows": 1086,
+      "unmatchedForecastRows": 1084,
       "matches": [
-        {
-          "issuedAt": "2026-11-26T18:00:00.000Z",
-          "validAt": "2026-11-27T06:00:00.000Z",
-          "cellId": "glwu:500m-greatlakes:46.68000:-85.98498",
-          "leadHours": 12,
-          "predictedWaveHeightM": 0.4,
-          "laterModelInitialHeightM": 0.42,
-          "deltaM": -0.02
-        },
-        {
-          "issuedAt": "2026-11-26T18:00:00.000Z",
-          "validAt": "2026-11-27T18:00:00.000Z",
-          "cellId": "glwu:500m-greatlakes:46.68000:-85.98498",
-          "leadHours": 24,
-          "predictedWaveHeightM": 0.47,
-          "laterModelInitialHeightM": 0.46,
-          "deltaM": 0.01
-        },
-        {
-          "issuedAt": "2026-11-26T18:00:00.000Z",
-          "validAt": "2026-11-28T18:00:00.000Z",
-          "cellId": "glwu:500m-greatlakes:46.68000:-85.98498",
-          "leadHours": 48,
-          "predictedWaveHeightM": 0.07,
-          "laterModelInitialHeightM": 0.12,
-          "deltaM": -0.05
-        },
         {
           "issuedAt": "2026-11-27T06:00:00.000Z",
           "validAt": "2026-11-27T18:00:00.000Z",
@@ -568,6 +541,15 @@
           "deltaM": -0.01
         },
         {
+          "issuedAt": "2026-12-16T00:00:00.000Z",
+          "validAt": "2026-12-17T12:00:00.000Z",
+          "cellId": "glwu:500m-greatlakes:46.68000:-85.98498",
+          "leadHours": 36,
+          "predictedWaveHeightM": 0.18,
+          "laterModelInitialHeightM": 0.16,
+          "deltaM": 0.02
+        },
+        {
           "issuedAt": "2026-12-16T18:00:00.000Z",
           "validAt": "2026-12-17T06:00:00.000Z",
           "cellId": "glwu:500m-greatlakes:46.68000:-85.98498",
@@ -575,23 +557,46 @@
           "predictedWaveHeightM": 0.22,
           "laterModelInitialHeightM": 0.22,
           "deltaM": 0
+        },
+        {
+          "issuedAt": "2026-12-16T18:00:00.000Z",
+          "validAt": "2026-12-17T12:00:00.000Z",
+          "cellId": "glwu:500m-greatlakes:46.68000:-85.98498",
+          "leadHours": 18,
+          "predictedWaveHeightM": 0.16,
+          "laterModelInitialHeightM": 0.16,
+          "deltaM": 0
+        },
+        {
+          "issuedAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-17T12:00:00.000Z",
+          "cellId": "glwu:500m-greatlakes:46.68000:-85.98498",
+          "leadHours": 6,
+          "predictedWaveHeightM": 0.17,
+          "laterModelInitialHeightM": 0.16,
+          "deltaM": 0.01
         }
       ],
       "leadBuckets": {
         "7-12h": {
-          "pairs": 11,
-          "meanAbsoluteChangeM": 0.0082,
-          "meanSignedChangeM": -0.0027
+          "pairs": 10,
+          "meanAbsoluteChangeM": 0.007,
+          "meanSignedChangeM": -0.001
         },
         "13-24h": {
           "pairs": 21,
-          "meanAbsoluteChangeM": 0.0229,
-          "meanSignedChangeM": 0.0067
+          "meanAbsoluteChangeM": 0.0224,
+          "meanSignedChangeM": 0.0062
         },
         "25-48h": {
           "pairs": 28,
-          "meanAbsoluteChangeM": 0.0375,
-          "meanSignedChangeM": -0.0054
+          "meanAbsoluteChangeM": 0.0364,
+          "meanSignedChangeM": -0.0029
+        },
+        "1-6h": {
+          "pairs": 1,
+          "meanAbsoluteChangeM": 0.01,
+          "meanSignedChangeM": 0.01
         }
       },
       "comparison": "MODEL_FORECAST_VS_LATER_MODEL_INITIAL_SAME_FIXED_CELL",
