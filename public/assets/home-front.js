@@ -307,6 +307,17 @@
     return null;
   }
 
+  function currentReports(reports, now, at) {
+    const events = [];
+    Object.keys(reports).forEach(key => {
+      try {
+        const event = headline(key, reports[key], now, at);
+        if (event && event.until > now) events.push(event);
+      } catch (_) { /* A damaged report leaves this topic on its calendar. */ }
+    });
+    return events;
+  }
+
   function initCover() {
     const editor = window.homeEdition;
     if (!editor) return function () {};
@@ -381,13 +392,7 @@
       if (!ready) return;
       clearTimeout(timer);
       const now = Date.now(), at = editor.clock(now);
-      const events = [];
-      Object.keys(reports).forEach(key => {
-        try {
-          const event = headline(key, reports[key], now, at);
-          if (event && event.until > now) events.push(event);
-        } catch (_) { /* A damaged report leaves this topic on its calendar. */ }
-      });
+      const events = currentReports(reports, now, at);
       const { ids, report } = editor.select(now, remote, events);
       timer = setTimeout(draw, Math.min(60000, ...events.map(e => e.until - now + 10).filter(n => n > 0)));
       // Never redirect a focused or pressed link. Retire expired facts even then.
@@ -725,6 +730,12 @@
 
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = { headline, covers, artwork, prompts, RULES: RULES, FEEDS: FEEDS, lastSaturdayOfApril: lastSaturdayOfApril, laborDay: laborDay, inWindow: inWindow, planningDate: planningDate, seasonChoices: seasonChoices };
+    return;
+  }
+  // The directory has its own layout. Share the same evidence, cutoffs, copy
+  // and photographs without starting any homepage UI or measurement code.
+  if (document.querySelector('[data-directory-edition]')) {
+    window.directorySource = { currentReports, covers, artwork, FEEDS, getJson };
     return;
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);

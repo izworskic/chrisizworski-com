@@ -10,6 +10,13 @@
 - Private search evidence guided the five-city pilot. These new journeys have no mature AdSense or search comparison. Preserve existing ad settings and the holiday answer. Corrected directory drift and used the existing noindex policy for the frame. No known unresolved product regression. This entry precedes deployment. The linked PRs carry the exact commit, checks and production handoff.
 - Next action after release is to compare the pilot and unchanged city guides after seven complete days, separating repeat visits and completed reports from search and actual revenue.
 
+### 2026-12-17 | G-136 | What to check first on the tools page
+
+- The owner requested the homepage ranking and live reports on `/tools/` and approved merging after checks. [Implementation and checks](https://github.com/izworskic/chrisizworski-com/pulls?q=is%3Apr+G-136).
+- Both pages use the same Michigan clock, seasonal windows, audience evidence and report expiry rules. Current bridge notices, snowfall, aurora, Soo traffic and water readings can change what visitors see. The directory also looks across its catalog for other timely tools with qualified evidence. Selecting another month keeps the planning calendar.
+- Confirmed the lead changed on both pages as a measured report expired. Browser checks also cover stale claims, focused links, missing feeds and month rollover. Search, saved tools, existing ads and measurement stay in place. Only the slot and approved identifiers go to the browser from the ranking endpoint.
+- Outcome NOT MEASURED. Compare visits with a tool open per eligible directory visit at 7, 28 and 56 days where coverage allows. Check repeat use, search visibility and actual revenue separately. Interpret alongside the directory changes in [#2412](https://github.com/izworskic/chrisizworski-com/pull/2412). Reverting this change restores the calendar-first directory.
+
 ### 2026-12-17 | G-135 | Finding a tool on a phone
 
 - The owner requested the directory rebuild and approved release once the mobile, search, accessibility, build and GitHub checks pass. [Implementation and checks](https://github.com/izworskic/chrisizworski-com/pulls?q=is%3Apr+G-135).

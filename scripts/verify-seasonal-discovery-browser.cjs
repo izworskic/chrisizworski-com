@@ -30,6 +30,7 @@ const assert = require('node:assert/strict');
         await page.goto(base + '/' + surface + '/', { waitUntil: 'domcontentloaded' });
         const desk = page.locator('[data-seasonal-discovery]');
         await page.locator('[data-season-id]').first().waitFor();
+        if (surface === 'tools') await desk.locator('[data-edition-today] img').waitFor();
         const selector = page.locator('[data-season-month]');
         assert.equal(await desk.locator('[data-season-id]').count(), 6);
         const currentMonth = await selector.inputValue();
@@ -64,7 +65,7 @@ const assert = require('node:assert/strict');
         report.scenarios.push({ surface, width, initialMonth: currentMonth, status: 'PASS', ...sizes });
         if (surface === 'tools' && width === 390) {
           await require('./verify-tools-directory-browser.cjs')(page, base);
-          report.scenarios.push({ surface, width, check: 'directory search, filters and stars', status: 'PASS' });
+          report.scenarios.push({ surface, width, check: 'shared live edition, directory search, filters and stars', status: 'PASS' });
         }
       }
       await context.close();
