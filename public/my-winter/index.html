@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Winter | Local Snow Forecast, Depth and Daylight</title>
+<meta name="description" content="Save a U.S. town to compare the next 24 hours of snow with a nearby snow depth report, sunset time and tomorrow’s school outlook.">
+<link rel="canonical" href="https://chrisizworski.com/my-winter/">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="theme-color" content="#122e47">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Chris Izworski">
+<meta property="og:title" content="My Winter | Your town’s snow and daylight">
+<meta property="og:description" content="Check new snow by time of day, a nearby depth reading and the light left in your day.">
+<meta property="og:url" content="https://chrisizworski.com/my-winter/">
+<meta property="og:image" content="https://chrisizworski.com/assets/my-winter-social.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="My Winter, a sample winter daylight chart for Traverse City">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="My Winter | Your town’s snow and daylight">
+<meta name="twitter:description" content="Compare new snowfall and nearby snow depth. Save a town and check again tomorrow.">
+<meta name="twitter:image" content="https://chrisizworski.com/assets/my-winter-social.jpg">
+<meta name="twitter:image:alt" content="My Winter, a sample winter daylight chart for Traverse City">
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="/assets/my-winter.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"},
+{"@type":"WebPage","@id":"https://chrisizworski.com/my-winter/#page","url":"https://chrisizworski.com/my-winter/","name":"My Winter | Local Snow Forecast, Depth and Daylight","description":"Your local winter report for the next two days.","dateModified":"2026-12-17","inLanguage":"en-US","author":{"@id":"https://chrisizworski.com/#person"},"publisher":{"@id":"https://chrisizworski.com/#person"},"isPartOf":{"@id":"https://chrisizworski.com/#website"},"image":"https://chrisizworski.com/assets/my-winter-social.jpg"},
+{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://chrisizworski.com/"},{"@type":"ListItem","position":2,"name":"Tools","item":"https://chrisizworski.com/tools/"},{"@type":"ListItem","position":3,"name":"My Winter","item":"https://chrisizworski.com/my-winter/"}]}]}
+</script>
+<script defer src="/assets/daylight-core.js"></script>
+<script defer src="/assets/my-winter-core.js"></script>
+<script defer src="/assets/tool-share-v1.js"></script>
+<script defer src="/assets/my-winter.js"></script>
+</head>
+<body>
+<header data-site-navigation><a href="/tools/">Tools</a><a href="/guides/">Guides</a></header>
+<main>
+  <div class="mast" data-no-ads>
+    <h1><svg width="32" height="32" viewBox="-16 -16 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path id="branch" d="M0-15V15M-4-11L0-7L4-11M-4 11L0 7L4 11"/><use href="#branch" transform="rotate(60)"/><use href="#branch" transform="rotate(-60)"/></svg>My Winter</h1>
+    <form id="search" action="/my-winter/">
+      <label for="lookup">U.S. town and state or ZIP</label>
+      <div class="input"><input id="lookup" name="q" placeholder="Town, state or ZIP" maxlength="65" autocomplete="off" required><button>Check</button></div>
+    </form>
+  </div>
+  <div id="notice" role="status"></div>
+  <noscript><p>Turn on JavaScript for a town report. For forecasts without it, <a href="https://www.weather.gov/">look up your town at the National Weather Service</a>. See the sources below for snow observations.</p></noscript>
+  <section id="report" aria-labelledby="city" data-no-ads hidden>
+    <div class="hero">
+      <div class="sky" aria-hidden="true"><canvas id="scene" width="1120" height="540"></canvas></div>
+      <div class="place">
+        <div class="eyebrow" id="date"></div>
+        <h2 id="city"></h2>
+        <div class="lead" aria-live="polite" aria-atomic="true">
+          <div class="eyebrow" id="period">New snow · next 24 hours</div>
+          <strong id="amount"></strong>
+          <span id="peak"></span>
+        </div>
+        <div class="actions">
+          <button id="save" aria-pressed="false">Save town</button>
+          <button id="share" aria-expanded="false" aria-controls="send">Share report</button>
+        </div>
+      </div>
+      <div class="sun">
+        <span class="eyebrow">Daylight today</span>
+        <strong id="daylight"></strong>
+        <span id="change"></span>
+        <div class="sunclock"><span id="rise"></span><span id="set"></span></div>
+      </div>
+    </div>
+    <div id="memory" role="status"></div>
+    <section id="send" aria-label="Share this town" hidden>
+      <h3 id="sharetitle">Share this town</h3>
+      <p>Links open the latest report. The picture keeps the date and time shown here.</p>
+      <div class="actions"><button id="native">Share</button><button id="copy">Copy link</button><button id="picture">Save picture</button><button id="embed">Copy widget</button></div>
+      <textarea readonly id="manual" aria-label="Copy this text" rows="3" hidden></textarea>
+      <span role="status" id="sent"></span>
+    </section>
+    <div class="board">
+      <section class="forecast" aria-labelledby="chart-heading">
+        <div class="between"><h3 id="chart-heading">When will it snow?</h3>
+          <div class="switch" role="group" aria-label="Forecast period"><button id="first" aria-pressed="true">Next 24h</button><button id="second" aria-pressed="false">24–48h</button></div>
+        </div>
+        <p id="range"></p><div id="bars" role="group" aria-label="Snow by three-hour period"></div>
+        <p id="interval" role="status"></p>
+        <p class="note" id="issued"></p>
+        <a class="out" id="timeline" href="/snow-storm-timeline/">See hour-by-hour timing →</a>
+      </section>
+      <section class="ground" aria-labelledby="cover-heading">
+        <div class="eyebrow">Station measurement</div>
+        <h3 id="cover-heading">On the ground</h3>
+        <div aria-live="polite"><strong id="depth"></strong><p id="station"></p><p class="note" id="observation"></p></div>
+        <a class="out" id="pack" href="https://www.nohrsc.noaa.gov/nsa/">See snow depth maps →</a>
+      </section>
+    </div>
+    <div class="refresh"><span>All times local to the town.</span><button id="reload">Refresh report</button></div>
+    <div id="decisions">
+      <a id="school" href="/snow-day-calculator/"><b>School in the morning?</b><span>Check snow day odds. Your district makes the call.</span></a>
+      <a id="hours" href="/days-getting-longer/"><b>When will it stay light later?</b><span>See the next daylight milestones.</span></a>
+      <a id="weather" href="https://www.weather.gov/"><b>What’s the latest advisory?</b><span>Open the official NWS forecast and alerts.</span></a>
+    </div>
+  </section>
+  <section class="towns" data-no-ads><h3>Check another town</h3>
+    <nav aria-label="Winter towns">
+      <a href="#place=traverse-city-mi">Traverse City, MI</a><a href="#place=south-lake-tahoe-ca">South Lake Tahoe, CA</a><a href="#place=boise-id">Boise, ID</a><a href="#place=lake-placid-ny">Lake Placid, NY</a><a href="#place=spokane-wa">Spokane, WA</a>
+    </nav>
+    <p id="home"></p>
+  </section>
+  <details><summary>How to read this report</summary>
+    <p><b>New snow</b> is forecast to fall during the indicated hours, starting at the top of this hour. Timing is approximate. We spread National Weather Service grid amounts across hours using precipitation chances and weather type. A gap means part of the forecast is missing. We withhold totals for incomplete periods or forecasts older than 12 hours.</p>
+    <p><b>On the ground</b> is a provisional <a href="https://www.nohrsc.noaa.gov/nsa/">NOAA snow depth observation</a> within 25 miles and 36 hours. Elevation and lake-effect bands can change depth over a short distance. Melting and settling mean you can’t just add new snowfall to the old depth.</p>
+    <p><b>Daylight</b> uses the town center and solar equations. Hills, trees and buildings can hide the sun earlier. Your saved town stays in this browser. A shared link includes the selected town or ZIP. A widget displays the first 24 hours.</p>
+  </details>
+  <p class="credit">Built by <a href="/chris-izworski/">Chris Izworski</a> · <a href="/tools/">All tools</a></p>
+</main>
+</body>
+</html>

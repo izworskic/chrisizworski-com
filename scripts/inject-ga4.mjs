@@ -63,6 +63,8 @@ async function walk(dir) {
     scanned += 1;
     const originalHtml = await readFile(fullPath, 'utf8');
     const pathname = '/' + path.relative(ROOT, fullPath).split(path.sep).join('/');
+    // A publisher widget is a third-party frame. Keep it free of tags and site chrome.
+    if (pathname === '/embed/my-winter/index.html' && originalHtml.includes('content="noindex,follow"')) continue;
     const integratedHtml = tripJourneyLinks(replaceAisEmbeds(originalHtml), pathname);
     const html = sitePolicyLinks(integratedHtml);
     const needsGa4 = !html.includes(MEASUREMENT_ID);
