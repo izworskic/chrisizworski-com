@@ -33,7 +33,7 @@
         "@id": "https://chrisizworski.com/#person"
       },
       "datePublished": "2026-03-11",
-      "dateModified": "2026-12-15",
+      "dateModified": "2026-12-16",
       "about": {
         "@type": "Thing",
         "name": "Heirloom Tomatoes"
@@ -272,6 +272,12 @@ tr:last-child td{border-bottom:none}
 <link rel="stylesheet" href="/assets/garden-tools/fvf-universe.css?v=20261113c">
 <script defer src="/assets/tool-engagement.js"></script>
 <link rel="stylesheet" href="/assets/garden-tools/garden-path.css?v=20261215">
+<link rel="stylesheet" href="/assets/garden-tools/tomato-plan.css?v=20261216">
+<script defer src="/assets/garden-tools/garden-kit.js"></script>
+<script defer src="/assets/garden-tools/michigan-frost.js"></script>
+<script defer src="/assets/garden-tools/michigan-places.js"></script>
+<script defer src="/assets/garden-tools/plant-now.js"></script>
+<script defer src="/assets/garden-tools/tomato-plan.js?v=20261216"></script>
 </head>
 <body class="fvfu" data-analytics-page="heirloom-tomatoes-michigan">
 <nav class="farm-path" aria-label="Michigan garden">
@@ -302,9 +308,53 @@ tr:last-child td{border-bottom:none}
 
 <div class="label">Michigan Gardening Guide</div>
 <h1>Best Heirloom Tomatoes for Michigan</h1>
-<div class="byline">By <a href="https://chrisizworski.com">Chris Izworski</a>, Freighter View Farms, Bay City, Michigan, Zone 6a, Updated August 2026<span class="photo-credit">Featured photograph by Chris Izworski, Freighter View Farms. <a href="/chris-izworski-photos/">View the original photograph</a>.</span></div>
+<div class="byline">By <a href="https://chrisizworski.com">Chris Izworski</a>, Freighter View Farms, Bay City, Michigan, Zone 6a, Updated December 2026<span class="photo-credit">Featured photograph by Chris Izworski, Freighter View Farms. <a href="/chris-izworski-photos/">View the original photograph</a>.</span></div>
 
+<a class="tp-skip" href="#tp-planner" hidden>Compare first harvest dates ↓</a>
 <p class="lede"><strong>Best heirloom tomatoes for Michigan:</strong> Cherokee Purple and Mortgage Lifter are the most reliable large slicers in my Zone 6a Bay City garden, Black Krim performs well in lakeshore conditions, and Stupice is the safer early choice for northern Michigan. This guide compares 10 varieties by maturity, reliability, disease pressure, flavor, and use.</p>
+
+<section class="tp" id="tp-planner" aria-labelledby="tp-title" tabindex="-1" hidden>
+  <header class="tp-head">
+    <div><p class="tp-eyebrow">Freighter View Farms · Michigan</p>
+    <h2 id="tp-title">When can I pick my first tomato?</h2></div>
+    <img src="/assets/visual-discovery/heirloom-tomatoes-michigan-social.jpg" alt="Heirloom tomatoes ripening on the vine in Bay City" width="138" height="112">
+  </header>
+  <div class="tp-content">
+    <label id="tp-restore" hidden>My saved plans<select id="tp-saved"></select></label>
+    <div class="tp-layout">
+      <div class="tp-fields">
+        <label>Variety<select id="tp-variety"></select></label>
+        <label>Michigan frost station<select id="tp-place"></select></label>
+        <label>Transplant outside<input type="date" id="tp-start" min="2000-01-01" max="2099-12-31" required></label>
+        <label>First ripe by<input type="date" id="tp-goal" min="2000-01-01" max="2099-12-31" required></label>
+        <div class="tp-tools"><button type="button" id="tp-sooner" class="tp-shift" aria-label="Move transplant two weeks earlier">− 2 weeks</button>
+        <button type="button" id="tp-later" class="tp-shift" aria-label="Move transplant two weeks later">+ 2 weeks</button></div>
+      </div>
+      <div id="tp-out" aria-live="polite" aria-atomic="true"></div>
+    </div>
+    <details class="tp-details"><summary>Use my seed packet or check a trip</summary>
+      <label>Days from transplant for this variety<input id="tp-days" type="number" min="1" max="365" step="1" inputmode="numeric" placeholder="Use guide timing"></label>
+      <p class="tp-note">Leave blank if the packet counts from sowing. Switching varieties clears this override.</p>
+      <div class="tp-fields">
+        <label>Away from<input type="date" id="tp-away-start" autocomplete="off"></label>
+        <label>Through<input type="date" id="tp-away-end" autocomplete="off"></label>
+      </div>
+      <button type="button" class="tp-text" id="tp-clear">Clear trip dates</button>
+      <p class="tp-note">Trip dates stay on this screen. The estimate covers the first ripe fruit only.</p>
+    </details>
+    <details id="tp-comparison" class="tp-details"><summary id="tp-summary">Compare all ten</summary>
+      <p class="tp-note">Earliest finish first. Pick a name to try it on your dates. Other varieties use the guide’s timing.</p>
+      <div id="tp-options"></div>
+    </details>
+    <div class="tp-tools"><button type="button" id="tp-save" disabled>Save to my garden</button>
+      <a id="tp-buy" href="/seed-finder/">Find seeds</a>
+    </div>
+    <p role="status" id="tp-message"></p>
+    <p class="tp-note">Calendar estimates from the guide or your packet. Check <a href="/when-to-plant-tomatoes-michigan/">soil warmth and local weather</a> before planting. <a href="/michigan-frost-dates/">Frost dates</a> describe past seasons. One plan per variety, station and year is saved in this browser.</p>
+    <div class="tp-tools"><button type="button" id="tp-reset" class="tp-text">Try the Bay City example</button>
+      <a href="/michigan-gardening/#tomato-plans">My garden</a></div>
+  </div>
+</section>
 
 <h2>Why Heirlooms in Michigan</h2>
 
