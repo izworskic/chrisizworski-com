@@ -5,7 +5,7 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 
 const baseUrl = process.env.XC_BASE_URL || 'http://127.0.0.1:4173/michigan-cross-country-skiing/';
-const expectedTitle = 'Michigan Cross-Country Ski Trails | Map & 8 Places to Ski';
+const expectedTitle = 'Michigan Cross-Country Skiing: Trails & Live Conditions';
 const outDir = path.join(process.cwd(), 'artifacts', 'xc-search-funnel');
 fs.mkdirSync(outDir, { recursive: true });
 const report = {
@@ -98,7 +98,7 @@ async function main() {
       };
     });
     assert.equal(contract.title, expectedTitle);
-    assert.equal(contract.h1, 'Michigan Cross-Country Ski Trails');
+    assert.equal(contract.h1, expectedTitle);
     assert.equal(await page.getAttribute('[data-placement=xc-summary-forecast]', 'href'), 'https://xcski.chrisizworski.com/weekend/');
     assert.equal(contract.canonical, 'https://chrisizworski.com/michigan-cross-country-skiing/');
     assert.equal(contract.verdict, 'caution');
@@ -114,7 +114,7 @@ async function main() {
     assert.equal(contract.itemListCount, 8);
     assert.ok(contract.secondaryLinks.includes('/michigan-ice/'));
     assert.ok(contract.secondaryLinks.includes('/lake-effect-snow/'));
-    assert.ok(contract.secondaryLinks.includes('https://www.michigan.gov/dnr/things-to-do/winter/cross-country-skiing'));
+    assert.ok(contract.secondaryLinks.includes('https://www.michigan.gov/dnr/things-to-do/winter/xc-skiing'));
     assert.ok(contract.bodyWords <= 500, 'the main page must remain a genuinely thin search-facing summary and funnel, not a second trail guide');
     report.contentContract = { ...contract, sitemapLastmod: lastmod, personId: person['@id'], schemaEntries };
 
@@ -176,7 +176,7 @@ async function main() {
       xcskiLinks: [...document.querySelectorAll('.xc-shortlist-card a')].every(a => a.href.startsWith('https://xcski.chrisizworski.com/trails/'))
     }));
     assert.equal(noJs.title, expectedTitle);
-    assert.equal(noJs.h1, 'Michigan Cross-Country Ski Trails');
+    assert.equal(noJs.h1, expectedTitle);
     assert.equal(noJs.cards, 8);
     assert.equal(noJs.regions, 12);
     assert.match(noJs.byline, /Built by Chris Izworski/);
