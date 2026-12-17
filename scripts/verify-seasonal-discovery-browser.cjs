@@ -62,6 +62,10 @@ const assert = require('node:assert/strict');
         await selector.selectOption(currentMonth);
         await page.screenshot({ path: path.join(out, surface + '-' + width + '-top.png') });
         report.scenarios.push({ surface, width, initialMonth: currentMonth, status: 'PASS', ...sizes });
+        if (surface === 'tools' && width === 390) {
+          await require('./verify-tools-directory-browser.cjs')(page, base);
+          report.scenarios.push({ surface, width, check: 'directory search, filters and stars', status: 'PASS' });
+        }
       }
       await context.close();
     }
@@ -78,6 +82,10 @@ const assert = require('node:assert/strict');
         assert.equal(await desk.locator('.season-pick').count(), 4);
         assert.equal(await page.locator('[data-season-controls]').isVisible(), false);
         assert.ok(await desk.getByRole('link').count() >= 4);
+        if (surface === 'tools' && failure === 'no-js') {
+          await page.locator('#trip-planners-group summary').click();
+          assert.ok(await page.locator('[data-tool-id="xc-planning"] .tool-title a').isVisible());
+        }
         await desk.screenshot({ path: path.join(out, surface + '-' + failure + '.png') });
         report.scenarios.push({ surface, failure, status: 'PASS' });
         await context.close();
