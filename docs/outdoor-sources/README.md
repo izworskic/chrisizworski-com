@@ -58,9 +58,53 @@ Use `--signal catalog` to find machine-readable directories. Search by geography
 | [Mixed Analytics](https://mixedanalytics.com/blog/list-actually-free-open-no-auth-needed-apis/) | Try the saved examples for `open-topo-data`, `sunrise-sunset`, `seven-timer` and `inat-observations`. Check attribution, quotas and ad-supported use separately from authentication. |
 | [GitHub](https://github.com/AdamCottrill/GLFishStockR), [U-M fisheries services](https://arcgis-server.lsa.umich.edu/arcgis/rest/services/IFR) and [Canadian open data](https://github.com/ECCC-MSC/open-data) | Read public clients and service metadata for parameters, units and dates. The GLFishStockR client led to the `glfc-stocking` example. Confirm access and limits with the agency. |
 
+## GitHub and Hugging Face
+
+The 2026-12-16 expansion follows 19 leads from GitHub and 13 from Hugging Face. The platform keywords describe where the research started. For a public product, prefer the publisher link in the record. A public repository can be a wrapper, a historical snapshot or a reference implementation. Check the underlying source before adding a dependency.
+
+```sh
+node docs/outdoor-sources/lookup.cjs "github detroit riverwalk"
+node docs/outdoor-sources/lookup.cjs "huggingface lake effect radar"
+node docs/outdoor-sources/lookup.cjs --evidence hold "huggingface"
+node docs/outdoor-sources/lookup.cjs --get hf-storm-radar --json
+```
+
+### Four tests to try first
+
+| Existing decision | Examples and checks |
+| --- | --- |
+| Where did the lake-effect snow band actually land? | [Silurian statistics](https://datasets-server.huggingface.co/statistics?dataset=Silurian/nexrad-storm-catalog&config=default&split=train) returned 1,496 U.S. lake-effect event and radar pairs. Deduplicate events, select Michigan cases, then compare archived `noaa-hrrr` runs with `noaa-nexrad` scans and independent `iem-lsr` reports. Hold out full storms. Verify dates and radar coverage. |
+| Will a freighter continue past the next park? | Use [PyTSA](https://github.com/nikpau/pytsa) as a reference on splitting tracks. Its code is GPL-licensed. Test stop and turn logic on local `noaa-ais` trips. German tracks in `hf-inland-tracks` are for testing code only. The single-ship scenes in `hf-ship-images` cannot establish arrival accuracy. |
+| Is the nearshore temperature unusual? | The `glsea-lake-averages` sample returned 16.32 °C for Huron on day 180 of 2024. Reuse ShoreFeel’s existing access. Compare lake means with local `glos-seagull` observations at known depths. [LakeBeD statistics](https://datasets-server.huggingface.co/statistics?dataset=eco-kgml/LakeBeD-US-CSE&config=default&split=train) include a depth minimum of −99,999. Check flags, units and original lake files before any aggregation. |
+| Has this forest started to turn? | The [PhenoCam client](https://github.com/bluegreen-labs/phenocamr) documents transition dates. Reuse the existing fall-color code and compare a fixed camera region against its own history. The Sanford series is a southern Michigan example. Check canopy type and local observations before extending any claim. |
+
+Other useful starting points include [EasySnowData](https://github.com/egagli/easysnowdata) for snow products, [LAGOS-US](https://github.com/cont-limno/LAGOSUS) for lake joins, [MobilityData](https://github.com/MobilityData/gbfs) for operator feeds, [Skyfield](https://github.com/skyfielders/python-skyfield/blob/master/documentation/earth-satellites.rst) for satellite visibility and the [Global Meteor Network](https://github.com/gmn-data-platform/gmn-data-platform) for shower records. For a growing-degree-day calculation, compare [UC ANR’s methods](https://github.com/ucanr-igis/degday) and record thresholds, start date and formula before comparing seasons.
+
+### Hub revisions reviewed on 2026-12-16
+
+Follow the pinned links to reproduce the review. The ordinary catalog and viewer URLs can change. Dates below describe Hub revisions. The data may be much older. License labels come from the cards and require upstream verification. The two noncommercial collections stay on hold. Previewing a file listing or a schema does not validate individual records.
+
+| Catalog ID | Repository at reviewed revision | Updated | Card license |
+| --- | --- | --- | --- |
+| `hf-storm-radar` | [Silurian/nexrad-storm-catalog](https://huggingface.co/datasets/Silurian/nexrad-storm-catalog/tree/cd99f0cc777eeb2e4387e20164b2fb8c53a9955f) | 2026-11-14 | APACHE-2.0 |
+| `hf-lake-ice` | [monster-monash/LakeIce](https://huggingface.co/datasets/monster-monash/LakeIce/tree/012402e11e9d400be7b414c01d344a0957ba8e83) | 2025-04-14 | CC-BY-4.0 |
+| `hf-snow-water` | [Geoweaver/SnowWaterEquivalent_trainingdata](https://huggingface.co/datasets/Geoweaver/SnowWaterEquivalent_trainingdata/tree/e119a55c4edccecf0d114efd81bc15b94a8a864f) | 2025-01-28 | CC-BY-4.0 |
+| `hf-lakebed` | [eco-kgml/LakeBeD-US-CSE](https://huggingface.co/datasets/eco-kgml/LakeBeD-US-CSE/tree/1c3f6cf6c08e94b503fab9c1e1125e8164328106) | 2024-12-05 | CC-BY-4.0 |
+| `hf-torrent` | [skyan1002/flash-flood-benchmark-data](https://huggingface.co/datasets/skyan1002/flash-flood-benchmark-data/tree/80ca81165ce6f255704b0bb205e56642d082ed47) | 2026-08-26 | CC-BY-4.0 |
+| `hf-water-masks` | [giswqs/s2-water-dataset](https://huggingface.co/datasets/giswqs/s2-water-dataset/tree/4b21c17e86f2ea67fbb927817e194631d05b51c9) | 2026-02-22 | CC-BY-4.0 |
+| `hf-ship-images` | [embed2scale/S1-single-ship-downstream](https://huggingface.co/datasets/embed2scale/S1-single-ship-downstream/tree/f72be474b44c339ef9870f4a2641c99589d7c6b9) | 2026-08-24 | CC-BY-4.0 |
+| `hf-inland-tracks` | [kawihss/ais-inland-vessel-trajectories](https://huggingface.co/datasets/kawihss/ais-inland-vessel-trajectories/tree/08e8ad3a0f976a1cd84a7d41db7c0f9e7b2e5601) | 2026-07-02 | CC-BY-4.0 |
+| `hf-fire-images` | [ibm-esa-geospatial/ImpactMesh-Fire](https://huggingface.co/datasets/ibm-esa-geospatial/ImpactMesh-Fire/tree/00c6719952d591a7dcf6a8bfc1a245f2694c5e29) | 2026-09-25 | CC-BY-4.0 |
+| `hf-birdset` | [DBD-research-group/BirdSet](https://huggingface.co/datasets/DBD-research-group/BirdSet/tree/f1e476b0ba15749927df577f194adca1e5513297) | 2026-05-08 | CC-BY-NC-4.0 |
+| `hf-phenology` | [dcher95/PPE-Global](https://huggingface.co/datasets/dcher95/PPE-Global/tree/96dfc71f9fe931134020ea9a8c5aaf4540d7741c) | 2026-09-16 | CC-BY-NC-4.0 |
+
+Use [Hub research](../../.agents/skills/hf-hub-research/SKILL.md) for a short read-only check of the card, revision, splits, rows, missing values and statistics. Reject mismatched geography and missing dates. When the viewer fails, fall back to the original release or leave the question open. No model code, weights, gated content, remote jobs or subscriptions are needed to search this catalog.
+
+For a possible **offline experiment only**, consider whether a buoy temperature forecast can beat the current method, persistence and seasonal normals on the same withheld dates, locations and horizons. Two forecasting models were inspected through metadata only. [Amazon Chronos-Bolt Tiny](https://huggingface.co/amazon/chronos-bolt-tiny/tree/a0e552de83495b5c28c14c71c374f3e33280b340) uses `chronos-forecasting` (2025-11-21, 8.7M parameters). [Google TimesFM 2.5](https://huggingface.co/google/timesfm-2.5-200m-pytorch/tree/1d952420fba87f3c6dee4f240de0f1a0fbc790e3) uses `timesfm` with PyTorch (2025-10-02, 231.3M parameters). Both list Apache-2.0 and require separate runtime packages. Neither was run or counted as a data source. Confirm terms, code, memory and cost before any experiment. Follow [model evaluation](../../.agents/skills/ml-justification/SKILL.md) and keep the existing answer unless local errors and missed cold-water events improve.
+
 ## Keep the catalog useful
 
-The 2026-12-16 snapshot has 190 entries across APIs, maps, files and grids. The latest 70 include 27 returned samples or service descriptions, 29 documentation reviews and 14 holds. The checked-in records are authoritative for future work. They are searchable without the separate interactive snapshot.
+The 2026-12-16 snapshot has 222 entries across APIs, maps, files and grids. The latest 32 include 17 response samples or metadata checks, one dated file index, 11 documentation reviews and three holds. The checked-in records are authoritative for future work. They are searchable without the separate interactive snapshot.
 
 - Keep records alphabetized by stable lowercase ID. Check both the URL and underlying dataset for duplicates. Update the original entry when a service moves. Keep IDs stable and mark withdrawn or doubtful sources on hold with the reason and next check.
 - Copy a similar record. Supply the source name, decision, constraints and fallback, official HTTPS documentation or service URL, practical keywords and broad geographic scope. The region is the intended use here. A signal describes the primary use and can be one of inventory, observation, estimate, forecast, bulletin or catalog. Format describes the preferred access method.
