@@ -60,7 +60,9 @@ function describe(e){
 // The season view can prepare a draft or open an existing record by ID.
 // Only the normal validated, user-submitted journal forms commit observations.
 function showSeason(newId) {
- window.GardenSeason?.journal?.({plantings:data.plantings,entries:data.entries,prepare,open:openRecord},newId);
+ const snapshot={plantings:data.plantings,entries:data.entries,prepare,open:openRecord};
+ window.GardenSeason?.journal?.(snapshot,newId);
+ window.TomatoPlan?.journal?.(snapshot);
 }
 function prepare(label, station, days, trayDate, guideCropId) {
  if(plantDirty&&!window.confirm('Replace the unfinished planting form with this selection?'))return;

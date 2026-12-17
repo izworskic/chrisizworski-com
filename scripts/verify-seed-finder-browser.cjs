@@ -633,6 +633,59 @@ const index=(ageDays,now=Date.now())=>({schema:1,generatedAt:new Date(now-ageDay
    assert.ok(await page.locator('#garden-month-title').isVisible());
    await ctx.close();
   }
+  // From Chris's guide to a planned date, then a real observation in the existing journal.
+  for (const width of [360,390,768,1280]) {
+   const {ctx,page}=await open(width,{now:new Date('2027-08-25T18:00:00Z')});
+   const byId=id=>page.locator('#'+id);
+   await page.goto(BASE+'/heirloom-tomatoes-michigan/');
+   await byId('tp-planner').waitFor();
+   assert.match(await byId('tp-out').innerText(),/Jul 23 – Jul 31/);
+   await byId('tp-later').focus();
+   await page.keyboard.press('Enter');
+   assert.match(await byId('tp-out').innerText(),/Aug 6 – Aug 14/);
+   await byId('tp-sooner').click();
+   await byId('tp-place').selectOption('adrian');
+   assert.match(await byId('tp-out').innerText(),/Fall reference unavailable/);
+   await byId('tp-place').selectOption('bay-city');
+   await byId('tp-summary').click();
+   assert.equal(await page.locator('.tp-choose').count(),10);
+   await page.locator('.tp-choose').filter({hasText:'Aunt Ruby'}).click();
+   assert.match(await byId('tp-out').innerText(),/Aug 20/);
+   assert.ok(await overflow(page)<=1,'full variety name fits the viewport');
+   await byId('tp-variety').selectOption('Stupice');
+   await page.locator('#tp-planner details').first().locator('summary').click();
+   await byId('tp-away-start').fill('2027-07-28');
+   assert.ok(await byId('tp-save').isDisabled());
+   await byId('tp-away-end').fill('2027-08-04');
+   assert.match(await byId('tp-out').innerText(),/during your trip/);
+   await page.locator('#tp-planner').screenshot({path:OUT+'/tomato-plan-'+width+'.png'});
+   await byId('tp-save').click();
+   const storage=await page.evaluate(()=>[localStorage.fvfTomatoPlansV1,localStorage.getItem('fvfFieldJournalV1')]);
+   assert.doesNotMatch(storage[0],/07-28|08-04/);
+   assert.equal(storage[1],null);
+   await page.locator('#tp-message a').click();
+   const home=byId('tomato-plans');
+   await home.getByRole('button',{name:'Record actual transplant'}).click();
+   assert.equal(await byId('fj-plant-date').inputValue(),'');
+   assert.equal(await byId('fj-crop').inputValue(),'Stupice tomato · Bay City');
+   await byId('fj-bed').fill('Waterfront');
+   await byId('fj-plant-date').fill('2027-06-15');
+   await page.locator('#fj-plant-form button').click();
+   await home.getByText(/Revised first pick.*Aug 6 – Aug 14/).waitFor();
+   await home.getByRole('button',{name:'Log first ripe tomato'}).click();
+   assert.equal(await byId('fj-kind').inputValue(),'first-ripe-harvest');
+   await byId('fj-entry-date').fill('2027-08-15');
+   await page.locator('#fj-entry-form button').click();
+   await home.getByText(/61 days after transplant/).waitFor();
+   await page.reload();
+   await home.getByText(/61 days after transplant/).waitFor();
+   assert.ok(await overflow(page)<=1,'saved tomato plan fits the viewport');
+   await home.screenshot({path:OUT+'/tomato-home-'+width+'.png'});
+   page.once('dialog',dialog=>dialog.accept());
+   await home.getByRole('button',{name:'Remove plan'}).click();
+   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.fvfFieldJournalV1).entries.length),1);
+   await ctx.close();
+  }
   // Exercise the existing public guide handoff instead of pinning the q parser's syntax.
   {
    const {ctx,page}=await open(390);
