@@ -10,6 +10,13 @@
 - Private search evidence guided the five-city pilot. These new journeys have no mature AdSense or search comparison. Preserve existing ad settings and the holiday answer. Corrected directory drift and used the existing noindex policy for the frame. No known unresolved product regression. This entry precedes deployment. The linked PRs carry the exact commit, checks and production handoff.
 - Next action after release is to compare the pilot and unchanged city guides after seven complete days, separating repeat visits and completed reports from search and actual revenue.
 
+### 2026-12-17 | G-135 | Finding a tool on a phone
+
+- The owner requested the directory rebuild and approved release once the mobile, search, accessibility, build and GitHub checks pass. [Implementation and checks](https://github.com/izworskic/chrisizworski-com/pulls?q=is%3Apr+G-135).
+- One search now combines a place or activity with the selected filter. The first screen separates new snowfall, depth and the next storm. A skier can then check grooming or lifts. A ship watcher can open a lock, lake map or port. Month choices describe planning, with conditions left to the linked reports.
+- Reproduced incorrect first results for snow, XC ski and White Christmas. Browser checks cover these routes, saved listings, the old Manistee identifier, filter recovery and browsing without scripts. All existing tool URLs and section IDs remain. No ad or analytics configuration change.
+- Outcome NOT MEASURED. After release check the production handoffs, then compare directory visits with a tool open per eligible directory visit at 7, 28 and 56 days where event coverage permits. Check search reach and actual revenue separately. Report missing attribution as unknown.
+
 ### 2026-12-16 | Michigan XC ski planning and condition checks
 
 - Keep the state guide focused on selecting a trail. Surface the map, technique-specific checks and eight distinct terrain notes. Point the weekend action to the actual forecast and link to the Midwest comparison.

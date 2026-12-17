@@ -865,7 +865,7 @@
   {
    "id": "michigan-ice",
    "title": "Michigan Ice Report, Accumulated Cold and Great Lakes Ice Cover",
-   "tags": "fishing",
+   "tags": "fishing ice cover winter saginaw bay tawas thunder alpena",
    "place": "",
    "kind": "Live data",
    "description": "Michigan ice conditions across six waters, tracked the way ice actually works: as accumulated cold rather than today's temperature. Shows accumulated freezing degree days against a ten year normal, NOAA satellite ice cover, and 54 years of Great Lakes ice climatology. Reports weather and satellite data, never ice safety. Free.",
@@ -1195,7 +1195,7 @@
   {
    "id": "mackinac-bridge",
    "title": "Mackinac Bridge Conditions Live, Cameras, Wind Context, Traffic, and RV Guidance",
-   "tags": "boating planning mackinac bridge crossing traffic tolls",
+   "tags": "boating planning mackinac bridge crossing traffic tolls mackinaw",
    "place": "",
    "kind": "Mackinac Bridge crossing",
    "description": "The official Mackinac Bridge Authority crossing status comes first, with separate northbound and southbound cameras, NWS Straits radar, clearly labeled off-bridge NOAA observations, an hourly Mackinaw City approach forecast, RV and trailer rules, nearby Mi Drive events, driver assistance, tolls, shareable crossing reports, and a vehicle-specific Crossing Confidence label.",
@@ -1263,6 +1263,16 @@
    "href": "/great-lakes-freighter-tracking/"
   },
   {
+   "id": "winter-layup",
+   "title": "Great Lakes Freighter Winter Layup Tracker",
+   "tags": "boating freighter ships winter layup lay up berth fleet ports",
+   "place": "",
+   "kind": "Winter fleet",
+   "description": "A freighter can spend weeks tied up for winter. Look up its berth and the date of the last report before heading to a port.",
+   "months": "12,1,2,3",
+   "href": "/great-lakes-freighter-winter-layup/"
+  },
+  {
    "id": "edmund-fitzgerald",
    "title": "SS Edmund Fitzgerald, November 10 1975, The Wreck on Lake Superior",
    "tags": "boating",
@@ -1275,7 +1285,7 @@
   {
    "id": "soo-locks",
    "title": "Soo Locks Live Vessel Activity and Visitor Guide",
-   "tags": "boating planning",
+   "tags": "boating planning ships freighter sault ste marie",
    "place": "",
    "kind": "Live data",
    "description": "Interactive live AIS vessel map at the Soo Locks in Sault Ste. Marie, Michigan. Real-time navigation season status, lock dimensions and history, the Poe replacement lock under construction, vessel category identification, and the visitor guide for watching transits at the busiest commercial lock complex in the world.",
@@ -1925,7 +1935,7 @@
   {
    "id": "ausable-field-map",
    "title": "The Au Sable Field Map, 70 Verified Access Points, Campgrounds, and a Trip Planner",
-   "tags": "planning fishing",
+   "tags": "planning fishing paddling",
    "place": "",
    "kind": "Planner",
    "description": "An interactive map of Michigan's Au Sable River from Grayling to Lake Huron, with 70 verified locations: launches and liveries, fly shops and lodges, state and federal campgrounds including the impoundment camps, scenic overlooks, hiking and Shore-to-Shore horseback trails, and birding hotspots from loons to the Kirtland's warbler. Every card carries live USGS flow and weather, there is a float-time planner for the mainstem and its branches, activity filters for fishing, paddling, camping, birding and more, and notes on the steelhead and salmon water below Foote Dam.",
@@ -1935,7 +1945,7 @@
   {
    "id": "ausable-guide",
    "title": "Au Sable River Guide, Float Times, Fishing, and Camping",
-   "tags": "planning fishing",
+   "tags": "planning fishing paddling",
    "place": "",
    "kind": "Guide",
    "description": "A planning guide to the Au Sable from Grayling to Lake Huron: the Holy Water and the river's segments, popular floats with paddle times, where to fish for trout, smallmouth, and the steelhead and salmon run below Foote, the state, federal, and impoundment campgrounds, birding from loons to the Kirtland's warbler, and answers to the questions people ask most.",
@@ -2105,7 +2115,7 @@
   {
    "id": "xc-planning",
    "title": "Michigan Cross-Country Skiing, Trails and Live Conditions",
-   "tags": "planning",
+   "tags": "planning xc nordic ski skiing groomed grooming winter snow",
    "place": "",
    "kind": "Live data",
    "description": "Start with the statewide planning guide to compare representative Michigan trail systems, classic and skate options, rentals, snowmaking, and the best source to verify each trail. Then open the live snow map for 48 northern Michigan trail systems when you are deciding whether today is worth the drive.",
@@ -2135,12 +2145,22 @@
   {
    "id": "michigan-snow-totals",
    "title": "Michigan Snow Totals Today",
-   "tags": "snow winter weather",
+   "tags": "snow winter weather ground depth snowpack snowfall",
    "place": "",
    "kind": "Live data",
    "description": "How much snow your town got, from the official reports spotters, CoCoRaHS and co-op observers and National Weather Service staff send in during every storm. Search any town for its own report or the nearest ones, filter by region, 24-hour to 7-day views, NWS winter alerts, and season snowfall at 52 climate stations against normal.",
    "months": "10,11,12,1,2,3,4",
    "href": "/michigan-snow-totals/"
+  },
+  {
+   "id": "white-christmas-michigan",
+   "title": "White Christmas in Michigan by City",
+   "tags": "snow winter weather white christmas xmas odds december forecast",
+   "place": "",
+   "kind": "City odds",
+   "description": "Compare the odds of an inch of snow on the ground Christmas morning with each town’s historical chances. This is different from snow falling that day.",
+   "months": "10,11,12",
+   "href": "/white-christmas-michigan/"
   },
   {
    "id": "snow-day-calculator",
@@ -2345,7 +2365,7 @@
   {
    "id": "aurora",
    "title": "Northern Lights Michigan, Tonight's Aurora Forecast and Viewing Guide",
-   "tags": "nature planning",
+   "tags": "nature planning sky stargazing dark parks",
    "place": "",
    "kind": "Live data",
    "description": "Live NOAA SWPC three-day Kp index forecast for Michigan, tonight's viewing odds calculated from peak Kp, the dark-sky locations on Lake Superior and the Upper Peninsula that can actually see the aurora when it shows up, dark-sky park ratings, photography settings, and the geomagnetic storm science.",
@@ -2375,7 +2395,7 @@
   {
    "id": "living-garden",
    "title": "The Living Garden: Raised Beds Through the Seasons",
-   "tags": "garden raised bed square foot succession vegetable planting harvest journal planner crop rotation no account",
+   "tags": "garden raised bed square foot succession vegetable planting harvest journal planner crop rotation no account planting seeds vegetables gardening",
    "place": "",
    "kind": "Living raised-bed planner · year-round",
    "description": "Design your own garden bed square by square, look ahead through spring, summer and autumn, and see whether a succession crop fits. Preserve actual harvest and failure notes on your device. No account required; estimated harvest dates are not guarantees. Explore the Michigan Gardening hub.",
