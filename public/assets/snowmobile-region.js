@@ -12,6 +12,8 @@ function regionFresh(){return !REGION_EXPIRED&&window.SnowmobileComparison?.bund
 function expireRegion(){
  if(REGION_EXPIRED)return;
  REGION_EXPIRED=true;
+ const town=$('#k-town');if(town)town.disabled=true;
+ removeTrailLabels?.();removeTrailLabels=null;
  clearRestrictionFocus();
  for(const id of ['#segment-notices','#restriction-detail','#map-reset','#depth-key']){
    const item=$(id);if(item)item.hidden=true;
@@ -96,7 +98,17 @@ function render(d){
   $('#drive').innerHTML=active?driveVerdict(d):'<strong>Not a riding verdict yet.</strong> In-season condition scoring activates Dec. 1.';
   const sn=$('#seasonNote'); if(sn)sn.hidden=active;
   renderSections(d);renderOutlook(d);renderWhy(d);renderContradictions(d);
-  const segs=(fresh?d.segments||[]:[]).filter(s=>Number.isFinite(s.score)||s.veto||s.band==='UNKNOWN').sort((a,b)=>(a.score??999)-(b.score??999)).slice(0,10);
+  let rows=fresh?d.segments||[]:[];
+  if($('#k-town')){
+    // The same agency bulletin can be attached to multiple geometries.
+    const seen=new Set();
+    rows=rows.filter(s=>{
+      const id=JSON.stringify([s.trailNetwork,s.band,s.reasons?.[0]]);
+      if(seen.has(id))return false;
+      seen.add(id);return true;
+    }).sort((a,b)=>Number(Boolean(b.veto))-Number(Boolean(a.veto))||Number(b.groomingSponsor?.startsWith('1149 ')||false)-Number(a.groomingSponsor?.startsWith('1149 ')||false));
+  }
+  const segs=rows.filter(s=>Number.isFinite(s.score)||s.veto||s.band==='UNKNOWN').sort((a,b)=>(a.score??999)-(b.score??999)).slice(0,10);
   const segHead=$('#segments');
   if(segHead)segHead.innerHTML=segs.length?segs.map(s=>`<div class="segment"><div><span class="badge ${bandClass(s.band)}">${esc(s.band)}</span> <strong>${esc(s.trailNetwork||s.id)}</strong></div><div class="small">${esc(s.groomingSponsor||'Grooming sponsor not stated')} · ${s.miles?esc(s.miles.toFixed(1))+' mi':'length not stated'} · ${esc(s.surface||'surface unknown')}</div><div>${esc((s.reasons||[])[0]||'No condition explanation available.')}</div></div>`).join(''):(active?'<p>No verified segment condition is available.</p>':'<p>Off-season: segments are listed by DNR status only.</p>');
   const evidence=$('#reports');
@@ -286,7 +298,7 @@ function mapFallback(text){
 }
 function setupBase(d){
   const coarse=window.matchMedia?.('(pointer:coarse)')?.matches===true;
-  MAP=L.map('map',{scrollWheelZoom:false,dragging:!coarse});
+  MAP=L.map('map',{scrollWheelZoom:false,dragging:!coarse,zoomSnap:$('#k-town')?0.25:1});
   const dragButton=$('#mapMoveToggle');if(dragButton)dragButton.hidden=!coarse;
   const roads=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
     maxZoom:18,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -317,14 +329,23 @@ function setupBase(d){
   for(const town of window.SLED_MAP_TOWNS||[]){
     const text=document.createElement('span');text.textContent=town.name;
     const icon=L.divIcon({className:'sled-place',html:text,iconSize:[0,0]});
-    L.marker([town.lat,town.lon],{icon,interactive:false,keyboard:false,zIndexOffset:-100}).addTo(MAP);
+    const pin=L.marker([town.lat,town.lon],{icon,interactive:false,keyboard:false,zIndexOffset:-100}).addTo(MAP);
+    if($('#k-town')){
+      const visible=()=>{
+        const {x,y}=MAP.latLngToContainerPoint(pin.getLatLng()),size=MAP.getSize();
+        pin.setOpacity(x<town.name.length*3.6||x>size.x-town.name.length*3.6||y<18||y>size.y?0:1);
+      };
+      MAP.on('moveend',visible);
+    }
   }
   const reset=$('#map-reset');
   if(reset){
     reset.hidden=false;
     reset.onclick=()=>{
       if(!regionFresh()||!LAYER)return;
-      MAP.closePopup();MAP.fitBounds(LAYER.getBounds(),{padding:[18,18]});
+      MAP.closePopup();
+      if($('#k-town')&&window.KeweenawMap){setTownView('');return;}
+      MAP.fitBounds(LAYER.getBounds(),{padding:[18,18]});
       clearRestrictionFocus();
       if(location.hash.startsWith('#restriction-'))history.replaceState(null,'','#map');
       if(!ROUTE_MODE)mapStatus('Showing the regional trail network.');
@@ -332,6 +353,7 @@ function setupBase(d){
   }
 }
 function clearRestrictionFocus(){
+  clearKeweenawView();
   RESTRICTION_FOCUS?.remove();RESTRICTION_FOCUS=null;
   const detail=$('#restriction-detail');
   if(detail){detail.hidden=true;detail.replaceChildren?.();}
@@ -352,6 +374,7 @@ function checkRestrictions(d){
   const open=trail=>{
     if(!regionFresh()||!groups.has(trail))return;
     const matches=groups.get(trail);
+    const select=$('#k-town');if(select)select.value='restriction';
     const notices=new Map();
     for(const feature of matches){
       const text=feature.properties.reasons?.[0]||'DNR restriction. Check the latest agency notice for details.';
@@ -401,7 +424,7 @@ function checkRestrictions(d){
     focus(matches);
   };
   function restore(){
-    if(!location.hash.startsWith('#restriction-')||!regionFresh()){clearRestrictionFocus();return;}
+    if(!location.hash.startsWith('#restriction-')||!regionFresh()){if(RESTRICTION_FOCUS)clearRestrictionFocus();return;}
     const trail=requested();
     if(trail)open(trail);
     else{
@@ -421,6 +444,60 @@ function checkRestrictions(d){
   restore();
   window.addEventListener('hashchange',restore);
 }
+let KEWEENAW_FOCUS=null,removeTrailLabels=null;
+function clearKeweenawView(){
+  KEWEENAW_FOCUS?.remove();KEWEENAW_FOCUS=null;
+  const line=$('#k-selection');
+  if(line)line.hidden=true;
+}
+// An area is a camera position, never a route. A named trail only matches
+// the complete DNR number, including any directional suffix.
+function setTownView(value,initial=false){
+  const select=$('#k-town');
+  if(!select||!MAP||!LAYER||!regionFresh())return;
+  const town=window.SLED_MAP_TOWNS?.find(t=>t.name.toLowerCase().replaceAll(' ','-')===value);
+  const valid=Array.from(select.options).some(o=>o.value===value&&!o.disabled);
+  const key=valid?value:'';
+  const line=$('#k-selection');
+  select.value=key;
+  clearRestrictionFocus();
+  MAP.closePopup();
+  if(town)MAP.setView([town.lat,town.lon],11,{animate:false});
+  else if(key==='region')MAP.fitBounds(LAYER.getBounds(),{padding:[20,20],maxZoom:13,animate:false});
+  else if(key){
+    const features=window.KeweenawMap.matches(DATA.scoredGeometry.features,key);
+    const bounds=L.geoJSON({type:'FeatureCollection',features},{interactive:false,style:{color:'#253b76',weight:10,opacity:.65}});
+    if(bounds.getBounds().isValid()){
+      KEWEENAW_FOCUS=bounds.addTo(MAP).bringToBack();
+      MAP.fitBounds(bounds.getBounds(),{padding:[24,24],maxZoom:12,animate:false});
+      const count=features.filter(f=>f.properties?.band==='CLOSED').length;
+      line.hidden=false;
+      line.textContent=select.selectedOptions[0].text+' · '+features.length+' mapped segment'+(features.length===1?'':'s')+' in this region. '+
+        (count?count+' with a restriction. ':'')+'Check club notices before riding.';
+    }
+  }else{
+    MAP.fitBounds([[47.02,-88.67],[47.55,-87.77]],{padding:[40,24],maxZoom:11,animate:false});
+    if(value){line.hidden=false;line.textContent='No exact match in this update. Showing the peninsula. Check the club map.';}
+  }
+  const url=new URL(location.href);
+  for(const param of ['town','trail','club'])url.searchParams.delete(param);
+  if(key.startsWith('club-'))url.searchParams.set('club',key.slice(5));
+  else if(key.startsWith('trail-'))url.searchParams.set('trail',key.slice(6));
+  else if(key)url.searchParams.set('town',key);
+  if(!initial){url.hash='map';history.replaceState(null,'',url);}
+  const code=$('.k-share textarea'),preview=$('.k-share a');
+  if(code&&preview){
+    const suffix=key.startsWith('club-')?'?club='+key.slice(5):key==='ontonagon'?'?town=ontonagon':'';
+    preview.href='/embed/keweenaw/'+suffix;
+    code.value=code.defaultValue.replace('/embed/keweenaw/','/embed/keweenaw/'+suffix);
+    const direct=preview.nextElementSibling;
+    if(direct){
+      const link=new URL(direct.href);
+      link.search=url.searchParams.has('town')?'?town='+key:url.searchParams.has('club')?'?club='+key.slice(5):url.searchParams.has('trail')?'?trail='+key.slice(6):'';
+      direct.href=link.href;
+    }
+  }
+}
 function drawMap(d){
   const fc=d.scoredGeometry;
   if(!window.L||!fc?.features?.length){
@@ -436,7 +513,16 @@ function drawMap(d){
   if(JUNCTION_LAYER)JUNCTION_LAYER.remove();
   JUNCTION_LAYER=L.geoJSON(d.routeJunctions||{type:'FeatureCollection',features:[]},{pointToLayer:(f,latlng)=>L.circleMarker(latlng,{radius:6,color:'#fff',weight:2,fillColor:'#176d9c',fillOpacity:1,className:'route-junction'}),onEachFeature:(f,l)=>{l.bindTooltip?.(esc(f.properties.label)+' · route junction',{direction:'top'});l.on('click',e=>{if(!ROUTE_MODE&&ROUTE_POINTS.length){setRouteHint('Choose Edit stops to change this route, or Start over for a new one.');return;}if(!ROUTE_MODE)toggleRouteMode();onMapClick({...e,latlng:{lat:f.geometry.coordinates[1],lng:f.geometry.coordinates[0]},junction:f.properties});});}}).addTo(MAP);
   updateJunctionStyles();
-  try{MAP.fitBounds(LAYER.getBounds(),{padding:[20,20],maxZoom:13,animate:false})}catch{MAP.setView(d.mapCenter||[44.9,-85.6],8);}
+  const select=$('#k-town');
+  if(select&&MAP.createPane&&window.KeweenawMap){
+    window.KeweenawMap.populate(select,fc.features);
+    const marker=new Option('Restriction','restriction');
+    marker.disabled=true;marker.hidden=true;select.append(marker);
+    select.disabled=false;
+    select.onchange=()=>setTownView(select.value);
+    setTownView(window.KeweenawMap.choice(location.search),true);
+    removeTrailLabels=window.KeweenawMap.labelTrails(MAP,fc.features);
+  }else try{MAP.fitBounds(LAYER.getBounds(),{padding:[20,20],maxZoom:13,animate:false})}catch{MAP.setView(d.mapCenter||[44.9,-85.6],8);}
   MAP.once('movestart',()=>track('snowmobile_map_interaction',{action:'move'}));
   checkRestrictions(d);
 

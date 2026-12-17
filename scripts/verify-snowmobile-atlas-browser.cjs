@@ -31,8 +31,8 @@ async function run(){
           if(u.searchParams.has('region')){
             const features=[-89,-88.5].map((x,i)=>({type:'Feature',
               geometry:{type:'LineString',coordinates:[[x,46.4],[x+.03,46.45]]},
-              properties:{id:'segment-'+i,trailNetwork:'UP 8',band:'CLOSED',reasons:['Reported restriction '+(i+1)]}}));
-            return r.fulfill({json:{generatedAt:at,season:data.season,region:{...data.regions[0],
+              properties:{id:'segment-'+i,trailNetwork:'UP 8',groomingSponsor:'1149 Snow Keweenaw Trails Services Inc',band:'CLOSED',reasons:['Reported restriction '+(i+1)]}}));
+            return r.fulfill({json:{generatedAt:mode==='stale'?'2026-12-17T11:00:00Z':at,season:data.season,region:{...data.regions[0],
               mapCenter:[46.4,-89],closures:{verified:true,matched:{features:[]}},
               scoredGeometry:{type:'FeatureCollection',features},routeJunctions:{type:'FeatureCollection',features:[]},
               weather:{},segments:[],reports:[]}}});
@@ -99,7 +99,29 @@ async function run(){
         await p.locator('#map-reset').click();
         assert.equal(await lines.count(),0);
         assert.equal(await p.locator('#restriction-detail').isVisible(),false);
-        await p.goto(url+'#ride-'+selected);
+        const pick=p.locator('#k-town');
+        await pick.selectOption('trail-8');
+        assert.ok(p.url().endsWith('?trail=8#map'));
+        assert.match(await p.locator('#k-selection').innerText(),/UP 8.*2 mapped segments/);
+        await pick.selectOption('club-1149');
+        assert.ok(p.url().endsWith('?club=1149#map'));
+        assert.match(await p.locator('.k-share textarea').inputValue(),/embed\/keweenaw\/\?club=1149/);
+        const requests=[];
+        const collect=req=>requests.push(req.url());
+        p.on('request',collect);
+        const widget=origin+'/embed/keweenaw/?club=1149';
+        await p.goto(widget);
+        await p.locator('#map .sled-number').first().waitFor({timeout:5000});
+        assert.match(await p.locator('#stamp').innerText(),/Michigan DNR/);
+        assert.match(await p.locator('#full').getAttribute('href'),/utm_source=embed.*club=1149#map/);
+        assert.equal(await p.locator('meta[name="robots"]').getAttribute('content'),'noindex,follow');
+        assert.equal(await p.locator('script[src*="gtag"],script[src*="adsbygoogle"]').count(),0);
+        assert.ok(requests.every(u=>u.startsWith(origin+'/')&&!/analytics|adsbygoogle|network-ads|ai-referral/.test(u)));
+        p.off('request',collect);
+        mode='stale';await p.reload();
+        await p.getByText(/Map update unavailable/).waitFor({timeout:5000});
+        assert.ok(!await p.locator('#map').isVisible()&&await p.locator('#full').isVisible());
+        mode='valid';await p.goto(url+'#ride-'+selected);
       }
       mode='stale';await p.reload();
       await p.locator('#ride-retry').waitFor();

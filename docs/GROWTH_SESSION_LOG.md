@@ -1,3 +1,10 @@
+### 2026-12-17 | Keweenaw map searches and trail notices (G-134 follow-up)
+
+- The statewide repair shipped in #2411. This follow-up asks whether riders can locate a numbered trail and check which restrictions and club dates matter before towing. Map searches lead the available private evidence. Do not infer the undisclosed queries.
+- The club's December 14 bulletin put logging before a separate seasonal list. Read [club conditions](https://www.keweenawsnowmobileclub.com/trail-conditions/) separately from Michigan DNR geometry. Match trail suffixes exactly. Surface the [club's print map](https://www.keweenawsnowmobileclub.com/maps/) alongside the interactive map. The catalog check found no need for another feed. Snow depth cannot answer the access question.
+- Keep the existing URL, title and full-page measurement. Offer a noindex regional map with a direct handoff from club sites. No outreach or placement is implied. Check the deployed embed before any invitations.
+- Compare the same Keweenaw map query and URL after 7, 28 and 56 days. Compare clicks, position and CTR separately from referrals. Account for season opening, snowfall and the pre-opening spike. Search improvement and earnings remain unmeasured.
+
 ### 2026-12-17 | Snowmobile maps and towing decisions (G-134)
 
 - On the published hub a slow conditions request delayed the entire map, and missing road tiles left town dots over a blank background. The phone zoom button could cover Houghton. The repair uses a dated Michigan DNR overview, independent town links, localized segment notices and the Michigan station feed. The regional maps still use current linework for routes.

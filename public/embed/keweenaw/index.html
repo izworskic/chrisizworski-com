@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,follow">
+<meta name="referrer" content="no-referrer">
+<link rel="canonical" href="https://chrisizworski.com/snowmobile/regions/keweenaw-copper-country.html">
+<title>Keweenaw snowmobile trail map | Chris Izworski</title>
+<link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.35 system-ui,sans-serif;color:#123835;background:#fffefa}
+main{display:flex;flex-direction:column;height:100vh;min-height:390px;border:1px solid #abc4c0}
+h1{font:700 20px/1.2 Georgia,serif;margin:10px 12px 3px}
+p{margin:3px 12px 7px}
+#map{background:#dceef1;flex:auto;min-height:120px;isolation:isolate}
+#map .place{font:bold 12px/1.1 system-ui,sans-serif;color:#133831;white-space:nowrap;text-shadow:-1px 1px white,1px 1px white,1px -1px white,-1px -1px white}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:5px 8px}
+a{font-weight:700;color:#164e46;text-underline-offset:3px;display:inline-flex;align-items:center;justify-content:center;min-height:44px}
+#full{padding:6px 10px;background:#14483d;color:#fff;flex:1;border-radius:4px;text-decoration:none}
+a:focus-visible{outline:3px solid #b54812;outline-offset:1px}
+#key{border-left:5px solid #9c331b;padding-left:7px;font-size:13px;margin:6px 10px 0}
+#map .sled-number{pointer-events:none;display:grid;place-items:center;border:1px solid #f9f5de;border-radius:6px;background:#153d55;color:white;font:700 11px/1 system-ui,sans-serif;box-shadow:0 1px 3px #122f4266}
+</style>
+</head>
+<body>
+<main>
+<h1>Keweenaw snowmobile trails</h1>
+<p id="stamp" role="status">Check Michigan DNR restrictions and club reports before riding.</p>
+<div id="map" role="region" aria-label="Michigan DNR snowmobile trail overview"></div>
+<p id="key" hidden>Red dashes mark restrictions. Other lines show trails with no guarantee of access or grooming.</p>
+<nav aria-label="Trail resources">
+<a id="full" target="_blank" rel="nofollow noopener" href="https://chrisizworski.com/snowmobile/regions/keweenaw-copper-country.html?utm_source=embed&amp;utm_medium=referral#map">Open full map</a>
+<a id="club" target="_blank" rel="noopener" href="https://www.keweenawsnowmobileclub.com/trail-conditions/">Club report</a>
+</nav>
+</main>
+<script src="/vendor/leaflet/leaflet.js"></script>
+<script src="/assets/snowmobile-comparison.js?v=20261217-atlas"></script>
+<script src="/assets/snowmobile-keweenaw.js"></script>
+<script src="/embed/keweenaw/map.js"></script>
+</body>
+</html>
