@@ -116,7 +116,7 @@
       "about": {
         "@id": "https://chrisizworski.com/#person"
       },
-      "dateModified": "2026-12-15",
+      "dateModified": "2026-12-17",
       "inLanguage": "en-US",
       "mainEntity": {
         "@id": "https://chrisizworski.com/#person"
@@ -204,7 +204,7 @@
 <link rel="stylesheet" href="/assets/gazette-latest.css">
 <link rel="stylesheet" href="/assets/home-almanac.css?v=20261029b">
 <link rel="stylesheet" href="/assets/visual-v1-tokens.css">
-<link rel="stylesheet" href="/assets/home-front.css?v=20261215e">
+<link rel="stylesheet" href="/assets/home-front.css?v=20261217bay">
 <meta property="og:image" content="https://chrisizworski.com/assets/search/chris-izworski-profile.png">
 <meta property="og:image:secure_url" content="https://chrisizworski.com/assets/search/chris-izworski-profile.png">
 <meta property="og:image:type" content="image/png">
@@ -224,7 +224,8 @@
 <script defer src="/assets/home-almanac.js?v=20261029b"></script>
 <script defer src="/assets/ais-movement.js"></script>
 <script defer src="/assets/home-edition.js?v=20261215c"></script>
-<script defer src="/assets/home-front.js?v=20261216nav"></script>
+<script defer src="/assets/home-front.js?v=20261217bay"></script>
+<script defer src="/assets/home-finder.js?v=20261217bay"></script>
 <script defer src="/assets/home-response.js?v=20261215c"></script>
 </head>
 <body class="hm-page" data-analytics-page="home">
@@ -257,9 +258,30 @@
 </header>
 
 <main id="main-content">
-  <div class="hm-shell hf-byline">
-    <p>I live on Saginaw Bay and build tools for <a href="/great-lakes-freighter-tracking/" data-track-tool="great-lakes-freighter-tracking" data-placement="home-byline">ship watching</a>, <a href="/michigan-destinations/" data-track-tool="michigan-destinations" data-placement="home-byline">Michigan trips</a> and <a href="/michigan-gardening/" data-track-tool="michigan-gardening" data-placement="home-byline">gardening</a>.</p>
-    <a href="#season-planner">Seasonal picks <span aria-hidden="true">↓</span></a>
+  <div class="hm-shell hf-dateline">
+    <div class="hf-bay">
+      <svg aria-hidden="true" viewBox="0 0 172 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" width="146" height="42">
+        <path d="M7 26l34 2h89l4-3h28l-6 10H15z" fill="currentColor"/>
+        <path d="M14 33h143l-2 3H16zM118 18h4v7h-4z" fill="#ae4523" stroke="none"/>
+        <path d="M21 27v-9h12v9m-14-9h16l-2-4H21zm7-4V4m-4 5h8m-10 12h1m3 0h1m3 0h1M11 26v-9l9 8m17 3v-3h78v3m-71-3v3m10-3v3m10-3v3m10-3v3m10-3v3m10-3v3m10-3v3m21 0v-6h7v-5h12v8m-14-8h16l-1-3h-14zm6-3V5m-4 4h8m-7 11h1m3 0h1m3 0h1m5 5v-4h8v4m4 0v-9"/>
+        <path d="M4 37h162m-156 3h23m7 0h34m14 0h4m29 0h39m-104 3h49m3-3h6m-84 3h14m79 1h24M58 12q4-1 6 2 2-4 7-4m11-4q3-1 5 1 2-3 6-3m-11 12q3 0 4 2 2-3 5-3"/>
+      </svg>
+      <div><span>From Saginaw Bay</span><time data-home-date></time></div>
+    </div>
+    <a href="/tools/#tool-search" data-finder-fallback data-track-tool="all-tools" data-placement="home-find">Find a tool by place or activity</a>
+    <form class="hf-finder" role="search" aria-label="Michigan and Great Lakes tools" hidden>
+      <div class="hf-field">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input type="search" aria-label="Search by place or activity" placeholder="Search by place or activity" autocomplete="off" maxlength="90" enterkeyhint="search" aria-controls="home-matches">
+        <button type="button" data-clear hidden>Clear</button>
+      </div>
+      <div id="home-matches" hidden>
+        <p role="status"></p>
+        <ul></ul>
+        <button type="button" data-more hidden>Show more</button>
+        <a href="/tools/#tool-search" data-placement="home-find" data-track-tool="all-tools">Browse all tools</a>
+      </div>
+    </form>
   </div>
 
   <div class="hm-shell hf-today">
@@ -272,15 +294,39 @@
         })(document.currentScript.parentElement);
       </script>
       <a href="/great-lakes-freighter-tracking/" class="hf-feature" data-track-tool="great-lakes-freighter-tracking" data-placement="home-cover">
-        <noscript>
-          <img src="/assets/visual-discovery/duluth-canal-park-discover.jpg" data-photo-provenance="verified" alt="Edgar B. Speer under Duluth’s Aerial Lift Bridge" width="1200" height="675" fetchpriority="high">
-          <small class="hf-credit">Duluth &middot; USACE archive</small>
-        </noscript>
-        <span class="hf-kicker">Great Lakes ship tracker</span>
-        <h2>What ship is that?</h2>
-        <span class="hf-deck">Find a freighter by name or on the map. See its last reported position.</span>
-        <span class="hf-open">Track a ship <span aria-hidden="true">→</span></span>
+        <div class="hf-picture">
+          <noscript>
+            <img src="/assets/visual-discovery/duluth-canal-park-discover.jpg" data-photo-provenance="verified" alt="Edgar B. Speer under Duluth’s Aerial Lift Bridge" width="1200" height="675" fetchpriority="high">
+            <small class="hf-credit">Duluth &middot; USACE archive</small>
+          </noscript>
+        </div>
+        <div class="hf-copy">
+          <span class="hf-kicker">Great Lakes ship tracker</span>
+          <h2>What ship is that?</h2>
+          <span class="hf-deck">Pick a freighter on the map to see its name and last reported position. You can also look up a ship by name.</span>
+          <span class="hf-open">Track a ship <span aria-hidden="true">→</span></span>
+        </div>
       </a>
+      <div class="hf-licenses">
+        <small class="hf-ski-credit" data-cover-credit="ski" hidden>
+          <a href="https://commons.wikimedia.org/wiki/File:HighlandsAtHarborSptings.jpg">The Highlands</a> · Mr Swordfish2 (crop) · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
+        </small>
+        <small class="hf-ski-credit" data-cover-credit="frozen" hidden>
+          <a href="https://commons.wikimedia.org/wiki/File:Grand_Haven_MI_Lighthouses_in_winter.jpg">Grand Haven in winter</a> by Wayne Silver, cropped under <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>.
+        </small>
+        <small class="hf-ski-credit" data-cover-credit="layup" hidden>
+          <a href="https://commons.wikimedia.org/wiki/File:Mesabi_Miner_in_the_Canal,_Duluth_12_31_17_-shipping_-subzero_-winter_-ice_-lakesuperior_-laker_(25546396848).jpg">Mesabi Miner at Duluth</a> by Sharon Mollerus, cropped under <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>.
+        </small>
+        <small class="hf-ski-credit" data-cover-credit="twilight" hidden>
+          <a href="https://commons.wikimedia.org/wiki/File:Sunset_over_Lake_Superior,_near_Marquette,_Michigan.jpg">Sunset near Marquette</a> by The ed17, cropped under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
+        </small>
+        <small class="hf-ski-credit" data-cover-credit="birds" hidden>
+          <a href="https://commons.wikimedia.org/wiki/File:Morning_-_Les_Cheneaux_Islands.jpg">Morning in the Les Cheneaux Islands</a> by Kate Ter Haar, cropped under <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>.
+        </small>
+        <small class="hf-ski-credit" data-cover-credit="bay" hidden>
+          <a href="https://commons.wikimedia.org/wiki/File:American_Courage_(10601882664).jpg">American Courage</a> by the U.S. Army Corps of Engineers, 2013, cropped under <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>.
+        </small>
+      </div>
       <nav aria-label="More picks for today" class="hf-picks">
         <a href="/soo-locks/" data-track-tool="soo-locks" data-placement="home-pick"><strong>Soo Locks</strong><span>Open the map</span></a>
         <a href="/northern-lights-michigan/" data-track-tool="northern-lights-michigan" data-placement="home-pick"><strong>Northern lights</strong><span>Check the sky</span></a>
@@ -289,45 +335,32 @@
     </div>
     <section class="hf-section hf-live" id="home-live" aria-labelledby="home-live-heading">
       <div class="hf-head">
-        <time class="hf-kicker" data-home-date></time>
-        <h2 id="home-live-heading">Right now in Michigan</h2>
-        <p class="hf-head__note" data-live-status aria-live="polite">Open a report for the latest conditions.</p>
+        <h2 id="home-live-heading">Michigan conditions</h2>
+        <p class="hf-head__note" data-live-status aria-live="polite">Open a report for current conditions.</p>
       </div>
       <div class="hf-live__track" data-live-track>
-        <a class="hf-live__card hf-live__card--link" href="/northern-lights-michigan/" data-live-fallback="aurora" data-track-tool="northern-lights-michigan" data-placement="home-live"><strong>Northern lights</strong><span>NOAA aurora outlook for Michigan</span></a>
-        <a class="hf-live__card hf-live__card--link" href="/soo-locks/" data-live-fallback="soo" data-track-tool="soo-locks" data-placement="home-live"><strong>Soo Locks ship traffic</strong><span>Check the map near Sault Ste. Marie</span></a>
-        <a class="hf-live__card hf-live__card--link" href="/mackinac-bridge-live/" data-live-fallback="mackinac" data-track-tool="mackinac-bridge-live" data-placement="home-live"><strong>Mackinac Bridge</strong><span>Check crossing status and wind</span></a>
-        <a class="hf-live__card hf-live__card--link" href="/michigan-snow-totals/" data-live-fallback="snow" data-track-tool="michigan-snow-totals" data-placement="home-live"><strong>Michigan snow totals</strong><span>Find local NWS reports</span></a>
-        <a class="hf-live__card hf-live__card--link" href="/great-lakes-buoys/" data-live-fallback="water" data-track-tool="great-lakes-buoys" data-placement="home-live"><strong>Great Lakes water</strong><span>Check waves and water temperature</span></a>
+        <a class="hf-live__card hf-live__card--link" href="/northern-lights-michigan/" data-live-fallback="aurora" data-track-tool="northern-lights-michigan" data-placement="home-live"><strong>Northern lights</strong><span>Aurora forecast and clouds</span></a>
+        <a class="hf-live__card hf-live__card--link" href="/soo-locks/" data-live-fallback="soo" data-track-tool="soo-locks" data-placement="home-live"><strong>Soo Locks</strong><span>Ship positions near the locks</span></a>
+        <a class="hf-live__card hf-live__card--link" href="/mackinac-bridge-live/" data-live-fallback="mackinac" data-track-tool="mackinac-bridge-live" data-placement="home-live"><strong>Mackinac Bridge</strong><span>Crossing notices and wind</span></a>
+        <a class="hf-live__card hf-live__card--link" href="/michigan-snow-totals/" data-live-fallback="snow" data-track-tool="michigan-snow-totals" data-placement="home-live"><strong>Michigan snow totals</strong><span>Snowfall by town</span></a>
+        <a class="hf-live__card hf-live__card--link" href="/great-lakes-buoys/" data-live-fallback="water" data-track-tool="great-lakes-buoys" data-placement="home-live"><strong>Great Lakes buoys</strong><span>Waves and water temperature</span></a>
       </div>
     </section>
   </div>
 
-  <small class="hm-shell hf-ski-credit" data-cover-credit="ski" hidden>
-    <a href="https://commons.wikimedia.org/wiki/File:HighlandsAtHarborSptings.jpg">The Highlands at Harbor Springs</a> by Mr Swordfish2, cropped under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
-  </small>
-  <small class="hm-shell hf-ski-credit" data-cover-credit="frozen" hidden>
-    <a href="https://commons.wikimedia.org/wiki/File:Grand_Haven_MI_Lighthouses_in_winter.jpg">Grand Haven in winter</a> by Wayne Silver, cropped under <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>.
-  </small>
-  <small class="hm-shell hf-ski-credit" data-cover-credit="layup" hidden>
-    <a href="https://commons.wikimedia.org/wiki/File:Mesabi_Miner_in_the_Canal,_Duluth_12_31_17_-shipping_-subzero_-winter_-ice_-lakesuperior_-laker_(25546396848).jpg">Mesabi Miner at Duluth</a> by Sharon Mollerus, cropped under <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>.
-  </small>
-  <small class="hm-shell hf-ski-credit" data-cover-credit="twilight" hidden>
-    <a href="https://commons.wikimedia.org/wiki/File:Sunset_over_Lake_Superior,_near_Marquette,_Michigan.jpg">Sunset near Marquette</a> by The ed17, cropped under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
-  </small>
-  <small class="hm-shell hf-ski-credit" data-cover-credit="birds" hidden>
-    <a href="https://commons.wikimedia.org/wiki/File:Morning_-_Les_Cheneaux_Islands.jpg">Morning in the Les Cheneaux Islands</a> by Kate Ter Haar, cropped under <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>.
-  </small>
-  <small class="hm-shell hf-ski-credit" data-cover-credit="bay" hidden>
-    <a href="https://commons.wikimedia.org/wiki/File:American_Courage_(10601882664).jpg">American Courage</a> by the U.S. Army Corps of Engineers, 2013, cropped under <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>.
-  </small>
+  <div class="hm-shell hf-byline">
+    <p>I live on Saginaw Bay. I make these tools for <a href="/great-lakes-freighter-tracking/" data-track-tool="great-lakes-freighter-tracking" data-placement="home-byline">ship watching</a>, <a href="/michigan-destinations/" data-track-tool="michigan-destinations" data-placement="home-byline">Michigan trips</a> and <a href="/michigan-gardening/" data-track-tool="michigan-gardening" data-placement="home-byline">gardening</a>.</p>
+    <a href="/chris-izworski/">About Chris Izworski</a>
+  </div>
   <nav class="hf-shortcuts" aria-label="Explore Chris Izworski’s tools and work">
     <div class="hm-shell">
-      <a href="/tools/#tool-search" data-track-tool="all-tools" data-placement="home-find"><svg aria-hidden="true" height="18" width="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" fill="none"><circle cx="8" cy="8" r="6"/><path d="m13 13 5 5"/></svg> Find a tool</a>
+      <a href="/tools/#tool-search" data-track-tool="all-tools" data-placement="home-find"><svg aria-hidden="true" height="18" width="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" fill="none"><circle cx="8" cy="8" r="6"/><path d="m13 13 5 5"/></svg> All tools</a>
+      <a href="/great-lakes-freighter-tracking/" data-track-tool="great-lakes-freighter-tracking" data-placement="home-find">Ship tracker</a>
       <a href="/michigan-gardening/" data-track-tool="michigan-gardening" data-placement="home-find">Gardening</a>
       <a href="/michigan-paddling-map/" data-track-tool="michigan-paddling-map" data-placement="home-find">Paddling</a>
       <a href="/michigan-dark-sky-field-guide/" data-track-tool="michigan-dark-sky-field-guide" data-placement="home-find">Night sky</a>
       <a href="#publication-network">Daily reports</a>
+      <a href="#season-planner">By season</a>
       <a href="#about-chris-izworski">My work</a>
     </div>
   </nav>
@@ -346,19 +379,19 @@
     <div class="hf-stories">
       <a class="hf-story" href="/great-lakes-freighter-tracking/" data-ship-story data-track-tool="great-lakes-freighter-tracking" data-placement="home-calendar-0" hidden>
         <span class="hf-photo"><img src="/assets/visual-discovery/duluth-canal-park-discover.jpg" data-photo-provenance="verified" alt="" width="480" height="260" loading="lazy" decoding="async"><small>Duluth · USACE archive</small></span>
-        <span class="hf-kicker">Great Lakes ships</span><strong>Which freighters are near you?</strong>
+        <span class="hf-kicker">Great Lakes ships</span><strong>Find a freighter by name or position</strong>
       </a>
       <a class="hf-story" href="/michigan-white-christmas-escapes/" data-window="11-20..12-25" data-track-tool="michigan-white-christmas-escapes" data-placement="home-calendar">
         <span class="hf-photo"><img src="/assets/visual-discovery/michigan-snow-totals-discover.jpg" data-photo-provenance="verified" alt="" width="480" height="260" loading="lazy" decoding="async"><small>D. Jablonski / NWS Marquette</small></span>
-        <span class="hf-kicker">Christmas week</span><strong>Which towns have the best odds of a white Christmas?</strong>
+        <span class="hf-kicker">Christmas week</span><strong>Compare the odds of a white Christmas by town</strong>
       </a>
       <a class="hf-story" href="/michigan-ice/" data-window="12-26..02-15" data-track-tool="michigan-ice" data-placement="home-calendar">
         <span class="hf-photo"><img src="/assets/visual-discovery/michigan-ice-discover.jpg" data-photo-provenance="verified" alt="" width="480" height="260" loading="lazy" decoding="async"><small>Tawas Bay · G. Farina / NOAA</small></span>
-        <span class="hf-kicker">Lake ice</span><strong>How does this winter compare with past years?</strong>
+        <span class="hf-kicker">Lake ice</span><strong>This winter’s ice cover against past winters</strong>
       </a>
       <a class="hf-story" href="/michigan-snow-totals/" data-window="02-16..03-09" data-track-tool="michigan-snow-totals" data-placement="home-calendar">
         <span class="hf-photo"><img src="/assets/visual-discovery/michigan-snow-totals-discover.jpg" data-photo-provenance="verified" alt="" width="480" height="260" loading="lazy" decoding="async"><small>D. Jablonski / NWS Marquette</small></span>
-        <span class="hf-kicker">Late winter</span><strong>Where did the most snow fall?</strong>
+        <span class="hf-kicker">Late winter</span><strong>Where the heaviest snow fell</strong>
       </a>
       <a class="hf-story" href="/soo-locks/" data-window="03-10..04-10" data-track-tool="soo-locks" data-placement="home-calendar">
         <span class="hf-photo"><img src="/assets/visual-discovery/soo-locks-discover.jpg" data-photo-provenance="verified" alt="" width="480" height="260" loading="lazy" decoding="async"><small>M. Hill / USACE Detroit</small></span>
@@ -366,51 +399,51 @@
       </a>
       <a class="hf-story" href="/michigan-paddling-map/" data-window="04-11..05-24" data-track-tool="michigan-paddling-map" data-placement="home-calendar">
         <span class="hf-photo"><img src="/assets/michigan-rivers/au-sable-holy-water.jpg" alt="" width="480" height="260" loading="lazy" decoding="async"><small>Au Sable · Wikimedia Commons</small></span>
-        <span class="hf-kicker">Paddling</span><strong>Which river fits a half-day trip?</strong>
+        <span class="hf-kicker">Paddling</span><strong>A half day on a Michigan river</strong>
       </a>
       <a class="hf-story" href="/great-lakes-beaches/" data-window="05-25..09-09" data-track-tool="great-lakes-beaches" data-placement="home-calendar">
         <span class="hf-photo"><img src="/assets/beach-report/grand-haven-beach.jpg" data-photo-provenance="verified" alt="" width="480" height="260" loading="lazy" decoding="async"><small>Grand Haven · Angela Skeie</small></span>
-        <span class="hf-kicker">Beach days</span><strong>Which Michigan beach fits your day?</strong>
+        <span class="hf-kicker">Beach days</span><strong>Pick a beach by water temperature and waves</strong>
       </a>
       <a class="hf-story" href="/fall-color/" data-window="09-10..10-31" data-track-tool="fall-color" data-placement="home-calendar">
         <span class="hf-photo"><img src="/assets/michigan-rivers/pere-marquette-gleasons-walhalla.jpg" alt="" width="480" height="260" loading="lazy" decoding="async"><small>Michigan Paddling Archive</small></span>
-        <span class="hf-kicker">Fall drives</span><strong>Where are the leaves turning?</strong>
+        <span class="hf-kicker">Fall drives</span><strong>Where the leaves are turning</strong>
       </a>
       <a class="hf-story" href="/great-lakes-winter-freighter-guide/" data-window="11-01..11-19" data-track-tool="great-lakes-winter-freighter-guide" data-placement="home-calendar">
         <span class="hf-photo"><img src="/assets/soo-locks/freighter.jpg" data-photo-provenance="verified" alt="" width="480" height="260" loading="lazy" decoding="async"><small>Poe Lock · Carmen Paris</small></span>
-        <span class="hf-kicker">Winter shipping</span><strong>Where can you watch the last freighters?</strong>
+        <span class="hf-kicker">Winter shipping</span><strong>The last freighters of the season</strong>
       </a>
       <a class="hf-story" href="/heirloom-tomatoes-michigan/" data-window="11-01..01-31" data-track-tool="heirloom-tomatoes-michigan" data-placement="home-calendar">
         <span class="hf-photo"><img src="/assets/visual-discovery/heirloom-tomatoes-michigan-discover.jpg" data-photo-provenance="verified" alt="" width="480" height="260" loading="lazy" decoding="async"><small>Freighter View Farms · Chris Izworski</small></span>
-        <span class="hf-kicker">From my garden</span><strong>Which heirloom tomatoes should you grow in Michigan?</strong>
+        <span class="hf-kicker">From my garden</span><strong>Heirloom tomatoes for a Michigan summer</strong>
       </a>
       <a class="hf-story" href="/seed-starting-guide/" data-window="02-01..04-15" data-track-tool="seed-starting-guide" data-placement="home-calendar">
         <span class="hf-photo"><img src="/assets/garden-notebook/seedlings.webp" alt="" width="480" height="260" loading="lazy" decoding="async"><small>Freighter View Farms · Chris Izworski</small></span>
-        <span class="hf-kicker">Seed starting</span><strong>When should you start seeds indoors?</strong>
+        <span class="hf-kicker">Seed starting</span><strong>Count back from the last frost</strong>
       </a>
       <a class="hf-story" href="/michigan-gardening/" data-window="04-16..07-31" data-track-tool="michigan-gardening" data-placement="home-calendar">
         <span class="hf-photo"><img src="/assets/garden-notebook/garden-beds.webp" alt="" width="480" height="260" loading="lazy" decoding="async"><small>Freighter View Farms · Chris Izworski</small></span>
-        <span class="hf-kicker">Kitchen garden</span><strong>What can you plant this week?</strong>
+        <span class="hf-kicker">Kitchen garden</span><strong>What to plant this week</strong>
       </a>
       <a class="hf-story" href="/heirloom-seed-saving-guide/" data-window="08-01..10-31" data-track-tool="heirloom-seed-saving-guide" data-placement="home-calendar">
         <span class="hf-photo"><img src="/assets/garden-notebook/seed-packets.webp" alt="" width="480" height="260" loading="lazy" decoding="async"><small>Freighter View Farms · Chris Izworski</small></span>
-        <span class="hf-kicker">Harvest</span><strong>Which seeds can you save for next year?</strong>
+        <span class="hf-kicker">Harvest</span><strong>Save seeds for next spring</strong>
       </a>
       <a class="hf-story" href="/northern-lights-michigan/" data-window="08-15..01-15" data-track-tool="northern-lights-michigan" data-placement="home-calendar">
         <span class="hf-photo"><img src="/assets/visual-discovery/northern-lights-michigan-discover.jpg" data-photo-provenance="verified" alt="" width="480" height="260" loading="lazy" decoding="async"><small>Archive · Rich &amp; Rose Primmer / USFWS</small></span>
-        <span class="hf-kicker">Night sky</span><strong>Where could you see the northern lights?</strong>
+        <span class="hf-kicker">Night sky</span><strong>A clear view of the northern sky</strong>
       </a>
       <a class="hf-story" href="/michigan-winter-weekends/" data-window="01-16..03-15" data-track-tool="michigan-winter-weekends" data-placement="home-calendar">
         <span class="hf-photo"><img src="/assets/soo-locks/freighter.jpg" data-photo-provenance="verified" alt="" width="480" height="260" loading="lazy" decoding="async"><small>Poe Lock · Carmen Paris</small></span>
-        <span class="hf-kicker">Winter weekends</span><strong>Where can you spend two days in the snow?</strong>
+        <span class="hf-kicker">Winter weekends</span><strong>Two days in the snow</strong>
       </a>
       <a class="hf-story" href="/michigan-dark-sky-field-guide/" data-window="03-16..05-24" data-track-tool="michigan-dark-sky-field-guide" data-placement="home-calendar">
         <span class="hf-photo"><img src="/assets/visual-discovery/northern-lights-michigan-discover.jpg" data-photo-provenance="verified" alt="" width="480" height="260" loading="lazy" decoding="async"><small>Archive · Rich &amp; Rose Primmer / USFWS</small></span>
-        <span class="hf-kicker">After dark</span><strong>When will the sky be dark enough for stargazing?</strong>
+        <span class="hf-kicker">After dark</span><strong>The darkest hours for stargazing</strong>
       </a>
       <a class="hf-story" href="/michigan-paddling-map/" data-window="05-25..08-14" data-track-tool="michigan-paddling-map" data-placement="home-calendar">
         <span class="hf-photo"><img src="/assets/michigan-rivers/au-sable-holy-water.jpg" alt="" width="480" height="260" loading="lazy" decoding="async"><small>Au Sable · Wikimedia Commons</small></span>
-        <span class="hf-kicker">On the river</span><strong>Where can you put in and take out?</strong>
+        <span class="hf-kicker">On the river</span><strong>Find a launch and a takeout</strong>
       </a>
     </div>
     <small class="hf-autumn-credit" data-season-block="09-10..10-31">
@@ -422,7 +455,7 @@
   <section class="hf-section hf-shelf" id="home-season" data-shelf aria-labelledby="home-season-heading">
     <div class="hm-shell">
       <div class="hf-head">
-        <h2 id="home-season-heading">More to explore</h2>
+        <h2 id="home-season-heading">Also in season</h2>
         <div class="hf-shelf__controls" data-shelf-controls hidden>
           <span class="hf-shelf__count" data-shelf-count aria-live="polite"></span>
           <button type="button" class="hf-shelf__btn" data-shelf-prev aria-label="Previous cards">&larr;</button>
@@ -478,10 +511,10 @@
   <!-- Optional ad break after seasonal planning. No placeholder or extra ad request. -->
   <section class="hf-intro" aria-label="Chris Izworski">
     <div class="hm-shell hf-intro__inner">
-      <p class="hf-intro__lede">Chris Izworski builds practical tools for Great Lakes travel, Michigan rivers, outdoor conditions, and gardening. He created Michigan Trout Report and Michigan Birding Report, writes Freighter View Farms from Saginaw Bay, and works in public safety technology at Prepared by Axon.</p>
+      <div class="hf-author"><p class="hf-intro__lede">Chris Izworski builds practical tools for Great Lakes travel, Michigan rivers, outdoor conditions, and gardening. He created Michigan Trout Report and Michigan Birding Report, writes Freighter View Farms from Saginaw Bay, and works in public safety technology at Prepared by Axon.</p></div>
       <div class="hf-intro__actions">
         <a class="hf-button" href="/tools/" data-track-tool="all-tools" data-placement="home-intro">Browse all free tools</a>
-        <p class="hf-intro__links"><a href="/michigan-destinations/">Michigan Adventure Finder</a> &middot; <a href="/chris-izworski-works/">Projects and publications</a> &middot; <a href="/chris-izworski/">Creator profile</a> &middot; <a href="https://izworskic.github.io/">Code and development notes</a></p>
+        <p class="hf-intro__links"><a href="/michigan-destinations/">Michigan Adventure Finder</a> &middot; <a href="/chris-izworski-works/">Projects and publications</a> &middot; <a href="/chris-izworski/">About Chris</a> &middot; <a href="https://izworskic.github.io/">Code and development notes</a></p>
       </div>
     </div>
   </section>
@@ -489,7 +522,7 @@
   <!-- CATEGORY SHELVES -->
   <div class="hm-shell hf-group-head">
     <h2 id="live-tools-by-chris">Live Michigan and Great Lakes tools by Chris Izworski</h2>
-    <p>Free tools built around current border, bridge, vessel, weather, water, and outdoor conditions.</p>
+    <p>Find a crossing, check the water or plan a day on the trails.</p>
   </div>
   <section class="hf-section hf-shelf" id="home-shelf-lakes" data-shelf aria-labelledby="home-shelf-lakes-heading">
     <div class="hm-shell">
@@ -568,8 +601,8 @@
     <div class="hm-shell">
       <div class="hm-section-header">
         <div>
-          <p class="hm-eyebrow">Daily reports</p>
-          <h2 id="publications-heading">The Chris Izworski Publication Network</h2>
+          <p class="hm-eyebrow">Published by Chris Izworski</p>
+          <h2 id="publications-heading">The Great Lakes Gazette &amp; daily reports</h2>
           <p>Read the morning shipping news, check a trout stream or see what birders have spotted in your county.</p>
         </div>
       </div>
@@ -625,9 +658,9 @@
     <div class="hm-shell">
       <div class="hm-section-header">
         <div>
-          <p class="hm-eyebrow">Editorial Field Guides &middot; Written &amp; Verified by Chris Izworski</p>
+          <p class="hm-eyebrow">By Chris Izworski</p>
           <h2 id="field-guides-heading">Michigan &amp; Great Lakes Seasonal Field Guides</h2>
-          <p>Map-backed regional guides that pair first-person local knowledge with live snow, ice, aurora, river and wave data.</p>
+          <p>Follow a river, plan a weekend or find a stretch of shore to walk.</p>
         </div>
         <a class="all-tools-cta" href="/michigan-destinations/">Open Michigan Adventure Finder &rarr;</a>
         <div class="hf-shelf__controls" data-shelf-controls hidden><span class="hf-shelf__count" data-shelf-count aria-live="polite"></span><button type="button" class="hf-shelf__btn" data-shelf-prev aria-label="Previous guides">&larr;</button><button type="button" class="hf-shelf__btn" data-shelf-next aria-label="Next guides">&rarr;</button></div>
@@ -745,9 +778,9 @@
     <div class="hm-shell">
       <div class="hm-section-header">
         <div>
-          <p class="hm-eyebrow">Publisher, Builder &amp; Public Safety Technologist</p>
-          <h2 id="dossier-heading">About Chris Izworski &amp; Project Record</h2>
-          <p>Explore Chris’s work in Michigan 911, the story behind his outdoor tools and the sources for his public record.</p>
+          <p class="hm-eyebrow">Bay City, Michigan</p>
+          <h2 id="dossier-heading">About Chris Izworski</h2>
+          <p>My work in Michigan 911, how these tools came about and where to find my writing.</p>
         </div>
       </div>
 
