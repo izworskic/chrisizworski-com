@@ -29,6 +29,12 @@
     return isFinite(t) && t <= now + 60000 && now - t <= STALE_MS;
   }
 
+  // A report labeled "4 S Stony Lake" was measured near the town.
+  // Keep the source location intact in the detailed snow report.
+  function snowLocation(place) {
+    const offset = /^\d+(?:\.\d+)? (?:N|E|S|W|NE|SE|SW|NW|NNE|ENE|ESE|SSE|SSW|WSW|WNW|NNW) (.+)$/.exec(place);
+    return offset ? ' near ' + offset[1] : ' at ' + place;
+  }
   function cToF(c) { return Math.round(c * 9 / 5 + 32); }
 
   // isFinite(null) is true in JavaScript, so a missing reading would read as zero. Require a real number.
@@ -110,7 +116,7 @@
       }
       return {
         title: 'Snow reports · 72 hours',
-        value: w.largest.inches + ' in. at ' + w.largest.place,
+        value: w.largest.inches + ' in.' + snowLocation(w.largest.place),
         detail: 'Largest of ' + w.reportCount + (w.reportCount === 1 ? ' NWS report' : ' NWS reports') + ' statewide',
         at: d.generatedAt,
         until: w.largest.reportedAt ? Math.min(reported + 72 * 3600000, Date.parse(d.generatedAt) + STALE_MS) : null
@@ -168,36 +174,36 @@
   // Short label, section, visitor question, explanation and link text.
   const covers = {
     ships: ['Ship tracker', 'Great Lakes ship tracker', 'What ship is that?', 'Find a freighter by name or on the map. See its last reported position.', 'Track a ship'],
-    soo: ['Soo Locks', 'Sault Ste. Marie', 'Who’s at the Soo?', 'Check ship positions near the locks and see where to watch from shore.', 'Open the ship map'],
-    bridge: ['Bridge status', 'Mackinac Bridge', 'Crossing the Straits?', 'Check the Bridge Authority’s latest report, wind readings and cameras.', 'Check the crossing'],
-    sky: ['Northern lights', 'Michigan night sky', 'Aurora tonight?', 'Compare the northern lights forecast with cloud cover in your part of Michigan.', 'Check my sky'],
-    snow: ['Snow totals', 'Michigan snow reports', 'Where did it snow?', 'See how much fell near you and compare local reports across Michigan.', 'Find snow totals'],
-    holiday: ['Christmas snow', 'A Michigan Christmas', 'Where could Christmas be snowy?', 'Compare snow chances in Michigan towns before you book a Christmas trip.', 'Compare towns'],
-    ski: ['Ski hills', 'Skiing in Michigan', 'Which hill this weekend?', 'Compare snow depth and the forecast, then check the resort’s lift report.', 'Compare ski hills'],
-    winter: ['Winter trips', 'Michigan weekends', 'Two days in the snow?', 'Choose a base town and build a winter weekend around trails and lake views.', 'Plan a weekend'],
-    ice: ['Lake ice', 'Great Lakes ice', 'How icy is the lake?', 'Compare ice cover with past winters. These maps can’t tell you if ice will hold.', 'Explore ice cover'],
-    tomatoes: ['Tomatoes', 'Freighter View Farms', 'Which tomato to grow?', 'Pick an heirloom for a Michigan summer by flavor, growing time and garden space.', 'Find a tomato'],
-    seeds: ['Seed starting', 'Freighter View Farms', 'Time to start seeds?', 'Work back from your local frost date to find the right week to sow indoors.', 'Get planting dates'],
+    soo: ['Soo Locks', 'Sault Ste. Marie', 'On the river at the Soo', 'Look up and down the St. Marys River. A freighter moving toward the locks is worth a closer look from shore.', 'Open the ship map'],
+    bridge: ['Bridge status', 'Mackinac Bridge', 'Before you cross the Mackinac Bridge', 'Read the Bridge Authority notice first. The cameras and wind readings give you a look at the Straits.', 'Check the crossing'],
+    sky: ['Northern lights', 'Michigan night sky', 'A clear view to the north', 'The aurora forecast is only half the question. Check where the clouds could break after dark.', 'Check my sky'],
+    snow: ['Snow totals', 'Michigan snow reports', 'Snowfall, town by town', 'A lake effect band can miss the next town over. Check where each snowfall was measured and when it was reported.', 'Find snow totals'],
+    holiday: ['Christmas snow', 'A Michigan Christmas', 'Snow on Christmas morning', 'Compare the odds of waking up to snow in Michigan towns, from the Lower Peninsula to the Lake Superior snowbelt.', 'Compare towns'],
+    ski: ['Ski hills', 'Skiing in Michigan', 'How much of the hill is open?', 'At Harbor Springs, compare the lift reports for Nub’s Nob and The Highlands. Snow depth alone won’t tell you which runs are open.', 'Compare ski hills'],
+    winter: ['Winter trips', 'Michigan weekends', 'Two days in snow country', 'Pick a town for the night. Then work out which waterfall, ski trail or stretch of lakeshore fits the drive home.', 'Plan a weekend'],
+    ice: ['Lake ice', 'Great Lakes ice', 'Ice on the Great Lakes', 'Compare this winter’s ice cover with past years. A satellite map can’t tell you whether the ice will hold.', 'Explore ice cover'],
+    tomatoes: ['Tomatoes', 'Freighter View Farms', 'Room for one more tomato?', 'A short season and a small patch of garden narrow the list. Sort heirlooms by growing time, plant size and flavor.', 'Find a tomato'],
+    seeds: ['Seed starting', 'Freighter View Farms', 'When to start the seed trays', 'Start with the last frost near your garden. Count back to find the week to sow each crop indoors.', 'Get planting dates'],
     beds: ['Planting dates', 'Freighter View Farms', 'What can I plant now?', 'Find your local planting window and see what to do in the garden this week.', 'Plan my garden'],
-    harvest: ['Seed saving', 'Freighter View Farms', 'Which seeds can I keep?', 'Choose a crop and learn how to save, dry and store its seeds for spring.', 'Save seeds'],
-    river: ['Paddling', 'Michigan rivers', 'How far can I paddle?', 'Match a river stretch to the time you have. Find a launch and a takeout.', 'Plan a paddle'],
-    beach: ['Beaches', 'Great Lakes beaches', 'Which beach today?', 'Compare water temperature, waves and beach reports before you head out.', 'Choose a beach'],
-    fall: ['Fall color', 'Michigan fall drives', 'Where are the leaves turning?', 'Compare regions and pick a drive for this week or the next.', 'Explore fall color'],
-    layup: ['Winter layup', 'Great Lakes fleet', 'Where did the ships tie up?', 'Find a freighter’s winter berth and see when it was last reported there.', 'Find a winter berth'],
-    tracks: ['Nordic trails', 'Cross-country skiing', 'Where can I ski this week?', 'Compare recent snow and grooming reports, then pick a Michigan trail.', 'Compare trails'],
-    sled: ['Snowmobiling', 'Michigan trails', 'Which trails connect?', 'Trace a loop between towns. Check mileage, trail closures and local reports.', 'Build a route'],
-    frozen: ['Ice watch', 'Lake Michigan lighthouses', 'Could spray freeze on the lights?', 'Check the next 72 hours along the shore. Use the cameras to look for ice.', 'Check the ice watch'],
-    packets: ['Seed prices', 'Freighter View Farms', 'Which packet costs less?', 'Pick a variety and compare the price per seed across catalogs.', 'Compare seed prices'],
-    dark: ['Stargazing', 'Michigan after dark', 'When will the sky go dark?', 'Compare cloud cover, moonlight and the hours of darkness near you.', 'Find a dark hour'],
-    trout: ['Trout streams', 'Fly fishing in Michigan', 'Read the water on the Au Sable', 'My notes on brook trout, hatches and the stretches of river I fish.', 'Read my river notes'],
-    birds: ['Bird migration', 'Great Lakes birding', 'What’s flying through?', 'Choose a migration stop from Saginaw Bay to Whitefish Point and see which birds to look for.', 'Find a birding spot'],
-    falls: ['U.P. waterfalls', 'Upper Peninsula', 'A waterfall worth the walk', 'Match a stop to your drive, the trail effort and the time you have.', 'Open the falls map'],
-    island: ['Mackinac', 'Mackinac Island', 'How much island time do I have?', 'Fit the ferry, a walk or a bike ride and the trip back into one day.', 'Plan my island day'],
+    harvest: ['Seed saving', 'Freighter View Farms', 'Next spring’s seeds', 'Some seeds dry in a pod. Others have to come out of a ripe tomato. Look up the steps for the crop you’re picking.', 'Save seeds'],
+    river: ['Paddling', 'Michigan rivers', 'A half day on the river', 'Start with the takeout. Work upstream to find a launch that leaves time to get back to the car.', 'Plan a paddle'],
+    beach: ['Beaches', 'Great Lakes beaches', 'Which shore for a swim?', 'Wind can leave one beach choppy while another is calm. Compare wave forecasts and temperatures, then read the beach notices.', 'Choose a beach'],
+    fall: ['Fall color', 'Michigan fall drives', 'Where the color is turning', 'Look at the canopy along your route before you pick a weekend. Compare the cameras with the regional outlook.', 'Explore fall color'],
+    layup: ['Winter layup', 'Great Lakes fleet', 'Where the freighters spend winter', 'Look up a ship’s winter berth and check the date it was last reported there.', 'Find a winter berth'],
+    tracks: ['Nordic trails', 'Cross-country skiing', 'Where the tracks are set', 'New snow can bury a groomed trail. Check the date of the last grooming report alongside the latest snowfall.', 'Compare trails'],
+    sled: ['Snowmobiling', 'Michigan trails', 'Will the trail take you all the way?', 'Trace the ride from town to town. Look for breaks in the route before you count the miles back.', 'Build a route'],
+    frozen: ['Ice watch', 'Lake Michigan lighthouses', 'When spray freezes on the pier', 'Look for wind and freezing spray along Lake Michigan over the next three days. Check the shore cameras for ice.', 'Check the ice watch'],
+    packets: ['Seed prices', 'Freighter View Farms', 'What does one seed cost?', 'Check how many seeds are in the packet. Look up the same variety in several catalogs and compare the cost per seed.', 'Compare seed prices'],
+    dark: ['Stargazing', 'Michigan after dark', 'An hour of dark sky', 'Look for an hour when the sun and moon are both below the horizon. Then check the clouds.', 'Find a dark hour'],
+    trout: ['Trout streams', 'Fly fishing in Michigan', 'Read the water on the Au Sable', 'Read about brook trout, hatches and the different stretches of the Au Sable.', 'Read the river guide'],
+    birds: ['Bird migration', 'Great Lakes birding', 'Along the spring and fall flyways', 'From Saginaw Bay to Whitefish Point, see which birds to look for and where to stop along the way.', 'Find a birding spot'],
+    falls: ['U.P. waterfalls', 'Upper Peninsula', 'A waterfall along the way', 'The last mile can take longer than the drive. Compare the walks from the parking areas before you make a detour.', 'Open the falls map'],
+    island: ['Mackinac', 'Mackinac Island', 'A day between ferries', 'Start with the boat home. See how much of Mackinac Island you can cover on foot or by bike before you need to be back at the dock.', 'Plan my island day'],
     drives: ['Coastal drives', 'Michigan by road', 'Take the road along the lake', 'Find a stretch of shoreline with room for a picnic, a lookout or a detour.', 'Pick a drive'],
-    water: ['Water temps', 'Great Lakes water', 'Which lake is warming up?', 'Compare daily NOAA readings on all five lakes, then check the shore you’re visiting.', 'Compare the lakes'],
+    water: ['Water temps', 'Great Lakes water', 'Where the water is warming', 'A reading far offshore can be very different from the water at your feet. Compare the lakes, then check your stretch of coast.', 'Compare the lakes'],
     moon: ['Full moon', 'Michigan night sky', 'When does the moon rise?', 'Find the time and direction of moonrise, then see where clouds may get in the way.', 'Find moonrise'],
-    bay: ['Bay City ships', 'Saginaw River', 'Which bridge is next?', 'Follow a freighter through Bay City and find a place to watch from shore.', 'Open the river map'],
-    beacons: ['Lighthouses', 'Great Lakes shoreline', 'Which light is that?', 'Browse the lights by lake and find another stop along the coast.', 'Explore the lights'],
+    bay: ['Bay City ships', 'Saginaw River', 'Up the river through Bay City', 'A freighter headed in from Saginaw Bay may stop short of downtown. Follow it on the river map before you head for a bridge.', 'Open the river map'],
+    beacons: ['Lighthouses', 'Great Lakes shoreline', 'The lights along the shore', 'Find the lighthouse you can see from the water, or pick the next one along your drive.', 'Explore the lights'],
     bands: ['Lake effect', 'Michigan snowbelts', 'Where could the snow bands set up?', 'Compare the hourly outlook along the snowbelts before you plan the drive.', 'Check the forecast']
   };
 
@@ -254,7 +260,7 @@
       return { id: 'snow', priority: r.inches >= 12 ? 28 : 24,
         until: Math.min(at + 86400000, Date.parse(data.generatedAt) + STALE_MS),
         kicker: 'Snow report · ' + stamp(r.reportedAt),
-        title: r.inches + ' inches of snow' + (named ? ' at ' + place : ' reported'),
+        title: r.inches + ' inches of snow' + (named ? snowLocation(place) : ' reported'),
         prompt: r.inches + ' in. reported',
         deck: 'Compare ' + w.reportCount + (w.reportCount === 1 ? ' Michigan report' : ' Michigan reports') + ' from the past 24 hours and find your town.' };
     }
@@ -312,15 +318,26 @@
     const licenses = document.querySelectorAll('[data-cover-credit]');
     const credit = el('small', 'hf-credit');
     credit.hidden = true;
-    feature.append(credit);
+    const picture = feature.querySelector('.hf-picture');
+    picture.append(credit);
     let image;
-    function showPhoto(src, attribution) {
+    function showPhoto(src, attribution, license) {
       // Two stories can use different captions for the same archive image.
-      credit.textContent = attribution;
-      if (image?.getAttribute('src') === src) return;
+      credit.textContent = /archive/i.test(attribution) ? attribution : 'Archive · ' + attribution;
+      function reveal() {
+        image.hidden = false;
+        credit.hidden = !!license;
+        licenses.forEach(n => { n.hidden = n.dataset.coverCredit !== license; });
+      }
+      if (image?.getAttribute('src') === src && !feature.hasAttribute('data-no-photo')) {
+        if (image.complete && image.naturalWidth) reveal();
+        return;
+      }
       // A reused img can keep painting its previous bitmap during a slow load.
       // Detach it and reveal the new photo and its credit in the same paint.
       image?.remove();
+      feature.removeAttribute('data-no-photo');
+      licenses.forEach(n => { n.hidden = true; });
       credit.hidden = true;
       const next = new Image(1200, 675);
       image = next;
@@ -330,9 +347,12 @@
       next.hidden = true;
       next.onload = () => {
         if (next !== image) return;
-        next.hidden = credit.hidden = false;
+        reveal();
       };
-      feature.prepend(next);
+      next.onerror = () => {
+        if (next === image) feature.setAttribute('data-no-photo', '');
+      };
+      picture.prepend(next);
       next.src = src;
     }
     let reports = {}, remote = null, timer, current = 'ships', signature = '';
@@ -415,9 +435,8 @@
         const card = document.querySelector('.hf-story[data-track-tool="' + editor.slugs[id] + '"]');
         photos[id] = [card.querySelector('img').getAttribute('src'), card.querySelector('small').textContent];
       }
-      if (photoReady) showPhoto(photos[id][0], photos[id][1]);
+      if (photoReady) showPhoto(...photos[id]);
       cover.removeAttribute('data-choosing');
-      licenses.forEach(n => { n.hidden = n.dataset.coverCredit !== photos[id][2]; });
       feature.dispatchEvent(new Event('edition'));
       autumn.hidden = id !== 'fall' && !document.querySelector('.hf-story[data-track-tool="fall-color"]:not([hidden])');
     }
