@@ -11,6 +11,8 @@ node docs/outdoor-sources/lookup.cjs --region mi "quiet clear lake canoe launch"
 node docs/outdoor-sources/lookup.cjs --tool saginaw-river-ship-watch "dock passage ais"
 node docs/outdoor-sources/lookup.cjs --tool shorefeel "beach temperature wind" --json
 node docs/outdoor-sources/lookup.cjs --tool living-garden "monarch host flower"
+node docs/outdoor-sources/lookup.cjs --region mi "trout stocking tawas"
+node docs/outdoor-sources/lookup.cjs --signal catalog "discovery search"
 node docs/outdoor-sources/lookup.cjs --get mi-lake-contours
 node docs/outdoor-sources/lookup.cjs --evidence hold
 node docs/outdoor-sources/lookup.cjs --help
@@ -38,10 +40,27 @@ For a new tool, use the decision and a few concrete terms. For an existing tool,
 | When will leaves turn along this hike? | mi-forest-stands, usfs-trails, usa-npn | Match stand type, survey vintage and current phenology. Leave gaps visible. |
 | Which butterfly plants fill a bloom gap? | globi, itis, usa-npn, gbif | Separate nectar visits from larval hosts. Confirm regional suitability and rights. |
 | Where could I see the aurora? | swpc-ovation, nasa-black-marble, usno-events, nws-weather | Verify forecast time, clouds and horizon. A satellite light map does not measure current sky darkness. |
+| Which Lake Huron rivers received trout? | glfc-stocking, mi-stocking-sites, mi-trout-streams, mi-trout-regs | Filter release records by species and year. Check stream identity and the current DNR guide. Never infer public access or catch odds. |
+| When does it get dark enough to see meteors? | sunrise-sunset, usno-events, seven-timer, canada-astronomy | Compare local twilight and moon times with the forecast’s valid hours. Decode cloud, transparency and seeing separately. |
+| Which beach has a history of sudden cooling? | glahf-upwelling, glahf-shoreline, glos-seagull, canada-wcps | Use 2006–2012 upwelling history to select sites for a backtest. Require recent nearshore observations before changing an answer. |
+| How does this river compare with a typical week? | usgs-flow-normals, usgs-channel-visits, usgs-water | Use measurement time. A Saginaw field record updated in 2026 describes an ice measurement from 2003. |
+
+## Where to look next
+
+Use `--signal catalog` to find machine-readable directories. Search by geography, field and publisher. Follow a result to its original dataset, terms and sample. Record that source once, even when several directories list it. Search `--evidence hold` for leads awaiting access, rights or cost decisions.
+
+| Starting point | What to try |
+| --- | --- |
+| [RapidAPI free collection](https://rapidapi.com/collection/list-of-free-apis) | Look up `rapid-geodb`, `rapid-weatherapi` and `rapid-weatherbit`. Compare the marketplace allowance and bandwidth charges with direct provider terms. A free tier can require enrollment. |
+| [Google Cloud APIs](https://cloud.google.com/apis) | Use `google-discovery` for supported service versions and `earth-engine-catalog` for source imagery. Check billing and display restrictions per product. For a directions link, [Maps URLs](https://developers.google.com/maps/documentation/urls/get-started) work without a key. |
+| [api.data.gov](https://api.data.gov/) | Start with [Data.gov’s v4 search](https://resources.data.gov/catalog-api/) for datasets. Check [gateway limits](https://api.data.gov/docs/rate-limits/) and [USGS access](https://api.waterdata.usgs.gov/docs/ogcapi/keys/) for actual calls. A catalog record is metadata. |
+| [Code-Garage](https://code-garage.com/en/blog/powerful-free-apis-for-projects-applications-website) | Trace leads to the publisher, including `nasa-donki` and `open-food-facts`. Review the holds on OpenSky, Trefle and OpenWeather before proposing them. |
+| [Mixed Analytics](https://mixedanalytics.com/blog/list-actually-free-open-no-auth-needed-apis/) | Try the saved examples for `open-topo-data`, `sunrise-sunset`, `seven-timer` and `inat-observations`. Check attribution, quotas and ad-supported use separately from authentication. |
+| [GitHub](https://github.com/AdamCottrill/GLFishStockR), [U-M fisheries services](https://arcgis-server.lsa.umich.edu/arcgis/rest/services/IFR) and [Canadian open data](https://github.com/ECCC-MSC/open-data) | Read public clients and service metadata for parameters, units and dates. The GLFishStockR client led to the `glfc-stocking` example. Confirm access and limits with the agency. |
 
 ## Keep the catalog useful
 
-The initial research on 2026-12-16 combines the original 75 entries with 45 subsequent discoveries. The checked-in records are authoritative for future work. They are searchable without the separate interactive snapshot.
+The 2026-12-16 snapshot has 190 entries across APIs, maps, files and grids. The latest 70 include 27 returned samples or service descriptions, 29 documentation reviews and 14 holds. The checked-in records are authoritative for future work. They are searchable without the separate interactive snapshot.
 
 - Keep records alphabetized by stable lowercase ID. Check both the URL and underlying dataset for duplicates. Update the original entry when a service moves. Keep IDs stable and mark withdrawn or doubtful sources on hold with the reason and next check.
 - Copy a similar record. Supply the source name, decision, constraints and fallback, official HTTPS documentation or service URL, practical keywords and broad geographic scope. The region is the intended use here. A signal describes the primary use and can be one of inventory, observation, estimate, forecast, bulletin or catalog. Format describes the preferred access method.
