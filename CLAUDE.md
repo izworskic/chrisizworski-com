@@ -2,6 +2,8 @@
 
 For owner-authorized Search Console, GA4 and AdSense work, [read the private archive](AGENTS.md#private-growth-data-for-agents). Open `izworskic/portfolio-analytics` on GitHub and start at `health/latest.json` on `main`.
 
+**Every new tool and every existing-tool improvement.** Before choosing sources or design, consult the [outdoor source catalog](docs/outdoor-sources/README.md). Run `node docs/outdoor-sources/lookup.cjs "visitor decision"` (add `--tool <registry-id>` for existing tools), or read the catalog directly. Record the useful source IDs or why current data suffice in the existing plan. Check gaps and contribute reusable discoveries. A match never authorizes a feed. For separate owners, consult this central resource and keep implementation in the owning repository.
+
 **Experience OS 2.1 activation:** On every new visitor tool, substantial redesign or meaningful interaction, resolve `design-systems/experience-os-v1/manifest.json` on `main` and read `design-systems/experience-os-v1/docs/EXPERIENCE_OS_2.md` before choosing a design. Follow its three credible concepts, measured visitor decisions, adversarial creative acceptance (EVS >=90, each dimension >=85), vetoes and separate engineering gates. Do not use the retired 1.2.1 score as a second creative vote. Small repairs stay proportionate; no portfolio-wide redesign, automatic merge or unmeasured benefit claim. Report the resolved version and evidence; do not assume separate repositories or chats loaded these instructions.
 
 For an ordinary request to build, improve or continue a tool, apply [the root tool workflow](AGENTS.md#build-improve-or-continue-a-visitor-tool) before editing.
