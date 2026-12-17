@@ -56,6 +56,10 @@ module.exports = async function verifyDirectory(page, base) {
   assert.equal(await page.locator('.tool-card:visible').count(), count);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 
+  await page.locator('.cluster-nav a[href="#nature-tools"]').click();
+  await page.locator('.to-search').click();
+  assert.ok(await field.evaluate(el => el === document.activeElement), 'Search jump should accept typing immediately');
+
   const key = 'ciz:starred-tools:v1';
   await page.evaluate(key => localStorage.setItem(key, JSON.stringify([
     'manistee-river-map', 'manistee-field-map', 'saved-on-another-page'

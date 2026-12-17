@@ -86,9 +86,7 @@ window.ToolsDirectory = {
       saved.addEventListener('click', () => showSaved(unsaved()));
     }, {once:true});
 
-    const toSearch = $('.to-search');
-    toSearch.hidden = false;
-    toSearch.addEventListener('click', () => field.focus({preventScroll:true}));
+    $('.to-search').hidden = false;
     const linked = () => groups.find(g => location.hash === '#' + g.heading.id || location.hash === '#' + g.section.id);
     function updateExpand() {
       const visible = groups.filter(g => !g.section.hidden);
