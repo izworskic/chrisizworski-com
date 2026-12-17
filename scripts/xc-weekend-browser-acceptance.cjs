@@ -5,7 +5,7 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 
 const baseUrl = process.env.XC_BASE_URL || 'http://127.0.0.1:4173/michigan-cross-country-skiing/';
-const expectedTitle = 'Michigan Cross-Country Skiing: Trails & Live Conditions';
+const expectedTitle = 'Michigan Cross-Country Ski Trails | Map & 8 Places to Ski';
 const outDir = path.join(process.cwd(), 'artifacts', 'xc-search-funnel');
 fs.mkdirSync(outDir, { recursive: true });
 const report = {
@@ -48,7 +48,7 @@ function checkSitemapLastmod() {
   const sitemap = fs.readFileSync('public/sitemap-winter.xml', 'utf8');
   const match = sitemap.match(/<url>\s*<loc>https:\/\/chrisizworski\.com\/michigan-cross-country-skiing\/<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/);
   assert.ok(match, 'winter sitemap must contain the canonical Michigan XC page');
-  assert.equal(match[1], '2026-12-11', 'sitemap lastmod must match the actual content review date');
+  assert.equal(match[1], '2026-12-16', 'sitemap lastmod must match the actual content review date');
   return match[1];
 }
 
@@ -61,7 +61,7 @@ async function main() {
     const itemList = nodes.find(node => node['@type'] === 'ItemList');
     const collection = nodes.find(node => node['@type'] === 'CollectionPage');
     assert.ok(person && person['@id'] === 'https://chrisizworski.com/#person', 'canonical Person identity must remain unchanged');
-    assert.ok(collection && collection.dateModified === '2026-12-11', 'CollectionPage dateModified must reflect the real edit date');
+    assert.ok(collection && collection.dateModified === '2026-12-16', 'CollectionPage dateModified must reflect the real edit date');
     assert.ok(itemList && itemList.numberOfItems === 8 && itemList.itemListElement.length === 8, 'editorial shortlist schema must contain exactly eight entries');
     const schemaEntries = itemList.itemListElement.map(entry => entry.url);
     assert.deepEqual(schemaEntries, expectedTrails.map(entry => 'https://xcski.chrisizworski.com/trails/' + entry[0] + '/'));
@@ -98,7 +98,8 @@ async function main() {
       };
     });
     assert.equal(contract.title, expectedTitle);
-    assert.equal(contract.h1, expectedTitle);
+    assert.equal(contract.h1, 'Michigan Cross-Country Ski Trails');
+    assert.equal(await page.getAttribute('[data-placement=xc-summary-forecast]', 'href'), 'https://xcski.chrisizworski.com/weekend/');
     assert.equal(contract.canonical, 'https://chrisizworski.com/michigan-cross-country-skiing/');
     assert.equal(contract.verdict, 'caution');
     assert.deepEqual(contract.observedHeading, ['Dated NWS reports','Modeled outlook']);
@@ -113,7 +114,7 @@ async function main() {
     assert.equal(contract.itemListCount, 8);
     assert.ok(contract.secondaryLinks.includes('/michigan-ice/'));
     assert.ok(contract.secondaryLinks.includes('/lake-effect-snow/'));
-    assert.ok(contract.secondaryLinks.includes('https://www.michigan.gov/dnr/things-to-do/winter/xc-skiing'));
+    assert.ok(contract.secondaryLinks.includes('https://www.michigan.gov/dnr/things-to-do/winter/cross-country-skiing'));
     assert.ok(contract.bodyWords <= 500, 'the main page must remain a genuinely thin search-facing summary and funnel, not a second trail guide');
     report.contentContract = { ...contract, sitemapLastmod: lastmod, personId: person['@id'], schemaEntries };
 
@@ -175,7 +176,7 @@ async function main() {
       xcskiLinks: [...document.querySelectorAll('.xc-shortlist-card a')].every(a => a.href.startsWith('https://xcski.chrisizworski.com/trails/'))
     }));
     assert.equal(noJs.title, expectedTitle);
-    assert.equal(noJs.h1, expectedTitle);
+    assert.equal(noJs.h1, 'Michigan Cross-Country Ski Trails');
     assert.equal(noJs.cards, 8);
     assert.equal(noJs.regions, 12);
     assert.match(noJs.byline, /Built by Chris Izworski/);
