@@ -146,17 +146,17 @@
     {
       "source": "/my-winter",
       "destination": "/snow-storm-timeline/",
-      "statusCode": 301
+      "permanent": true
     },
     {
       "source": "/my-winter/",
       "destination": "/snow-storm-timeline/",
-      "statusCode": 301
+      "permanent": true
     },
     {
       "source": "/my-winter/index.html",
       "destination": "/snow-storm-timeline/",
-      "statusCode": 301
+      "permanent": true
     },
     {
       "source": "/about",

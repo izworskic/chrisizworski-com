@@ -20,7 +20,7 @@ test('old report bookmarks have one live successor and a retired frame gets no p
   const redirects = require('../vercel.json').redirects;
   for (const source of ['/my-winter','/my-winter/','/my-winter/index.html']) {
     assert.deepEqual(redirects.filter(r => r.source===source),
-      [{source, destination:'/snow-storm-timeline/', statusCode:301}]);
+      [{source, destination:'/snow-storm-timeline/', permanent:true}]);
   }
   assert.ok(!redirects.some(r => r.source.startsWith('/embed/my-winter')));
   assert.ok(fs.existsSync(path.join(root,'public/snow-storm-timeline/index.html')));
