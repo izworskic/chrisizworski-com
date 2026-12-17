@@ -1,3 +1,9 @@
+### 2026-12-16 | Michigan XC ski planning and condition checks
+
+- Keep the state guide focused on selecting a trail. Surface the map, technique-specific checks and eight distinct terrain notes. Point the weekend action to the actual forecast and link to the Midwest comparison.
+- The companion xcski release owns all condition pages and the coverage chart. No new weather or grooming source integration. No ad or tracking changes.
+- Recheck search visibility and local report use after comparable winter windows. Keep private evidence in the owner archive. Revert this guide change independently if the handoff regresses.
+
 ### 2026-12-16 | Private AdSense URL channel reporting
 
 - Direct page coverage remains limited. The owner approved adding bounded reporting for directory prefixes with separate format, device and placement comparisons. No new Search Console analysis.

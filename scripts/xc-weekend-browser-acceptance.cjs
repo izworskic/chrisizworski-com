@@ -48,7 +48,7 @@ function checkSitemapLastmod() {
   const sitemap = fs.readFileSync('public/sitemap-winter.xml', 'utf8');
   const match = sitemap.match(/<url>\s*<loc>https:\/\/chrisizworski\.com\/michigan-cross-country-skiing\/<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/);
   assert.ok(match, 'winter sitemap must contain the canonical Michigan XC page');
-  assert.equal(match[1], '2026-12-11', 'sitemap lastmod must match the actual content review date');
+  assert.equal(match[1], '2026-12-16', 'sitemap lastmod must match the actual content review date');
   return match[1];
 }
 
@@ -61,7 +61,7 @@ async function main() {
     const itemList = nodes.find(node => node['@type'] === 'ItemList');
     const collection = nodes.find(node => node['@type'] === 'CollectionPage');
     assert.ok(person && person['@id'] === 'https://chrisizworski.com/#person', 'canonical Person identity must remain unchanged');
-    assert.ok(collection && collection.dateModified === '2026-12-11', 'CollectionPage dateModified must reflect the real edit date');
+    assert.ok(collection && collection.dateModified === '2026-12-16', 'CollectionPage dateModified must reflect the real edit date');
     assert.ok(itemList && itemList.numberOfItems === 8 && itemList.itemListElement.length === 8, 'editorial shortlist schema must contain exactly eight entries');
     const schemaEntries = itemList.itemListElement.map(entry => entry.url);
     assert.deepEqual(schemaEntries, expectedTrails.map(entry => 'https://xcski.chrisizworski.com/trails/' + entry[0] + '/'));
@@ -99,6 +99,7 @@ async function main() {
     });
     assert.equal(contract.title, expectedTitle);
     assert.equal(contract.h1, expectedTitle);
+    assert.equal(await page.getAttribute('[data-placement=xc-summary-forecast]', 'href'), 'https://xcski.chrisizworski.com/weekend/');
     assert.equal(contract.canonical, 'https://chrisizworski.com/michigan-cross-country-skiing/');
     assert.equal(contract.verdict, 'caution');
     assert.deepEqual(contract.observedHeading, ['Dated NWS reports','Modeled outlook']);

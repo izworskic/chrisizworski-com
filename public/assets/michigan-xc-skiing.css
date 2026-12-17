@@ -136,3 +136,24 @@
 
 
 .xc-compare-link{display:inline-block;margin-top:8px;color:#075b4d;font-weight:800;text-underline-offset:4px}
+
+/* Keep the map and the operator check together before trip planning. */
+#trail-picks { scroll-margin-top: 105px }
+.xc-summary { margin: 15px 0 18px }
+.xc-summary-panel { border-top: 4px solid var(--pine) }
+.xc-summary-panel .kicker { display:inline-block; margin:0 10px 0 0 }
+.xc-summary-panel .button { display:inline-flex; align-items:center; justify-content:center }
+.xc-summary-panel .hero-actions { display:flex; gap:4px 16px; margin-top:8px }
+.xc-summary-panel .hero-actions a,.xc-shortlist-card a,.xc-evidence-card a,.xc-more a,.xc-compare-link { display:inline-flex; align-items:center; min-height:44px }
+.xc-region-links a { min-height:44px }
+.xc-shortlist-card p,.xc-shortlist-card a,.xc-more { font-size:14px; line-height:1.45 }
+.xc-shortlist-card { padding-bottom:8px }
+.xc-more { font-family:system-ui,sans-serif }
+.xc-more a { font-weight:700 }
+@media(max-width:760px){
+ .hero { padding-top:20px }
+ .hero .lede { margin:12px 0 0; line-height:1.45 }
+ .xc-summary-panel .button { width:100%; text-align:center }
+ .xc-summary-panel .hero-actions a { font-size:13px }
+ .xc-summary { margin-top:7px }
+}
