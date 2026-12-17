@@ -76,6 +76,13 @@ async function check(browser,width){
     assert.equal(await time.count(),0);
     await park('smith');
     assert.match(await time.innerText(),/10:20 AM EST.*10:35 AM EST/);
+    for(const id of ['window-directions','passage-spot-map']){
+      const link=page.locator('#'+id);
+      assert.equal(await link.innerText(),'View in Google Maps');
+      const url=new URL(await link.getAttribute('href'));
+      assert.equal(url.origin+url.pathname,'https://www.google.com/maps/search/');
+      assert.equal(url.searchParams.get('query'),'Smith Park Boat Launch, Essexville, Michigan');
+    }
     await emit({...feed([ship]),blocked:true});
     assert.equal(await time.count(),0);
     await emit(feed([{...ship,lat:43.86,lon:-83.62,destination:'BAY CITY MI'}]));

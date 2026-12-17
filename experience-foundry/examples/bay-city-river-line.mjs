@@ -11,7 +11,7 @@ const html = 'public/saginaw-river-ship-watch/index.html';
 const files = [html, 'public/saginaw-river-ship-watch/corridor.json', 'public/assets/ship-watch-live-map.js', 'public/assets/ship-watch-live-map.css',
   'public/assets/seaway-vessel-icons.js', 'public/assets/soo-vessel-icons.css', 'public/assets/ais-movement.js', 'public/assets/saginaw-ship-evidence.js',
   'public/assets/leaflet-1.9.4.js', 'public/assets/leaflet-1.9.4.css'];
-const newFiles = ['public/assets/saginaw-river-line.js', 'public/assets/saginaw-river-watch.js', 'public/assets/saginaw-river-watch.css', 'public/assets/saginaw-river-passage.js', 'public/assets/saginaw-river-passage-ui.js'];
+const newFiles = ['public/assets/saginaw-river-line.js', 'public/assets/saginaw-river-watch.js', 'public/assets/saginaw-river-watch.css', 'public/assets/ship-passage-window.js', 'public/assets/saginaw-river-passage.js', 'public/assets/saginaw-river-passage-ui.js'];
 const task = 'Find out whether a freighter is on the Saginaw River now, where it is by river mile, which Bay City drawbridges it still has to pass and whether it will reach downtown, then pick a park to watch from.';
 const packet = startImprovement({root, slug: 'bay-city-river-line', owner: 'saginaw-river-ship-watch', question: task, baseline, files, newFiles}, registry);
 const run = packet.run, snapshot = JSON.parse(packet.files['baseline.json']);
