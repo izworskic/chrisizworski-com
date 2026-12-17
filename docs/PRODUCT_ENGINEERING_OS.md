@@ -242,6 +242,8 @@ Sentinel remains the operational watchdog, not a routine second build loop. Link
 
 ## 3. One execution loop
 
+**Every new tool and every existing-tool improvement.** Before choosing sources or design, consult the [outdoor source catalog](outdoor-sources/README.md). Run `node docs/outdoor-sources/lookup.cjs "visitor decision"` (add `--tool <registry-id>` for existing tools), or read the catalog directly. Record the useful source IDs or why current data suffice in the existing plan. Check gaps and contribute reusable discoveries. A match never authorizes a feed. For separate owners, consult this central resource and keep implementation in the owning repository.
+
 1. Locate: authoritative source, canonical, generated outputs, open PRs, existing engines/components, source age, main verification and scope.
 2. Diagnose: visitor question, first useful answer, observed friction, baseline and uncertainty; distinguish bug, design debt, source failure and opportunity.
 3. Route: select only necessary skills from the catalog. State why and name material near misses rejected. Candidate methods require evaluation, and explicit capabilities require permission.

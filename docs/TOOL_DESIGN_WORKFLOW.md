@@ -4,6 +4,8 @@ Use this workflow inside [Product Engineering](PRODUCT_ENGINEERING_OS.md) and [E
 
 ## 1. Identify the decision
 
+**Every new tool and every existing-tool improvement.** Before choosing sources or design, consult the [outdoor source catalog](outdoor-sources/README.md). Run `node docs/outdoor-sources/lookup.cjs "visitor decision"` (add `--tool <registry-id>` for existing tools), or read the catalog directly. Record the useful source IDs or why current data suffice in the existing plan. Check gaps and contribute reusable discoveries. A match never authorizes a feed. For separate owners, consult this central resource and keep implementation in the owning repository.
+
 Inspect the current phone and desktop experience, the canonical entry points, the owning generator and the last release. Write the visitor’s question in their own words. Explore at least one competing question. Establish what research would make you change your mind.
 
 - Follow the [private archive instructions](../AGENTS.md#private-growth-data-for-agents) for authorized measurement. Pin complete dates, property, timezone, collection health, page and page-query coverage. Compare equivalent weeks in the relevant season. Record release dates and simultaneous changes.
