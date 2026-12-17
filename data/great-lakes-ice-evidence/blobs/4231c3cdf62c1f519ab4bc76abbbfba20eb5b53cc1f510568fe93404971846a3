@@ -1,0 +1,7 @@
+Dataset {
+    String Times[time = 1];
+} NOAA/LEOFS/MODELS/2026/12/16/leofs.t12z.20261216.fields.f120.nc;
+---------------------------------------------
+Times[1]
+"2026-12-21T12:00:00.000000"
+
