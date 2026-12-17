@@ -1,7 +1,7 @@
 {
   "schemaVersion": "offshore-model-issues-45004-v1",
   "source": "NOAA_GLWU_GRIB2",
-  "generatedAt": "2026-12-17T01:34:45.000Z",
+  "generatedAt": "2026-12-17T08:46:58.000Z",
   "stationId": "45004",
   "retentionDays": 21,
   "cycles": [
@@ -9994,13 +9994,383 @@
       "canClaimRockExposure": false,
       "canClaimSafeShore": false,
       "sourceUrl": "https://nomads.ncep.noaa.gov/cgi-bin/filter_glwu.pl?file=glwu.grlc_2p5km_sr.t18z.grib2&var_HTSGW=on&lev_surface=on&subregion=&leftlon=-86.70&rightlon=-86.47&toplat=47.68&bottomlat=47.49&dir=%2Fglwu.20261216"
+    },
+    {
+      "schemaVersion": "noaa-glwu-buoy45004-model-v1",
+      "source": "NOAA_GLWU_GRIB2",
+      "station": {
+        "id": "45004",
+        "name": "East Superior",
+        "lat": 47.583,
+        "lon": -86.586
+      },
+      "grid": "2p5km",
+      "parameter": "HTSGW",
+      "cell": {
+        "lat": 47.578791,
+        "lon": -86.57397,
+        "distanceKm": 1.016
+      },
+      "issueAt": "2026-12-17T06:00:00.000Z",
+      "modelRecords": [
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-17T06:00:00.000Z",
+          "leadHours": 0,
+          "modelSignificantWaveHeightM": 1.52,
+          "phase": "MODEL_INITIAL"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-17T07:00:00.000Z",
+          "leadHours": 1,
+          "modelSignificantWaveHeightM": 1.57,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-17T08:00:00.000Z",
+          "leadHours": 2,
+          "modelSignificantWaveHeightM": 1.56,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-17T09:00:00.000Z",
+          "leadHours": 3,
+          "modelSignificantWaveHeightM": 1.53,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-17T10:00:00.000Z",
+          "leadHours": 4,
+          "modelSignificantWaveHeightM": 1.48,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-17T11:00:00.000Z",
+          "leadHours": 5,
+          "modelSignificantWaveHeightM": 1.41,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-17T12:00:00.000Z",
+          "leadHours": 6,
+          "modelSignificantWaveHeightM": 1.34,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-17T13:00:00.000Z",
+          "leadHours": 7,
+          "modelSignificantWaveHeightM": 1.26,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-17T14:00:00.000Z",
+          "leadHours": 8,
+          "modelSignificantWaveHeightM": 1.18,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-17T15:00:00.000Z",
+          "leadHours": 9,
+          "modelSignificantWaveHeightM": 1.11,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-17T16:00:00.000Z",
+          "leadHours": 10,
+          "modelSignificantWaveHeightM": 1.04,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-17T17:00:00.000Z",
+          "leadHours": 11,
+          "modelSignificantWaveHeightM": 0.99,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-17T18:00:00.000Z",
+          "leadHours": 12,
+          "modelSignificantWaveHeightM": 0.95,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-17T19:00:00.000Z",
+          "leadHours": 13,
+          "modelSignificantWaveHeightM": 0.92,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-17T20:00:00.000Z",
+          "leadHours": 14,
+          "modelSignificantWaveHeightM": 0.93,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-17T21:00:00.000Z",
+          "leadHours": 15,
+          "modelSignificantWaveHeightM": 0.99,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-17T22:00:00.000Z",
+          "leadHours": 16,
+          "modelSignificantWaveHeightM": 1.09,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-17T23:00:00.000Z",
+          "leadHours": 17,
+          "modelSignificantWaveHeightM": 1.21,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-18T00:00:00.000Z",
+          "leadHours": 18,
+          "modelSignificantWaveHeightM": 1.35,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-18T01:00:00.000Z",
+          "leadHours": 19,
+          "modelSignificantWaveHeightM": 1.52,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-18T02:00:00.000Z",
+          "leadHours": 20,
+          "modelSignificantWaveHeightM": 1.65,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-18T03:00:00.000Z",
+          "leadHours": 21,
+          "modelSignificantWaveHeightM": 1.72,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-18T04:00:00.000Z",
+          "leadHours": 22,
+          "modelSignificantWaveHeightM": 1.8,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-18T05:00:00.000Z",
+          "leadHours": 23,
+          "modelSignificantWaveHeightM": 1.86,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-18T06:00:00.000Z",
+          "leadHours": 24,
+          "modelSignificantWaveHeightM": 1.88,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-18T07:00:00.000Z",
+          "leadHours": 25,
+          "modelSignificantWaveHeightM": 1.89,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-18T08:00:00.000Z",
+          "leadHours": 26,
+          "modelSignificantWaveHeightM": 1.91,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-18T09:00:00.000Z",
+          "leadHours": 27,
+          "modelSignificantWaveHeightM": 1.9,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-18T10:00:00.000Z",
+          "leadHours": 28,
+          "modelSignificantWaveHeightM": 1.85,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-18T11:00:00.000Z",
+          "leadHours": 29,
+          "modelSignificantWaveHeightM": 1.8,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-18T12:00:00.000Z",
+          "leadHours": 30,
+          "modelSignificantWaveHeightM": 1.72,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-18T13:00:00.000Z",
+          "leadHours": 31,
+          "modelSignificantWaveHeightM": 1.64,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-18T14:00:00.000Z",
+          "leadHours": 32,
+          "modelSignificantWaveHeightM": 1.5,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-18T15:00:00.000Z",
+          "leadHours": 33,
+          "modelSignificantWaveHeightM": 1.35,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-18T16:00:00.000Z",
+          "leadHours": 34,
+          "modelSignificantWaveHeightM": 1.21,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-18T17:00:00.000Z",
+          "leadHours": 35,
+          "modelSignificantWaveHeightM": 1.07,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-18T18:00:00.000Z",
+          "leadHours": 36,
+          "modelSignificantWaveHeightM": 0.94,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-18T19:00:00.000Z",
+          "leadHours": 37,
+          "modelSignificantWaveHeightM": 0.82,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-18T20:00:00.000Z",
+          "leadHours": 38,
+          "modelSignificantWaveHeightM": 0.72,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-18T21:00:00.000Z",
+          "leadHours": 39,
+          "modelSignificantWaveHeightM": 0.62,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-18T22:00:00.000Z",
+          "leadHours": 40,
+          "modelSignificantWaveHeightM": 0.55,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-18T23:00:00.000Z",
+          "leadHours": 41,
+          "modelSignificantWaveHeightM": 0.48,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-19T00:00:00.000Z",
+          "leadHours": 42,
+          "modelSignificantWaveHeightM": 0.42,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-19T01:00:00.000Z",
+          "leadHours": 43,
+          "modelSignificantWaveHeightM": 0.36,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-19T02:00:00.000Z",
+          "leadHours": 44,
+          "modelSignificantWaveHeightM": 0.31,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-19T03:00:00.000Z",
+          "leadHours": 45,
+          "modelSignificantWaveHeightM": 0.26,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-19T04:00:00.000Z",
+          "leadHours": 46,
+          "modelSignificantWaveHeightM": 0.23,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-19T05:00:00.000Z",
+          "leadHours": 47,
+          "modelSignificantWaveHeightM": 0.19,
+          "phase": "MODEL_FORECAST"
+        },
+        {
+          "issueAt": "2026-12-17T06:00:00.000Z",
+          "validAt": "2026-12-19T06:00:00.000Z",
+          "leadHours": 48,
+          "modelSignificantWaveHeightM": 0.16,
+          "phase": "MODEL_FORECAST"
+        }
+      ],
+      "messageCount": 49,
+      "modelInitialIsIndependentObservation": false,
+      "isAgateBeachModelCell": false,
+      "canClaimNearshoreSurf": false,
+      "canClaimRockExposure": false,
+      "canClaimSafeShore": false,
+      "sourceUrl": "https://nomads.ncep.noaa.gov/cgi-bin/filter_glwu.pl?file=glwu.grlc_2p5km_sr.t06z.grib2&var_HTSGW=on&lev_surface=on&subregion=&leftlon=-86.70&rightlon=-86.47&toplat=47.68&bottomlat=47.49&dir=%2Fglwu.20261217"
     }
   ],
   "excludesAgateBeachModelCell": true,
   "canClaimBeachSurf": false,
   "canClaimRockExposure": false,
   "counts": {
-    "cycles": 27,
-    "forecasts": 1296
+    "cycles": 28,
+    "forecasts": 1344
   }
 }
