@@ -85,6 +85,7 @@ body #ci-nav:has(.hm-brand-group){--ci-height:54px}
 .outing-options{border-top:2px solid var(--hm-ink);display:flex;flex-direction:column;justify-content:space-between}
 .outing{padding:17px 0 9px}
 .outing:not([hidden]) ~ .outing{border-top:1px solid var(--rule)}
+#activity-routes{border-block:1px solid var(--rule)}
 .tool-routes{display:flex;flex-wrap:wrap;align-items:center;gap:0 1.2rem}
 .tool-routes a,.tool-group .tool-actions a,.season-desk__browse a{
   display:inline-flex;align-items:center;min-height:44px;color:var(--route);
@@ -168,6 +169,7 @@ body #ci-nav:has(.hm-brand-group){--ci-height:54px}
   .directory-summary{gap:0 9px}
 }
 @media(max-width:365px){
+  .directory-controls :is(input,select,button){font-size:16px}
   .tool-routes{gap:0 12px}
   .tool-routes a{font-size:.9rem}
   #ci-nav .hm-brand-title svg{display:none}

@@ -30,7 +30,10 @@ window.ToolsDirectory = {
       const badge = card.querySelector('.tk-season');
       if (badge) badge.hidden = !inSeason;
       if (inSeason) tags.add('season');
-      if (group === 'road-tolls-group') tags.add('roads');
+      if (group === 'road-tolls-group') {
+        tags.add('roads');
+        tags.delete('garden'); // Garden State Parkway belongs in text search, not gardening.
+      }
       if (group === 'home-lawn-group') tags.add('home');
       if (tags.has('gardening')) tags.add('garden');
       if (tags.has('ships') || tags.has('freighters') ||
@@ -108,12 +111,21 @@ window.ToolsDirectory = {
     });
     window.addEventListener('hashchange', () => reveal(linked()));
     const context = [desk, $('#first-party-migrated-tools'), $('#this-week'), $('[data-finder-context]')];
+    // Reuse the same links for the activity picker, including out-of-season planning.
+    const routes = $('#activity-routes');
+    const shortcuts = new Map(all('[data-quick-for]').map(row => [row.dataset.quickFor, row]));
+    function showShortcuts(key) {
+      const row = shortcuts.get(key);
+      routes.hidden = !row;
+      if (row) routes.replaceChildren(...[...row.children].map(link => link.cloneNode(true)));
+    }
     let filtering = false;
-    function apply() {
-      const value = field.value.trim().toLowerCase();
+    function apply(event) {
+      const value = event?.detail?.mode === 'all' ? '' : field.value.trim().toLowerCase();
       const words = value.split(/\s+/);
       const active = topic.value;
       const filtered = active !== 'all' || !!value;
+      showShortcuts(value ? '' : active);
       for (const block of context) block.hidden = filtered;
       if (filtered && !saved.hidden) showSaved(false);
       let shown = 0;
@@ -146,6 +158,7 @@ window.ToolsDirectory = {
       topic.value = next;
       try {
         const url = new URL(location.href);
+        if (!hub && !field.value) url.searchParams.delete('q');
         if (next === 'all') url.searchParams.delete('topic');
         else url.searchParams.set('topic', next);
         if (linked()) url.hash = '';

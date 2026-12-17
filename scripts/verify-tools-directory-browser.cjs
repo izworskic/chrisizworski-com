@@ -27,6 +27,7 @@ module.exports = async function verifyDirectory(page, base) {
   assert.ok(await best.evaluate(a => document.activeElement === a));
   await best.press('ArrowUp');
   assert.ok(await field.evaluate(el => document.activeElement === el));
+  await search('meteor shower', '/national-tools/meteor-shower/');
   await search('XC ski', '/michigan-cross-country-skiing/');
   await search('White Christmas', '/white-christmas-michigan/');
   await search('Bay City ships', '/saginaw-river-ship-watch/');
@@ -43,6 +44,9 @@ module.exports = async function verifyDirectory(page, base) {
   await page.locator('#clear-filters').click();
   await topic.selectOption('season');
   assert.ok(await page.locator('[data-tool-id="michigan-adventure-finder"]').isVisible());
+  await topic.selectOption('garden');
+  assert.equal(await page.locator('#road-tolls-group').isVisible(), false);
+  assert.ok(await page.locator('#activity-routes a[href="/michigan-gardening/"]').isVisible());
   await topic.selectOption('trails');
   assert.deepEqual((await page.locator('.tool-card:visible').evaluateAll(nodes =>
     nodes.map(c => c.dataset.toolId))).sort(), ['michigan-ski-hills', 'snowmobile', 'xc-planning']);
