@@ -13,6 +13,12 @@
   "pageExceptions": [
     {
       "host": "chrisizworski.com",
+      "path": "/embed/keweenaw",
+      "match": "section",
+      "reason": "Ad-free snowmobile trail map for club sites. Keep the full regional tool unchanged."
+    },
+    {
+      "host": "chrisizworski.com",
       "path": "/lake-michigan-water-temperature",
       "match": "section",
       "reason": "Auto ads placed a 280-390 px unit inside the hero above the water temperature (hero 1,199 px tall on a phone). ShoreFeel's job is the first-screen answer. Review after AdSense Excluded areas protects the hero."
