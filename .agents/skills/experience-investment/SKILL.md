@@ -7,6 +7,8 @@ description: "Design-investment director for chrisizworski.com tools. Use for a 
 
 This skill is an orchestration and judgment layer, not a page template, theme generator, autonomous publisher, or substitute for Experience OS. Make each tool more useful and more compelling by choosing visual form, information hierarchy and interaction from what the visitor needs to do. **Standardize the quality. Never standardize away the imagination.**
 
+First apply the [portfolio decision standard](../../../docs/DECISION_VALUE.md) to every site, guide and tool. Identify the choice, combine relevant evidence in any mix and show the result and next action. Compare the strongest existing answer and test what changes when a decisive input changes or disappears. A polished summary alone cannot justify investment.
+
 ## How to invoke
 
 - "Use experience-investment to propose a new Rideau Canal tool" = PROPOSE.

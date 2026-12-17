@@ -1,3 +1,9 @@
+### 2026-12-17 | Retire the town report and prioritize decision value
+
+- The owner retired My Winter because the report left the actual choice to the visitor. This is a product judgment. Search and AdSense effects remain unmeasured. Supersedes the pilot review below.
+- [Guide removal #54](https://github.com/izworskic/national-white-christmas/pull/54) deployed at accd9607fed5e715753b8b9a06495fc5acf9ffe0. Verified all five guide URLs and original actions. The main-site removal points report bookmarks to the snow timeline and retires the widget. [Sharing code](TOOL_SHARING.md) remains available. See the removal PR for deployment evidence. No known remaining guide regression.
+- Next action is to use the [decision comparison](DECISION_VALUE.md) on the next proposed investment before choosing its layout.
+
 ### 2026-12-17 | My Winter and reusable sharing
 
 - IMPLEMENT on [site #2408](https://github.com/izworskic/chrisizworski-com/pull/2408). The saved-town report and ToolShareV1 ship first. The [five White Christmas guide links](https://github.com/izworskic/national-white-christmas/pull/53) follow after a public destination check. See [My Winter](MY_WINTER.md) for the reuse contract and reversal order.

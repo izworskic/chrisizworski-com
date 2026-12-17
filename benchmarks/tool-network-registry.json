@@ -5970,37 +5970,6 @@
       }
     },
     {
-      "id": "my-winter",
-      "name": "My Winter",
-      "canonical": "https://chrisizworski.com/my-winter/",
-      "aliases": [],
-      "kind": "focused-live-acquisition",
-      "cluster": "winter-snow",
-      "primaryIntent": "Save a town for a daily winter report comparing 24-hour snowfall, station snow depth and daylight",
-      "seasons": [
-        11,
-        12,
-        1,
-        2,
-        3
-      ],
-      "geographies": [
-        "united-states"
-      ],
-      "personas": [
-        "commuter",
-        "parent"
-      ],
-      "networkRole": "destination",
-      "searchTreatment": {
-        "status": "launch",
-        "note": "A daily, saved town across winter. Storm timing, holiday odds and school estimates retain separate owners."
-      },
-      "searchEvidence": {
-        "status": "not-measured"
-      }
-    },
-    {
       "id": "snow-storm-timeline",
       "name": "When Will It Snow?",
       "canonical": "https://chrisizworski.com/snow-storm-timeline/",
@@ -11311,22 +11280,6 @@
       "strength": "optional",
       "surface": "morning-roads",
       "reason": "When school is likely on, the next question is whether the drive in will be icy."
-    },
-    {
-      "from": "my-winter",
-      "to": "snow-storm-timeline",
-      "type": "decision-next",
-      "strength": "optional",
-      "surface": "overnight-snow",
-      "reason": "Open detailed snow timing for the selected town."
-    },
-    {
-      "from": "my-winter",
-      "to": "snow-day-calculator",
-      "type": "decision-next",
-      "strength": "optional",
-      "surface": "overnight-snow",
-      "reason": "Check the next school morning separately."
     },
     {
       "from": "snow-storm-timeline",

@@ -1,5 +1,7 @@
 # Growth queue
 
+Screen proposals for [decision value](DECISION_VALUE.md) before ranking useful improvements by revenue. Record the specific choice, what the combined evidence adds and how to test it.
+
 Prioritize sustained incremental daily revenue from existing tools. Reach $20/day first, then progress toward $300/day. The rules live in [Part A of the Product Engineering OS](PRODUCT_ENGINEERING_OS.md#part-a-growth-os-getting-to-300-a-day).
 
 - **Planning calendar.** After identity protection and urgent repairs, run `node scripts/growth-next.cjs` and check [Part A](PRODUCT_ENGINEERING_OS.md#season-calendar). Use this week’s active decisions and the next 90 days of preparation across G-118 to G-133, G-007 and G-034. Check G-038 and G-052 separately before the holidays. Work on one existing tool per PR. Verify live ownership and the release record before claiming.

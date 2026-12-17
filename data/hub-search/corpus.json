@@ -2163,16 +2163,6 @@
    "href": "/michigan-snow-day-map/"
   },
   {
-   "id": "my-winter",
-   "title": "My Winter",
-   "tags": "winter weather snow forecast daylight",
-   "place": "",
-   "kind": "U.S. towns · snow and daylight",
-   "description": "Save your town, see when new snow is expected, and compare it with a nearby depth reading and today's sunset.",
-   "months": "11,12,1,2,3",
-   "href": "/my-winter/"
-  },
-  {
    "id": "snow-storm-timeline",
    "title": "When Will It Snow?",
    "tags": "winter weather snow forecast",

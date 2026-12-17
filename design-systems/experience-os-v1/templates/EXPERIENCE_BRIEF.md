@@ -13,6 +13,8 @@
 
 Who arrives, what precise real-world decision do they need to make, and what is the **first useful answer** above the fold? Why is the site uniquely suited to answer it?
 
+**Prove [decision value](../../../docs/DECISION_VALUE.md).** Which choice does the strongest alternative leave open? What relationship changes it? Give a paired example, a changed input, an unknown case and the first action the interface makes possible.
+
 ## 2. Inputs, evidence and data contracts
 
 | Input or displayed claim | Primary source URL and rights | Observed/forecast/editorial | Issued/checked time, timezone and max valid age | Unavailable/uncertain behavior |

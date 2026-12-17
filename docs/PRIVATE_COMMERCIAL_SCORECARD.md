@@ -1,5 +1,7 @@
 # Private commercial scorecard
 
+Establish [decision value](DECISION_VALUE.md) before recommending an investment. Compare the visitor’s actual outcome with the best existing alternative and keep it separate from demand and measured earnings.
+
 For authorized Search Console, GA4 and AdSense work, follow [the private archive instructions](../AGENTS.md#private-growth-data-for-agents). Agent access to the site totals is separate from the optional dashboard features documented below. Keep all real measurements private.
 
 For a new tool or substantial redesign, carry the decision and source limitations into the private spec in the [tool design workflow](TOOL_DESIGN_WORKFLOW.md). Use only supported revenue dimensions. Keep private measurements out of public handoffs.

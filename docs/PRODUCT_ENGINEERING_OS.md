@@ -59,7 +59,9 @@ Every growth session, by any agent, any size:
 
 ## Choosing what to work on
 
-**Primary value function (owner direction, 2026-12-15).** Maximize sustained incremental daily revenue from improving existing tools. Fix active breakage, material inaccuracies and irreversible losses first. Honor a specified owner task. For discretionary work, compare the plays together.
+**Product value (owner direction, 2026-12-17).** Apply [decision value](DECISION_VALUE.md) to every tool, site and guide. State which real choice the combined evidence resolves, what the strongest existing option leaves unresolved and how a change in evidence changes the action. Test that claim before funding a new experience. Rework proposals that merely collect readings or links. For repairs, name and restore the affected decision.
+
+**Commercial priority among useful investments (2026-12-15).** Maximize sustained incremental daily revenue from improving existing tools. Fix active breakage, material inaccuracies and irreversible losses first. Honor a specified owner task. For discretionary work, compare the plays together.
 
 1. **Identify a decision.** Name the existing canonical tool, observed friction, smallest useful fix and outcome per opportunity. Examples include locating a ship per eligible lookup, returning to a saved place or completing a relevant second planning task. Check active releases and avoid counting the same benefit twice.
 2. **Keep quality independent.** For substantial visitor work apply Experience OS 2.1, EVS >=90, each dimension >=85, all vetoes cleared, rendered evidence and separate engineering acceptance. Small changes keep their proportionate checks. No score excuses lost first answers, slower or inaccessible journeys, unsupported facts, ad interference, forced navigation, artificial reloads, or identity and privacy regressions.
@@ -158,6 +160,7 @@ Add this to the PR body. It replaces the long operating record for small growth 
 ```text
 Growth item: G-### (PLAY)
 Pages:
+Decision and baseline, evidence combined, what changed the action, unresolved cases
 Visitor outcome and denominator, revenue mechanism, evidence limits, review dates from deployment
 Evidence: summary fields used, as direction only, or NOT MEASURED
 Guard left behind:
