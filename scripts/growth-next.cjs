@@ -91,7 +91,7 @@ function calendar(date, spent = {}, source = readQueue()) {
       focusChanges:ids(r=>r.focusStartsThisWeek), maintenanceOnly:ids(r=>r.closing), revisit,
     },
     shortlist,
-    guidance:'Check identity, incidents, ownership and evidence first. Dates are planning assumptions. Compare current needs with the next season every week. Confirm local conditions before changing work.'};
+    guidance:'Check identity, incidents, ownership and evidence first. Use docs/DECISION_VALUE.md to show what combining evidence lets a visitor decide before ranking improvements by revenue. Dates are planning assumptions. Compare current needs with the next season every week. Confirm local conditions before changing work.'};
 }
 
 module.exports = {calendar, detroitDay, windows};

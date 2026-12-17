@@ -1,5 +1,7 @@
 # EXPERIENCE_OS_V1 — execution instructions for coding agents
 
+Apply [decision value](../../docs/DECISION_VALUE.md) to every tool, site and guide. Show how combining evidence changes the visitor’s choice, when to withhold it and the next useful action. A static guide can express this through a comparison or conditional itinerary.
+
 This package is **research and quality governance, not a public-page template**.
 
 ## Experience OS 2.1 — governing creative authority (effective on merge)

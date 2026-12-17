@@ -2,6 +2,8 @@
 Status: owner-authorized active creative standard effective on reviewed merge to main; individual product acceptance remains mandatory and portfolio-wide migration is held pending independent comparative evidence. Retain the stable EXPERIENCE_OS_V1 package identifier and folder for compatibility; the 1.2.1 evidence machinery is historical/structural, not a competing creative vote.
 
 ## Mission and authority
+
+Start with [decision value](../../../docs/DECISION_VALUE.md) for every tool, site and guide. Identify what the visitor can infer and do by combining evidence that no isolated input resolves. Test it against the best alternative, including a reversal and an uncertain case. Track this product result separately from EVS. A high design score alone cannot justify a build.
 Create products that people immediately understand, use, enjoy, remember, trust, recommend and revisit. Product/Production Engineering OS retains architecture, security, permissions, data contracts, scientific truth, reliability, tests, SEO/identity, ads, infrastructure, performance and safe deployment. Experience OS owns visitor promise, composition, art direction, typography, photography, map design, interaction, language, emotional quality, accessibility experience and creative acceptance. Both authorities must accept separately. Neither can override the other's safeguards. Engineering effort and compliance are not creative points.
 
 ## Activation and work order

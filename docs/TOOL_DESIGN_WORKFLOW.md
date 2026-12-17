@@ -4,6 +4,8 @@ Use this workflow inside [Product Engineering](PRODUCT_ENGINEERING_OS.md) and [E
 
 ## 1. Identify the decision
 
+Use [decision value](DECISION_VALUE.md) for sites, guides and tools. Before proposing layouts, describe the unresolved choice, the relationship between signals and the action it makes possible. Compare a strong existing alternative and a case where changing one input reverses the choice. If the combination leaves visitors doing the same work, revisit the question.
+
 **Every new tool and every existing-tool improvement.** Before choosing sources or design, consult the [outdoor source catalog](outdoor-sources/README.md). Run `node docs/outdoor-sources/lookup.cjs "visitor decision"` (add `--tool <registry-id>` for existing tools), or read the catalog directly. Record the useful source IDs or why current data suffice in the existing plan. Check gaps and contribute reusable discoveries. A match never authorizes a feed. For separate owners, consult this central resource and keep implementation in the owning repository.
 
 Inspect the current phone and desktop experience, the canonical entry points, the owning generator and the last release. Write the visitor’s question in their own words. Explore at least one competing question. Establish what research would make you change your mind.
@@ -31,6 +33,7 @@ Record owner decisions separately from assumptions and research findings. Clarif
 | Field | Fill in |
 | --- | --- |
 | Decision | Visitor, place, context, five-second question, correct answer and immediate action |
+| Decision gain | Best alternative, evidence that must be combined, changed action, withheld answer, paired task results |
 | Evidence | Dated baseline, source links, intent groups, limits, alternative and what would overturn the choice |
 | Identity | Local physical relationships, distinctive detail, credible visual and owner rejection criteria |
 | Engine | IDs, units, event meanings, source authority, geography, freshness, timezone, uncertainty and unavailable state |

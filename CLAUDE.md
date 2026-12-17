@@ -1,5 +1,7 @@
 # Claude project guidance for chrisizworski.com
 
+**Product principle for every tool, website and guide (owner direction, 2026-12-17).** Start with [the decision a person needs to make](docs/DECISION_VALUE.md). Combine useful evidence from current conditions, history and real constraints in any mix. Show what becomes possible, what changes the answer and what to do next. Prove the improvement against the strongest alternative before ranking investments by revenue or scoring the design. Apply this to existing work as well as new builds.
+
 For owner-authorized Search Console, GA4 and AdSense work, [read the private archive](AGENTS.md#private-growth-data-for-agents). Open `izworskic/portfolio-analytics` on GitHub and start at `health/latest.json` on `main`.
 
 **Every new tool and every existing-tool improvement.** Before choosing sources or design, consult the [outdoor source catalog](docs/outdoor-sources/README.md). Run `node docs/outdoor-sources/lookup.cjs "visitor decision"` (add `--tool <registry-id>` for existing tools), or read the catalog directly. Record the useful source IDs or why current data suffice in the existing plan. Check gaps and contribute reusable discoveries. A match never authorizes a feed. For separate owners, consult this central resource and keep implementation in the owning repository.

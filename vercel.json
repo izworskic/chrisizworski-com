@@ -144,6 +144,21 @@
   },
   "redirects": [
     {
+      "source": "/my-winter",
+      "destination": "/snow-storm-timeline/",
+      "statusCode": 301
+    },
+    {
+      "source": "/my-winter/",
+      "destination": "/snow-storm-timeline/",
+      "statusCode": 301
+    },
+    {
+      "source": "/my-winter/index.html",
+      "destination": "/snow-storm-timeline/",
+      "statusCode": 301
+    },
+    {
       "source": "/about",
       "destination": "https://chrisizworski.com/chris-izworski/",
       "statusCode": 301
