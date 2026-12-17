@@ -47,6 +47,7 @@ test('noindex frame and indexable canonical stay separate under the site ad poli
   const widget=fs.readFileSync('public/embed/my-winter/index.html','utf8');
   const page=fs.readFileSync('public/my-winter/index.html','utf8');
   assert.match(widget,/noindex,follow/);
+  assert.match(widget,/<main>[\s\S]*<h1[\s\S]*<\/main>/);
   assert.doesNotMatch(applyAdSettings(widget,'/embed/my-winter/'),/adsbygoogle|gtag\(/);
   assert.match(applyAdSettings(page,'/my-winter/'),/adsbygoogle/);
   for(const html of [page,widget])assert.match(html,/rel="canonical" href="https:\/\/chrisizworski.com\/my-winter\/"/);
