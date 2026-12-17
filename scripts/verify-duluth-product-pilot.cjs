@@ -9,10 +9,16 @@ const root=path.resolve(__dirname,'../public'),out=path.resolve(__dirname,'../ar
 const leaflet=path.dirname(require.resolve('leaflet/dist/leaflet.js'));
 fs.mkdirSync(out,{recursive:true});
 let mode='reports';
+const visitNow=Date.parse('2026-12-17T17:00:00Z'); // 11 am at Canal Park.
 function fixture(){
- const now=Date.now(),seen=new Date(now-120000).toISOString(),shift=mode==='shifted'?25*60000:0;
+ const now=mode==='visit'?visitNow:Date.now(),seen=new Date(now-120000).toISOString(),shift=mode==='shifted'?25*60000:0;
  const ship=(n,shipType,speedKnots,lat,lon,lengthMeters)=>({mmsi:String(366000000+n),name:'QA FIXTURE '+n,shipType,speedKnots,lat,lon,lengthMeters,seen,destination:'DULUTH'});
  const pick={...ship(1,70,10,46.79,-92.035,300),direction:'arrival',evidenceType:'lake-approach',confidence:.85,distanceNm:3,ageMinutes:2,sizeLabel:'cargo vessel',window:{start:new Date(now+900000+shift).toISOString(),midpoint:new Date(now+1200000+shift).toISOString(),end:new Date(now+1500000+shift).toISOString()}};
+ if(mode==='visit'){
+  const later={...pick,...ship(2,70,10,46.8,-92.035,300),window:Object.fromEntries(
+   Object.entries(pick.window).map(([key,value])=>[key,new Date(Date.parse(value)+25*60000).toISOString()]))};
+  return {ok:true,checkedAt:new Date(now).toISOString(),attribution:[],mapVessels:[pick,later],candidates:[pick,later],watchPick:pick};
+ }
  return {ok:true,checkedAt:new Date(now).toISOString(),attribution:[{credit:'QA fixture, not live AIS'}],mapVessels:mode==='empty'?[]:[pick,ship(2,52,5,46.80,-92.065,25),ship(3,null,null,46.77,-92.05,200),ship(4,37,0,46.76,-92.075,12)],candidates:mode==='empty'?[]:[pick],watchPick:mode==='empty'?null:pick};
 }
 const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml'};
@@ -225,6 +231,31 @@ async function main(){
   assert.match(await p.locator('#watchPick .ship-feedback').innerText(),/eight spots are full/);
   assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('ciz:soo-locks:ships:v1')).filter(x=>x.id.startsWith('KEEP ')).length),8);
   await noMap.close();
+  mode='visit';
+  const visit=await context(390),v=await visit.newPage();
+  await v.clock.setFixedTime(visitNow);
+  await v.goto(url,{waitUntil:'domcontentloaded'});
+  const plan=v.locator('#watchPlan'),by=plan.locator('input[type=time]');
+  await plan.locator('summary').click();
+  await plan.getByRole('button',{name:'30 min',exact:true}).click();
+  await by.fill('11:55');
+  assert.match(await plan.innerText(),/arrive too late/);
+  await plan.getByRole('button',{name:/Try QA FIXTURE 2/}).click();
+  const other=v.locator('.timed[data-ship="366000002"]');
+  assert.equal(await other.locator('input[type=time]').inputValue(),'11:55');
+  assert.match(await other.innerText(),/whole estimated window/);
+  await other.locator('input[type=time]').fill('11:45');
+  assert.match(await other.innerText(),/Part of the window/);
+  assert.equal(await by.inputValue(),'11:45');
+  await other.locator('input[type=time]').fill('11:35');
+  assert.match(await other.innerText(),/leave before the passage/);
+  assert.doesNotMatch(await other.innerText(),/Aim to leave by/);
+  await overflow(v);
+  await other.getByRole('button',{name:'Open Canal Cam'}).click();
+  assert.equal(await v.locator('#cameraPlayer iframe').count(),1);
+  await visit.close();
+  report.cases.push({case:'Visit deadline, alternative passage and camera recovery',result:'PASS'});
+  mode='reports';
   const blocked=await context(390,{noLeaflet:true});
   await blocked.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw Error('unavailable');}}));
   const temp=await blocked.newPage();
