@@ -175,3 +175,34 @@ body #ci-nav:has(.hm-brand-group){--ci-height:54px}
   #ci-nav .hm-brand-title svg{display:none}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Keep the search controls and the month picker usable as reports arrive. */
+[data-directory-edition][data-choosing] [data-edition-calendar]{visibility:hidden}
+[data-edition-today] .ship-feature figure{aspect-ratio:2.24;background:#e7ebe6;overflow:hidden}
+[data-edition-today] .ship-feature img{height:100%}
+[data-edition-today] .ship-feature figcaption{max-width:100%;text-wrap:pretty}
+[data-edition-today] figcaption a{color:#fff;text-decoration:underline;text-underline-offset:2px}
+[data-edition-today] .edition-note{
+  font:700 .79rem/1.4 var(--hm-body);letter-spacing:.045em;color:var(--hm-copper);
+  margin:0 0 5px;text-transform:uppercase;
+}
+[data-edition-today] .outing-options{justify-content:start}
+[data-edition-today] .outing{padding:12px 0 4px}
+[data-edition-today] .outing h2{font-size:clamp(1.2rem,1.7vw,1.5rem);margin-bottom:4px}
+[data-edition-today] .outing p:not(.edition-note){font-size:.96rem;line-height:1.45}
+[data-edition-today] .tool-routes{margin-top:2px}
+[data-edition-today] .tool-routes a:first-child{font-weight:800}
+[data-edition-today] .tool-routes a{font-size:.97rem}
+.edition-more{padding-top:14px;margin-top:14px;border-top:1px solid var(--rule)}
+.edition-more div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.edition-more a{display:flex;align-items:center;min-height:44px;font:600 1rem/1.35 var(--hm-body);color:var(--route);text-decoration:underline;text-underline-offset:3px}
+@media(max-width:940px){
+  [data-edition-today] .ship-feature figure{aspect-ratio:1.45}
+}
+@media(max-width:720px){
+  [data-edition-today] .ship-feature figure{aspect-ratio:2.5}
+  [data-edition-today] .tool-routes a{font-size:.95rem}
+  [data-edition-today] .edition-note{font-size:.74rem}
+  .edition-more div{grid-template-columns:1fr;gap:0}
+  .edition-more a{padding:7px 0}
+}

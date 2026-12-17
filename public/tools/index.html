@@ -123,7 +123,7 @@ h2.sh{scroll-margin-top:64px}
 <meta name="twitter:description" content="Free Michigan and Great Lakes live tools for ships, Mackinac Bridge, beaches, aurora, rivers, ice, border waits, fishing, gardening and trip planning.">
 <link rel="stylesheet" href="/assets/this-week.css?v=1">
 <link rel="stylesheet" href="/assets/seasonal-discovery.css?v=1">
-<link rel="stylesheet" href="/assets/tools-directory.css">
+<link rel="stylesheet" href="/assets/tools-directory.css?v=20261217edition">
 </head>
 <body class="hm-page" data-analytics-page="tools">
 <a class="hm-skip" href="#main-tools-body">Skip to Michigan &amp; Great Lakes Live Tools</a>
@@ -211,10 +211,42 @@ h2.sh{scroll-margin-top:64px}
 
 <div class="directory-start">
 <section class="season-desk" data-seasonal-discovery aria-labelledby="season-desk-title">
-  <div class="directory-spread">
+  <div data-directory-edition>
+    <script>
+      // Never paint an unrelated ship behind the selected photograph.
+      (function (panel) {
+        panel.setAttribute('data-choosing', '');
+        setTimeout(function () { panel.removeAttribute('data-choosing'); }, 2200);
+      })(document.currentScript.parentElement);
+    </script>
+    <div data-edition-today hidden></div>
+    <template data-edition-credits>
+        <small data-cover-credit="ski">
+          <a href="https://commons.wikimedia.org/wiki/File:HighlandsAtHarborSptings.jpg">The Highlands</a> · Mr Swordfish2 (crop) · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
+        </small>
+        <small data-cover-credit="frozen">
+          <a href="https://commons.wikimedia.org/wiki/File:Grand_Haven_MI_Lighthouses_in_winter.jpg">Grand Haven in winter</a> by Wayne Silver, cropped under <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>.
+        </small>
+        <small data-cover-credit="layup">
+          <a href="https://commons.wikimedia.org/wiki/File:Mesabi_Miner_in_the_Canal,_Duluth_12_31_17_-shipping_-subzero_-winter_-ice_-lakesuperior_-laker_(25546396848).jpg">Mesabi Miner at Duluth</a> by Sharon Mollerus, cropped under <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>.
+        </small>
+        <small data-cover-credit="twilight">
+          <a href="https://commons.wikimedia.org/wiki/File:Sunset_over_Lake_Superior,_near_Marquette,_Michigan.jpg">Sunset near Marquette</a> by The ed17, cropped under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
+        </small>
+        <small data-cover-credit="birds">
+          <a href="https://commons.wikimedia.org/wiki/File:Morning_-_Les_Cheneaux_Islands.jpg">Morning in the Les Cheneaux Islands</a> by Kate Ter Haar, cropped under <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>.
+        </small>
+        <small data-cover-credit="bay">
+          <a href="https://commons.wikimedia.org/wiki/File:American_Courage_(10601882664).jpg">American Courage</a> by the U.S. Army Corps of Engineers, 2013, cropped under <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>.
+        </small>
+        <small data-cover-credit="fall">
+          <a href="/michigan-rivers-field-guide/#pere-marquette-gleasons-walhalla">Autumn river photograph</a> by Michigan Paddling Archive, cropped under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.
+      </small>
+    </template>
+  <div class="directory-spread" data-edition-calendar>
     <div class="ship-feature">
       <figure>
-        <img src="/assets/visual-discovery/soo-locks-discover.jpg" width="1200" height="675" fetchpriority="high" data-photo-provenance="verified" alt="Burns Harbor and John J. Boland waiting at the Soo Locks in 2012">
+        <img src="/assets/visual-discovery/soo-locks-discover.jpg" width="1200" height="675" loading="lazy" data-photo-provenance="verified" alt="Burns Harbor and John J. Boland waiting at the Soo Locks in 2012">
         <figcaption>Soo Locks, 2012 · Michelle Hill / USACE Detroit</figcaption>
       </figure>
       <h2>Which freighter is coming through?</h2>
@@ -287,6 +319,7 @@ h2.sh{scroll-margin-top:64px}
         </div>
       </div>
     </div>
+  </div>
   </div>
   <div class="month-heading">
     <h2 id="season-desk-title" data-season-heading>Find your next outing or garden project</h2>
@@ -1754,6 +1787,10 @@ h2.sh{scroll-margin-top:64px}
 })();
 </script>
 <script defer src="/assets/seasonal-discovery-data.js?v=1"></script>
-<script defer src="/assets/seasonal-discovery.js?v=1"></script>
+<script defer src="/assets/seasonal-discovery.js?v=1edition"></script>
+<script defer src="/assets/ais-movement.js"></script>
+<script defer src="/assets/home-edition.js?v=20261215c"></script>
+<script defer src="/assets/home-front.js?v=20261217tools"></script>
+<script defer src="/assets/tools-edition.js"></script>
 </body>
 </html>

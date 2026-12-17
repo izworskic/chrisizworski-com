@@ -16,11 +16,17 @@ module.exports = async function verifyDirectory(page, base) {
   assert.ok((await field.boundingBox()).y < 250);
   assert.equal(await page.locator('[data-directory-count]').textContent(), String(count));
   assert.equal(await page.locator('.tool-card .tool-title a[href="/manistee-river-map/"]').count(), 1);
-  await page.selectOption('[data-season-month]', '1');
-  assert.match(await page.locator('.outing-options').innerText(), /What fell/);
-  await page.selectOption('[data-season-month]', '7');
-  assert.match(await page.locator('.outing-options').innerText(), /Beach reports/);
-  assert.doesNotMatch(await page.locator('.outing-options').innerText(), /What fell/);
+  const month = page.locator('[data-season-month]');
+  const current = await month.inputValue();
+  const plan = page.locator('[data-edition-calendar] .outing-options');
+  await month.selectOption(current === '1' ? '2' : '1');
+  assert.match(await plan.innerText(), /What fell/);
+  await month.selectOption(current === '7' ? '8' : '7');
+  assert.match(await plan.innerText(), /Beach reports/);
+  assert.doesNotMatch(await plan.innerText(), /What fell/);
+  assert.equal(await page.locator('[data-edition-today]').isVisible(), false);
+  await page.locator('[data-season-reset]').click();
+  await page.locator('[data-edition-today]').waitFor();
 
   await search('snow', '/michigan-snow-totals/');
   await field.press('ArrowDown');
@@ -80,4 +86,71 @@ module.exports = async function verifyDirectory(page, base) {
   await page.reload();
   assert.equal(await page.locator('[data-tool-id="xc-planning"] .tool-star').getAttribute('aria-pressed'), 'true');
   await page.evaluate(key => localStorage.removeItem(key), key);
+  const tab = await page.context().newPage();
+  try { await verifyEdition(tab, base); } finally { await tab.close(); }
 };
+
+// Reuse the homepage's public inputs, with a fixed Michigan clock and no network.
+async function verifyEdition(tab, base) {
+  const morning = '2026-12-17T12:58:00Z';
+  const menu = { slot: '2026-12-17-morning', picks: ['holiday', 'snow', 'tomatoes', 'soo'] };
+  const feeds = {
+    'home-edition': menu,
+    'tools-edition': { ...menu, more: ['snow-day-calculator', 'morel-report', 'snow-day-calculator', 'unknown'] },
+    'michigan-snow-totals': { ok: true, generatedAt: morning, windows: { '24h': { reportCount: 3,
+      largest: { measured: true, place: 'Example town', inches: 8, reportedAt: '2026-12-16T13:00:00Z' } } } },
+    mackinac: { official: { available: true, title: 'Notice', level: 'closed', verification: {
+      state: 'verified', checked_at: morning, fresh_until: '2026-12-17T12:59:00Z' } } }
+  };
+  await tab.route(base + '/api/**', route => {
+    const data = feeds[new URL(route.request().url()).pathname.slice(5)];
+    return data ? route.fulfill({ json: data }) : route.abort();
+  });
+  const advance = async date => {
+    await tab.clock.setFixedTime(new Date(date));
+    await tab.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  };
+  const today = tab.locator('[data-edition-today]');
+  const lead = today.locator('.ship-feature');
+  const topic = () => lead.getAttribute('data-edition-topic');
+  const enter = async () => {
+    await tab.goto(base + '/tools/');
+    await today.locator('img').waitFor();
+    assert.ok(await tab.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  };
+  await tab.clock.setFixedTime(new Date(morning));
+  await enter();
+  assert.equal(await topic(), 'bridge');
+  assert.match(await lead.innerText(), /Mackinac Bridge closed/);
+  assert.deepEqual(await today.locator('.edition-more a').evaluateAll(as => as.map(a => a.getAttribute('href'))),
+    ['/snow-day-calculator/']);
+  await advance('2026-12-17T12:59:00Z');
+  assert.equal(await topic(), 'snow');
+  assert.match(await lead.innerText(), /8 inches of snow/);
+  assert.match(await lead.locator('img').getAttribute('src'), /snow-totals/);
+  assert.deepEqual(await lead.locator('.tool-routes a').evaluateAll(as => as.map(a => a.getAttribute('href'))),
+    ['/michigan-snow-totals/', '/michigan-snow-depth/', '/snow-storm-timeline/']);
+  const held = lead.locator('.tool-routes a').first();
+  await held.focus();
+  await advance('2026-12-17T13:00:00Z');
+  assert.doesNotMatch(await today.innerText(), /8 inches|Example town|Bridge closed/);
+  assert.ok(await held.evaluate(a => a === document.activeElement && a.pathname === '/michigan-snow-totals/'));
+  await tab.locator('#tool-search').focus();
+  await today.locator('.ship-feature[data-edition-topic="holiday"]').waitFor();
+  delete feeds['tools-edition'];
+  await enter();
+  assert.equal(await topic(), 'holiday', 'reuse the homepage endpoint if the wider menu is down');
+  delete feeds['home-edition'];
+  await enter();
+  assert.equal(await topic(), 'ski', 'use the Michigan clock if both menus are down');
+  await advance('2027-07-06T13:00:00Z');
+  assert.equal(await topic(), 'beach');
+  assert.equal(await tab.locator('[data-season-month]').inputValue(), '7');
+  await tab.selectOption('[data-season-month]', '1');
+  await advance('2027-08-01T04:00:00Z');
+  assert.equal(await tab.locator('[data-season-month]').inputValue(), '1');
+  assert.equal(await today.isVisible(), false);
+  await tab.locator('[data-season-reset]').click();
+  assert.equal(await tab.locator('[data-season-month]').inputValue(), '8');
+  await today.waitFor();
+}
