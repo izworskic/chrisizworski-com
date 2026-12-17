@@ -111,7 +111,7 @@
   if(c.snow&&p.snow&&stamp(c.snow.at)>stamp(p.snow.at))lines.push('A newer dated NWS snowfall report is available in the region.');
   if(c.forecast&&p.forecast&&stamp(c.forecast.at)>stamp(p.forecast.at))lines.push('NWS issued a newer 72-hour hub forecast.');
   if(c.closure&&p.closure&&stamp(c.closure.at)>stamp(p.closure.at)&&c.closure.matched!==p.closure.matched)
-   lines.push(c.closure.matched?'A route-breaking DNR closure is now matched.':'The prior route-breaking closure is not matched in this check. Verify the DNR map; this is not confirmation of opening.');
+   lines.push(c.closure.matched?'A DNR closure now matches a trail segment in this region.':'The prior segment closure is not matched in this check. Verify the DNR map; this is not confirmation of opening.');
   if(c.clubs&&p.clubs&&stamp(c.clubs.at)>stamp(p.clubs.at)){
    const old=new Map(p.clubs.reports.filter(r=>r.checked).map(r=>[r.name,r]));
    for(const r of c.clubs.reports){
@@ -167,7 +167,7 @@
     card.append(node('p',delta.length?'Since your last visit: '+delta.join(' '):hasCurrent?(comparable?'No newer comparable source changes detected.':'First current check for this place.'):'No current reading.','sled-watch-change'));
     if(current.snow)card.append(node('p','NWS snowfall report dated '+when(current.snow.at)+(current.snow.largest48!==null?'; largest report in past 48h: '+amount(current.snow.largest48):'')+'.','small'));
     if(current.forecast)card.append(node('p','Hub forecast '+(current.forecast.total===null?'amount unavailable':amount(current.forecast.total)+' new snow')+' through '+when(current.forecast.end)+'; issued '+when(current.forecast.at)+'.','small'));
-    if(current.closure)card.append(node('p',(current.closure.matched?'Route-breaking closure matched.':'No route-breaking closure matched; not proof of an open trail.')+' Checked '+when(current.closure.at)+'.','small'));
+    if(current.closure)card.append(node('p',(current.closure.matched?'DNR restriction on a segment in this region.':'No segment closure matched; not proof of an open trail.')+' Checked '+when(current.closure.at)+'.','small'));
     if(current.clubs){
      const posted=current.clubs.reports.filter(r=>r.checked&&r.reportedAt).sort((a,b)=>b.reportedAt.localeCompare(a.reportedAt))[0];
      const groomed=current.clubs.reports.filter(r=>r.checked&&r.groomedAt);

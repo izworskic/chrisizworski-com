@@ -1,3 +1,10 @@
+### 2026-12-17 | Snowmobile maps and towing decisions (G-134)
+
+- On the published hub a slow conditions request delayed the entire map, and missing road tiles left town dots over a blank background. The phone zoom button could cover Houghton. The repair uses a dated Michigan DNR overview, independent town links, localized segment notices and the Michigan station feed. The regional maps still use current linework for routes.
+- Private Search Console data showed a gap for season timing and Keweenaw maps. Retain existing URLs, authorship, ad settings and query-specific titles. Page earnings and post-change performance remain unmeasured.
+- Built from main `7fe7fe25e465811da9388a0cf391b1a768adfaf8`. The G-134 pull request and deployment log are authoritative for the release revision. Publication pending at handoff.
+- After verified deployment, compare the hub and regional queries separately at 7, 28 and 56 days. Check season timing and snow events alongside search results and watch for harm to existing route planning.
+
 ### 2026-12-17 | Retire the town report and prioritize decision value
 
 - The owner retired My Winter because the report left the actual choice to the visitor. This is a product judgment. Search and AdSense effects remain unmeasured. Supersedes the pilot review below.

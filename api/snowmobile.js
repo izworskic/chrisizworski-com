@@ -55,7 +55,9 @@ module.exports=async function(req,res){
 
     const built=await Promise.all(REGIONS.map((region)=>buildRegion(region,ctx)));
     const summaries=built.map(region=>({...regionSummary(region),bestWeatherWindow:timingSummary(region)}));
-    const ranked=summaries.filter((r)=>!r.error&&Number.isFinite(r.route?.score)&&r.route?.confidence>=50).sort((a,b)=>b.route.score-a.route.score);
+    const ranked=summaries.filter(r=>season&&closuresOk&&!r.error&&r.restrictions?.complete&&
+      r.restrictions.matchedSegments===0&&r.route?.legalVerification==='CURRENT_LAYER_CHECKED'&&
+      Number.isFinite(r.route?.score)&&r.route?.confidence>=50).sort((a,b)=>b.route.score-a.route.score);
     const totalSegments=summaries.reduce((n,r)=>n+(r.segmentCount||0),0);
     const payload={
       generatedAt:now.toISOString(),season:{active:season,officialWindow:'Dec. 1–Mar. 31'},

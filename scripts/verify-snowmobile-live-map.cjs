@@ -41,10 +41,15 @@ async function main(){
   try{
     for(const viewport of viewports){
       const page=await browser.newPage({viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:1});
+      await page.route(/googletagmanager|googlesyndication|google-analytics|doubleclick/,r=>r.abort());
       const errors=[];
       page.on('pageerror',error=>errors.push(String(error.message||error)));
       await page.goto(url,{waitUntil:'domcontentloaded',timeout:45000});
       await page.locator('#state-map').waitFor({state:'visible',timeout:30000});
+      await page.waitForFunction(()=>document.querySelector('#state-map .sled-overview')?.naturalWidth>0);
+      assert.equal(await page.locator('#state-map .sled-pin').count(),7);
+      assert.equal(await page.locator('#state-map .leaflet-tile').count(),0,'overview needs no external tiles');
+      await page.locator('#atlas-roads').click();
       await page.waitForFunction(()=>{
         const images=[...document.querySelectorAll('#state-map img.leaflet-tile')];
         return images.filter(i=>i.complete&&i.naturalWidth>0).length>=4;
