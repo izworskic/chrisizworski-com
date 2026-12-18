@@ -20,6 +20,7 @@
     const d = card && card.dataset;
     if (!d || d.arrivalVerified !== 'verified' || ['closed', 'research'].includes(d.status)) return '';
     if (!safeExternal(d.parkingSource)) return '';
+    if (typeof window !== 'undefined') return window.UPWaterfallArrivalDesk?.parkingDirections(d.id) || '';
     const lat = Number(d.parkingLat), lng = Number(d.parkingLng);
     // Defense against absent/zero/misplaced natural-feature coordinates.
     if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < 45 || lat > 48.5 || lng < -91.5 || lng > -84) return '';
@@ -227,7 +228,7 @@
   let omitted = 0;
   for (const id of [...new Set(saved)].slice(0, 6)) {
     const c = idPattern.test(id) && cards.get(id);
-    if (!allowedSharedStop(c)) { omitted++; continue; }
+    if (!allowedSharedStop(c) || window.UPWaterfallVisitLens?.review(id)?.roadHold) { omitted++; continue; }
     const b = c.querySelector('.save');
     if (!b) { omitted++; continue; }
     if (b.getAttribute('aria-pressed') !== 'true') b.click();
@@ -238,7 +239,7 @@
     sheet.hidden = false;
     openButton.setAttribute('aria-expanded', 'true');
     status.textContent = omitted
-      ? omitted + ' shared stop(s) were not loaded: missing, unsafe, or not currently verified for public arrival.'
+      ? omitted + ' shared stop(s) were not loaded: check the selected date, seasonal roads and public access.'
       : 'Shared day sheet loaded. Confirm current access with each cited authority before travel.';
   }
   render();

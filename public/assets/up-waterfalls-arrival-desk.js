@@ -24,6 +24,7 @@
   const next=el("arrival-next"), save=el("arrival-save"), water=el("arrival-water"), nextContext=el("arrival-next-context"), saveStatus=el("arrival-save-status"), riverContext=el("river-visit-context");
   let observedSave=null;
   const safeLink = url => {
+    if (typeof url !== 'string' || !/^https:\/\//i.test(url.trim())) return null;
     try {
       const target = new URL(url, window.location.origin);
       return target.protocol === 'https:' ? target.href : null;
@@ -62,15 +63,19 @@
     if (d.arrivalVerified !== 'verified' || !safeLink(d.parkingSource)) return null;
     // Visitor entry coordinates must come from an agency or the managing land trust.
     // A tourism listing or waterfall point never meets this driving gate.
-    const parkingHost = new URL(d.parkingSource).hostname.toLowerCase();
+    const proof = new URL(safeLink(d.parkingSource));
+    if (proof.username || proof.password || proof.port) return null;
+    const parkingHost = proof.hostname.toLowerCase();
     if (!['michigan.gov', 'www.michigan.gov', 'keweenawlandtrust.org', 'www.keweenawlandtrust.org'].includes(parkingHost)) return null;
     const lat = Number(d.parkingLat), lng = Number(d.parkingLng);
     if (!(lat > 44 && lat < 49 && lng > -93 && lng < -82)) return null;
+    if (lat === Number(d.lat) && lng === Number(d.lng)) return null;
     // The Land Trust calls Golf Course Road seasonal and unplowed in winter.
     if (['upper-hungarian-falls', 'middle-hungarian-falls', 'lower-hungarian-falls'].includes(d.id)) {
       const month = currentMonth();
-      if (month !== null && (month >= 11 || month <= 4)) return null;
+      if (month === null || month >= 11 || month <= 4) return null;
     }
+    if (d.id === 'nonesuch-falls' && (!currentMonth() || currentMonth() === 12 || currentMonth() <= 5)) return null;
     return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(lat + ',' + lng) + '&travelmode=driving';
   };
   const text = (node, value) => { node.textContent = value; };
@@ -216,4 +221,5 @@
   }});
   // An explicitly marked example provides a useful first answer, not an assumed trip.
   select('wagner-falls');
+  document.dispatchEvent(new Event('upfall:review-updated'));
 })();

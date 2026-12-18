@@ -153,8 +153,27 @@ function getPlan(){
 }
 function show(){
  const args=getPlan(),answer=plan(args);active=answer;results.replaceChildren();
+ if(normalize(input.value)==='paradise'){
+  status.textContent='From Paradise, choose the Upper or Lower Falls entrance for your visit.';
+  add(results,'a','Open the Tahquamenon Falls planner').href='/tahquamenon-falls/';return;
+ }
  if(!args.origin){status.textContent='Enter a unique town from the Census reference list. Nearby suggestions appear as you type.';return;}
  status.textContent=answer.status==='AVAILABLE'?args.origin.name+' · '+answer.eligibleCount+' matching stops · '+answer.budget+' minutes for time at the falls. These are candidate outings, not verified driving schedules.':answer.reason;
+ if(args.origin.name==='Munising'&&answer.status==='HELD'){
+  const params=new URLSearchParams({day:args.day,total:args.total,reserve:args.reserve});
+  add(results,'a','Compare Munising walks for this date and time').href='/upper-peninsula-waterfalls/munising-falls/?'+params+'#walks';
+ }else if(answer.status==='HELD'&&[4,5].includes(Number(args.day.slice(5,7)))){
+  const eligible=args.candidates.filter(c=>!explicitOnly.has(c.id)&&c.policy!=='hold'&&c.verified==='verified'&&c.status==='verify'&&c.max>0&&c.max<=answer.budget&&validPoint(c))
+   .map(c=>({...c,miles:distance(args.origin,c)})).filter(c=>c.miles<=args.radius)
+   .sort((a,b)=>a.miles-b.miles);
+  for(const held of [false,true]){
+   const group=eligible.filter(c=>(c.policy!=='check'||!root.UPWaterfallArrivalDesk?.parkingDirections(c.id))===held).slice(0,3);
+   if(!group.length)continue;
+   add(results,'h4',held?'Check road and trail access first':'Documented parking to check this spring');
+   const list=add(results,'ul','');
+   for(const c of group)add(add(list,'li',''),'a',c.name+' · allow '+c.max+' min on site').href='/upper-peninsula-waterfalls/'+c.id+'/';
+  }
+ }
  for(const option of answer.options){
   const article=add(results,'article','');article.className='upfall-adventure-option';article.dataset.adventurePlan=option.ids;
   add(article,'h4',option.label);
@@ -224,6 +243,7 @@ function load(){
   if(data.schemaVersion!==1||!Array.isArray(data.places)||data.places.length<20||!data.places.every(p=>typeof p.name==='string'&&validPoint(p)))throw Error('town index');
   towns=data.places;const dl=el('adventure-towns');
   for(const town of towns){const o=d.createElement('option');o.value=town.name;dl.appendChild(o);}
+  const paradise=d.createElement('option');paradise.value='Paradise';dl.appendChild(paradise);
   submit.disabled=false;status.textContent='Choose your starting town and compare outings.';
  }).catch(()=>{submit.disabled=true;status.textContent='The town reference index could not load. Use the existing map and regional plans.';loading=null;});
  return loading;
@@ -232,5 +252,13 @@ desk.addEventListener('toggle',()=>{if(desk.open)void load();});
 el('adventure-jump')?.addEventListener('click',()=>{desk.open=true;void load();});
 if(desk.open)void load();
 form.addEventListener('submit',e=>{e.preventDefault();if(towns.length)show();});
-form.addEventListener('input',invalidate);date.addEventListener('change',invalidate);
+el('adventure-total').addEventListener('change',()=>{
+  const reserve=el('adventure-reserve');
+  if(+reserve.value>=+el('adventure-total').value)reserve.value='60';
+ });
+ const travel=el('adventure-day');
+ travel.value=date.value;
+ travel.addEventListener('change',()=>{date.value=travel.value;date.dispatchEvent(new Event('change',{bubbles:true}));});
+ form.addEventListener('input',invalidate);
+ date.addEventListener('change',()=>{travel.value=date.value;invalidate();});
 })(typeof window==='undefined'?null:window);
