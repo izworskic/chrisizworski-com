@@ -1,5 +1,6 @@
 {
   "saginaw-bay": {
+    "localCheck": {"office": "Bay City", "phone": "989-684-9141", "question": "Was that off Linwood or across the bay near Sebewaing? What did the shoreline look like at that access?"},
     "name": "Saginaw Bay",
     "buoy": "SBLM4",
     "station": "Saginaw Bay Light",
@@ -19,6 +20,7 @@
     }
   },
   "tawas-bay": {
+    "localCheck": {"office": "Bay City", "phone": "989-684-9141", "question": "Was the report from the Tawas City side or from Tawas Point? Was it inside the bay?"},
     "name": "Tawas Bay",
     "buoy": "TAWM4",
     "station": "Tawas Point",
@@ -41,6 +43,7 @@
     }
   },
   "thunder-bay": {
+    "localCheck": {"office": "Gaylord", "phone": "989-732-3541", "question": "Was that inside Alpena Harbor or out toward the islands? How close was it to the river mouth?"},
     "name": "Thunder Bay · Alpena",
     "buoy": "TBIM4",
     "station": "Thunder Bay Island",
@@ -61,6 +64,7 @@
     }
   },
   "lake-st-clair": {
+    "localCheck": {"office": "Lake St. Clair fisheries", "phone": "248-221-0328", "question": "Was that in Anchor Bay or on the main lake? How close was it to a channel?"},
     "name": "Lake St. Clair",
     "buoy": "CLSM4",
     "station": "St. Clair Shores",
@@ -80,6 +84,7 @@
     }
   },
   "little-bay-de-noc": {
+    "localCheck": {"office": "Escanaba", "phone": "906-786-2351", "question": "Was that near Gladstone or farther down the bay off Escanaba?"},
     "name": "Little Bay de Noc",
     "airport": "KESC",
     "land": "Delta County Airport",
@@ -97,6 +102,7 @@
     }
   },
   "grand-traverse-bay": {
+    "localCheck": {"office": "Traverse City", "phone": "231-922-5280", "question": "Which side of Old Mission Peninsula was checked, the West Arm or the East Arm?"},
     "name": "Grand Traverse Bay",
     "buoy": "GTLM4",
     "station": "Grand Traverse Light",
@@ -116,6 +122,7 @@
     }
   },
   "houghton-lake": {
+    "localCheck": {"office": "Roscommon", "phone": "989-275-5151", "question": "Was that on the Prudenville side or the north shore? Which access did they check?"},
     "name": "Houghton Lake",
     "airport": "KHTL",
     "land": "Roscommon County Airport",
@@ -129,6 +136,7 @@
     "peers": ["burt-lake", "mullett-lake"]
   },
   "burt-lake": {
+    "localCheck": {"office": "Gaylord", "phone": "989-732-3541", "question": "Was that near the Sturgeon River mouth or on a different stretch of shore?"},
     "name": "Burt Lake",
     "airport": "KPLN",
     "land": "Pellston Regional Airport",
@@ -142,6 +150,7 @@
     "peers": ["mullett-lake", "houghton-lake"]
   },
   "mullett-lake": {
+    "localCheck": {"office": "Gaylord", "phone": "989-732-3541", "question": "Was that off Topinabee, near the Indian River inlet or toward Cheboygan?"},
     "name": "Mullett Lake",
     "airport": "KSLH",
     "climate": "USC00201492",

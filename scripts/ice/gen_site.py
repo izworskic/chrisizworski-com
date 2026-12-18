@@ -10,13 +10,13 @@ OUT = pathlib.Path(os.environ.get("ICE_OUT", str(ROOT / "public" / "michigan-ice
 (OUT / "regions").mkdir(parents=True, exist_ok=True)
 # Moved forward 2026-10-06: root and regional pages gained publisher references to the
 # existing canonical Person entity. This identity metadata changed on those seven pages.
-ICE_ROOT_DATE_MODIFIED = "2026-12-15" # Water-specific fishing reports and saved rechecks.
+ICE_ROOT_DATE_MODIFIED = "2026-12-18" # Local contact and report date comparison.
 # Sub-pages (ice safety, freezing degree days, ice cover history) gained their
 # dateModified on 2026-08-25. Keep this separate from the root/region date: the stamper
 # only corrects stamps FORWARD, so an overstated date would never be walked back.
 ICE_SUBPAGE_DATE_MODIFIED = "2026-10-24"
 ICE_HISTORY_DATE_MODIFIED = "2026-11-25"  # Only the history page changes this date.
-ICE_HUB_DATE_MODIFIED = "2026-12-15"  # Local water chooser and fishing comparison.
+ICE_HUB_DATE_MODIFIED = "2026-12-18"  # Dated report checks and chart coverage.
 ICE_HUB_SEARCH_PREVIEW = {
     "url": "https://chrisizworski.com/assets/visual-discovery/michigan-ice-social.jpg",
     "type": "image/jpeg",
@@ -308,7 +308,7 @@ FISHING_TRIP = '''<link rel="stylesheet" href="/assets/winter-trip.css">
 <script type="module" src="/assets/winter-trip.js"></script>'''
 
 # Small bootstrap for the existing non-module board and map controls.
-WATER_NAV = {k: {field:w.get(field) for field in ("name", "page", "url", "airport", "lake", "bbox", "detail")}
+WATER_NAV = {k: {field:w.get(field) for field in ("name", "page", "url", "airport", "lake", "bbox", "detail", "sampleSet")}
              for k, w in WATERS.items()}
 BAY_REPORT = ('<script type="application/json" id="ice-waters">' +
               json.dumps(WATER_NAV, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c") +
@@ -328,7 +328,7 @@ def build_index():
         {"@type": "WebPage", "@id": url + "#webpage", "url": url,
          "isPartOf": {"@id": SITE + "/#website"},
          "name": "Michigan Ice Report: Accumulated Cold and Great Lakes Ice Cover",
-         "description": "Michigan ice conditions across eight waters using air temperatures, "
+         "description": f"Michigan ice conditions across {len(WATERS)} waters using air temperatures, "
                         "ten-year station normals, and a 54-year Great Lakes ice climatology.",
          "dateModified": ICE_HUB_DATE_MODIFIED,
          "inLanguage": "en-US", "author": {"@id": PERSON_ID}, "publisher": {"@id": PERSON_ID},
@@ -344,11 +344,11 @@ def build_index():
          "acquireLicensePage": ICE_HUB_PHOTO_SOURCE_PAGE, "representativeOfPage": True},
         breadcrumb([("Michigan Ice Report", url)]),
         {"@type": "ItemList", "@id": url + "#waters", "name": "Michigan ice fishing waters tracked",
-         "numberOfItems": len(REGIONS),
+         "numberOfItems": len(WATERS),
          "itemListElement": [
              {"@type": "ListItem", "position": i + 1, "name": r["name"],
-              "url": f"{SITE}/regions/{r['slug']}.html"}
-             for i, r in enumerate(REGIONS)]},
+              "url": "https://chrisizworski.com" + r["url"]}
+             for i, r in enumerate(WATERS.values())]},
         PERSON_NODE,
     ]}
 
@@ -402,25 +402,28 @@ def build_index():
     )
 
     body = (
-        header("/", "Nov–Mar") +
+        header(BASE + "/", "Nov–Mar") +
         '<h1 class="page-title">Michigan ice conditions today</h1>'
         '<section class="seasonal-water-picker" id="water-picker" data-seasonal-module="ice-water-picker" '
         'aria-labelledby="water-picker-title" data-no-ads>'
         '<div class="water-prompt"><h2 id="water-picker-title">Choose your water</h2>'
-        '<a href="https://chrisizworski.com/chris-izworski/" rel="author">By Chris Izworski</a></div>'
+        '<button type="button" id="water-reset" hidden>Overview</button><a href="https://chrisizworski.com/chris-izworski/" rel="author">By Chris Izworski</a></div>'
         '<div class="water-options">' + water_picker + '</div>'
+        '<section id="water-scan" hidden aria-labelledby="scan-title">'
+        '<div><h3 id="scan-title">What does the ice chart show?</h3>'
+        '<p id="scan-note"></p></div><div id="scan-rows"></div></section>'
         '<div class="water-detail" id="water-detail" hidden>'
         '<div role="status" aria-live="polite" aria-atomic="true" id="water-reading"></div>'
         '<div class="water-actions"><a id="water-full">Full report →</a>'
-        '<button id="water-map" type="button" hidden>Show on map</button>'
+        '<a href="#br-check" id="water-check" hidden>Check report date</a><button id="water-map" type="button" hidden aria-label="Show on map">Map</button>'
         '<button id="water-save" type="button">Save here</button></div>'
         '<div id="water-feedback" role="status"></div></div>'
         '<p class="water-limit"><strong>No ice is safe ice.</strong> Charts show surface cover. '
-        'Air temperatures and the cold index cannot tell you ice thickness or strength.</p></section>'
+        'Ice thickness and strength are unknown.</p></section>'
          + BAY_REPORT + FISHING_TRIP +
         '<p class="lede" id="ice-current-answer"><strong>Michigan\'s ice-tracking season runs November through '
         'March.</strong> During that window, this report updates accumulated freezing degree days, nearby weather, '
-        'and NOAA ice charts where available. Choose from eight waters. From April through October, it reports off season rather '
+        f'and NOAA ice charts where available. Choose from {len(WATERS)} waters. From April through October, it reports off season rather '
         'than implying that ice exists.</p>'
         + SAFETY_BANNER
         + '<section class="seasonal-desk" data-seasonal-module="ice-trip-decisions" '
@@ -450,23 +453,20 @@ def build_index():
 
         + '<p class="note"><a href="/michigan-ice-caves/">Michigan ice caves &amp; frozen waterfalls: are they formed yet?</a> Compare Eben, mainland Grand Island views and winter waterfalls; weather is separate from confirmed formation.</p>'
         + top_stats() +
-        '<p class="lede">Ice is not weather, it is history. A cold morning tells you almost nothing. What matters is '
-        'how much cold has accumulated since freeze up, and whether this winter is running ahead of or behind normal. '
-        'This compares accumulated cold across six Michigan waters with a ten year station normal, while Great '
-        'Lakes ice cover is compared with a 54 year climatology.</p>'
-
+        '<p class="lede">The local reports above cover individual lakes and bays. The six stations below '
+        'have a longer record for comparing this winter with previous winters. Burt and Mullett share a '
+        'regional comparison here and have separate local reports above.</p>'
         '<h2 id="season-cold">Season cold accumulation</h2>'
-        '<p>The bar shows accumulated freezing degree days so far this season for each water. The marker is where a '
-        'normal season sits on this calendar date. Ice growth follows the square root of accumulated cold, so this is '
-        'the single most useful number for whether ice should be forming at all.</p>'
+        '<p>Each bar tracks freezing degree days at a weather station since November 1. The marker shows '
+        'the ten-year average for this date. Even a long stretch of cold air cannot confirm ice on the water.</p>'
         '<div class="grid three">' + accs + '</div>'
         '<p class="note" id="acc-stamp">Loading daily temperature records.</p>'
 
         + typical_freeze_section() +
-        '<h2 id="water-behavior">Which Michigan ice water behaves like what?</h2>'
-        '<p>Before comparing numbers, compare the water. Depth, current, exposure, and the kind of remote data available determine what the same cold spell can mean in six different places.</p>'
+        '<h2 id="water-behavior">Why do Michigan lakes and bays freeze differently?</h2>'
+        '<p>Depth, current, exposure and wind can change what happens during the same cold spell.</p>'
         '<div class="tbl-wrap"><table><thead><tr><th>Water</th><th>Why it behaves differently</th><th>What can change the trip</th><th>Remote screen available</th></tr></thead><tbody>' + comparison_rows + '</tbody></table></div>'
-        '<p class="note">This matrix is a decision shortcut, not a ranking and never a safety rating. Open the water page for its current readings, camera availability, and data limits.</p>'
+        '<p class="note">These comparisons are never a safety rating. Choose a water for station readings and available cameras.</p>'
 
         '<h2>Conditions by water</h2>'
         '<div class="tbl-wrap"><table><thead><tr>'
@@ -476,58 +476,46 @@ def build_index():
 
         '<p><em>Heading north? <a href="/up-north-michigan/">Check the rest of the trip before you drive</a>.</em></p>'
         '<div class="card"><div class="kicker">Winter companion</div><p style="margin:0"><strong>Snow instead of ice?</strong> <a href="https://chrisizworski.com/michigan-cross-country-skiing/">Compare Michigan XC ski trails</a> or open <a href="https://xcski.chrisizworski.com/">live XC conditions</a>. The ski system treats snow as a regional signal and operator grooming reports as trail truth.</p></div>'
-        '<h2>What this site does and does not tell you</h2>'
-        '<p>There are three separate things people mean when they ask about ice conditions, and only two of them can '
-        'be answered with data from a distance.</p>'
+        '<h2>What can I tell from an ice report?</h2>'
         '<ul class="tight">'
-        '<li><strong>Has it been cold enough for ice to form?</strong> This is answerable, and it is what the '
-        'accumulated cold number is for. It comes from real daily temperature records at a station near each water.</li>'
-        '<li><strong>Is there ice out there right now?</strong> Partly answerable on the Great Lakes, where NOAA '
-        'publishes satellite derived ice cover. Not answerable on inland lakes, which have no comparable product, and '
-        'the inland pages here say so.</li>'
-        '<li><strong>Is the ice safe where I want to stand?</strong> Not answerable. Not by this site, not by any '
-        'site, not by a forum post from yesterday. Michigan DNR rejects the inch thickness rule entirely because ice '
-        'does not form uniformly, and thickness can change by feet within a few yards.</li>'
+        '<li><strong>Recent weather.</strong> A nearby station records highs and lows over land. '
+        'A cold night cannot tell you whether a lake froze.</li>'
+        '<li><strong>Surface cover.</strong> A chart describes the water at sampled locations on its date. '
+        'A missing point could be open or ice-covered. An inland lake can have weather readings and no ice chart.</li>'
+        '<li><strong>Local conditions.</strong> A report about one shore can miss a new opening on another. '
+        'Ask for the exact place and time before relying on what you heard.</li>'
         '</ul>'
-        '<p>The third question is the one that matters most and the only honest answer is a spud bar in your hands. '
-        'Everything here is context for the drive, not permission to walk out.</p>'
+        '<p>Everything here is context for the drive, not permission to walk out.</p>'
 
         '<h2>The waters</h2>'
-        '<p>Six full reports below include a seasonal cold index. Two additional Lake Huron views let you compare '
+        '<p>The six regional pages below include a seasonal cold index. Burt and Mullett have individual reports on one page. Two more Lake Huron views cover '
         '<a href="?ice-region=tawas-bay#bay-report">Tawas Bay ice and wind</a> and '
         '<a href="?ice-region=thunder-bay#bay-report">Thunder Bay ice conditions at Alpena</a>.</p>'
         '<div class="grid two">' + tiles + '</div>'
 
-        # The only tool on the network with no question surface at all. Every fact here is already
-        # stated elsewhere on this page: the accumulated cold method, the ten year station normal,
-        # the 54 year Great Lakes ice climatology, the six waters, and the DNR position on thickness rules. The
-        # safety framing is kept exactly as the page already words it, because a confident answer
-        # on this page could put someone on bad ice.
         '<h2>Common questions about Michigan ice</h2>'
+        '<h3>How can I check a Michigan ice fishing report?</h3>'
+        '<p><a href="#water-picker">Choose a lake or bay</a> and select the day someone checked it. '
+        'You can see which full days since then rose above freezing at the nearby station, where chart '
+        'samples are missing and who to call about a local fishing report. Ask when and where the person '
+        'actually checked. The date a photo was posted may be days later.</p>'
+        '<h3>Is Houghton Lake frozen right now?</h3>'
+        '<p>Ice cover is unknown here. The <a href="/michigan-ice/regions/houghton-lake.html">Houghton Lake report</a> '
+        'shows the Roscommon County Airport weather record and the forecast. A report from Prudenville '
+        'cannot describe the entire lake. Check the date and the specific shore.</p>'
         '<h3>Is the ice safe in Michigan right now?</h3>'
-        '<p>Nothing on this page can tell you that, and no site can. Everything here is accumulated weather data '
-        'and satellite observation, and none of it measures the ice under your feet. The Michigan DNR does not '
-        'recognize a reliable inch thickness rule and states that ice on the bays of the Great Lakes will always be '
-        'more fragile than ice on inland lakes. What accumulated cold can tell you is whether it has been cold '
-        'enough, for long enough, for ice to have formed at all, and whether this winter is running ahead of or '
-        'behind its ten year accumulated-cold normal. Separately, the parent Great Lake can be compared with its '
-        '54 year ice-cover climatology. Those are useful screens before you drive north and useless substitutes for '
-        'testing. Test with a spud bar or auger every few steps, on every trip, including water you fished last '
-        'week and found solid.</p>'
+        '<p>No ice is safe ice. A chart shows surface cover. It cannot tell you the thickness, '
+        'strength or continuity of the ice at an access point. The <a href="https://www.michigan.gov/dnr/education/safety-info/ice-safety">'
+        'Michigan DNR</a> warns against relying on a single thickness rule.</p>'
         '<h3>How much cold does it take to make ice?</h3>'
-        '<p>Ice formation tracks accumulated cold rather than any single cold morning, which is why one hard '
-        'overnight freeze in December means much less than people expect. The measure used here is accumulated '
-        'freezing degree days: every day below freezing adds to a running total from freeze up, and that total is '
-        'compared against a ten year station average for the same date. A shallow, sheltered inland lake locks up on a '
-        'modest total. A wide, wind exposed body like Saginaw Bay needs far more, because wind keeps the water '
-        'moving and mixing, and moving water sheds cold instead of holding it. That is why two waters a hundred '
-        'miles apart sit at completely different stages in the same week, and why a single statewide ice number '
-        'would be worse than none at all.</p>'
+        '<p>There is no statewide number. A sheltered cove can freeze while wind keeps the middle of a bay open. '
+        'Compare the air temperature record with the chart for the same water. When the chart has a gap, '
+        'the station cannot fill it.</p>'
         + typical_freeze_faq() +
         '<h3>Which Michigan lakes have satellite ice cover data?</h3>'
         '<p>NOAA provides two distinct Great Lakes products: a daily whole-lake GLERL ice-cover percentage, and '
         'a mapped NOAA/NWS USNIC ice-concentration analysis for selected waters including Saginaw Bay, '
-        'Lake St. Clair, Little Bay de Noc, and Grand Traverse Bay. The regional chart describes geographic '
+        'Tawas Bay, Thunder Bay at Alpena, Lake St. Clair, Little Bay de Noc and Grand Traverse Bay. The regional chart describes geographic '
         'ice-cover categories, not measured ice thickness. Charts can be missing or too old to present as live. '
         'Houghton Lake and Burt and Mullett Lakes have no comparable NOAA regional chart, so their pages use '
         'observed nearby weather and accumulated cold, not remotely observed lake ice. Never apply a '
@@ -536,7 +524,7 @@ def build_index():
         '<h2>More from the network</h2>'
         '<div class="anchor-list">'
         '<a href="/michigan-ice/ice-safety.html">Ice safety, and what the DNR actually says</a>'
-        '<a href="/michigan-ice/freezing-degree-days.html">How accumulated cold predicts ice</a>'
+        '<a href="/michigan-ice/freezing-degree-days.html">How the cold index works</a>'
         '<a href="/michigan-ice/ice-cover-history.html">Great Lakes ice cover today</a>'
         '<a href="https://greatlakeslevels.org">Great Lakes Levels</a>'
         '<a href="https://michigantroutreport.com">Michigan Trout Report</a>'
@@ -546,8 +534,8 @@ def build_index():
     )
     (OUT / "index.html").write_text(head(
         "Michigan Ice Report: Ice Cover Today | Chris Izworski",
-        "Michigan ice report today for Saginaw Bay, Tawas Bay, Thunder Bay at Alpena and five more waters. "
-        "Check NOAA ice cover, local wind and freeze-thaw history.",
+        "Check Michigan ice conditions on Saginaw Bay, Houghton Lake, Lake St. Clair and more. "
+        "See NOAA chart samples, wind and weather since your last ice report.",
         url, ld, search_preview=ICE_HUB_SEARCH_PREVIEW,
         extra_css=(ROOT / "scripts" / "ice" / "water-picker.css").read_text()) + body)
 

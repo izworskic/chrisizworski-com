@@ -84,9 +84,70 @@ export function bayReadings(slug,{ice,wind,weather},now=Date.now()){
     chart.stale===false&&fresh(chart.validAt,48,now)&&typeof chart.rangeLabel==='string'&&chart.rangeLabel.trim()&&
     Number.isInteger(chart.samplesMatched)&&Number.isInteger(chart.samplesExpected)&&chart.samplesMatched>0&&
     chart.samplesMatched<=chart.samplesExpected;
-  const sectors=usable&&Array.isArray(chart.sectors)?chart.sectors.filter(s=>s&&Number.isInteger(s.matched)&&
-    Number.isInteger(s.total)&&s.total>0&&s.matched>=0&&s.matched<=s.total&&typeof s.name==='string'):[];
+  const summary=usable?sectorSummary(bay,chart):null;
+  // Older responses can supply a regional range only. A contradictory
+  // per-point response must not silently fall back to that range.
+  const coherent=usable&&(!(chart.pointClasses||chart.sectors)||summary);
   const airport=weather?.ok===true&&weather.active===true&&weather.slug===slug&&weather.station===bay.airport?weather.airport:null;
-  return {chart:usable?chart:null,sectors,wind:windAt(bay,wind,airport,now),
+  return {chart:coherent?chart:null,sectors:summary?.sectors||[],summary,wind:windAt(bay,wind,airport,now),
     week:weatherWeek(weather,slug,now),forecast:ok?outlook(ice,slug,now):null};
+}
+
+// Count only complete Michigan calendar days *after* a visitor's report.
+// The observation time that day is unknown. Today's partial day and NWS
+// predictions must never enter a measured high, a streak or a gap count.
+export function sinceReport(view,reportDate,now=Date.now()){
+  if(!view||!Array.isArray(view.week))return null;
+  const today=day(now);
+  const dates=Array.from({length:7},(_,i)=>offset(today,i-7));
+  if(reportDate!==null&&!dates.includes(reportDate))return null;
+  const interval=reportDate?dates.filter(d=>d>reportDate):dates.slice(-3);
+  const readings=interval.flatMap(date=>{
+    const rows=view.week.filter(r=>r?.date===date);
+    const row=rows[0];
+    return rows.length===1&&between(row?.low,-100,140)&&between(row.high,row.low,140)?[row]:[];
+  });
+  const warm=readings.filter(r=>r.high>32);
+  const missing=interval.length-readings.length;
+  const state=!interval.length?'same-day':warm.length?'above':missing?'gap':'cold';
+  const chartDay=view.chart?day(Date.parse(view.chart.validAt)):null;
+  const chartOrder=!chartDay||!reportDate?null:
+    chartDay>reportDate?'later':chartDay<reportDate?'earlier':'same';
+  const f=view.forecast;
+  return {state,missing,observed:readings.length,above:warm.length,lastWarm:warm.at(-1)||null,
+    start:interval[0]||null,end:interval.at(-1)||null,chartOrder,
+    // A discontinuous forecast cannot establish the first crossing.
+    forecast:f?.count===24?{thaw:f.thaw,turn:f.turn?.t??null,rising:f.turn?f.turn.temp>32:null}:null};
+}
+
+// A named sector is only comparable when the exact sampling grid and
+// its per-point labels agree. Never estimate a percent of a bay from a count.
+export function sectorSummary(bay,chart){
+  if(!bay?.lake||!chart||chart.sampleSet!==bay.sampleSet||
+    !Array.isArray(chart.pointClasses)||!Array.isArray(chart.sectors))return null;
+  const groups=Object.entries(bay.sectors);
+  const points=chart.pointClasses;
+  if(points.length!==chart.samplesExpected||groups.length!==chart.sectors.length||
+    points.filter(Boolean).length!==chart.samplesMatched)return null;
+  const classes=['ice-free water','less than 1/10 ice','1/10–3/10 ice','4/10–6/10 ice',
+    '7/10–8/10 ice','9/10–10/10 ice','fast ice'];
+  if(points.some(p=>p!==null&&!classes.includes(p)))return null;
+  function range(values){
+    const labels=values.filter(Boolean).sort((a,b)=>classes.indexOf(a)-classes.indexOf(b));
+    return !labels.length?null:labels[0]===labels.at(-1)?labels[0]:labels[0]+' to '+labels.at(-1);
+  }
+  if(chart.rangeLabel!==range(points))return null;
+  let at=0;
+  const sectors=[];
+  for(const [name,coords] of groups){
+    const cells=points.slice(at,at+coords.length),row=chart.sectors[sectors.length];
+    const matched=cells.filter(Boolean).length;
+    if(row?.name!==name||row.total!==coords.length||row.matched!==matched||row.cover!==range(cells))return null;
+    sectors.push({...row,cells});
+    at+=coords.length;
+  }
+  if(at!==points.length)return null;
+  const gaps=sectors.filter(s=>s.matched<s.total).map(s=>s.name);
+  const mixed=new Set(points.filter(Boolean)).size>1;
+  return {sectors,gaps,mixed};
 }

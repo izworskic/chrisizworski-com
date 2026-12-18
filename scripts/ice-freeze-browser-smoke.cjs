@@ -244,12 +244,73 @@ async function checkDelayedChart(browser,log) {
  log.push({delayedChart:true,blockedStorage:true,invalidEvidenceWithheld:true});
 }
 
+async function checkLocalReport(browser,log){
+ const page=await browser.newPage({viewport:{width:390,height:844},timezoneId:'America/Los_Angeles'});
+ const errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ const now='2026-12-15T17:00:00Z';
+ await page.clock.setFixedTime(new Date(now));
+ const {WATERS}=await import('../public/michigan-ice/waters.mjs');
+ let release,started;
+ const pending=new Promise(resolve=>{release=resolve});
+ const requestStarted=new Promise(resolve=>{started=resolve});
+ await page.route('**/*',async route=>{
+   const u=new URL(route.request().url());
+   if(u.hostname!=='127.0.0.1')return route.abort();
+   const slug=u.searchParams.get('region');
+   if(u.pathname==='/api/ice-now'){
+     const clear='ice-free water';
+     const chart={...region('tawas-bay'),validAt:'2026-12-14T23:00:00Z',rangeLabel:clear,
+       samplesExpected:4,samplesMatched:3,sampleSet:WATERS['tawas-bay'].sampleSet,
+       pointClasses:[null,clear,clear,clear],sectors:[
+         {name:'Tawas City side',matched:1,total:2,cover:clear},
+         {name:'Toward Tawas Point',matched:2,total:2,cover:clear}]};
+     return route.fulfill(asJSON({ok:true,generatedAt:now,iceSeason:true,observed:{regions:{'tawas-bay':chart}}}));
+   }
+   if(u.pathname==='/api/ice'&&slug){
+     if(slug==='tawas-bay'){started();await pending}
+     const b=WATERS[slug];
+     return route.fulfill(asJSON({ok:true,slug,active:true,station:b.airport,climate:b.climate||b.airport,
+       today:'2026-12-15',days:[{date:'2026-12-12',low:28,high:slug==='tawas-bay'?50:35},{date:'2026-12-14',low:24,high:30}]}));
+   }
+   if(u.pathname.startsWith('/api/'))return route.abort();
+   return route.continue();
+ });
+ await page.goto('http://127.0.0.1:8126/michigan-ice/');
+ const pick=slug=>page.locator('button[data-water="'+slug+'"]').click();
+ await pick('tawas-bay');
+ await requestStarted;
+ await page.locator('#water-reading').getByText(/No ice shown/).waitFor();
+ assert.match(await page.locator('#water-reading').innerText(),/Gaps in Tawas City side/);
+ assert.equal(await page.locator('.br-points .gap').count(),1);
+ await pick('houghton-lake');
+ release();
+ await page.locator('#water-check').click();
+ const prompt=page.locator('#br-since');
+ await prompt.getByText(/35°F/).waitFor();
+ assert.match(await prompt.innerText(),/1 missing/);
+ assert.doesNotMatch(await prompt.innerText(),/50°F|chart file/);
+ assert.equal(await page.locator('.br-phone').getAttribute('href'),'tel:+19892755151');
+ await page.locator('#br-date').selectOption('2026-12-13');
+ assert.match(await prompt.innerText(),/at or below 32/);
+ await page.locator('#br-date').selectOption('2026-12-14');
+ assert.match(await prompt.innerText(),/No full days/);
+ await page.locator('#water-reset').click();
+ assert.ok(await page.locator('#water-scan').isVisible());
+ assert.ok(await page.locator('#bay-report').isHidden());
+ assert.ok(await page.locator('#water-detail').isHidden());
+ assert.deepEqual(errors,[]);
+ await page.close();
+ log.push({localReport:true,partialSector:true,delayedPriorWaterDiscarded:true});
+}
+
 async function run(){
  const browser=await chromium.launch({headless:true});
  const log=[];
  try{
   await checkWaters(browser,log);
   await checkDelayedChart(browser,log);
+  await checkLocalReport(browser,log);
   for(const width of [320,390,1280]){
    for(const season of ['offseason','winter']){
     const page=await browser.newPage({viewport:{width,height:850},deviceScaleFactor:1});
