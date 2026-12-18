@@ -207,8 +207,75 @@ test("published data contains only supported services, numeric fares, dated and 
 test("published page retains source links and is in sync with server markup",async()=>{
  const html=fs.readFileSync(path.join(__dirname,"../public/mackinac-island/ferry-planner/index.html"),"utf8");
  const {ferryExperienceMarkup}=await import("../scripts/mackinac-ferry-experience.mjs");
- assert.ok(html.includes(ferryExperienceMarkup()));
+ const guide=html.match(/<!-- ferry-prices:start -->([\s\S]*?)<!-- ferry-prices:end -->/);
+ assert.ok(guide);
+ assert.ok(html.includes(ferryExperienceMarkup(guide[1])));
  assert.match(html,/sheplersferry.com\/st-ignace-parking\//);
  assert.doesNotMatch(ferryExperienceMarkup(),/2026|\$\d+/);
  assert.doesNotMatch(js,/2026-/);
+});
+
+test("initial HTML gives each port's parking and luggage instructions, with matching page metadata",()=>{
+ const html=fs.readFileSync(path.join(__dirname,"../public/mackinac-island/ferry-planner/index.html"),"utf8");
+ assert.equal(html.match(/<h1\b/g).length,1);
+ assert.equal(html.match(/data-in-article-ad-break/g).length,3);
+ assert.equal(html.match(/rel="canonical"/g).length,1);
+ assert.match(html,/max-image-preview:large/);
+ assert.match(html,/Mackinac Island Ferry Prices &amp; Schedule/);
+ for(const a of ["311 S. Nicolet","199 Wendell","556 E. Central","601 N. State","736 N. State","587 N. State","99 N. State","801 S. Huron"]){
+  assert.ok(html.includes(a),a);
+ }
+ for(const id of ["guide","ferry-schedules","ferry-prices","ferry-compare"]){
+  assert.ok(html.includes('href="#'+id+'"'));
+  assert.equal(html.split('id="'+id+'"').length,2);
+ }
+ const meta=JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1])["@graph"];
+ const photo=meta.find(n=>n["@type"]==="WebPage").primaryImageOfPage;
+ assert.ok(html.includes('property="og:image" content="'+photo.url+'"'));
+ assert.ok(fs.existsSync(path.join(__dirname,"../public",new URL(photo.url).pathname)));
+ for(const q of meta.find(n=>n["@type"]==="FAQPage").mainEntity){
+  assert.ok(html.includes("<summary>"+q.name+"</summary>"));
+  assert.ok(html.includes(q.acceptedAnswer.text));
+ }
+});
+
+test("built price guide follows operator evidence, including paid parking, date changes and the unknown fee",async()=>{
+ const {priceGuide}=await import("../scripts/mackinac-ferry-prices.mjs");
+ const feed=structuredClone(historical);
+ const printed=priceGuide(feed,"2026-04-21");
+ for(const price of ["$67+","$84+","$97","$0–$19*"])assert.ok(printed.includes(price),price);
+ assert.equal(printed.match(/2 adults \+ day parking/g).length,3);
+ const changed=feed.fares["arnold-stignace"];
+ changed.data.dayPark=13;
+ assert.ok(priceGuide(feed,"2026-04-21").includes("$87+"));
+ for(const entry of Object.values(feed.fares)){
+  entry.checked="2032-04-20";
+  entry.data.start=entry.data.start.replace("2026","2032");
+  entry.data.end=entry.data.end.replace("2026","2032");
+ }
+ changed.data.adult=43.5;
+ const future=priceGuide(feed,"2032-04-21");
+ assert.match(future,/\$100\+/);
+ assert.doesNotMatch(future,/2026/);
+ assert.equal(priceGuide(feed,"2032-05-01"),"");
+ assert.equal(priceGuide(feed,"2032-04-19"),"");
+ assert.equal(priceGuide(null,"2032-04-21"),"");
+ const cold=priceGuide(testFeed,checked);
+ assert.match(cold,/\$103 with day parking/);
+ assert.match(cold,/\$88 with free registered parking/);
+ const noRailroad=structuredClone(testFeed);
+ noRailroad.fares[winterKey].data.freeLot=false;
+ assert.doesNotMatch(priceGuide(noRailroad,checked),/free registered/);
+});
+
+test("the reference separates past summer pricing from winter quotes and withholds incomplete evidence",async()=>{
+ const {priceGuide}=await import("../scripts/mackinac-ferry-prices.mjs");
+ const mixed=structuredClone(historical);
+ for(const e of Object.values(mixed.fares))e.checked=checked;
+ Object.assign(mixed.fares,testFeed.fares);
+ const printed=priceGuide(mixed,checked);
+ assert.ok(printed.includes("Past summer fares for reference only"));
+ assert.ok(printed.indexOf("Winter ferry")<printed.indexOf("Past summer fares"));
+ for(const e of Object.values(mixed.fares))e.data.nightPark=null;
+ assert.equal(priceGuide(mixed,checked),"");
 });

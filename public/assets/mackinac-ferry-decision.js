@@ -105,6 +105,10 @@
     });
     return {status:options.length?"ok":closures.length?"closed":"season",options,closures,back};
   }
+  if(typeof module!=="undefined"&&module.exports){
+    module.exports={eastern,fare,price,routes,compare};
+    return;
+  }
   root.MackinacFerryPrice=compare;
   if(typeof document==="undefined")return;
   const el=id=>document.getElementById("ferry-"+id);
@@ -181,7 +185,7 @@
   }
   function card(o,i){
     const cost=o.r?range(o.minSubtotal+(o.fees||0),o.total):"Check fare";
-    return `<article class="ferry-option" data-index="${i}">
+    return `<article class="ferry-option" id="crossing-${o.key}" data-index="${i}">
       <div class="ferry-top"><div><span class="port">${o.title}</span><h3>${o.route.name}</h3></div>
       <div class="ferry-cost"><strong>${cost}</strong>${o.r?(o.fees===null?"plus booking fees":"estimated total"):""}</div></div>
       ${o.priceUncertain?`<p class="ferry-note">${o.r.childConflict&&o.party.kids?"Arnold’s Classic child fares disagree. ":""}${o.party.age4?"Arnold’s age-four fare is unclear. ":""}Confirm the child fare before purchase.</p>`:""}
@@ -193,8 +197,34 @@
       <p class="ferry-caption">${[o.fareCheck&&"Fares checked "+day(o.fareCheck),o.timeCheck&&"Times checked "+day(o.timeCheck)].filter(Boolean).join(" · ")}</p>
     </article>`;
   }
+  function comparisonLinks(options){
+    const available=options.filter(o=>o.r&&o.paired);
+    if(available.length<2)return "";
+    let note="";
+    const near=available.filter(o=>o.natural).sort((a,b)=>a.total-b.total)[0];
+    const far=available.filter(o=>!o.natural).sort((a,b)=>a.total-b.total)[0];
+    if(near&&far&&near.total>far.total&&!near.priceUncertain&&!far.priceUncertain&&
+       near.party.parking!=="none"&&!available.some(o=>o.priceUncertain)){
+      note=`<p>${far.route.name} across the bridge is ${dollar(near.total-far.total)} less than ${near.route.name} on your side before unlisted fees. Check the <a href="/mackinac-bridge-tolls/">round-trip toll</a> and extra drive before you switch ports.</p>`;
+    }
+    return `<aside class="ferry-comparison" aria-label="Other ferry prices for this trip">
+      <h3>Compare this trip by port</h3>
+      ${["mackinaw","stignace"].map(port=>{
+        const group=available.filter(o=>o.port===port);
+        if(!group.length)return "";
+        return `<strong>${group[0].title}</strong><div class="ferry-choices">${group.map(o=>{
+          const cost=range(o.minSubtotal+(o.fees||0),o.total);
+          return `<a href="#crossing-${o.key}">${o.route.name} ${cost}${o.fees===null?"+":""}</a>`;
+        }).join("")}</div>`;
+      }).join("")}
+      <small>+ means booking fees are extra. Ranges reflect uncertain child prices.</small>${note}
+    </aside>`;
+  }
   function render(){
     const v=read(), et=eastern();
+    // A cached build may outlive a failed collection. Retain the undated port guidance.
+    const snapshot=document.querySelector("[data-ferry-snapshot]");
+    if(snapshot&&!fresh({checked:snapshot.dataset.ferrySnapshot},et.today))snapshot.remove();
     el("nights-label").hidden=el("nights").disabled=v.trip!=="overnight";
     el("date").min=et.today;
     comparison=null;
@@ -209,13 +239,15 @@
       const message=status==="closed"?`${closures[0].route.name} lists no service on ${day(closures[0].day)}.`:
         status==="offline"?"The ferry update is unavailable. Use the official links below.":
         "We don’t have verified round-trip prices or times covering both dates. Check the operators below.";
-      results.innerHTML=`<div class="ferry-alert"><h2>${day(v.date)}</h2><p>${message}</p>${status==="closed"?'<button type="button" data-next>Try the next day</button>':""}</div>`;
+      results.innerHTML=`<div class="ferry-alert"><h2>${day(v.date)}</h2><p>${message}</p>${status==="season"?'<a href="#ferry-prices">See published fares and their dates</a>':""}${status==="closed"?'<button type="button" data-next>Try the next day</button>':""}</div>`;
       return;
     }
     results.innerHTML=`<div class="ferry-heading"><h2>${options.length===1?"Your crossing":"Compare crossings"}</h2>
       <span>${day(v.date)}</span></div>
       ${!options.some(o=>o.paired)&&v.date===et.today?'<button type="button" data-next>See tomorrow’s boats →</button>':""}
-      ${options.map(card).join("")}
+      ${card(options[0],0)}
+      ${comparisonLinks(options)}
+      ${options.slice(1).map((o,i)=>card(o,i+1)).join("")}
       <p class="ferry-caption">Scheduled direct crossings only. Extra, bridge and holiday trips may run. Tickets don’t reserve a specific departure. Check service alerts before leaving.</p>`;
   }
   results.addEventListener("change",event=>{

@@ -1,5 +1,5 @@
 // Indexable entry points stay available if the verified snapshot cannot be loaded.
-export function ferryExperienceMarkup(){
+export function ferryExperienceMarkup(priceGuide=""){
   return `<section class="shell ferry-lab" id="ferry-compare" aria-label="Compare ferry costs and times">
   <form id="ferry-form" class="ferry-form" autocomplete="off">
     <h2>Your trip</h2>
@@ -39,16 +39,52 @@ export function ferryExperienceMarkup(){
     <noscript>Enable JavaScript for custom estimates, or use the ferry links above.</noscript>
   </div>
   </section>
-  <section id="guide" class="shell ferry-journey" aria-label="Ferry terminals and boarding">
-    <div class="ferry-head"><div class="eyebrow">Get to the right dock</div><h2>From the parking lot to Mackinac Island</h2><p>Your results identify the right mainland terminal and parking instructions. Use the address for your <em>parking</em> lot, not always the ferry dock: the two can be different.</p></div>
-    <div class="ferry-map-wrap"><iframe loading="lazy" title="OpenStreetMap of Mackinaw City, St. Ignace and Mackinac Island across the Straits" src="https://www.openstreetmap.org/export/embed.html?bbox=-84.82%2C45.74%2C-84.57%2C45.92&amp;layer=mapnik" referrerpolicy="no-referrer-when-downgrade"></iframe><div class="ferry-map-meta"><strong>Two mainland gateways, one Island</strong><span>Mackinaw City sits south of the Mackinac Bridge. St. Ignace is north. Your personalized dock and parking directions appear above.</span><a href="https://www.openstreetmap.org/#map=11/45.83/-84.71" target="_blank" rel="noopener">View larger map ↗</a></div></div>
-    <div class="ferry-images"><figure><img loading="lazy" decoding="async" src="https://upload.wikimedia.org/wikipedia/commons/6/6c/The_Sheppler_ferry_dock%2C_Mackinaw_City%2C_Michigan.jpg" alt="Real photograph of Shepler's terminal entrance in Mackinaw City"><figcaption><strong>Shepler's Mackinaw City dock entrance.</strong> Day guests normally park elsewhere and take the shuttle. <a href="https://commons.wikimedia.org/wiki/File:The_Sheppler_ferry_dock,_Mackinaw_City,_Michigan.jpg" target="_blank" rel="noopener">Photo: Peter K Burian / Wikimedia Commons · CC BY-SA 4.0</a>.</figcaption></figure>
-    <figure><img loading="lazy" decoding="async" src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Mackinac_Island_July_2010_05_%28harbor_from_Fort_Street%29.JPG/960px-Mackinac_Island_July_2010_05_%28harbor_from_Fort_Street%29.JPG" alt="Real view of the Mackinac Island harbor and ferry landing from above"><figcaption><strong>Arriving on the Island.</strong> Ferry docks are near downtown. Historic harbor photograph by <a href="https://commons.wikimedia.org/wiki/File:Mackinac_Island_July_2010_05_(harbor_from_Fort_Street).JPG" target="_blank" rel="noopener">Michael Barera, CC BY-SA 4.0</a>.</figcaption></figure><figure><img loading="lazy" decoding="async" src="https://commons.wikimedia.org/wiki/Special:FilePath/Star%20Line%27s%20Mackinac%20Island%20Ferry%2C%20Mackinac%20Express.jpg?width=960" alt="Real historic photograph of the Mackinac Express ferry on the Straits"><figcaption><strong>The ferry ride itself.</strong> Mackinac Express photographed under earlier Star Line branding; historical view, not a promise of today's vessel. <a href="https://commons.wikimedia.org/wiki/File:Star_Line%27s_Mackinac_Island_Ferry,_Mackinac_Express.jpg" target="_blank" rel="noopener">Wikimedia Commons photo and license</a>.</figcaption></figure></div>
-    <div class="ferry-help-grid">
-      <article><h3>Where should I take my luggage?</h3><p>Shepler’s carries luggage free. For overnight trips from St. Ignace, stop at the dock first. In Mackinaw City, start at the dock if you need help with bags, bikes or strollers. Ask your hotel where to collect tagged bags on the island.</p></article>
-      <article><h3>Taking a bike or stroller?</h3><p>Count each standard bicycle. Check with the ferry line for tandems, trailers, e-bikes and large wagons. Arnold lists personal carry-on luggage separately from carts and freight. Leave time to unload before parking.</p></article>
-      <article><h3>When should we get there?</h3><p>Allow an hour at Shepler’s or 45 minutes at Arnold before your sailing. Add time on busy weekends. A ticket doesn’t reserve a seat on a particular boat. Check the <a href="https://marine.weather.gov/MapClick.php?zoneid=LHZ345">Straits marine forecast</a> and the operator’s alerts before you leave.</p></article>
+  <section class="shell ferry-reference" id="ferry-prices" aria-labelledby="price-title">
+    <div class="eyebrow">Shepler’s vs. Arnold Transit</div>
+    <h2 id="price-title">How much is the ferry to Mackinac Island?</h2>
+    <p>Compare round-trip tickets, parking and bike charges for the same travel dates. Shepler’s and Arnold Fast serve both Mackinaw City and St. Ignace in summer. Arnold Classic uses a separate dock in St. Ignace.</p>
+    <!-- ferry-prices:start -->${priceGuide}<!-- ferry-prices:end -->
+    <p><a href="#ferry-compare">Calculate my trip</a> · <a href="https://www.sheplersferry.com/ticket-options/">Shepler’s ticket prices</a> · <a href="https://www.arnoldtransitcompany.com/summer-ferry-rates/">Arnold summer fares</a> · <a href="https://www.arnoldtransitcompany.com/winter-rates/">Arnold winter fares</a></p>
+  </section>
+  <div data-in-article-ad-break aria-hidden="true"></div>
+  <section id="guide" class="shell ferry-journey" aria-labelledby="parking-title">
+    <div class="ferry-head"><div class="eyebrow">Your first stop</div><h2 id="parking-title">Mackinac Island ferry parking and luggage drop-off</h2>
+      <p>Start with the ferry company on your ticket. In St. Ignace, three different docks sit on the same street. If you’re staying overnight, your first stop may be the luggage drop-off.</p>
     </div>
-    <p class="ferry-refs">Parking maps and instructions · <a href="https://www.sheplersferry.com/mackinaw-city-parking/">Shepler’s Mackinaw City</a> · <a href="https://www.sheplersferry.com/st-ignace-parking/">Shepler’s St. Ignace</a> · <a href="https://www.arnoldtransitcompany.com/summer-parking/">Arnold summer</a> · <a href="https://www.arnoldtransitcompany.com/winter-parking/">Arnold winter</a></p>
+    <div class="ferry-docks">
+      <article>
+        <h3>Shepler’s · Mackinaw City</h3>
+        <p><strong>Day trip</strong> Park at 311 S. Nicolet Street and take the shuttle. For bikes or help unloading, stop at 556 E. Central Avenue first.</p>
+        <p><strong>Overnight</strong> Go to 199 Wendell Street with light bags. With bulky luggage, bikes or strollers, go to the Central Avenue dock first.</p>
+        <a href="https://www.sheplersferry.com/mackinaw-city-parking/">Mackinaw City lot map and drop-off</a>
+      </article>
+      <article>
+        <h3>Shepler’s · St. Ignace</h3>
+        <p><strong>Day trip</strong> Start at the dock at 601 N. State Street for day parking.</p>
+        <p><strong>Overnight</strong> Stop at 601 N. State Street first. Unload luggage, then drive to the standard overnight lot at 736 N. State Street and shuttle back.</p>
+        <a href="https://www.sheplersferry.com/st-ignace-parking/">St. Ignace parking and shuttle</a>
+      </article>
+      <article>
+        <h3>Arnold · Both ports</h3>
+        <p><strong>Fast ferry</strong> The docks are at 801 S. Huron Street in Mackinaw City and 587 N. State Street in St. Ignace. Use the lot map for parking entrances.</p>
+        <p><strong>Classic and winter service</strong> Use 99 N. State Street in St. Ignace. Register your vehicle for winter parking.</p>
+        <a href="https://www.arnoldtransitcompany.com/summer-parking/">Summer lots</a> · <a href="https://www.arnoldtransitcompany.com/winter-parking/">Winter parking</a>
+      </article>
+    </div>
+    <p class="ferry-bags"><strong>Does luggage cost extra?</strong> <a href="https://www.sheplersferry.com/travel-faqs/">Shepler’s carries luggage free</a>. <a href="https://www.arnoldtransitcompany.com/summer-ferry-rates/">Arnold’s summer fares</a> include personal luggage you can carry aboard yourself. Luggage carts and freight have separate charges. Ask your hotel about porter service on the island.</p>
+    <div data-in-article-ad-break aria-hidden="true"></div>
+    <div class="ferry-map-wrap"><iframe loading="lazy" title="OpenStreetMap of Mackinaw City, St. Ignace and Mackinac Island across the Straits" src="https://www.openstreetmap.org/export/embed.html?bbox=-84.82%2C45.74%2C-84.57%2C45.92&amp;layer=mapnik" referrerpolicy="no-referrer-when-downgrade"></iframe><div class="ferry-map-meta"><strong>Two mainland gateways, one Island</strong><span>Mackinaw City sits south of the Mackinac Bridge. St. Ignace is north. Your personalized dock and parking directions appear above.</span><a href="https://www.openstreetmap.org/#map=11/45.83/-84.71" target="_blank" rel="noopener">View larger map ↗</a></div></div>
+    <div class="ferry-images"><figure><img loading="lazy" decoding="async" src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/The_Sheppler_ferry_dock%2C_Mackinaw_City%2C_Michigan.jpg/960px-The_Sheppler_ferry_dock%2C_Mackinaw_City%2C_Michigan.jpg" width="960" height="628" alt="Shepler's terminal entrance in Mackinaw City"><figcaption><strong>Shepler's Mackinaw City dock entrance.</strong> Day guests normally park elsewhere and take the shuttle. <a href="https://commons.wikimedia.org/wiki/File:The_Sheppler_ferry_dock,_Mackinaw_City,_Michigan.jpg" target="_blank" rel="noopener">Photo: Peter K Burian / Wikimedia Commons · CC BY-SA 4.0</a>.</figcaption></figure>
+    <figure><img loading="lazy" decoding="async" src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Mackinac_Island_July_2010_05_%28harbor_from_Fort_Street%29.JPG/960px-Mackinac_Island_July_2010_05_%28harbor_from_Fort_Street%29.JPG" width="960" height="720" alt="Mackinac Island harbor and ferry landing from above"><figcaption><strong>Arriving on the Island.</strong> Ferry docks are near downtown. Historic harbor photograph by <a href="https://commons.wikimedia.org/wiki/File:Mackinac_Island_July_2010_05_(harbor_from_Fort_Street).JPG" target="_blank" rel="noopener">Michael Barera, CC BY-SA 4.0</a>.</figcaption></figure></div>
+    <div class="ferry-head ferry-schedule-info" id="ferry-schedules">
+      <div class="eyebrow">Departure and return</div>
+      <h2>Which ferry schedule fits your day?</h2>
+      <p>Choose the time you expect to reach the port under <a href="#ferry-compare">Arrival, under 5, bags &amp; discounts</a>. Allow an hour at Shepler’s or 45 minutes at Arnold. For overnight trips, enter your nights away to see boats on your return date.</p>
+    </div>
+    <div class="ferry-help-grid">
+      <article><h3>Shepler’s</h3><p>A direct trip takes about 16 minutes. A Mighty Mac trip under the bridge adds about 10 minutes. Check the schedule for the port on your ticket.</p><p><a href="https://www.sheplersferry.com/mackinaw-city-schedule/">Mackinaw City</a> · <a href="https://www.sheplersferry.com/st-ignace-schedule/">St. Ignace</a></p></article>
+      <article><h3>Arnold Fast and Classic</h3><p>The fast ferry takes about 20–25 minutes. Allow 30–40 minutes for Classic. Check the return column for the same service and port.</p><p><a href="https://www.arnoldtransitcompany.com/summer-schedule/">Arnold summer schedule</a></p></article>
+      <article><h3>Winter from St. Ignace</h3><p>Check both directions, especially on Sundays and holidays. Wind and ice can change the crossing. Confirm service with Arnold before driving.</p><p><a href="https://www.arnoldtransitcompany.com/winter-schedule/">Winter schedule</a> · <a href="https://marine.weather.gov/MapClick.php?zoneid=LHZ345">Straits forecast</a></p></article>
+    </div>
   </section>`;
 }
