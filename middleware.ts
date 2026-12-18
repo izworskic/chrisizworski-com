@@ -32,6 +32,7 @@ const PICTURED_ROCKS_DESCRIPTION = 'Plan Pictured Rocks National Lakeshore with 
 const PICTURED_ROCKS_H1 = 'Pictured Rocks National Lakeshore Trip Planner';
 const PICTURED_ROCKS_SOCIAL_IMAGE = 'https://www.nps.gov/common/uploads/structured_data/683601AF-F157-7262-38F31A30A2EA6224.jpg?maxHeight=800&maxWidth=1200&quality=90';
 const PICTURED_ROCKS_MAIN_SITE_PREFIXES = [
+  '/upper-peninsula-waterfalls',
   '/northern-lights-michigan',
   '/soo-locks',
   '/st-lawrence-seaway',
@@ -221,6 +222,7 @@ async function withNetworkAds(response: Response, request: Request) {
 
 export const config = {
   matcher: [
+    '/upper-peninsula-waterfalls/:path*',
     '/',
     '/index.html',
     '/northern-lights-michigan/:path*',

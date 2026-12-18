@@ -55,3 +55,12 @@ test('Closure first, only the DNR parking point routes, and the archive is label
   assert.equal((html.match(/class="mu-walk"/g)||[]).length,3);
   assert.ok(html.includes('winter-road-closures.htm'));
 });
+test('The Pictured Rocks alias uses the site’s existing main-domain rule with the trip query intact',()=>{
+  const code=fs.readFileSync('middleware.ts','utf8');
+  assert.ok(code.includes("'/upper-peninsula-waterfalls/:path*'"));
+  const prefixes=code.split('const PICTURED_ROCKS_MAIN_SITE_PREFIXES = [')[1].split(']')[0];
+  assert.ok(prefixes.includes("'/upper-peninsula-waterfalls'"));
+  assert.ok(code.includes('host === PICTURED_ROCKS_HOST && isPicturedRocksMainSiteLeak(url.pathname)'));
+  assert.ok(code.includes('new URL(`${url.pathname}${url.search}`, PRIMARY_SITE_URL)'));
+  assert.ok(html.includes('<link rel="canonical" href="https://chrisizworski.com/upper-peninsula-waterfalls/munising-falls/">'));
+});
