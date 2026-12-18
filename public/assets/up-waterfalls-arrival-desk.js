@@ -222,6 +222,8 @@
     return card ? parkingDirections(card) : null;
   }});
   // An explicitly marked example provides a useful first answer, not an assumed trip.
-  select('wagner-falls');
+  const arrivalId = new URLSearchParams(window.location.search).get('arrival');
+  if (arrivalId && byId.has(arrivalId)) select(arrivalId, {userChosen:true});
+  else select('wagner-falls');
   document.dispatchEvent(new Event('upfall:review-updated'));
 })();
