@@ -137,6 +137,15 @@ function googleLocation(c){
 function sourceLink(c){const link=document.createElement('a');link.href=c.dataset.arrivalSource||c.dataset.url;link.rel='noopener noreferrer';link.target='_blank';link.textContent='See park and access details';return link;}
 function render(){
  const data=gather();picks.replaceChildren();
+ // Follow the selected visit, including a day restored from a shared trip.
+ for(const link of document.querySelectorAll('#western-trips a')){
+  const url=new URL(link.href,location.href);
+  if(data.valid)url.searchParams.set('day',date.value);
+  else url.searchParams.delete('day');
+  if(budget.value==='all')url.searchParams.delete('minutes');
+  else url.searchParams.set('minutes',budget.value);
+  link.href=url.href;
+ }
  if(!data.valid){
   verdict.textContent='Choose a date to compare seasonal access.';
   currentSelection.textContent='';baseline.textContent='';return;
