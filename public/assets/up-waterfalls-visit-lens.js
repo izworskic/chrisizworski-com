@@ -76,7 +76,9 @@ function roadReview(c,when,base){
  const id=c.dataset.id,m=when.getMonth()+1,winter=m===12||m<=3;
  if(base.excluded)return base;
  let reason='';
- if(winter&&['miners-falls','elliot-falls','sable-falls','chapel-falls','mosquito-falls','bridalveil-falls','spray-falls'].includes(id)){
+ if(id==='horseshoe-falls'&&(m>=11||m<=4)){
+  reason='The operator lists early May to mid-October. Leave this paid attraction off the driving plan outside its season.';
+ }else if(winter&&['miners-falls','elliot-falls','sable-falls','chapel-falls','mosquito-falls','bridalveil-falls','spray-falls'].includes(id)){
   reason='Winter approach only. From December through March, unplowed park roads are closed to cars. The usual parking and walk times do not apply.';
  }else if((m>=11||m<=4)&&['upper-hungarian-falls','middle-hungarian-falls','lower-hungarian-falls'].includes(id)){
   reason='Golf Course Road is seasonal and unplowed in winter. Do not plan the usual drive to the trailhead.';
@@ -96,6 +98,8 @@ function gather(){
  // Visitors specifically searching those names may inspect them with the explicit limitations intact.
  const searched=(document.getElementById('q')?.value||'').trim().toLowerCase();
  const explicitOnly=new Set(['scott-falls','houghton-douglass-falls']);
+ // Keep the searchable winter guide, but don't suggest a normal drive out of season.
+ if(when.getMonth()>=10||when.getMonth()<=3)explicitOnly.add('bond-falls');
  const qualifying=active.map(c=>{
   const effort=duration(c), access=guidance(c,when);
   const p=native?.policy(c,when);
