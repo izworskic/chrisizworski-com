@@ -1,0 +1,73 @@
+{
+  "ogg.clma.0m4a": [
+    {
+      "telescope": "ogg.clma.0m4a",
+      "event_type": "AVAILABLE",
+      "event_reason": "Available for scheduling",
+      "start": "2026-12-18T16:25:27Z",
+      "end": "2026-12-18T16:47:56.899000Z"
+    },
+    {
+      "telescope": "ogg.clma.0m4a",
+      "event_type": "ENCLOSURE_INTERLOCK",
+      "event_reason": "Enclosure: Interlocked(ENCLOSURE_FLAPPING)",
+      "start": "2026-12-18T16:47:56.899000Z",
+      "end": "2026-12-18T17:15:27Z"
+    }
+  ],
+  "ogg.clma.0m4b": [
+    {
+      "telescope": "ogg.clma.0m4b",
+      "event_type": "AVAILABLE",
+      "event_reason": "Available for scheduling",
+      "start": "2026-12-18T16:25:27Z",
+      "end": "2026-12-18T16:47:56.673000Z"
+    },
+    {
+      "telescope": "ogg.clma.0m4b",
+      "event_type": "ENCLOSURE_INTERLOCK",
+      "event_reason": "Enclosure: Interlocked(ENCLOSURE_FLAPPING)",
+      "start": "2026-12-18T16:47:56.673000Z",
+      "end": "2026-12-18T17:15:27Z"
+    }
+  ],
+  "ogg.clma.0m4c": [
+    {
+      "telescope": "ogg.clma.0m4c",
+      "event_type": "AVAILABLE",
+      "event_reason": "Available for scheduling",
+      "start": "2026-12-18T16:25:27Z",
+      "end": "2026-12-18T16:47:56.685000Z"
+    },
+    {
+      "telescope": "ogg.clma.0m4c",
+      "event_type": "ENCLOSURE_INTERLOCK",
+      "event_reason": "Enclosure: Interlocked(ENCLOSURE_FLAPPING)",
+      "start": "2026-12-18T16:47:56.685000Z",
+      "end": "2026-12-18T17:15:27Z"
+    }
+  ],
+  "ogg.clma.2m0a": [
+    {
+      "telescope": "ogg.clma.2m0a",
+      "event_type": "AVAILABLE",
+      "event_reason": "Available for scheduling",
+      "start": "2026-12-18T16:25:27Z",
+      "end": "2026-12-18T16:47:54.118000Z"
+    },
+    {
+      "telescope": "ogg.clma.2m0a",
+      "event_type": "SEQUENCER_DISABLED",
+      "event_reason": "Sequencer: MANUAL state",
+      "start": "2026-12-18T16:47:54.118000Z",
+      "end": "2026-12-18T16:47:58.192000Z"
+    },
+    {
+      "telescope": "ogg.clma.2m0a",
+      "event_type": "SEQUENCER_DISABLED",
+      "event_reason": "Sequencer: MANUAL state. Enclosure: Interlocked(ENCLOSURE_FLAPPING)",
+      "start": "2026-12-18T16:47:58.192000Z",
+      "end": "2026-12-18T17:15:27Z"
+    }
+  ]
+}
