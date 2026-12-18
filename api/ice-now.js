@@ -421,6 +421,15 @@ export async function forecastFor(region, now) {
   };
 }
 
+// A temporary forecast failure must not have the same half-hour cache
+// lifetime and two-hour stale window as a successful response. Preserve
+// the chart and coalesce repeat reads without caching a failure on device.
+export function iceCachePolicy(now,forecast) {
+  if (michiganIceClock(now).rolloverWindow) return 'no-store';
+  if (!forecast) return 'public, max-age=0, s-maxage=120, must-revalidate';
+  return 'public, max-age=1800, stale-while-revalidate=7200';
+}
+
 export default async function handler(req) {
   const now = new Date();
   const url = new URL(req.url);
@@ -474,9 +483,7 @@ export default async function handler(req) {
     status: 200,
     headers: {
       'content-type': 'application/json',
-      'cache-control': michiganIceClock(now).rolloverWindow
-        ? 'no-store'
-        : 'public, max-age=1800, stale-while-revalidate=7200',
+      'cache-control': iceCachePolicy(now,out.forecast),
       'x-robots-tag': 'noindex, nofollow'
     }
   });

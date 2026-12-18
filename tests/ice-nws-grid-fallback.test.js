@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {forecastGridPeriods,forecastFor} from '../api/ice-now.js';
+import {forecastGridPeriods,forecastFor,iceCachePolicy} from '../api/ice-now.js';
 
 const hour = 3600000, start='2026-11-11T15:00:00.000Z';
 const initial=new Date(start);
@@ -69,4 +69,12 @@ test('unavailable grid data refuses a 72-hour forecast instead of silently retur
  };
  try{assert.equal(await forecastFor({forecast:[43.76,-83.86]},initial),null);}
  finally{globalThis.fetch=real;}
+});
+
+test('an absent NWS forecast has a short shared retry window and no stale or device reuse',()=>{
+ const t=new Date('2026-12-18T12:15:00Z');
+ assert.equal(iceCachePolicy(t,null),'public, max-age=0, s-maxage=120, must-revalidate');
+ assert.equal(iceCachePolicy(t,{next72h:{hours:72}}),'public, max-age=1800, stale-while-revalidate=7200');
+ const boundary=new Date('2026-11-01T04:01:00Z');
+ for(const forecast of [null,{}])assert.equal(iceCachePolicy(boundary,forecast),'no-store');
 });
