@@ -543,6 +543,34 @@ try{
     assert.equal(await page.locator('[data-visit-pick="chapel-falls"]').count(),0);
     assert.match(await page.locator('#visit-baseline').innerText(),/up to 30 minutes at each waterfall/i);
   });
+  await run('Munising winter car choices agree with the guide, the shared day and private season',async()=>{
+    const trip=await browser.newPage({viewport:{width:390,height:844}});
+    try{
+      await trip.route('**/*',route=>new URL(route.request().url()).origin===new URL(base).origin?route.continue():route.abort());
+      await trip.goto(base+'/upper-peninsula-waterfalls/munising-falls/?day=2027-03-31',{waitUntil:'domcontentloaded'});
+      assert.equal(await trip.locator('[data-walk]:visible').count(),1);
+      assert.equal(await trip.locator('[data-walk="wagner"]').isVisible(),true);
+      await trip.locator('#mu-style').selectOption('pair');
+      assert.equal(await trip.locator('#mu-save').isVisible(),false);
+      await trip.locator('#mu-total').selectOption('240');
+      await trip.locator('#mu-day').fill('2027-07-10');
+      await trip.locator('#mu-save').click();
+      await trip.locator('#upfall-day-sheet').waitFor();
+      assert.equal(await trip.locator('#visit-date').inputValue(),'2027-07-10');
+      assert.equal(await trip.locator('#adventure-day').inputValue(),'2027-07-10');
+      assert.equal(await trip.locator('#upfall-day-sheet .day-sheet-stop').count(),2);
+      await trip.locator('#visit-date').fill('2027-01-05');
+      await trip.locator('#visit-region').selectOption('Pictured Rocks / Munising');
+      await trip.locator('#visit-budget').selectOption('90');
+      assert.deepEqual(await trip.locator('[data-visit-pick]').evaluateAll(xs=>xs.map(x=>x.dataset.visitPick)),['wagner-falls']);
+      assert.match(await trip.locator('#upfall-day-sheet').innerText(),/unplowed park roads/i);
+      await trip.locator('#arrival-choice').selectOption('miners-falls');
+      await trip.locator('#arrival-water').click();
+      await trip.locator('#river-visit-context').waitFor({state:'visible'});
+      assert.match(await trip.locator('#river-visit-context').innerText(),/Miners Falls/);
+      assert.equal(await trip.locator('#arrival-actions a[href*="/maps/dir/"]').count(),0);
+    }finally{await trip.close();}
+  });
   await run('visit lens: winter Bond source caution and reversibility',async()=>{
     await page.locator('#visit-region').selectOption('Western U.P.');
     await page.locator('#visit-budget').selectOption('60');

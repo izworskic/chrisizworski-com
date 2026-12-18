@@ -2643,7 +2643,7 @@
     {
       "id": "sand-portage-falls",
       "name": "Sand Portage Falls",
-      "region": "Eastern U.P.",
+      "region": "Menominee River border",
       "place": "Piers Gorge · Menominee River (Wisconsin shore)",
       "lat": 45.759885,
       "lng": -87.964463,
@@ -2697,7 +2697,7 @@
     {
       "id": "quiver-falls",
       "name": "Quiver Falls",
-      "region": "Eastern U.P.",
+      "region": "Menominee River border",
       "place": "Quiver Falls Unit · Menominee River (Wisconsin shore)",
       "lat": 45.654161,
       "lng": -87.824715,
@@ -2751,7 +2751,7 @@
     {
       "id": "pemene-falls",
       "name": "Pemene Falls",
-      "region": "Eastern U.P.",
+      "region": "Menominee River border",
       "place": "Pemene Falls Unit · Wisconsin shore of Menominee River",
       "lat": 45.594123,
       "lng": -87.777192,
@@ -2805,7 +2805,7 @@
     {
       "id": "misicot-falls",
       "name": "Misicot Falls (Third Pier)",
-      "region": "Eastern U.P.",
+      "region": "Menominee River border",
       "place": "Piers Gorge · Michigan shore of Menominee River",
       "lat": 45.757574,
       "lng": -87.948049,

@@ -7,7 +7,7 @@ if(Number.isFinite(featureLat)&&Number.isFinite(featureLng)&&Math.abs(featureLat
  paragraph.className='detail-google-maps-link';a.className='waterfall-google-link';
  a.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(featureLat+','+featureLng);
  a.target='_blank';a.rel='noopener noreferrer';a.textContent='View location in Google Maps';
- a.setAttribute('aria-label','View the mapped natural feature in Google Maps, not driving directions or parking');
+ a.setAttribute('aria-label','View location in Google Maps — natural feature only, not driving directions or parking');
  paragraph.appendChild(a);n.insertAdjacentElement('afterend',paragraph);
 }
 if(typeof L==='undefined'){n.textContent='Map could not load. Refer to the visitor and parking information.';return}try{const p=[Number(n.dataset.lat),Number(n.dataset.lng)];const m=L.map(n,{scrollWheelZoom:false}).setView(p,11);// Keyed public CARTO map (2026 terms); never display a keyless watermark tile.
