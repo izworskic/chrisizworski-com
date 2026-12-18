@@ -61,6 +61,7 @@
     const d = card.dataset;
     if (category(card) === 'closed' || category(card) === 'unverified' || category(card) === 'specialist') return null;
     if (d.arrivalVerified !== 'verified' || !safeLink(d.parkingSource)) return null;
+    if (window.UPWaterfallVisitLens?.review?.(d.id)?.roadHold) return null;
     // Visitor entry coordinates must come from an agency or the managing land trust.
     // A tourism listing or waterfall point never meets this driving gate.
     const proof = new URL(safeLink(d.parkingSource));
@@ -131,7 +132,8 @@
       seasonal: 'Vehicle or trail access changes with the season. Confirm before driving.',
       documented: 'A public approach is documented. Today\'s gate and trail condition are not verified.'
     };
-    text(verdict, captions[type]);
+    const review = window.UPWaterfallVisitLens?.review?.(d.id);
+    text(verdict, review?.roadHold ? review.notice[0] : captions[type]);
     if (type === 'unverified') {
       text(parking, 'No verified public parking-to-falls approach is available from these sources.');
       text(walk, 'The research guide explains the remaining access and ownership questions. Do not improvise a route.');
