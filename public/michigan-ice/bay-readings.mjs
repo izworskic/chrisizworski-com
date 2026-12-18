@@ -96,11 +96,11 @@ export function bayReadings(slug,{ice,wind,weather},now=Date.now()){
 // Count only complete Michigan calendar days *after* a visitor's report.
 // The observation time that day is unknown. Today's partial day and NWS
 // predictions must never enter a measured high, a streak or a gap count.
-export function sinceReport(view,reportDate,now=Date.now()){
+export function sinceReport(view,reportDate,now=Date.now(),allowToday=false){
   if(!view||!Array.isArray(view.week))return null;
   const today=day(now);
   const dates=Array.from({length:7},(_,i)=>offset(today,i-7));
-  if(reportDate!==null&&!dates.includes(reportDate))return null;
+  if(reportDate!==null&&!(allowToday&&reportDate===today)&&!dates.includes(reportDate))return null;
   const interval=reportDate?dates.filter(d=>d>reportDate):dates.slice(-3);
   const readings=interval.flatMap(date=>{
     const rows=view.week.filter(r=>r?.date===date);

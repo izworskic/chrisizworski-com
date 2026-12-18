@@ -2,6 +2,8 @@
 // Reuse the water chart that feeds the map. Keep each station independent.
 import {BAYS,bayReadings,weatherWeek,sinceReport} from './bay-readings.mjs';
 import {stamp,label,day} from '../assets/winter-trip-core.mjs';
+import {sitesFor,siteFor,closestSample,currentNote,reportMoment,compareMinute} from './shore-check.mjs';
+import {NOTES} from './shore-notes.mjs';
 const root=document.getElementById('bay-report');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=(t,opts)=>new Date(t).toLocaleString('en-US',{timeZone:'America/Detroit',...opts});
@@ -25,35 +27,95 @@ const pattern={cold:'Stayed at or below freezing',cross:'Reached both sides of f
 const windText=w=>w.mph+' mph'+(w.from?' from '+w.from:w.mph?' · direction unknown':'');
 const track=name=>{try{window.gtag?.('event','ice_bay_'+name,{page_location:location.origin+location.pathname,page_referrer:''})}catch{}};
 let slug,data,version=0,more=false,chosen,refreshed,signature,others,peers;
+function phone(office,number){
+  return `<a class="br-phone" href="tel:+1${number.replaceAll('-','')}">${esc(office)} <b>${esc(number)}</b></a>`;
+}
 function checkPanel(b){
-  const {office,phone,question}=b.localCheck;
+  const {office,phone:number,question}=b.localCheck;
   const source='https://www.michigan.gov/dnr/about/contact/'+(slug==='houghton-lake'?'csc':'fisheries');
   const dates=weatherWeek(null,slug,Date.now()).reverse();
   return `<section id="br-check" aria-labelledby="br-check-title" tabindex="-1">
-    <div><span class="br-tag">Before you drive · ${esc(b.name)}</span>
-    <h3 id="br-check-title">What changed since your ice report?</h3>
-    <label for="br-date">Report from</label>
-    <select id="br-date"><option value="">Last 3 full days</option>
-      ${dates.map(({date})=>`<option value="${date}">${label(date)}</option>`).join('')}
-    </select>
-    <div id="br-since" role="status" aria-atomic="true"></div></div>
-    <div class="br-call"><span class="br-tag">Ask about your shore</span>
-    <p>${esc(question)}</p>
-    <p id="br-ask"></p>
-    <a class="br-phone" href="tel:+1${phone.replaceAll('-','')}">DNR · ${esc(office)} <b>${phone}</b></a>
-    <small>Ask for a local fishing contact. The office cannot certify ice safety. <a href="${source}">DNR directory</a></small></div></section>`;
+    <div class="br-site">
+      <label for="br-site">Which access point?</label>
+      <select id="br-site"><option value="">Choose a location</option>
+        ${sitesFor(slug).map(site=>`<option value="${site.id}">${esc(site.name)}</option>`).join('')}
+      </select>
+    </div>
+    <div id="br-local" role="status" aria-atomic="true" hidden></div>
+    <div class="br-evidence">
+      <span class="br-tag">Before you drive · ${esc(b.name)}</span>
+      <h3 id="br-check-title">What changed since your ice report?</h3>
+      <div class="br-controls">
+        <label>Report from<select id="br-date"><option value="">Last 3 full days</option>
+          <option value="${day(Date.now())}">Today</option>
+          ${dates.map(({date})=>`<option value="${date}">${label(date)}</option>`).join('')}
+        </select></label>
+        <label id="br-time-label" hidden>Time · ET (optional)<input type="time" id="br-time" autocomplete="off"></label>
+      </div>
+      <div id="br-since" role="status" aria-atomic="true"></div>
+    </div>
+    <div class="br-call">
+      <div id="br-general"><span class="br-tag">Ask about your shore</span>
+        <p>${esc(question)}</p>
+        <p id="br-ask"></p>
+        ${phone('DNR · '+office,number)}
+        <small>Ask for a local fishing contact. The office cannot certify ice safety. <a href="${source}">DNR directory</a></small>
+      </div>
+    </div></section>`;
+}
+function showSite(view,r){
+  const id=root.querySelector('#br-site').value;
+  const site=siteFor(slug,id),local=root.querySelector('#br-local');
+  root.querySelector('.br-call').hidden=!!site;
+  local.hidden=!site;
+  if(!site){local.replaceChildren();delete local._rendered;return}
+  const sample=closestSample(slug,id,view);
+  const note=currentNote(NOTES,slug,id);
+  const primary=note?`<strong>${esc(note.finding)}</strong>
+    <small>Observed ${stamp(note.observed)} · <a href="${esc(note.source)}">Original report</a> · Checked ${stamp(note.checked)}</small>`:
+    '<strong>No current on-site report here.</strong>';
+  let context='This inland lake has no Great Lakes ice chart.';
+  if(sample){
+    const state=sample.cover==='ice-free water'?'no ice shown':sample.cover?esc(sample.cover):sample.at?'no reading for this point':
+      data.ice===undefined?'checking the chart…':'no recent point reading';
+    context=`USNIC at that point · ${esc(sample.sector)} · ${state}${sample.at?' · '+stamp(sample.at):''}`;
+  }
+  const link=site.id==='linwood-beach'?`<a href="${esc(site.source)}">Marina reports</a>`:
+    '<a href="https://www.michigan.gov/dnr/about/newsroom/closures">DNR closures</a>';
+  const followup=r?.lastWarm?' Has anyone checked since '+shortDay(r.lastWarm.date)+'?':' When was it last checked?';
+  const html=`<span class="br-tag">At the access · ${esc(site.name)}</span>
+    ${primary}
+    ${sample?`<p class="br-distance"><b>${sample.distance.toFixed(1)} mi</b> to the closest point we sample.</p>`:''}
+    <small>${context}</small>
+    <p>${esc(site.ask)}${esc(followup)}</p>
+    ${phone(site.office,site.phone)}
+    <small>Confirm winter access and parking. Ice strength is unknown.</small>
+    <div class="br-links"><a href="https://www.google.com/maps/search/?api=1&amp;query=${site.lat},${site.lon}">Map pin</a>${link}
+    <a href="tel:+1${BAYS[slug].localCheck.phone.replaceAll('-','')}">DNR fishing contact</a></div>`;
+  // Keep focus on a link while the other station requests settle.
+  if(local._rendered!==html){
+    const focused=local.contains(document.activeElement)?document.activeElement.getAttribute('href'):null;
+    local.innerHTML=html;local._rendered=html;
+    if(focused)Array.from(local.querySelectorAll('a')).find(a=>a.getAttribute('href')===focused)?.focus({preventScroll:true});
+  }
 }
 function recheckReport(view){
   const date=root.querySelector('#br-date').value||null;
-  const r=sinceReport(view,date);
+  const r=sinceReport(view,date,Date.now(),true);
   const target=root.querySelector('#br-since');
-  if(!r){
-    target.textContent='The date changed. Refresh the water report.';
+  root.querySelector('#br-time-label').hidden=!date;
+  showSite(view,r);
+  const input=root.querySelector('#br-time');
+  const moment=reportMoment(date,input.value);
+  const error=moment?.error||(date&&input.validity.badInput?'Check the report time.':'');
+  input.setAttribute('aria-invalid',String(!!error));
+  if(!r||error){
+    target.textContent=error||'The date changed. Refresh the water report.';
     root.querySelector('#br-ask').textContent='';
     return;
   }
   let lead,ask='When did someone last check that exact spot?';
-  if(r.state==='same-day')lead='No full days between that report and today.';
+  if(r.state==='same-day')lead=date===day(Date.now())?'Today’s station record is still in progress.':'No full days between that report and today.';
   else if(data.weather===undefined)lead='Checking the daily record…';
   else if(!r.observed)lead='No complete station readings for those days.';
   else if(r.state==='above'){
@@ -61,10 +123,17 @@ function recheckReport(view){
     ask='Has anyone checked that spot since the warm weather on '+shortDay(r.lastWarm.date)+'?';
   }else if(r.missing)lead='Recorded highs stayed at or below 32°F. The record has gaps.';
   else lead=r.observed===1?'The daily high was at or below 32°F.':'All '+r.observed+' daily highs stayed at or below 32°F.';
-  const timing=r.chartOrder?{
+  const exact=compareMinute(Date.parse(view.chart?.validAt),moment);
+  const timing=exact?{
+    later:'The chart file is newer than your report.',earlier:'The chart file predates your report.',
+    same:'The chart and report have the same minute. Their order is unknown.'
+  }[exact]:r.chartOrder?{
     later:'The chart file is newer than your report.',earlier:'The chart file predates your report.',
     same:'The chart file and report share a date. Their order is unknown.'
   }[r.chartOrder]:'';
+  const wind=view.wind;
+  const recent=compareMinute(wind?.at,moment)==='later'?
+    '<p>Later wind at '+esc(wind.source)+' · '+windText(wind)+' · '+stamp(wind.at)+'.</p>':'';
   const f=r.forecast;
   const next=f?.turn?'NWS forecast air '+(f.rising?'rises above':'returns to or below')+' 32°F around '+clock(f.turn)+' ET.':
     f?'NWS forecasts '+f.thaw+' of the next 24 hours above 32°F.':
@@ -72,7 +141,8 @@ function recheckReport(view){
   const range=r.start?shortDay(r.start)+(r.start===r.end?'':' – '+shortDay(r.end)):'Through yesterday';
   const gaps=data.weather!==undefined&&r.missing?' · '+r.missing+' missing':'';
   target.innerHTML=`<p><strong>${esc(lead)}</strong></p>
-    <small>${esc(climateName(BAYS[slug]))} · ${range}${gaps} · ET</small>
+    ${r.start?'<small>'+esc(climateName(BAYS[slug]))+' · '+range+gaps+' · ET</small>':''}
+    ${recent}
     ${timing?'<p>'+timing+'</p>':''}
     <p>${next}</p><small>Air temperatures cannot tell you whether ice formed, held or broke up.</small>`;
   root.querySelector('#br-ask').textContent=ask;
@@ -80,6 +150,8 @@ function recheckReport(view){
 
 function openReport(id,task){
   const priorDate=slug===id?root.querySelector('#br-date')?.value:null;
+  const priorTime=priorDate?root.querySelector('#br-time')?.value:'';
+  const priorSite=slug===id?root.querySelector('#br-site')?.value:null;
   version++;
   const ticket=version;
   root.hidden=!Object.hasOwn(BAYS,id);
@@ -110,7 +182,11 @@ function openReport(id,task){
     <a href="https://www.michigan.gov/dnr/education/safety-info/ice-safety">DNR ice guidance</a>
     <a href="${page(id)}">Link to this water</a></details>`;
   const select=root.querySelector('#br-date');
-  if(priorDate&&Array.from(select.options).some(o=>o.value===priorDate))select.value=priorDate;
+  if(priorDate&&Array.from(select.options).some(o=>o.value===priorDate)){
+    select.value=priorDate;
+    root.querySelector('#br-time').value=priorTime;
+  }
+  if(siteFor(slug,priorSite))root.querySelector('#br-site').value=priorSite;
   document.dispatchEvent(new Event('ice-local-ready'));
   const active=bayReadings(id,{});
   paint();
@@ -209,7 +285,10 @@ function paint(){
   if(!slug)return;
   const view=bayReadings(slug,data);
   const key=JSON.stringify([view,Object.keys(data)]);
-  if(key===signature)return;
+  if(key===signature){
+    if(view)showSite(view,sinceReport(view,root.querySelector('#br-date').value||null,Date.now(),true));
+    return;
+  }
   signature=key;
   const answers=root.querySelector('#br-answers'),days=root.querySelector('#br-days');
   root.querySelector('#br-check').hidden=!view;
@@ -261,7 +340,11 @@ function compare(){
   }
 }
 root.addEventListener('change',e=>{
-  if(e.target.id==='br-date'&&slug){recheckReport(bayReadings(slug,data));return}
+  if(slug&&['br-date','br-time','br-site'].includes(e.target.id)){
+    if(e.target.id==='br-date')root.querySelector('#br-time').value='';
+    recheckReport(bayReadings(slug,data));
+    return;
+  }
   const {value,dataset}=e.target;
   if(!more||!['0','1'].includes(dataset.peer)||!Object.hasOwn(BAYS,value)||value===slug||peers.includes(value))return;
   peers[Number(dataset.peer)]=value;
@@ -295,6 +378,12 @@ root.addEventListener('click',e=>{
 let first=true;
 function pick({slug,task}){
   openReport(slug,task);
+  if(first&&!root.hidden&&location.hash.startsWith('#shore-')&&siteFor(slug,location.hash.slice(7))){
+    const pick=root.querySelector('#br-site');
+    pick.value=location.hash.slice(7);
+    pick.dispatchEvent(new Event('change',{bubbles:true}));
+    history.replaceState(history.state,'',location.pathname+location.search+'#br-check');
+  }
   if(first&&!root.hidden&&['#bay-report','#br-check'].includes(location.hash)){
     document.querySelector(location.hash)?.scrollIntoView({block:'start'});
   }

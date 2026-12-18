@@ -1,0 +1,43 @@
+{
+  "saginaw-bay": [
+    {"id": "linwood-beach", "name": "Linwood Beach Marina", "lat": 43.73413, "lon": -83.94629, "office": "Linwood Beach Marina", "phone": "989-697-4415", "ask": "Did someone check the marina basin or the bay outside it? Is the private launch in use today?", "source": "https://www.linwoodbeachmarina.com/blog/category/fishing-report--1801"},
+    {"id": "A-09-004", "name": "Coggins Road", "lat": 43.802983, "lon": -83.926454, "office": "Bay City State Park", "phone": "989-684-3020", "ask": "Did the observer see the water at the end of Coggins Road, or farther south near Linwood?"},
+    {"id": "A-09-008", "name": "Saginaw River Mouth", "lat": 43.640529, "lon": -83.850591, "office": "Bay City State Park", "phone": "989-684-3020", "ask": "Was the observation at the ramp, in the river channel or out in the bay?"},
+    {"id": "A-09-005", "name": "Finn Road Park", "lat": 43.629357, "lon": -83.779531, "office": "Finn Road Park", "phone": "989-992-2920", "ask": "What did someone see at the Finn Road ramp and along the channel out to the bay?", "source": "https://finnroadpark.com/"},
+    {"id": "A-79-002", "name": "Quanicassee River", "lat": 43.584677, "lon": -83.680816, "office": "Bay City State Park", "phone": "989-684-3020", "ask": "Was that at the Quanicassee River ramp or out beyond the river mouth?"},
+    {"id": "A-32-010", "name": "Sebewaing Municipal River", "lat": 43.734111, "lon": -83.45795, "office": "Sebewaing Village Office", "phone": "989-883-2150", "ask": "Did the report come from the municipal ramp on the river or the open bay?", "source": "https://sebewaingmi.gov/office"},
+    {"id": "A-32-007", "name": "Bay Port", "lat": 43.853542, "lon": -83.374386, "office": "Sleeper State Park", "phone": "989-856-4411", "ask": "Which side of the islands did they see from Bay Port? Did they check the ramp itself?"}
+  ],
+  "tawas-bay": [
+    {"id": "A-35-013", "name": "East Tawas", "lat": 44.278802, "lon": -83.485697, "office": "Tawas Point State Park", "phone": "989-362-5041", "ask": "Did they see the East Tawas launch itself, or were they looking across from Tawas Point?"}
+  ],
+  "thunder-bay": [
+    {"id": "A-04-009", "name": "Alpena Municipal Marina", "lat": 45.058761, "lon": -83.428444, "office": "Alpena Marina", "phone": "989-354-1734", "ask": "Was that inside the marina, by the river mouth or beyond the breakwater?", "source": "https://cms3.revize.com/revize/alpenami/document_center/Transparency/Boat_Launch_07022025.pdf"}
+  ],
+  "lake-st-clair": [
+    {"id": "A-50-003", "name": "Selfridge", "lat": 42.630365, "lon": -82.820016, "office": "Mount Clemens Field Office", "phone": "586-465-2160", "ask": "Did someone check the Selfridge ramp itself or the open water in Anchor Bay?"},
+    {"id": "A-50-001", "name": "Harley Ensign Memorial", "lat": 42.593269, "lon": -82.77474, "office": "Mount Clemens Field Office", "phone": "586-465-2160", "ask": "Was that inside the Clinton River mouth or on the lake side of the launch?"}
+  ],
+  "little-bay-de-noc": [
+    {"id": "A-21-017", "name": "Kipling", "lat": 45.8634, "lon": -87.018286, "office": "Escanaba Field Office", "phone": "906-789-8217", "ask": "Was the report from the Kipling ramp, or closer to Gladstone?"},
+    {"id": "A-21-024", "name": "Gladstone Marina", "lat": 45.83896, "lon": -87.019667, "office": "Gladstone Marina", "phone": "906-428-2916", "ask": "Did they look inside Gladstone Marina or on the open side of the harbor?", "source": "https://www.gladstonemi.gov/478/Gladstone-Municipal-Marina"},
+    {"id": "A-21-035", "name": "Aronson Island · Escanaba", "lat": 45.741307, "lon": -87.044275, "office": "Escanaba Harbormaster", "phone": "906-786-9614", "ask": "Was the observation at the ramp on Aronson Island or inside Escanaba Marina?", "source": "https://www.escanaba.org/marina/page/aronson-island-boat-launch"}
+  ],
+  "grand-traverse-bay": [
+    {"id": "A-45-012", "name": "West Arm", "lat": 44.906425, "lon": -85.630083, "office": "Traverse City State Park", "phone": "231-922-5270", "ask": "Was that at the West Arm launch itself, on the west side of Old Mission Peninsula?"},
+    {"id": "A-28-033", "name": "East Arm", "lat": 44.809239, "lon": -85.560721, "office": "Traverse City State Park", "phone": "231-922-5270", "ask": "Did the observer check the East Arm launch or the shore across the bay?"}
+  ],
+  "houghton-lake": [
+    {"id": "A-72-001", "name": "South · Fisherman’s Paradise", "lat": 44.300952, "lon": -84.731437, "office": "North Higgins Lake State Park", "phone": "989-821-6125", "ask": "Was that at Fisherman’s Paradise or another part of the south shore?"},
+    {"id": "A-72-003", "name": "Houghton Lake West", "lat": 44.341406, "lon": -84.79255, "office": "North Higgins Lake State Park", "phone": "989-821-6125", "ask": "Did they check the west launch or only look out from shore?"},
+    {"id": "A-72-004", "name": "Houghton Lake East", "lat": 44.338915, "lon": -84.663551, "office": "South Higgins Lake State Park", "phone": "989-821-6374", "ask": "What did they find right at the east launch on the Prudenville side?"}
+  ],
+  "burt-lake": [
+    {"id": "A-16-025", "name": "Burt Lake State Park", "lat": 45.403727, "lon": -84.628765, "office": "Burt Lake State Park", "phone": "231-238-9392", "ask": "Was that at the state park launch or near the Sturgeon River mouth?"},
+    {"id": "A-16-012", "name": "Maple Bay campground", "lat": 45.487267, "lon": -84.706804, "office": "Burt Lake State Park", "phone": "231-238-9392", "ask": "Did they check the Maple Bay ramp on the west shore? Is the access road maintained today?"}
+  ],
+  "mullett-lake": [
+    {"id": "A-16-004", "name": "Jewell Rd", "lat": 45.501429, "lon": -84.49684, "office": "Aloha State Park", "phone": "231-625-2522", "ask": "Was that at Jewell Road or closer to the Indian River inlet?"},
+    {"id": "A-16-024", "name": "Aloha State Park", "lat": 45.517748, "lon": -84.463579, "office": "Aloha State Park", "phone": "231-625-2522", "ask": "Was the observation at the Aloha ramp, or farther out from the east shore?"}
+  ]
+}
