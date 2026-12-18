@@ -51,7 +51,7 @@
     const bikeCost=bikes*r.bike;
     const subtotal=passenger+bikeCost+parkCost, minSubtotal=passengerMin+bikeCost+parkCost;
     const fees=r.fee===null?null:r.fee*(adults+kids+age4+infants);
-    return {subtotal,minSubtotal,fees,passenger,passengerMin,parkCost,bikeCost,
+    return {adult,child,subtotal,minSubtotal,fees,passenger,passengerMin,parkCost,bikeCost,
       total:subtotal+(fees||0),priceUncertain:subtotal!==minSubtotal};
   }
   function compare(input,feed,clock=eastern()){
@@ -150,10 +150,14 @@
   function receipt(o){
     const p=o.party;
     if(!o.r)return "<p>Prices for this trip need confirmation. Check fares and parking with the operator.</p>";
+    const adultTotal=o.adult*p.adults;
     return `<details class="ferry-receipt"><summary>Round-trip cost breakdown</summary>
-      ${row(`${p.adults} adults · ${p.kids+p.age4+p.infants} children`,range(o.passengerMin,o.passenger))}
-      ${p.bikes?row(p.bikes+" standard bike(s)",dollar(o.bikeCost)):""}
-      ${row(p.parking==="none"?"No vehicle":o.nights?o.nights+" night(s) parked":"Day parking",dollar(o.parkCost))}
+      ${row(p.adults+" adult(s) × "+dollar(o.adult),dollar(adultTotal))}
+      ${p.kids?row(p.kids+" age 5–12 × "+dollar(o.child),range(o.r.childConflict?0:p.kids*o.child,p.kids*o.child)):""}
+      ${p.age4?row(p.age4+" age four",range(0,o.id==="sheplers"?0:p.age4*o.child)):""}
+      ${p.infants?row(p.infants+" age 0–3",dollar(0)):""}
+      ${p.bikes?row(p.bikes+" bike(s) × "+dollar(o.r.bike),dollar(o.bikeCost)):""}
+      ${row(p.parking==="none"?"No vehicle":o.nights?o.nights+" night(s) × "+dollar(o.r.nightPark):"Day parking",dollar(o.parkCost))}
       ${row("Booking fees",o.fees===null?"Extra at checkout":dollar(o.fees))}
       ${o.fees!==null?`<p>Includes ${dollar(o.r.fee)} per passenger ticket, including young children’s tickets.</p>`:""}
       ${p.military?"<p>Bring military ID to the ticket office. Verify eligibility for each traveler.</p>":""}

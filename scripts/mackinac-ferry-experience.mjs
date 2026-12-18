@@ -5,7 +5,7 @@ export function ferryExperienceMarkup(){
     <h2>Your trip</h2>
     <div class="ferry-fields">
       <label>Travel date<input id="ferry-date" type="date" required></label>
-      <label>Coming from<select id="ferry-origin"><option value="lower">Lower Peninsula</option><option value="upper">Upper Peninsula</option><option value="either">Either side</option></select></label>
+      <label>Coming from<select id="ferry-origin"><option value="lower">South (LP)</option><option value="upper">North (UP)</option><option value="either">Either side</option></select></label>
       <label>Visit<select id="ferry-trip"><option value="day">Day trip</option><option value="overnight">Overnight</option></select></label>
       <label id="ferry-nights-label" hidden>Nights away<input id="ferry-nights" type="number" min="1" max="14" value="1" inputmode="numeric" required disabled></label>
       <label>Parking<select id="ferry-parking"><option value="standard">One vehicle</option><option value="none">No vehicle</option></select></label>
@@ -16,7 +16,7 @@ export function ferryExperienceMarkup(){
       <label>Bikes<input id="ferry-bikes" type="number" min="0" max="30" value="0" inputmode="numeric" required></label>
     </div>
     <details class="ferry-extras">
-      <summary>Arrival time, under 5, luggage &amp; discounts</summary>
+      <summary>Arrival, under 5, bags &amp; discounts</summary>
       <div class="ferry-fields">
         <label>Kids age 4<input id="ferry-age4" type="number" min="0" max="30" value="0" inputmode="numeric" required></label>
         <label>Kids 0–3<input id="ferry-infants" type="number" min="0" max="30" value="0" inputmode="numeric" required></label>
