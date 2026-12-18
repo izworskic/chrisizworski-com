@@ -1,6 +1,6 @@
 // The same report is embedded in the statewide picker and each regional page.
 // Reuse the water chart that feeds the map. Keep each station independent.
-import {BAYS,bayReadings} from './bay-readings.mjs';
+import {BAYS,bayReadings,weatherWeek,sinceReport} from './bay-readings.mjs';
 import {stamp,label,day} from '../assets/winter-trip-core.mjs';
 const root=document.getElementById('bay-report');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -25,7 +25,61 @@ const pattern={cold:'Stayed at or below freezing',cross:'Reached both sides of f
 const windText=w=>w.mph+' mph'+(w.from?' from '+w.from:w.mph?' · direction unknown':'');
 const track=name=>{try{window.gtag?.('event','ice_bay_'+name,{page_location:location.origin+location.pathname,page_referrer:''})}catch{}};
 let slug,data,version=0,more=false,chosen,refreshed,signature,others,peers;
+function checkPanel(b){
+  const {office,phone,question}=b.localCheck;
+  const source='https://www.michigan.gov/dnr/about/contact/'+(slug==='houghton-lake'?'csc':'fisheries');
+  const dates=weatherWeek(null,slug,Date.now()).reverse();
+  return `<section id="br-check" aria-labelledby="br-check-title" tabindex="-1">
+    <div><span class="br-tag">Before you drive · ${esc(b.name)}</span>
+    <h3 id="br-check-title">What changed since your ice report?</h3>
+    <label for="br-date">Report from</label>
+    <select id="br-date"><option value="">Last 3 full days</option>
+      ${dates.map(({date})=>`<option value="${date}">${label(date)}</option>`).join('')}
+    </select>
+    <div id="br-since" role="status" aria-atomic="true"></div></div>
+    <div class="br-call"><span class="br-tag">Ask about your shore</span>
+    <p>${esc(question)}</p>
+    <p id="br-ask"></p>
+    <a class="br-phone" href="tel:+1${phone.replaceAll('-','')}">DNR · ${esc(office)} <b>${phone}</b></a>
+    <small>Ask for a local fishing contact. The office cannot certify ice safety. <a href="${source}">DNR directory</a></small></div></section>`;
+}
+function recheckReport(view){
+  const date=root.querySelector('#br-date').value||null;
+  const r=sinceReport(view,date);
+  const target=root.querySelector('#br-since');
+  if(!r){
+    target.textContent='The date changed. Refresh the water report.';
+    root.querySelector('#br-ask').textContent='';
+    return;
+  }
+  let lead,ask='When did someone last check that exact spot?';
+  if(r.state==='same-day')lead='No full days between that report and today.';
+  else if(data.weather===undefined)lead='Checking the daily record…';
+  else if(!r.observed)lead='No complete station readings for those days.';
+  else if(r.state==='above'){
+    lead=`Air rose above 32°F on ${r.above} of ${r.observed} recorded ${r.observed===1?'day':'days'}. The high on ${shortDay(r.lastWarm.date)} was ${r.lastWarm.high}°F.`;
+    ask='Has anyone checked that spot since the warm weather on '+shortDay(r.lastWarm.date)+'?';
+  }else if(r.missing)lead='Recorded highs stayed at or below 32°F. The record has gaps.';
+  else lead=r.observed===1?'The daily high was at or below 32°F.':'All '+r.observed+' daily highs stayed at or below 32°F.';
+  const timing=r.chartOrder?{
+    later:'The chart file is newer than your report.',earlier:'The chart file predates your report.',
+    same:'The chart file and report share a date. Their order is unknown.'
+  }[r.chartOrder]:'';
+  const f=r.forecast;
+  const next=f?.turn?'NWS forecast air '+(f.rising?'rises above':'returns to or below')+' 32°F around '+clock(f.turn)+' ET.':
+    f?'NWS forecasts '+f.thaw+' of the next 24 hours above 32°F.':
+    data.ice===undefined?'Checking the forecast…':'No complete 24-hour air forecast.';
+  const range=r.start?shortDay(r.start)+(r.start===r.end?'':' – '+shortDay(r.end)):'Through yesterday';
+  const gaps=data.weather!==undefined&&r.missing?' · '+r.missing+' missing':'';
+  target.innerHTML=`<p><strong>${esc(lead)}</strong></p>
+    <small>${esc(climateName(BAYS[slug]))} · ${range}${gaps} · ET</small>
+    ${timing?'<p>'+timing+'</p>':''}
+    <p>${next}</p><small>Air temperatures cannot tell you whether ice formed, held or broke up.</small>`;
+  root.querySelector('#br-ask').textContent=ask;
+}
+
 function openReport(id,task){
+  const priorDate=slug===id?root.querySelector('#br-date')?.value:null;
   version++;
   const ticket=version;
   root.hidden=!Object.hasOwn(BAYS,id);
@@ -39,6 +93,7 @@ function openReport(id,task){
     <h2 id="bay-name">${b.name}</h2></div><button type="button" data-bay="refresh">Refresh</button></div>
     <p class="br-limit"><strong>Ice thickness and strength are unknown.</strong> Confirm conditions locally. ${b.lake?'No chart can clear a route onto the ice.':'No Great Lakes ice chart covers this inland lake.'}</p>
     <div id="br-answers" aria-live="polite"></div>
+    ${checkPanel(b)}
     <div class="br-actions">${mapLink(b)}
     <a href="#winter-trip">Plan a fishing day</a>
     <button type="button" data-bay="compare" aria-expanded="false" aria-controls="br-other">Compare waters</button></div>
@@ -54,23 +109,43 @@ function openReport(id,task){
     <a href="https://www.michigan.gov/dnr/things-to-do/fishing/weekly">DNR fishing reports</a>
     <a href="https://www.michigan.gov/dnr/education/safety-info/ice-safety">DNR ice guidance</a>
     <a href="${page(id)}">Link to this water</a></details>`;
+  const select=root.querySelector('#br-date');
+  if(priorDate&&Array.from(select.options).some(o=>o.value===priorDate))select.value=priorDate;
+  document.dispatchEvent(new Event('ice-local-ready'));
   const active=bayReadings(id,{});
   paint();
   if(!active)return;
   for(const [key,request] of Object.entries({ice:task||wire(chartUrl(id)),weather:wire(historyUrl(id)),wind:b.buoy?wire(windUrl(id)):Promise.resolve(null)})){
     request.then(result=>{
       if(ticket!==version)return;
-      data[key]=result;paint();
+      data[key]=result;
+      paint();
+      if(key==='weather'){
+        const row=bayReadings(id,data)?.week.at(-1);
+        const daily=row?.state?{...row,station:climateName(b)}:null;
+        document.dispatchEvent(new CustomEvent('ice-water-update',{detail:{slug:id,kind:key,daily}}));
+      }
+      if(key==='ice'&&result?.generatedAt){
+        document.dispatchEvent(new CustomEvent('ice-water-update',{detail:{slug:id,packet:result,chart:bayReadings(id,data)?.chart}}));
+      }
     });
   }
 }
 function cover(view){
   const c=view.chart;
   if(!c)return data.ice===undefined?'Checking the USNIC chart…':'No current chart for these samples. Open water cannot be assumed.';
+  const {mixed,gaps}=view.summary||{gaps:[]};
+  const notes=[];
+  if(mixed)notes.push('The chart shows different amounts of ice across the sampled points.');
+  if(gaps.length)notes.push('Missing chart points in '+gaps.join(' and ')+'.');
   const sectors=view.sectors.map(s=>`<div><b>${esc(s.name)}</b>
+    <span class="br-points" aria-hidden="true">${s.cells.map(cell=>'<i class="'+(cell===null?'gap':cell==='ice-free water'?'clear':'ice')+'"></i>').join('')}</span>
     ${s.matched&&s.cover?esc(s.cover):'Unknown'}<small>${s.matched} of ${s.total} samples</small></div>`).join('');
-  return `<strong>${esc(c.rangeLabel)}</strong><small>At ${c.samplesMatched} of ${c.samplesExpected} samples · USNIC · ${stamp(c.validAt)}</small>
-    <div class="br-sectors">${sectors}</div>`;
+  return `<strong>${c.rangeLabel==='ice-free water'?'No ice shown at matched points':esc(c.rangeLabel)}</strong>
+    <small>${c.samplesMatched} of ${c.samplesExpected} points · USNIC file · ${stamp(c.validAt)}</small>
+    <div class="br-sectors">${sectors}</div>
+    ${sectors?'<small class="br-key">Solid = ice or trace · Hollow = ice-free · Dashed = unknown</small>':''}
+    ${notes.length?'<p>'+esc(notes.join(' '))+'</p>':''}`;
 }
 function inland(view){
   if(data.weather===undefined)return 'Checking daily highs and lows…';
@@ -137,15 +212,17 @@ function paint(){
   if(key===signature)return;
   signature=key;
   const answers=root.querySelector('#br-answers'),days=root.querySelector('#br-days');
+  root.querySelector('#br-check').hidden=!view;
   if(!view){
     answers.textContent='Outside the November–March reporting season. Check local sources for conditions.';
     days.replaceChildren();root.querySelector('#br-forecast').replaceChildren();root.querySelector('.br-actions').hidden=true;root.querySelector('#br-other').hidden=true;return;
   }
+  recheckReport(view);
   answers.innerHTML=`<div class="br-pair"><div><span class="br-tag">${BAYS[slug].lake?'Surface cover':'Latest daily air report'}</span>${BAYS[slug].lake?cover(view):inland(view)}</div>
     <div><span class="br-tag">Observed wind</span>${windReport(view)}</div></div>
     `;
   root.querySelector('#br-forecast').innerHTML=`<div class="br-forecast"><span class="br-tag">Next 24 hours</span>${forecast(view.forecast)}</div>`;
-  if(!days.querySelector('.br-chart')){
+  if(!days.querySelector('.br-chart')||!view.week.some(d=>d.state)){
     days.innerHTML=week(view.week);
     detail(view.week);
   }
@@ -184,6 +261,7 @@ function compare(){
   }
 }
 root.addEventListener('change',e=>{
+  if(e.target.id==='br-date'&&slug){recheckReport(bayReadings(slug,data));return}
   const {value,dataset}=e.target;
   if(!more||!['0','1'].includes(dataset.peer)||!Object.hasOwn(BAYS,value)||value===slug||peers.includes(value))return;
   peers[Number(dataset.peer)]=value;
@@ -217,7 +295,9 @@ root.addEventListener('click',e=>{
 let first=true;
 function pick({slug,task}){
   openReport(slug,task);
-  if(first&&location.hash==='#bay-report'&&!root.hidden)root.scrollIntoView({block:'start'});
+  if(first&&!root.hidden&&['#bay-report','#br-check'].includes(location.hash)){
+    document.querySelector(location.hash)?.scrollIntoView({block:'start'});
+  }
   first=false;
 }
 document.addEventListener('ice-bay-selected',event=>pick(event.detail));

@@ -50,3 +50,64 @@
   .water-options [data-water]{padding:7px 6px}
   .water-actions{gap:0 8px}
 }
+#water-scan[hidden],#water-picker [hidden]{display:none}
+#water-scan{margin-top:12px;padding:17px 19px;display:grid;grid-template-columns:2fr 3fr;gap:22px;align-items:center;background:#123949;color:white;border-radius:8px}
+#scan-title{margin:0;font:700 24px/1.15 Georgia,serif;color:#fff}
+#scan-note{margin:7px 0 0;font:14px/1.42 Arial,sans-serif;color:#d9ecf2}
+#scan-rows>div{display:grid;grid-template-columns:1.2fr 1fr auto;gap:5px;align-items:baseline;padding:8px 0;font-size:14px;line-height:1.25}
+#scan-rows>div+div{border-top:1px solid #476571}
+#scan-rows small{color:#c2e3eb;font:13px/1.35 Arial,sans-serif;font-variant-numeric:tabular-nums}
+#water-check{font-weight:700}
+@media(min-width:850px){
+ #water-picker{display:grid;grid-template-columns:1.04fr 1fr;gap:10px 18px}
+ .water-prompt,.water-limit{grid-column:1/-1;margin:0}
+ #water-picker:not(:has(.water-detail:not([hidden]),#water-scan:not([hidden]))) .water-options{grid-column:1/-1}
+ #water-scan,.water-detail{margin:0}
+ #water-scan{display:block;padding:17px}
+ #scan-rows{margin-top:7px}
+ #water-reading{grid-template-columns:1fr}
+ .water-detail{display:flex;flex-direction:column;justify-content:space-between}
+ .water-options [data-water]{padding:11px}
+ #water-reading p{font-size:16px}
+ .water-limit{font-size:15px}
+}
+@media(max-width:849px){
+ #water-scan{grid-template-columns:1fr;gap:6px;padding:14px}
+ #scan-title{font-size:21px}
+}
+@media(max-width:480px){
+ #scan-rows>div{font-size:13px;grid-template-columns:1.25fr 1fr auto}
+ #scan-rows small{font-size:12px}
+}
+@media(max-width:375px){
+ .water-actions{gap:0 9px}
+ .water-actions a,.water-actions button{font-size:12px}
+}
+/* The dated photograph is confined to the masthead, separate from the live charts. */
+.site-header{padding:0;border-bottom:1px solid #81a3ae}
+.site-header .brandrow{position:relative;align-items:center;background:linear-gradient(95deg,rgba(5,31,47,.96),rgba(5,31,47,.71) 35%,rgba(5,31,47,.04) 78%),url('/assets/visual-discovery/michigan-ice-discover.jpg') center 26%/cover #143345;color:white;min-height:105px;padding:16px 22px}
+.site-header .brand{font-size:clamp(28px,3.3vw,39px);line-height:1.16}
+.site-header .tag{display:block;position:absolute;bottom:6px;right:8px;color:#fff;background:#102f40eb;font:12px/1.35 Arial,sans-serif;padding:3px 7px;letter-spacing:0;border-radius:3px}
+.site-header .stage{color:white;background:#0d414f;border:1px solid #92bfca}
+.site-header .nav{gap:0 18px;margin-top:0}
+.site-header .nav a{display:inline-flex;align-items:center;min-height:44px;padding:6px 0;background:none;color:#224757;border-radius:0;font:700 14px/1.25 Arial,sans-serif;border:0;border-bottom:3px solid transparent}
+.site-header .nav a[aria-current]{border-color:#0a6070;color:#084957}
+.site-header .nav a:hover{text-decoration:underline}
+#water-reset{padding:0;border:0;font:700 13px/1.4 Arial,sans-serif;color:#0a535d;text-decoration:underline;text-underline-offset:3px;cursor:pointer;background:none;min-height:28px}
+.water-prompt a{margin-left:auto}
+@media(max-width:620px){
+ .site-header .brandrow{min-height:72px;padding:10px 10px 30px;margin:0 -14px}
+ .site-header .brand{font-size:clamp(19px,5.6vw,26px)}
+ .site-header .tag{font-size:11px;right:9px;bottom:5px}
+ .site-header .nav{justify-content:space-between;gap:0 5px}
+ .site-header .nav a{font-size:clamp(11px,3.1vw,14px);min-height:39px}
+ #water-picker h2{font-size:15px}
+ .water-prompt{gap:3px 8px}
+ .water-prompt a,#water-reset{font-size:12px}
+}
+@media(max-width:359px){
+ .site-header .brandrow{margin:0 -10px}
+ .water-prompt a{font-size:11px}
+ #water-picker h2{font-size:13px}
+ .water-actions{gap:0 7px}
+}
