@@ -1,150 +1,262 @@
 (function(root){
   "use strict";
-  const BASE="https://chrisizworski.com";
-  const rates={
-    sheplers:{name:"Shepler's Ferry",adult:39,kid:27,bike:21,militaryAdult:24,militaryKid:16,dayPark:15,nightPark:25,feePerPaidTicket:2,minutes:60,book:"https://www.sheplersferry.com/ticket-options/",schedule:"https://www.sheplersferry.com/",park:"https://www.sheplersferry.com/mackinaw-city-directions/"},
-    arnold:{name:"Arnold Fast Ferry",adult:37,kid:25,bike:19,militaryAdult:24,militaryKid:16,dayPark:10,nightPark:20,feePerPaidTicket:null,minutes:45,book:"https://www.arnoldtransitcompany.com/tickets/",schedule:"https://www.arnoldtransitcompany.com/summer-schedule/",park:"https://www.arnoldtransitcompany.com/summer-parking/"},
-    classic:{name:"Arnold Classic Ferry",adult:26,kid:19,bike:19,militaryAdult:24,militaryKid:16,dayPark:15,nightPark:25,feePerPaidTicket:null,minutes:45,book:"https://www.arnoldtransitcompany.com/tickets/",schedule:"https://www.arnoldtransitcompany.com/summer-schedule/",park:"https://www.arnoldtransitcompany.com/summer-parking/"}
+  const arnold="https://www.arnoldtransitcompany.com/", shepler="https://www.sheplersferry.com/";
+  const routes={
+    sheplers:{name:"Shepler’s Ferry",lead:60,ride:16,book:shepler+"ticket-options/"},
+    arnold:{name:"Arnold Fast Ferry",lead:45,ride:25,book:arnold+"summer-ferry-rates/"},
+    classic:{name:"Arnold Classic",lead:45,ride:40,book:arnold+"summer-ferry-rates/"},
+    winter:{name:"Arnold Winter Ferry",lead:45,ride:null,book:arnold+"winter-rates/"}
   };
-  function whole(n,min,max){n=Number(n);return Number.isFinite(n)?Math.max(min,Math.min(max,Math.floor(n))):min;}
-  function compare(input){
-    const date=String(input.date||"");
-    const adults=whole(input.adults,1,30),kids=whole(input.kids,0,30),infants=whole(input.infants,0,30),age4=whole(input.age4,0,30),bikes=whole(input.bikes,0,30);
-    const nights=input.trip==="overnight"?whole(input.nights,1,14):0;
-    const parking=input.parking!=="none";
-    const eligible=!!input.military;
-    const start="2026-04-21",end="2026-10-31",classicStart="2026-05-23",classicEnd="2026-09-06";
-    const futureDate=(()=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return "";const d=new Date(date+"T12:00:00");if(Number.isNaN(d.getTime()))return "";d.setDate(d.getDate()+nights);const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");return y+"-"+m+"-"+day;})();
-    if(!date||!futureDate)return {status:"invalid",message:"Choose a valid trip date."};
-    if(date<start||date>end||futureDate>end){
-      return {status:"season",message:date>"2026-12-31"?"Fares and scheduled departures for the chosen year have not been verified. Please use the operator's current booking and schedule pages.":date> end?"The published 2026 summer fast-ferry season ends October 31. Arnold lists winter service from the St. Ignace Classic Dock, but the winter timetable and fares must be checked directly.":"These published fares cover trips entirely inside the 2026 April 21–October 31 fast-ferry season. Confirm the exact off-season crossing with the operator.",options:[]};
+  const validDate=s=>/^\d{4}-\d\d-\d\d$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
+  function plus(day,n){
+    return new Date(Date.parse(day)+n*86400000).toISOString().slice(0,10);
+  }
+  function eastern(){
+    const parts=new Intl.DateTimeFormat("en-US",{timeZone:"America/Detroit",year:"numeric",month:"2-digit",
+      day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
+    const p=Object.fromEntries(parts.map(x=>[x.type,x.value]));
+    return {today:`${p.year}-${p.month}-${p.day}`,now:Number(p.hour)*60+Number(p.minute)};
+  }
+  // Compare check dates to the reader's Michigan day, independently of the trip dates.
+  function fresh(entry,today){
+    return entry && validDate(entry.checked) && entry.checked<=today && entry.checked>=plus(today,-7);
+  }
+  function fare(entry,date,back,today){
+    if(!fresh(entry,today))return null;
+    const r=entry.data;
+    const amount=x=>Number.isFinite(x)&&x>0&&x<=150;
+    if(!validDate(r?.start)||!validDate(r.end)||date<r.start||back>r.end||
+       ![r.adult,r.kid,r.militaryAdult,r.militaryKid,r.bike,r.dayPark,r.nightPark].every(amount)||
+       !(r.fee===null||amount(r.fee)))return null;
+    return r;
+  }
+  function timetable(entry,day,direction,today){
+    if(!fresh(entry,today)||!Array.isArray(entry.data))return null;
+    const matches=entry.data.filter(r=>validDate(r.start)&&validDate(r.end)&&day>=r.start&&day<=r.end);
+    if(matches.length!==1)return null;
+    const row=matches[0], times=row[direction];
+    if(!Array.isArray(times)||!times.every(t=>Number.isInteger(t)&&t>=0&&t<1440))return null;
+    const sunday=new Date(day).getUTCDay()===0;
+    return {closed:row.closed===true,conflict:row.conflict===true,
+      times:times.filter(t=>!(sunday&&row.exceptSunday?.includes(t)))};
+  }
+  function price(r,id,input,nights){
+    if(!r)return {total:null};
+    const {adults,kids,age4,infants,bikes,military}=input;
+    const child=military?r.militaryKid:r.kid;
+    const adult=military?r.militaryAdult:r.adult;
+    const passenger=adult*adults+child*(kids+(id==="sheplers"?0:age4));
+    const passengerMin=adult*adults+child*(r.childConflict?0:kids);
+    const parkCost=input.parking==="none"?0:nights?r.nightPark*nights:r.dayPark;
+    const bikeCost=bikes*r.bike;
+    const subtotal=passenger+bikeCost+parkCost, minSubtotal=passengerMin+bikeCost+parkCost;
+    const fees=r.fee===null?null:r.fee*(adults+kids+age4+infants);
+    return {subtotal,minSubtotal,fees,passenger,passengerMin,parkCost,bikeCost,
+      total:subtotal+(fees||0),priceUncertain:subtotal!==minSubtotal};
+  }
+  function compare(input,feed,clock=eastern()){
+    const {date,origin,priority,arrive}=input;
+    const {today,now}=clock;
+    const nights=input.trip==="overnight"?Number(input.nights):0;
+    const invalid={status:"invalid",options:[]};
+    if(!validDate(date)||date<today||!Number.isInteger(nights)||nights>14||
+       nights<(input.trip==="overnight"?1:0))return invalid;
+    const party={...input};
+    for(const k of ["adults","kids","age4","infants","bikes"]){
+      const n=Number(input[k]??0);
+      if(!Number.isInteger(n)||n<(k==="adults"?1:0)||n>30)return invalid;
+      party[k]=n;
     }
-    const options=[];
+    if(feed?.schema!==1||!feed.fares||!feed.schedules)return {status:"offline",options:[]};
+    const back=plus(date,nights), options=[], closures=[];
+    const arrival=arrive?Number(arrive.slice(0,2))*60+Number(arrive.slice(3,5)):0;
     for(const port of ["mackinaw","stignace"]){
-      for(const id of ["sheplers","arnold","classic"]){
-        if(id==="classic"&&(port!=="stignace"||date<classicStart||futureDate>classicEnd))continue;
-        const r=rates[id];
+      for(const [id,route] of Object.entries(routes)){
+        if(port==="mackinaw"&&["winter","classic"].includes(id))continue;
+        const key=id+"-"+port;
+        const prices=feed.fares[key], schedule=feed.schedules[key];
+        const r=fare(prices,date,back,today);
+        const depart=timetable(schedule,date,"out",today), home=timetable(schedule,back,"back",today);
+        if(depart?.closed||home?.closed){
+          closures.push({route,day:depart?.closed?date:back});
+          continue;
+        }
+        if(!r&&!(depart&&home))continue;
+        const ready=Math.max(arrival,date===today?now:0)+route.lead;
+        // Allow a half hour to line up on the island. Winter ride length is variable.
+        const minimum=(route.ride||60)+30;
+        const returns=home?.times||[];
+        const out=(depart?.times||[]).filter(t=>t>=ready&&(nights||returns.some(b=>b>t+minimum)));
+        const paired=Boolean(out.length&&returns.length);
         const title=port==="mackinaw"?"Mackinaw City":"St. Ignace";
-        const dock=id==="sheplers"?(port==="mackinaw"?"556 E. Central Avenue, Mackinaw City, MI 49701":"601 N. State Street, St. Ignace, MI 49781"):id==="classic"?"99 N. State Street, St. Ignace, MI 49781":port==="mackinaw"?"801 S. Huron Street, Mackinaw City, MI 49701":"587 N. State Street, St. Ignace, MI 49781";
-        const parkAddress=!parking?null:id==="sheplers"?(port==="mackinaw"?(nights?"199 Wendell Street, Mackinaw City, MI 49701":"311 S. Nicolet Street, Mackinaw City, MI 49701"):(nights?"736 N. State Street, St. Ignace, MI 49781":"601 N. State Street, St. Ignace, MI 49781")):null;
-        const adultCost=(eligible?r.militaryAdult:r.adult)*adults;
-        const childRate=eligible?r.militaryKid:r.kid;
-        const passenger=adultCost+childRate*kids+(id==="sheplers"?0:childRate*age4);
-        // Conflicting Classic rate pages and age-four eligibility require bounded estimates.
-        const passengerMin=adultCost+(id==="classic"?0:childRate*kids);
-        const priceUncertain=(id==="classic"&&kids>0)||(id!=="sheplers"&&age4>0);
-        const bikeCost=bikes*r.bike;
-        const parkCost=parking?(nights?r.nightPark*nights:r.dayPark):0;
-        const subtotal=passenger+bikeCost+parkCost;
-        const minSubtotal=passengerMin+bikeCost+parkCost;
-        const fees=r.feePerPaidTicket===null?null:r.feePerPaidTicket*(adults+kids+infants+age4);
-        const total=subtotal+(fees||0);
-        const natural=input.origin==="lower"&&port==="mackinaw"||input.origin==="upper"&&port==="stignace"||input.origin==="either";
-        options.push({id,port,title,dock,parkAddress,r,passenger,passengerMin,priceUncertain,bikeCost,parkCost,subtotal,minSubtotal,fees,total,natural,infants,age4,adults,kids,bikes,nights,parking,eligible});
+        const natural=origin==="either"||(origin==="lower"?port==="mackinaw":port==="stignace");
+        options.push({id,port,key,title,route,r,date,back,nights,party,natural,out,returns,minimum,paired,
+          partial:!(depart&&home), conflict:depart?.conflict||home?.conflict,
+          fareCheck:r?prices.checked:null, timeCheck:depart&&home?schedule.checked:null,
+          ...price(r,id,party,nights)});
       }
     }
-    const priority=input.priority||"balanced";
     options.sort((a,b)=>{
+      if(a.paired!==b.paired)return a.paired?-1:1;
+      if(Boolean(a.r)!==Boolean(b.r))return a.r?-1:1;
       if(priority==="classic"&&(a.id==="classic")!==(b.id==="classic"))return a.id==="classic"?-1:1;
       if(priority!=="price"&&a.natural!==b.natural)return a.natural?-1:1;
-      return a.total-b.total||a.r.minutes-b.r.minutes;
+      return a.total-b.total||a.route.lead-b.route.lead;
     });
-    return {status:"ok",options:options,infants,hasUnknownFees:options.some(o=>o.fees===null)};
+    return {status:options.length?"ok":closures.length?"closed":"season",options,closures,back};
   }
   root.MackinacFerryPrice=compare;
   if(typeof document==="undefined")return;
-  const form=document.getElementById("ferry-form"),results=document.getElementById("ferry-results");
+  const el=id=>document.getElementById("ferry-"+id);
+  const form=el("form"),results=el("results");
   if(!form||!results)return;
-  const el=id=>document.getElementById(id);
-  const dollar=n=>"$"+n.toLocaleString("en-US");
-  const maps=address=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(address);
-  const escape=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  function input(){
-    return {date:el("ferry-date").value,origin:el("ferry-origin").value,trip:el("ferry-trip").value,nights:el("ferry-nights").value,adults:el("ferry-adults").value,kids:el("ferry-kids").value,infants:el("ferry-infants").value,age4:el("ferry-age4").value,bikes:el("ferry-bikes").value,parking:el("ferry-parking").value,priority:el("ferry-priority").value,military:el("ferry-military").checked,pets:el("ferry-pets").checked};
+  const dollar=n=>n.toLocaleString("en-US",{style:"currency",currency:"USD",minimumFractionDigits:0,maximumFractionDigits:2});
+  const range=(lo,hi)=>lo===hi?dollar(hi):dollar(lo)+"–"+dollar(hi);
+  const day=s=>new Date(s+"T12:00Z").toLocaleDateString("en-US",{timeZone:"UTC",month:"short",day:"numeric",year:"numeric"});
+  const clock=t=>`${Math.floor(t/60)%12||12}:${String(t%60).padStart(2,"0")} ${t<720?"AM":"PM"}`;
+  const link=(url,label)=>`<a href="${url}" target="_blank" rel="noopener">${label}</a>`;
+  const directions=(address,label)=>link("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(address+", MI"),label+" ↗");
+  const row=(label,value)=>`<div class="ferry-line"><span>${label}</span><strong>${value}</strong></div>`;
+  let feed, comparison, loading=true;
+  function read(){
+    const v={};
+    for(const k of ["date","origin","trip","nights","adults","kids","age4","infants","bikes","parking","priority","arrive"])v[k]=el(k).value;
+    for(const k of ["military","pets","luggage"])v[k]=el(k).checked;
+    return v;
   }
-  function stat(text){return '<div class="ferry-flag">'+text+"</div>";}
-  function row(label,value){return '<div class="ferry-cost-row"><span>'+label+"</span><strong>"+value+"</strong></div>";}
-  function card(o,index,pets){
-    const opt=escape(o.r.name),dock=escape(o.dock);
-    const park=o.parking
-      ?o.parkAddress
-        ?'<p><strong>Drive to your parking lot:</strong> '+escape(o.parkAddress)+' <a href="'+maps(o.parkAddress)+'" target="_blank" rel="noopener">Directions ↗</a>. Complimentary shuttle to the dock; follow operator signs.</p>'
-        :'<p><strong>Where to park:</strong> Use '+escape(o.r.name)+' standard parking via its <a href="'+o.r.park+'" target="_blank" rel="noopener">official lot map ↗</a>. Do not assume the ferry-dock address is the entrance to your parking lot.</p>'
-      :'<p><strong>Parking:</strong> No parking added.</p>';
-    const fees=o.fees===null
-      ?row("Booking fee","Extra · confirm at checkout")
-      :row("Published booking fee estimate",dollar(o.fees)+(o.infants?"*":""));
-    const priceLabel=o.priceUncertain?"Possible 2026 fare range":o.fees===null?"Base subtotal":"Estimated total";
-    const displayPrice=o.priceUncertain?(dollar(o.minSubtotal+(o.fees||0))+"–"+dollar(o.total)):dollar(o.total);
-    const proof=o.eligible?"<p class=\"ferry-verify\">Military pricing assumes every paid passenger qualifies. Bring military ID; purchase at the operator's ticket booth. Arnold's discount eligibility for non-service members needs confirmation.</p>":"";
-    const infant=o.infants||o.age4?'<p class="ferry-verify">'+(o.infants?o.infants+' child(ren) aged 0–3: no base fare. ':'')+(o.age4?o.age4+' four-year-old(s): free on Shepler’s, unclear on Arnold; verify Arnold’s ticket price. ':'')+'Each passenger needs a boarding ticket. The Shepler’s estimate applies the listed $2 fee to every boarding ticket, including no-fare young children.</p>':"";
-    const mismatch=o.priceUncertain?'<p class="ferry-verify"><strong>Price needs operator verification:</strong> Arnold’s Classic page says ages 5–12 are free, while its 2026 general rates page lists $19. Its published under-four wording also conflicts with other operator notices. Price shown as a conservative range.</p>':"";
-    return '<article class="ferry-option'+(index===0?' best':'')+'"><div class="ferry-option-top"><div><div class="ferry-option-kicker">'+(index===0?'Recommended option':'Alternative')+' · '+escape(o.title)+'</div><h3>'+opt+'</h3><p>'+ (o.id==="classic"?"Historic-feeling boat · about 30–40 minutes": "Fast crossing · approximately 20 minutes")+'</p></div><div class="ferry-total"><span>'+priceLabel+'</span><strong>'+displayPrice+'</strong>'+(o.fees===null?'<small>plus unknown booking fee</small>':'<small>2026 round trip + parking</small>')+'</div></div><div class="ferry-costs">'
-      +row(o.adults+' adults/teens + '+o.kids+' kids 5–12 + '+o.age4+' age four',o.priceUncertain?dollar(o.passengerMin)+"–"+dollar(o.passenger):dollar(o.passenger))
-      +(o.bikes?row(o.bikes+' standard bike(s)',dollar(o.bikeCost)):"")
-      +(o.parking?row(o.nights?'Parking, '+o.nights+' night(s)':'Standard day parking',dollar(o.parkCost)):"")
-      +fees+'</div><div class="ferry-route"><p><strong>Ferry check-in:</strong> '+dock+' <a href="'+maps(o.dock)+'" target="_blank" rel="noopener">Dock directions ↗</a></p>'
-      +park+'<p><strong>Arrive:</strong> allow at least '+o.r.minutes+' minutes before your target departure. '+(o.id==="sheplers"?"Shepler's tickets may be purchased online; parking is paid on arrival.":"Arnold tickets can be bought online; military fares require an in-person purchase.")+'</p>'
-      +(pets?'<p><strong>Pet:</strong> '+(o.id==="sheplers"?"Leashed pets travel free; keep them at your feet.":"Confirm the current pet and carrier rules with Arnold before travel.")+'</p>':"")
-      +infant+mismatch+proof+'</div><div class="ferry-actions"><a class="ferry-buy" href="'+o.r.book+'" target="_blank" rel="noopener">Buy on official site ↗</a><a href="'+o.r.schedule+'" target="_blank" rel="noopener">Check departure + return times ↗</a><a href="'+o.r.park+'" target="_blank" rel="noopener">Parking details ↗</a></div></article>';
+  function terminal(o){
+    const mc=o.port==="mackinaw", s=o.id==="sheplers", winter=o.id==="winter";
+    const slug=mc?"mackinaw-city":"st-ignace";
+    const season=winter?"winter":"summer";
+    const schedule=s?shepler+slug+"-schedule/":arnold+season+"-schedule/";
+    const parking=s?shepler+slug+"-parking/":arnold+season+"-parking/";
+    const dock=s?(mc?"556 E. Central Ave":"601 N. State St"):mc?"801 S. Huron St":o.id==="arnold"?"587 N. State St":"99 N. State St";
+    const help=o.party.luggage||o.party.bikes;
+    let first=dock, text="";
+    if(o.party.parking==="none")text="Go straight to the ferry dock.";
+    else if(s&&!mc)text=o.nights?"Stop at the dock first for luggage and unloading. Then park at 736 N. State St and shuttle back.":"Use the day lot at the dock.";
+    else if(s){
+      const lot=o.nights?"199 Wendell St":"311 S. Nicolet St";
+      if(help)text=`Unload at the dock first. Then go to ${lot} for standard parking.`;
+      else{first=lot;text=`Park here and take the shuttle to ${dock}. For help unloading, stop at the dock first.`;}
+    }else if(winter){
+      text="Use the Classic Dock and register your vehicle. The estimate uses the McGregor lot.";
+      if(o.r?.freeLot)text+=` The Railroad lot is free with registration. Subtract ${dollar(o.parkCost)} if you use it. Shuttle capacity is limited.`;
+    }else text="This is the dock. Use Arnold’s lot map to find standard parking and a shuttle.";
+    if(o.party.pets)text+=s?" Leash or cage your pet.":" Check Arnold’s pet rules before leaving.";
+    return `<div class="ferry-stop"><strong>${first}, ${o.title}</strong> ${directions(first+", "+o.title,"Directions")}<br>${text}</div>
+      <div class="ferry-actions">${link(o.route.book,"Fares & tickets")} ${link(schedule,"Full timetable")} ${link(parking,"Parking map")}</div>`;
+  }
+  function receipt(o){
+    const p=o.party;
+    if(!o.r)return "<p>Prices for this trip need confirmation. Check fares and parking with the operator.</p>";
+    return `<details class="ferry-receipt"><summary>Round-trip cost breakdown</summary>
+      ${row(`${p.adults} adults · ${p.kids+p.age4+p.infants} children`,range(o.passengerMin,o.passenger))}
+      ${p.bikes?row(p.bikes+" standard bike(s)",dollar(o.bikeCost)):""}
+      ${row(p.parking==="none"?"No vehicle":o.nights?o.nights+" night(s) parked":"Day parking",dollar(o.parkCost))}
+      ${row("Booking fees",o.fees===null?"Extra at checkout":dollar(o.fees))}
+      ${o.fees!==null?`<p>Includes ${dollar(o.r.fee)} per passenger ticket, including young children’s tickets.</p>`:""}
+      ${p.military?"<p>Bring military ID to the ticket office. Verify eligibility for each traveler.</p>":""}
+      <p>Excludes tolls, premium parking and special equipment.</p></details>`;
+  }
+  function select(label,key,values,selected){
+    return `<label>${label}<select data-time="${key}">${values.map(t=>
+      `<option value="${t}"${t===selected?" selected":""}>${clock(t)}</option>`).join("")}</select></label>`;
+  }
+  function times(o,leave,returnTime){
+    if(!o.paired)return `<p class="ferry-note">${o.partial?"We couldn’t verify both schedules. Check the operator before choosing a boat.":"No regular round trip fits that arrival and boarding time. Check for extra boats or choose another date."}</p>`;
+    const depart=o.out.includes(leave)?leave:o.out.find(t=>t>=540)??o.out[0];
+    const choices=o.returns.filter(t=>o.nights||t>depart+o.minimum);
+    const home=choices.includes(returnTime)?returnTime:choices.find(t=>t>=1020)??choices.at(-1);
+    const usable=home-depart-o.minimum;
+    const stay=o.nights?`Return ${day(o.back)}`:o.route.ride?
+      `About ${Math.floor(usable/60)}h ${usable%60}m on the island`:"Winter crossing time varies";
+    const detail=o.route.ride?`Allows ${o.route.ride} min to cross and 30 min to line up for the return.`:"Leaves at least 90 minutes between winter boats. Check ice and weather with Arnold.";
+    return `<div class="ferry-fields">${select("To island · ET","out",o.out,depart)}${select("From island · ET","back",choices,home)}</div>
+      <p class="ferry-stay">${stay}</p><p class="ferry-caption">Reach the port by ${clock(depart-o.route.lead)}. ${o.nights?"":detail}</p>`;
+  }
+  function card(o,i){
+    const cost=o.r?range(o.minSubtotal+(o.fees||0),o.total):"Check fare";
+    return `<article class="ferry-option" data-index="${i}">
+      <div class="ferry-top"><div><span class="port">${o.title}</span><h3>${o.route.name}</h3></div>
+      <div class="ferry-cost"><strong>${cost}</strong>${o.r?(o.fees===null?"plus booking fees":"estimated total"):""}</div></div>
+      ${o.priceUncertain?`<p class="ferry-note">${o.r.childConflict&&o.party.kids?"Arnold’s Classic child fares disagree. ":""}${o.party.age4?"Arnold’s age-four fare is unclear. ":""}Confirm the child fare before purchase.</p>`:""}
+      ${o.conflict?"<p class='ferry-note'>Arnold’s printed and online schedules disagree. Only matching times are shown.</p>":""}
+      <div class="ferry-times">${times(o)}</div>
+      ${receipt(o)}
+      ${!o.natural?'<p class="ferry-note">Across the bridge from you. <a href="/mackinac-bridge-tolls/">Check the toll</a>.</p>':""}
+      ${terminal(o)}
+      <p class="ferry-caption">${[o.fareCheck&&"Fares checked "+day(o.fareCheck),o.timeCheck&&"Times checked "+day(o.timeCheck)].filter(Boolean).join(" · ")}</p>
+    </article>`;
   }
   function render(){
-    const val=input();
-    el("ferry-nights-label").hidden=val.trip!=="overnight";
-    const data=compare(val);
-    if(data.status!=="ok"){
-      results.innerHTML='<div class="ferry-alert"><h3>Check operating dates before booking</h3><p>'+escape(data.message)+'</p><a href="https://www.arnoldtransitcompany.com/ferry-schedule/" target="_blank" rel="noopener">Arnold current schedules ↗</a> · <a href="https://www.sheplersferry.com/" target="_blank" rel="noopener">Shepler\'s current information ↗</a></div>';
+    const v=read(), et=eastern();
+    el("nights-label").hidden=el("nights").disabled=v.trip!=="overnight";
+    el("date").min=et.today;
+    comparison=null;
+    if(!form.checkValidity()){
+      results.innerHTML="<p>Use today or a future date and whole numbers for travelers, nights and bikes.</p>";
       return;
     }
-    const top=data.options.slice(0,3);
-    const extra=data.options.slice(3);
-    results.innerHTML='<div class="ferry-summary"><h3>Your ferry comparison</h3><p>Ranked '+(val.priority==="price"?"by published base cost":val.priority==="classic"?"for the classic boat experience, then by gateway and cost":"for the mainland gateway on your side of the bridge, then by cost")+'. Prices are for a round trip; the return must be checked for your date. No departure is reserved here.</p></div>'
-      +'<div class="ferry-options">'+top.map((o,i)=>card(o,i,val.pets)).join("")+'</div>'
-      +(extra.length?'<details class="ferry-more"><summary>Show '+extra.length+' more ferry and port alternatives</summary><div class="ferry-options">'+extra.map((o,i)=>card(o,i+3,val.pets)).join("")+'</div></details>':"")
-      +'<div class="ferry-service"><button type="button" class="ferry-schedule-button" id="ferry-load-schedule">Show published departures, return options &amp; marine conditions</button><div id="ferry-service-data" class="ferry-service-data" aria-live="polite"></div></div>'
-      +'<p class="ferry-disclaimer">*The estimate includes Shepler’s $2 fee for all required boarding tickets, including free young-child tickets. Arnold posts “all tickets subject to booking fee” without a flat amount. Prices exclude Mackinac Bridge tolls, lodging, transportation to the port, Island bike rental and any applicable nonstandard luggage charges. Overnight parking is estimated by billed nights; confirm cutoff times. Standard ferry tickets do not guarantee a seat on a specific departure.</p>';
-    try{if(typeof root.gtag==="function")root.gtag("event","mackinac_ferry_quote",{event_category:"mackinac_ferry",traveler_count:Number(val.adults)+Number(val.kids)+Number(val.infants)+Number(val.age4),has_kids:Number(val.kids)+Number(val.infants)+Number(val.age4)>0,has_bikes:Number(val.bikes)>0,has_military_rate:val.military});}catch(e){}
+    if(loading){results.textContent="Checking published fares and timetables…";return;}
+    comparison=compare(v,feed,et);
+    const {status,options,closures}=comparison;
+    if(status!=="ok"){
+      const message=status==="closed"?`${closures[0].route.name} lists no service on ${day(closures[0].day)}.`:
+        status==="offline"?"The ferry update is unavailable. Use the official links below.":
+        "We don’t have verified round-trip prices or times covering both dates. Check the operators below.";
+      results.innerHTML=`<div class="ferry-alert"><h2>${day(v.date)}</h2><p>${message}</p>${status==="closed"?'<button type="button" data-next>Try the next day</button>':""}</div>`;
+      return;
+    }
+    results.innerHTML=`<div class="ferry-heading"><h2>${options.length===1?"Your crossing":"Compare crossings"}</h2>
+      <span>${day(v.date)}</span></div>
+      ${!options.some(o=>o.paired)&&v.date===et.today?'<button type="button" data-next>See tomorrow’s boats →</button>':""}
+      ${options.map(card).join("")}
+      <p class="ferry-caption">Scheduled direct crossings only. Extra, bridge and holiday trips may run. Tickets don’t reserve a specific departure. Check service alerts before leaving.</p>`;
   }
-
-  // On-demand only: the existing Mackinac API performs marine/schedule source checks.
-  // Do not call it on every control change; that needlessly raises serverless cost.
-  let activeRequest=0;
-  results.addEventListener("click",async function(event){
-    if(!event.target.closest("#ferry-load-schedule"))return;
-    const val=input(),service=el("ferry-service-data"),button=el("ferry-load-schedule");
-    if(!service||!button)return;
-    const requestId=++activeRequest;
-    const params=new URLSearchParams({trip_date:val.date,trip:val.trip==="day"?"day-trip":"overnight",go:"foot",who:"couple",depart_not_before:"06:00"});
-    if(val.trip==="overnight")params.set("nights",String(whole(val.nights,1,14)));
-    service.textContent="Checking the existing Mackinac ferry timetable and Straits sources…";
-    button.disabled=true;
-    try{
-      const response=await fetch("/api/mackinac-island?"+params.toString(),{headers:{accept:"application/json"}});
-      if(!response.ok)throw new Error("Timetable temporarily unavailable");
-      const data=await response.json();
-      if(requestId!==activeRequest||service!==el("ferry-service-data"))return;
-      const records=Array.isArray(data.ferry?.records)?data.ferry.records:[];
-      if(!records.length){service.textContent="This timetable could not verify departures for the chosen trip date. Use the operator schedule links on each result.";return;}
-      const target=compare(val).options.slice(0,3);
-      const sections=target.map(o=>{
-        const type=o.id==="sheplers"?"shepler":"arnold";
-        const to=records.filter(row=>row.direction==="to-island"&&row.origin_port===o.title&&(row.operator||"").toLowerCase().includes(type));
-        const back=records.filter(row=>row.direction==="from-island"&&row.destination_port===o.title&&(row.operator||"").toLowerCase().includes(type));
-        if(!to.length)return '<div class="ferry-schedule-row"><strong>'+escape(o.r.name+' · '+o.title)+'</strong><span>No published departures found for this provider and date. Check the operator.</span></div>';
-        return '<div class="ferry-schedule-row"><strong>'+escape(o.r.name+' · '+o.title)+'</strong><span><b>To the Island:</b> '+to.slice(0,8).map(x=>escape(x.departure_time||"")).join(" · ")+(to.length>8?" …":"")+'</span><span><b>Return:</b> '+(val.trip==="day"?(back.length?back.slice(-6).map(x=>escape(x.departure_time||"")).join(" · "):"Check official operator schedule"):"Different date: see operator’s return-day timetable")+'</span></div>';
-      }).join("");
-      let weather="";
-      // Observations describe conditions now, not on a future trip; don't mislabel them.
-      const marine=data.marine;
-      if(marine?.available){
-        weather='<p><strong>Current Straits conditions (not a sailing clearance):</strong> '+escape(marine.comfort_label||"Marine conditions available")+' · '+escape(marine.comfort_note||"")+'</p>';
-      }else weather='<p>Marine observations are currently unavailable. Check operator alerts and the <a href="https://marine.weather.gov/MapClick.php?zoneid=LHZ345" target="_blank" rel="noopener">NWS marine forecast ↗</a>.</p>';
-      service.innerHTML='<h4>Published 2026 timetable options for '+escape(val.date)+'</h4>'+sections+weather+'<p class="ferry-service-truth">Times are published schedule records, not live boat positions or confirmed operations. Weather may change sailings; check operator notices and confirm return departures before purchasing.</p>';
-    }catch(err){if(requestId===activeRequest&&service===el("ferry-service-data"))service.textContent="Schedule lookup unavailable. Please use the official schedule links for your operator.";}
-    finally{if(requestId===activeRequest&&button.isConnected)button.disabled=false;}
+  results.addEventListener("change",event=>{
+    const field=event.target.dataset.time;
+    if(!field)return;
+    const article=event.target.closest("article"), box=article.querySelector(".ferry-times");
+    const o=comparison.options[Number(article.dataset.index)];
+    box.innerHTML=times(o,Number(box.querySelector('[data-time="out"]').value),Number(box.querySelector('[data-time="back"]').value));
+    box.querySelector(`[data-time="${field}"]`).focus({preventScroll:true});
   });
-  if(!el("ferry-date").value){const today=new Date();el("ferry-date").value=[today.getFullYear(),String(today.getMonth()+1).padStart(2,"0"),String(today.getDate()).padStart(2,"0")].join("-");}
-  form.addEventListener("submit",function(e){e.preventDefault();render();results.scrollIntoView({behavior:"smooth",block:"start"});});
-  form.addEventListener("change",render);
+  results.addEventListener("click",e=>{
+    if(!e.target.closest("[data-next]"))return;
+    el("date").value=plus(el("date").value,1);
+    render();
+    results.focus();
+  });
+  form.addEventListener("input",render);
+  form.addEventListener("submit",e=>{
+    e.preventDefault();
+    render();
+    results.focus({preventScroll:true});
+    results.scrollIntoView({block:"start"});
+    if(!comparison?.options.some(o=>o.r))return;
+    const p=comparison.options[0].party;
+    try{root.gtag?.("event","mackinac_ferry_quote",{event_category:"mackinac_ferry",
+      traveler_count:p.adults+p.kids+p.infants+p.age4,has_kids:p.kids+p.infants+p.age4>0,has_bikes:p.bikes>0,trip_type:p.trip});}catch{}
+  });
+  // Current marine conditions are optional. They never decide availability for a future trip.
+  document.getElementById("ferry-load-schedule").addEventListener("click",async function(){
+    const service=el("service-data");
+    service.textContent="Checking current conditions…";
+    this.disabled=true;
+    try{
+      const response=await fetch("/api/mackinac-island?trip_date="+eastern().today+"&trip=day-trip&go=foot&who=couple&depart_not_before=06:00");
+      if(!response.ok)throw Error();
+      const {marine}=await response.json();
+      if(!marine?.available)throw Error();
+      service.textContent=["Current conditions only.",marine.comfort_label,marine.comfort_note].filter(Boolean).join(" ");
+    }catch{service.textContent="Current observations unavailable. Check the marine forecast and ferry line.";}
+    finally{this.disabled=false;}
+  });
+  el("date").value=eastern().today;
   render();
+  fetch("/data/mackinac-ferry.json",{cache:"no-cache"}).then(r=>{
+    if(!r.ok)throw Error();
+    return r.json();
+  }).then(data=>{feed=data;}).catch(()=>{feed=null;}).finally(()=>{loading=false;render();});
 })(typeof window!=="undefined"?window:globalThis);
