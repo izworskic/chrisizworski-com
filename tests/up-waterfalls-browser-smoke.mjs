@@ -565,6 +565,8 @@ try{
       assert.deepEqual(await trip.locator('[data-visit-pick]').evaluateAll(xs=>xs.map(x=>x.dataset.visitPick)),['wagner-falls']);
       assert.match(await trip.locator('#upfall-day-sheet').innerText(),/unplowed park roads/i);
       await trip.locator('#arrival-choice').selectOption('miners-falls');
+      await trip.locator('#arrival-water').click();
+      await trip.locator('#river-visit-context').waitFor({state:'visible'});
       assert.match(await trip.locator('#river-visit-context').innerText(),/Miners Falls/);
       assert.equal(await trip.locator('#arrival-actions a[href*="/maps/dir/"]').count(),0);
     }finally{await trip.close();}
