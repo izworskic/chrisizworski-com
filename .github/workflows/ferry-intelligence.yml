@@ -3,20 +3,28 @@ name: Ferry intelligence engine
 on:
   workflow_dispatch:
   schedule:
-    # Daily check UTC. Python cadence enforces Mondays only Nov–Mar.
+    # Daily check UTC. Mackinac runs daily. Other ferries keep their winter cadence.
     - cron: '23 12 * * *'
   push:
     branches: [main]
     paths:
       - '.github/workflows/ferry-intelligence.yml'
       - 'scripts/ferry_intelligence.py'
+      - 'scripts/mackinac_ferry.py'
+      - 'scripts/mackinac_timetables.py'
       - 'data/ferry-planners.json'
       - 'data/ferry-monitor-state.json'
   pull_request:
     paths:
       - '.github/workflows/ferry-intelligence.yml'
       - 'scripts/ferry_intelligence.py'
+      - 'scripts/mackinac_ferry.py'
+      - 'scripts/mackinac_timetables.py'
       - 'tests/test_ferry_intelligence.py'
+      - 'tests/test_mackinac_ferry.py'
+      - 'tests/mackinac-ferry-decision.test.js'
+      - 'public/data/mackinac-ferry.json'
+      - 'public/assets/mackinac-ferry-decision.js'
       - 'data/ferry-planners.json'
       - 'data/ferry-monitor-state.json'
 
@@ -46,6 +54,26 @@ jobs:
           node-version: '22'
       - name: Test change detection, season parsing and fail-closed behavior
         run: python3 -m unittest discover -s tests -p test_ferry_intelligence.py -v
+      - name: Check Mackinac fares, seasonal dates and timetable rules offline
+        run: |
+          python3 -m unittest discover -s tests -p test_mackinac_ferry.py -v
+          node --test tests/mackinac-ferry-decision.test.js
+      - name: Read Mackinac operators daily in the read-only job
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v pdftohtml >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends poppler-utils)
+          # A source gap (2) still produces a safe, partial snapshot. Other errors stop publication.
+          python3 scripts/mackinac_ferry.py || test "$?" = 2
+          node --test tests/mackinac-ferry-decision.test.js
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          name: mackinac-ferry-verified
+          path: public/data/mackinac-ferry.json
+          if-no-files-found: error
+          retention-days: 7
       - name: Rebuild ferry destination HTML from PR code
         if: github.event_name == 'pull_request'
         run: node scripts/generate-ferry-planners.mjs
@@ -82,6 +110,26 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: mackinac-ferry-verified
+          path: ${{ runner.temp }}/mackinac-verified
+      - name: Validate the Mackinac snapshot against trusted main
+        run: |
+          cp "$RUNNER_TEMP/mackinac-verified/mackinac-ferry.json" public/data/mackinac-ferry.json
+          node --test tests/mackinac-ferry-decision.test.js
+      - name: Publish only the validated Mackinac data file when changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git diff --quiet -- public/data/mackinac-ferry.json && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- public/data/mackinac-ferry.json
+          git -c core.hooksPath=/dev/null commit -m "Refresh published Mackinac ferry data" -- public/data/mackinac-ferry.json
+          gh auth setup-git
+          git -c core.hooksPath=/dev/null push origin HEAD:main
       - name: Inspect official sources (release, scheduled or manual)
         shell: bash
         run: |

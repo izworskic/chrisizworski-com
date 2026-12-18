@@ -1,33 +1,90 @@
-// Server-rendered, indexable Mackinac Island ferry comparison experience.
-// No timetable or live-operations claim is made by this page.
-export function ferryExperienceMarkup(){
-  return `<section class="shell ferry-lab" id="ferry-compare" aria-labelledby="ferry-lab-title">
-  <div class="ferry-intro"><div><div class="eyebrow">Ferry decision engine · dated fare references</div><h2 id="ferry-lab-title">Find the right boat, parking lot and total family fare</h2><p>Compare Shepler's and Arnold Transit from Mackinaw City and St. Ignace. Include children, bikes, military discounts and the cost of leaving your vehicle on the mainland. Start with the trip, not a ticket ad.</p></div><a class="ferry-subtle-link" href="/tools/">More Michigan tools →</a></div>
+// Indexable entry points stay available if the verified snapshot cannot be loaded.
+export function ferryExperienceMarkup(priceGuide=""){
+  return `<section class="shell ferry-lab" id="ferry-compare" aria-label="Compare ferry costs and times">
   <form id="ferry-form" class="ferry-form" autocomplete="off">
+    <h2>Your trip</h2>
     <div class="ferry-fields">
-      <label>When are you going?<input id="ferry-date" type="date" min="2026-01-01" required></label>
-      <label>Coming from<select id="ferry-origin"><option value="lower">Lower Peninsula / south of the bridge</option><option value="upper">Upper Peninsula / north of the bridge</option><option value="either">Already near the Straits / compare both</option></select></label>
-      <label>Your visit<select id="ferry-trip"><option value="day">Day trip</option><option value="overnight">Staying overnight</option></select></label>
-      <label id="ferry-nights-label" hidden>Nights parked on mainland<input id="ferry-nights" type="number" min="1" max="14" value="1" inputmode="numeric"></label>
+      <label>Travel date<input id="ferry-date" type="date" required></label>
+      <label>Coming from<select id="ferry-origin"><option value="lower">South (LP)</option><option value="upper">North (UP)</option><option value="either">Either side</option></select></label>
+      <label>Visit<select id="ferry-trip"><option value="day">Day trip</option><option value="overnight">Overnight</option></select></label>
+      <label id="ferry-nights-label" hidden>Nights away<input id="ferry-nights" type="number" min="1" max="14" value="1" inputmode="numeric" required disabled></label>
+      <label>Parking<select id="ferry-parking"><option value="standard">One vehicle</option><option value="none">No vehicle</option></select></label>
     </div>
-    <fieldset class="ferry-party"><legend>Who's coming?</legend><div class="ferry-fields"><label>Adults & teens (13+)<input id="ferry-adults" type="number" min="1" max="30" value="2" inputmode="numeric"></label><label>Kids (5–12)<input id="ferry-kids" type="number" min="0" max="30" value="0" inputmode="numeric"></label><label>Young kids (0–3)<input id="ferry-infants" type="number" min="0" max="30" value="0" inputmode="numeric"></label><label>Children age 4<input id="ferry-age4" type="number" min="0" max="30" value="0" inputmode="numeric"></label><label>Standard bicycles<input id="ferry-bikes" type="number" min="0" max="30" value="0" inputmode="numeric"></label></div></fieldset>
-    <div class="ferry-fields">
-      <label>Vehicle parking<select id="ferry-parking"><option value="standard">Yes, standard parking</option><option value="none">No vehicle to park</option></select></label>
-      <label>Top priority<select id="ferry-priority"><option value="balanced">Best overall / convenient port</option><option value="price">Lowest cost</option><option value="classic">Classic boat experience</option></select></label>
+    <div class="ferry-fields party">
+      <label>Adults 13+<input id="ferry-adults" type="number" min="1" max="30" value="2" inputmode="numeric" required></label>
+      <label>Kids 5–12<input id="ferry-kids" type="number" min="0" max="30" value="0" inputmode="numeric" required></label>
+      <label>Bikes<input id="ferry-bikes" type="number" min="0" max="30" value="0" inputmode="numeric" required></label>
     </div>
-    <label class="ferry-check"><input id="ferry-military" type="checkbox"><span>Check military-rate savings <small>(Only for eligible travelers; bring military ID and buy at the ticket office.)</small></span></label>
-    <label class="ferry-check"><input id="ferry-pets" type="checkbox"><span>Bringing a pet</span></label>
-    <button type="submit" class="ferry-submit">Compare ferry options <span aria-hidden="true">→</span></button>
+    <details class="ferry-extras">
+      <summary>Arrival, under 5, bags &amp; discounts</summary>
+      <div class="ferry-fields">
+        <label>Kids age 4<input id="ferry-age4" type="number" min="0" max="30" value="0" inputmode="numeric" required></label>
+        <label>Kids 0–3<input id="ferry-infants" type="number" min="0" max="30" value="0" inputmode="numeric" required></label>
+        <label>Arrive at port (ET)<input id="ferry-arrive" type="time"></label>
+        <label>Compare by<select id="ferry-priority"><option value="balanced">Closest side</option><option value="price">Base price</option><option value="classic">Classic ferry</option></select></label>
+      </div>
+      <label class="ferry-check"><input id="ferry-luggage" type="checkbox">Extra luggage, stroller or help unloading</label>
+      <label class="ferry-check"><input id="ferry-pets" type="checkbox">Traveling with a pet</label>
+      <label class="ferry-check"><input id="ferry-military" type="checkbox">All paying travelers qualify for military rates</label>
+    </details>
+    <button type="submit" class="ferry-submit">Compare ferries <span aria-hidden="true">→</span></button>
   </form>
-  <div id="ferry-results" class="ferry-results" aria-live="polite"><p>Choose your travel date; only seasons with verified published fares produce a quote.</p></div>
-  <div class="ferry-data-note">2026 published fares, not a live ticket quote. Arnold's booking fee is not published as a flat amount; any applicable fees are shown as extra. Ferry tickets do not reserve a departure. Confirm schedules and weather notices with the operator before driving. <a href="https://www.arnoldtransitcompany.com/summer-ferry-rates/" target="_blank" rel="noopener">Arnold fares</a> · <a href="https://www.sheplersferry.com/ticket-options/" target="_blank" rel="noopener">Shepler's fares</a>.</div>
+  <div class="ferry-board">
+    <div id="ferry-results" class="ferry-results" tabindex="-1" aria-live="polite"><p>Choose your travel date for published round-trip fares and times.</p></div>
+    <p class="ferry-sources">Check with the operators for schedule changes and final prices.
+      <a href="https://www.sheplersferry.com/ticket-options/">Shepler’s tickets</a> · <a href="https://www.sheplersferry.com/mackinaw-city-schedule/">Mackinaw City</a> · <a href="https://www.sheplersferry.com/st-ignace-schedule/">St. Ignace</a> · <a href="https://www.arnoldtransitcompany.com/summer-ferry-rates/">Arnold summer fares</a> · <a href="https://www.arnoldtransitcompany.com/summer-schedule/">Summer schedule</a> · <a href="https://www.arnoldtransitcompany.com/winter-rates/">Winter fares</a> · <a href="https://www.arnoldtransitcompany.com/winter-schedule/">Winter schedule</a>
+    </p>
+    <button type="button" id="ferry-load-schedule">Check current Straits conditions</button>
+    <div id="ferry-service-data" aria-live="polite"></div>
+    <noscript>Enable JavaScript for custom estimates, or use the ferry links above.</noscript>
+  </div>
   </section>
-  <section class="shell ferry-journey" aria-label="Ferry terminals and boarding">
-    <div class="ferry-head"><div class="eyebrow">Get to the right dock</div><h2>From the parking lot to Mackinac Island</h2><p>Your results identify the right mainland terminal and parking instructions. Use the address for your <em>parking</em> lot, not always the ferry dock: the two can be different.</p></div>
+  <section class="shell ferry-reference" id="ferry-prices" aria-labelledby="price-title">
+    <div class="eyebrow">Shepler’s vs. Arnold Transit</div>
+    <h2 id="price-title">How much is the ferry to Mackinac Island?</h2>
+    <p>Compare round-trip tickets, parking and bike charges for the same travel dates. Shepler’s and Arnold Fast serve both Mackinaw City and St. Ignace in summer. Arnold Classic uses a separate dock in St. Ignace.</p>
+    <!-- ferry-prices:start -->${priceGuide}<!-- ferry-prices:end -->
+    <p><a href="#ferry-compare">Calculate my trip</a> · <a href="https://www.sheplersferry.com/ticket-options/">Shepler’s ticket prices</a> · <a href="https://www.arnoldtransitcompany.com/summer-ferry-rates/">Arnold summer fares</a> · <a href="https://www.arnoldtransitcompany.com/winter-rates/">Arnold winter fares</a></p>
+  </section>
+  <div data-in-article-ad-break aria-hidden="true"></div>
+  <section id="guide" class="shell ferry-journey" aria-labelledby="parking-title">
+    <div class="ferry-head"><div class="eyebrow">Your first stop</div><h2 id="parking-title">Mackinac Island ferry parking and luggage drop-off</h2>
+      <p>Start with the ferry company on your ticket. In St. Ignace, three different docks sit on the same street. If you’re staying overnight, your first stop may be the luggage drop-off.</p>
+    </div>
+    <div class="ferry-docks">
+      <article>
+        <h3>Shepler’s · Mackinaw City</h3>
+        <p><strong>Day trip</strong> Park at 311 S. Nicolet Street and take the shuttle. For bikes or help unloading, stop at 556 E. Central Avenue first.</p>
+        <p><strong>Overnight</strong> Go to 199 Wendell Street with light bags. With bulky luggage, bikes or strollers, go to the Central Avenue dock first.</p>
+        <a href="https://www.sheplersferry.com/mackinaw-city-parking/">Mackinaw City lot map and drop-off</a>
+      </article>
+      <article>
+        <h3>Shepler’s · St. Ignace</h3>
+        <p><strong>Day trip</strong> Start at the dock at 601 N. State Street for day parking.</p>
+        <p><strong>Overnight</strong> Stop at 601 N. State Street first. Unload luggage, then drive to the standard overnight lot at 736 N. State Street and shuttle back.</p>
+        <a href="https://www.sheplersferry.com/st-ignace-parking/">St. Ignace parking and shuttle</a>
+      </article>
+      <article>
+        <h3>Arnold · Both ports</h3>
+        <p><strong>Fast ferry</strong> The docks are at 801 S. Huron Street in Mackinaw City and 587 N. State Street in St. Ignace. Use the lot map for parking entrances.</p>
+        <p><strong>Classic and winter service</strong> Use 99 N. State Street in St. Ignace. Register your vehicle for winter parking.</p>
+        <a href="https://www.arnoldtransitcompany.com/summer-parking/">Summer lots</a> · <a href="https://www.arnoldtransitcompany.com/winter-parking/">Winter parking</a>
+      </article>
+    </div>
+    <p class="ferry-bags"><strong>Does luggage cost extra?</strong> <a href="https://www.sheplersferry.com/travel-faqs/">Shepler’s carries luggage free</a>. <a href="https://www.arnoldtransitcompany.com/summer-ferry-rates/">Arnold’s summer fares</a> include personal luggage you can carry aboard yourself. Luggage carts and freight have separate charges. Ask your hotel about porter service on the island.</p>
+    <div data-in-article-ad-break aria-hidden="true"></div>
     <div class="ferry-map-wrap"><iframe loading="lazy" title="OpenStreetMap of Mackinaw City, St. Ignace and Mackinac Island across the Straits" src="https://www.openstreetmap.org/export/embed.html?bbox=-84.82%2C45.74%2C-84.57%2C45.92&amp;layer=mapnik" referrerpolicy="no-referrer-when-downgrade"></iframe><div class="ferry-map-meta"><strong>Two mainland gateways, one Island</strong><span>Mackinaw City sits south of the Mackinac Bridge. St. Ignace is north. Your personalized dock and parking directions appear above.</span><a href="https://www.openstreetmap.org/#map=11/45.83/-84.71" target="_blank" rel="noopener">View larger map ↗</a></div></div>
-    <div class="ferry-images"><figure><img loading="lazy" decoding="async" src="https://upload.wikimedia.org/wikipedia/commons/6/6c/The_Sheppler_ferry_dock%2C_Mackinaw_City%2C_Michigan.jpg" alt="Real photograph of Shepler's terminal entrance in Mackinaw City"><figcaption><strong>Shepler's Mackinaw City dock entrance.</strong> Day guests normally park elsewhere and take the shuttle. <a href="https://commons.wikimedia.org/wiki/File:The_Sheppler_ferry_dock,_Mackinaw_City,_Michigan.jpg" target="_blank" rel="noopener">Photo: Peter K Burian / Wikimedia Commons · CC BY-SA 4.0</a>.</figcaption></figure>
-    <figure><img loading="lazy" decoding="async" src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Mackinac_Island_July_2010_05_%28harbor_from_Fort_Street%29.JPG/960px-Mackinac_Island_July_2010_05_%28harbor_from_Fort_Street%29.JPG" alt="Real view of the Mackinac Island harbor and ferry landing from above"><figcaption><strong>Arriving on the Island.</strong> Ferry docks are near downtown. Historic harbor photograph by <a href="https://commons.wikimedia.org/wiki/File:Mackinac_Island_July_2010_05_(harbor_from_Fort_Street).JPG" target="_blank" rel="noopener">Michael Barera, CC BY-SA 4.0</a>.</figcaption></figure><figure><img loading="lazy" decoding="async" src="https://commons.wikimedia.org/wiki/Special:FilePath/Star%20Line%27s%20Mackinac%20Island%20Ferry%2C%20Mackinac%20Express.jpg?width=960" alt="Real historic photograph of the Mackinac Express ferry on the Straits"><figcaption><strong>The ferry ride itself.</strong> Mackinac Express photographed under earlier Star Line branding; historical view, not a promise of today's vessel. <a href="https://commons.wikimedia.org/wiki/File:Star_Line%27s_Mackinac_Island_Ferry,_Mackinac_Express.jpg" target="_blank" rel="noopener">Wikimedia Commons photo and license</a>.</figcaption></figure></div>
-    <div class="ferry-help-grid"><article><h3>Kids and strollers</h3><p>2026 standard round-trip fare: Shepler's 5–12 $27, under 5 free with required ticket. Arnold Fast 5–12 $25; Arnold Classic fare pages conflict ($0 or $19 for ages 5–12). Arnold’s age-four wording also conflicts between pages; the calculator shows a price range rather than assuming free travel. Ages 13+ pay adult fare. Passenger strollers travel free, but adults must hold children during the crossing.</p></article><article><h3>Military, groups and special discounts</h3><p>Both operators publish military round-trip rates of $24 adults and $16 children 5–12, purchased <strong>in person with military ID</strong>. Shepler's extends its stated benefit to qualified spouses and household dependents. Shepler's lists group discounts for 20+; Arnold offers group quotes for schools, reunions and tours, including a wedding-party offer with complimentary bride-and-groom ferry tickets and dockside parking. <a href=\"https://www.sheplersferry.com/groups/tourgroups/\" target=\"_blank\" rel=\"noopener\">Shepler's group rates ↗</a> · <a href=\"https://www.arnoldtransitcompany.com/groups/\" target=\"_blank\" rel=\"noopener\">Arnold group offers ↗</a>. Do not assume a general senior or AAA fare without a published rate.</p></article><article><h3>Bikes, e-bikes and pets</h3><p>Standard bikes cost $21 round trip on Shepler's and $19 on Arnold. Bike attachments and tandems use different fares. E-bikes require special Island authorization and cannot be booked as standard bikes. Shepler's carries leashed pets free; check Arnold's current pet-handling rules before departure.</p></article><article><h3>Service and weather</h3><p>Published 2026 Fast Ferry service: April 21–October 31. Arnold Classic ran May 23–September 6. The crossing is roughly 20 minutes on fast boats and 30–40 minutes on Classic. Wind, waves and fog can alter operations: a forecast is not a cancellation notice. <a href="https://marine.weather.gov/MapClick.php?zoneid=LHZ345" target="_blank" rel="noopener">NWS Straits marine forecast ↗</a>.</p></article></div>
-    <p class="ferry-refs">Verify schedules and any discounts before paying: <a href="https://www.sheplersferry.com/ticket-options/" target="_blank" rel="noopener">Shepler's tickets and rules</a> · <a href="https://www.sheplersferry.com/mackinaw-city-directions/" target="_blank" rel="noopener">Shepler's parking</a> · <a href="https://www.arnoldtransitcompany.com/tickets/" target="_blank" rel="noopener">Arnold tickets</a> · <a href="https://www.arnoldtransitcompany.com/summer-parking/" target="_blank" rel="noopener">Arnold parking map</a> · <a href="https://www.arnoldtransitcompany.com/ferry-schedule/" target="_blank" rel="noopener">Arnold schedule</a>.</p>
+    <div class="ferry-images"><figure><img loading="lazy" decoding="async" src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/The_Sheppler_ferry_dock%2C_Mackinaw_City%2C_Michigan.jpg/960px-The_Sheppler_ferry_dock%2C_Mackinaw_City%2C_Michigan.jpg" width="960" height="628" alt="Shepler's terminal entrance in Mackinaw City"><figcaption><strong>Shepler's Mackinaw City dock entrance.</strong> Day guests normally park elsewhere and take the shuttle. <a href="https://commons.wikimedia.org/wiki/File:The_Sheppler_ferry_dock,_Mackinaw_City,_Michigan.jpg" target="_blank" rel="noopener">Photo: Peter K Burian / Wikimedia Commons · CC BY-SA 4.0</a>.</figcaption></figure>
+    <figure><img loading="lazy" decoding="async" src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Mackinac_Island_July_2010_05_%28harbor_from_Fort_Street%29.JPG/960px-Mackinac_Island_July_2010_05_%28harbor_from_Fort_Street%29.JPG" width="960" height="720" alt="Mackinac Island harbor and ferry landing from above"><figcaption><strong>Arriving on the Island.</strong> Ferry docks are near downtown. Historic harbor photograph by <a href="https://commons.wikimedia.org/wiki/File:Mackinac_Island_July_2010_05_(harbor_from_Fort_Street).JPG" target="_blank" rel="noopener">Michael Barera, CC BY-SA 4.0</a>.</figcaption></figure></div>
+    <div class="ferry-head ferry-schedule-info" id="ferry-schedules">
+      <div class="eyebrow">Departure and return</div>
+      <h2>Which ferry schedule fits your day?</h2>
+      <p>Choose the time you expect to reach the port under <a href="#ferry-compare">Arrival, under 5, bags &amp; discounts</a>. Allow an hour at Shepler’s or 45 minutes at Arnold. For overnight trips, enter your nights away to see boats on your return date.</p>
+    </div>
+    <div class="ferry-help-grid">
+      <article><h3>Shepler’s</h3><p>A direct trip takes about 16 minutes. A Mighty Mac trip under the bridge adds about 10 minutes. Check the schedule for the port on your ticket.</p><p><a href="https://www.sheplersferry.com/mackinaw-city-schedule/">Mackinaw City</a> · <a href="https://www.sheplersferry.com/st-ignace-schedule/">St. Ignace</a></p></article>
+      <article><h3>Arnold Fast and Classic</h3><p>The fast ferry takes about 20–25 minutes. Allow 30–40 minutes for Classic. Check the return column for the same service and port.</p><p><a href="https://www.arnoldtransitcompany.com/summer-schedule/">Arnold summer schedule</a></p></article>
+      <article><h3>Winter from St. Ignace</h3><p>Check both directions, especially on Sundays and holidays. Wind and ice can change the crossing. Confirm service with Arnold before driving.</p><p><a href="https://www.arnoldtransitcompany.com/winter-schedule/">Winter schedule</a> · <a href="https://marine.weather.gov/MapClick.php?zoneid=LHZ345">Straits forecast</a></p></article>
+    </div>
   </section>`;
 }
