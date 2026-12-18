@@ -67,7 +67,7 @@
       "source": "https://www.michigan.gov/recsearch/parks/bondfalls",
       "locationSource": "https://gisp.mcgi.state.mi.us/arcgis/rest/services/BaseMap/General_Geology/MapServer/7",
       "kind": "State scenic site",
-      "parking": "Roadside parking at Bond Falls Scenic Site, near Paulding; vehicle access usually mid-May–mid-October.",
+      "parking": "Main lot off Scenic Overlook Drive from Bond Falls Road near Paulding. Vehicle access usually runs from mid-May to mid-October.",
       "feature": "A wide fan of cascades breaks over fractured rock, visible from several boardwalk overlooks.",
       "further": "The accessible summer boardwalk should not be assumed snow-cleared in winter.",
       "manager": "Michigan DNR · Bond Falls Scenic Site",
@@ -85,12 +85,12 @@
         "publicAccess": {
           "verified": true,
           "source": "https://www.michigan.gov/recsearch/parks/bondfalls",
-          "description": "Official publicly described visitor approach: Roadside parking at Bond Falls Scenic Site, near Paulding; vehicle access usually mid-May–mid-October."
+          "description": "Official publicly described visitor approach: Main lot off Scenic Overlook Drive from Bond Falls Road near Paulding. Vehicle access usually runs from mid-May to mid-October."
         },
         "parking": {
           "verified": true,
           "source": "https://www.michigan.gov/recsearch/parks/bondfalls",
-          "description": "Roadside parking at Bond Falls Scenic Site, near Paulding; vehicle access usually mid-May–mid-October."
+          "description": "Main lot off Scenic Overlook Drive from Bond Falls Road near Paulding. Vehicle access usually runs from mid-May to mid-October."
         },
         "trail": {
           "verified": true,

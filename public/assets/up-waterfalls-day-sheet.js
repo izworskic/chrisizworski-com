@@ -101,7 +101,7 @@
     const notes = [];
     const blackIds = ['great-conglomerate-falls','potawatomi-falls','gorge-falls','rainbow-falls'];
     if (blackIds.some(id => names.has(id))) notes.push(
-      'Black River Scenic Byway: Forest Service May 2026–2027 repair project. Sandstone Falls is closed; Potawatomi and Gorge have partial platform closures, Rainbow is subject to work and Conglomerate has stair/tread warnings. These are SEPARATE signed CR-513 trailhead stops; not a certified full-open route. https://www.fs.usda.gov/r09/ottawa/alerts/black-river-waterfall-platforms-and-trails-undergoing-major-repairs');
+      'Black River Scenic Byway: Forest Service May 2026–2027 repair project. Sandstone Falls is closed; Potawatomi and Gorge have partial platform closures, Rainbow is subject to work and Conglomerate has stair/tread warnings. Potawatomi and Gorge share a parking area. Great Conglomerate and Rainbow have separate signed lots on CR-513. Verify each approach before driving. https://www.fs.usda.gov/r09/ottawa/alerts/black-river-waterfall-platforms-and-trails-undergoing-major-repairs');
     if (names.has('manganese-falls')) notes.push(
       'Keweenaw Manganese Falls: no independently certified visitor parking coordinate; choose a lawful safe off-road space on Manganese Road or skip. Deep unguarded gorge, short rustic walk.');
     if (names.has('haven-falls') && names.has('eagle-river-falls')) notes.push(
