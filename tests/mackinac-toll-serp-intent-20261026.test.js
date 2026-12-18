@@ -64,5 +64,16 @@ test('Toll-specific production smoke is scoped and confirms clean plus cache-bus
   assert.match(action, /for attempt in \$\(seq 1 32\)/);
   assert.match(action, /"\$clean" == \*"\$expected"\*/);
   assert.match(action, /"\$bust" == \*"\$expected"\*/);
+  // Keep the post-deploy check aligned with the approved search result and on-page fare.
+  for (const [key, value] of Object.entries({
+    expected: `<title>${toll.treatment.title}</title>`,
+    expected_desc: `<meta name="description" content="${toll.treatment.metaDescription}">`,
+    fare: toll.treatment.firstAnswer
+  })) {
+    assert.ok(action.includes(`${key}='${value}'`), `stale production check for ${key}`);
+    for (const response of ['clean', 'bust']) {
+      assert.ok(action.includes(`"$${response}" == *"$${key}"*`), `${response} must verify ${key}`);
+    }
+  }
   assert.doesNotMatch(action, /\n\s*schedule:/);
 });
