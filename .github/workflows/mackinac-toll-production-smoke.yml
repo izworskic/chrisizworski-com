@@ -13,14 +13,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
-      - name: Verify updated production toll price-led SERP, canonical and fare facts
+      - name: Verify the production toll calculator title, description, canonical and fare
         shell: bash
         run: |
           set -euo pipefail
           BASE='https://chrisizworski.com/mackinac-bridge-tolls/'
           BUST="${BASE}?verify=${GITHUB_SHA}"
-          expected='Mackinac Bridge Toll: $4 Car | Calculator | Chris Izworski'
-          expected_desc='Mackinac Bridge toll 2026: $4 car one-way, $8 round trip. Calculate RV and trailer tolls by axle; see the 2.3% card fee and MacPass 36-hour discount.'
+          expected='<title>Mackinac Bridge Toll Calculator: How to Pay | Chris Izworski</title>'
+          expected_desc='<meta name="description" content="Price a Mackinac Bridge crossing for your car, RV or trailer by axle, with round trip and card fee, and see how to pay: cash, card, Apple Pay or MacPass.">'
+          fare='The Mackinac Bridge toll is $4 one way for a standard two-axle passenger car in 2026, or $8 round trip at the standard rate.'
           canonical='<link rel="canonical" href="https://chrisizworski.com/mackinac-bridge-tolls/">'
           ready=false
 
@@ -33,15 +34,15 @@ jobs:
             printf '%s' "$clean" | grep -o '<title>[^<]*</title>' | head -1 || true
             printf '%s' "$bust" | grep -o '<title>[^<]*</title>' | head -1 || true
 
-            if [[ "$clean" == *"$expected"* && "$clean" == *"$expected_desc"* && "$clean" == *"$canonical"* && "$clean" == *'"@type":"FAQPage"'* &&
-                  "$bust" == *"$expected"* && "$bust" == *"$expected_desc"* && "$bust" == *"$canonical"* && "$bust" == *'"@type":"FAQPage"'* ]]; then
+            if [[ "$clean" == *"$expected"* && "$clean" == *"$expected_desc"* && "$clean" == *"$fare"* && "$clean" == *"$canonical"* && "$clean" == *'"@type":"FAQPage"'* &&
+                  "$bust" == *"$expected"* && "$bust" == *"$expected_desc"* && "$bust" == *"$fare"* && "$bust" == *"$canonical"* && "$bust" == *'"@type":"FAQPage"'* ]]; then
               ready=true
               break
             fi
             sleep 12
           done
           if [[ "$ready" != true ]]; then
-            echo 'FAIL: production toll URL and cache-busted URL did not both serve the current title, description, self-canonical and FAQ schema.'
+            echo 'FAIL: check the title, description, fare, self-canonical and FAQ schema on both production URLs.'
             exit 1
           fi
-          echo 'PASS: clean and cache-busted production URLs both serve the verified price-led toll search presentation.'
+          echo 'PASS: both production URLs serve the approved calculator metadata and toll answer.'
