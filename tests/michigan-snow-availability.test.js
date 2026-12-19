@@ -55,6 +55,22 @@ test('primary succeeds without requesting a second feed, including when alerts f
   assert.deepEqual(c.paths,['/geojson/lsr.geojson']);
 });
 
+test('an extra observation in the first query minute cannot invalidate the rolling week', async t=>{
+  const c=setup(t);
+  const earlier={...storm.features[0].properties,valid:'2026-12-12T11:45:00Z',magnitude:'12'};
+  c.primary=()=>Response.json({features:[{properties:earlier}, ...storm.features]});
+  c.backup=down;
+  const r=await request();
+  assert.equal(r.status,200);
+  assert.equal(r.body.reportSource,'geojson');
+  assert.equal(r.body.reports.length,1);
+  assert.equal(r.body.windows['168h'].largest.inches,5);
+  assert.equal(c.paths.length,1);
+  const atBoundary=Date.parse(earlier.valid);
+  assert.equal(fromGeoJSON({features:[{properties:earlier}]},atBoundary,now).length,1);
+  assert.throws(()=>fromGeoJSON({features:[{properties:earlier}]},atBoundary+60000,now));
+});
+
 test('HTTP errors, timeouts and malformed primary collections use the full dated bulk export',async t=>{
   const c = setup(t);
   for (const fail of [down,()=>{throw Error('timeout');},()=>Response.json({}),()=>Response.json({features:[{}]})]) {
