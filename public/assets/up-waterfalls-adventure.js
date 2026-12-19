@@ -59,7 +59,11 @@ function roadPoint(c,approved){
  const d=c?.dataset;
  if(!approved||!d||d.status!=='verify'||d.arrivalVerified!=='verified'||!d.parkingLat||!d.parkingLng)return null;
  let source;try{source=new URL(d.parkingSource);}catch{return null;}
- if(source.protocol!=='https:'||!['michigan.gov','www.michigan.gov','keweenawlandtrust.org','www.keweenawlandtrust.org'].includes(source.hostname.toLowerCase()))return null;
+ const managed=['miners-falls','chapel-falls','laughing-whitefish-falls'].includes(d.id);
+ if(managed&&(!root?.UPTripAccess?.matches(d)||typeof approved!=='string'||
+    approved!==root.UPTripAccess.destination(d.id,root.document.getElementById('visit-date')?.value)))return null;
+ if(source.protocol!=='https:'||source.username||source.password||source.port)return null;
+ if(!managed&&!['michigan.gov','www.michigan.gov','keweenawlandtrust.org','www.keweenawlandtrust.org'].includes(source.hostname.toLowerCase()))return null;
  const point={lat:Number(d.parkingLat),lon:Number(d.parkingLng)},fall={lat:Number(d.lat),lon:Number(d.lng)};
  if(!validPoint(point)||!validPoint(fall)||distance(point,fall)<.01)return null;
  return point;
@@ -177,7 +181,7 @@ function show(){
  for(const option of answer.options){
   const article=add(results,'article','');article.className='upfall-adventure-option';article.dataset.adventurePlan=option.ids;
   add(article,'h4',option.label);
-  add(article,'p',option.onsite+' min maximum recorded on-site time + '+args.reserve+' min of your reserved travel/break time; '+option.spare+' min unallocated.');
+  add(article,'p','Allow '+option.onsite+' min at the falls and '+args.reserve+' min for driving and breaks. That leaves '+option.spare+' min to spare.');
   add(article,'p','Farthest waterfall pin: '+Math.round(option.farthest)+' mi from town; '+Math.round(option.spread)+' mi maximum separation between waterfall pins. Straight-line geography, not a route.');
   const light=option.light;
   const lightBox=add(article,'div','');lightBox.className='upfall-adventure-light';
@@ -190,7 +194,7 @@ function show(){
 
   const list=add(article,'ul','');
   for(const stop of option.stops){
-   const card=cards.get(stop.id),li=add(list,'li',''),link=add(li,'a',stop.name);link.href=card.dataset.url;
+   const card=cards.get(stop.id),li=add(list,'li',''),link=add(li,'a',stop.name);link.href=card.dataset.url+(root.UPTripAccess?.has(stop.id)?'?day='+args.day+'#visitor-parking':'');
    add(li,'p','Allow up to '+stop.max+' min on site · '+Math.round(stop.miles)+' mi straight-line from town · '+card.dataset.statusLabel);
    const source=add(li,'a','Check arrival source');source.href=card.dataset.arrivalSource;
    const locate=add(li,'button','Show on map');locate.type='button';locate.addEventListener('click',()=>{
@@ -203,8 +207,15 @@ function show(){
   const parking=option.stops.map(stop=>roadPoint(cards.get(stop.id),root.UPWaterfallArrivalDesk?.parkingDirections?.(stop.id)));
   const handoff=routeHandoff(args.origin,parking);
   if(handoff){
-   const a=add(road,'a','Open parking-to-parking round trip in Google Maps');a.href=handoff;a.target='_blank';a.rel='noopener noreferrer';
-   add(road,'p','Starts and ends at the town reference point. Check all waypoints, correct your actual starting address and confirm legal roads and park gates. This is a suggested order, not an optimized or verified route.');
+   const route=add(article,'div','');route.className='trip-first';
+   add(route,'p',option.stops.map(s=>s.name).join(' → ')).className='trip-order';
+   for(const stop of option.stops){
+    if(root.UPTripAccess?.has(stop.id))add(route,'p',root.UPTripAccess.policy(stop.id,args.day).note).className='route-caution';
+   }
+   const a=add(route,'a','Open round trip in Google Maps ↗');a.className='parking-trip';a.href=handoff;a.target='_blank';a.rel='noopener noreferrer';
+   add(route,'p','From '+args.origin.name+' to the parking areas and back. Set your actual start and return in Maps. Check road and gate notices before driving.');
+   article.querySelector('h4').after(route);
+   add(road,'p','Use the round trip above to check your driving time. Include the return to '+args.origin.name+'.');
   }else{
    const missing=option.stops.filter((_,i)=>!parking[i]).map(s=>s.name);
    add(road,'p',missing.length?'Automatic round-trip link withheld: independently mapped visitor parking is missing or not eligible for '+missing.join(', ')+'. Use each official arrival guide to identify legal parking and check the round trip.':'Automatic round-trip link withheld because parking points overlap. Use the arrival guides.');

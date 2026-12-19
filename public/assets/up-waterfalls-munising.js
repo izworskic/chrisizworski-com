@@ -101,6 +101,21 @@
     }else el('save').removeAttribute('href');
     el('result').textContent=r.note || r.ids.map(k=>k[0].toUpperCase()+k.slice(1)+' Falls').join(' then ')+
       ' · '+r.cost+' min on site + '+reserve+' min set aside = '+(r.cost+reserve)+' of '+total+' min.';
+    const trip=window.UPTripAccess;
+    if(trip){
+      const route=trip.muTrip(r.ids,day);
+      trip.update(el('drive'),route);
+      el('drive-note').hidden=!route;
+      const pair=r.ids.length===2;
+      el('drive').textContent=pair?'Open round trip in Google Maps ↗':'Directions to parking ↗';
+      const caution=trip.policy(r.ids.at(-1)+'-falls',day).note;
+      el('drive-note').textContent=route?(pair?'From Munising to Wagner and Miners parking, then back to town. Set your actual start and return in Maps. ':'')+caution:'';
+      for(const a of document.querySelectorAll('[data-guide]')){
+        a.href='/upper-peninsula-waterfalls/'+a.dataset.guide+'-falls/'+(trip.month(day)?'?day='+day+'#visitor-parking':'');
+      }
+    }
+    const check=el('access-check');
+    check.hidden=!r.ids.some(k=>k!=='wagner')||!!trip?.muTrip(r.ids,day);
     if(active!==id){
       active=id;
       for(const item of document.querySelectorAll('[data-walk]'))item.hidden=!r.ids.includes(item.dataset.walk);

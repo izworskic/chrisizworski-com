@@ -1,0 +1,38 @@
+.lot-guide,.spring-water{--pine:#124138;--rust:#873b1d;color:#163b34;font:1rem/1.48 system-ui;overflow-wrap:anywhere;border-block:1px solid #839d8e;padding:15px 0;margin:18px 0;scroll-margin-top:64px}
+.lot-guide [hidden],.spring-water [hidden],.mu [data-trip-drive][hidden]{display:none!important}
+.lot-guide label,.spring-water label{display:block;font-size:.92rem;font-weight:650;min-width:0}
+.lot-guide input,.spring-water :is(input,select){display:block;color:#19392e;width:100%;max-width:100%;min-width:0;padding:7px 9px;min-height:46px;font:1rem/1.25 system-ui;border:1px solid #68857c;border-radius:4px;background:#fffef9;margin:5px 0}
+.lot-guide input{max-width:16rem}
+.lot-guide .trip-actions,.mu .trip-actions{display:flex;gap:8px 17px;align-items:center;flex-wrap:wrap}
+.lot-guide p,.spring-water p{margin:8px 0}
+.lot-guide a,.spring-water a,.detail .sourcebox a{color:#085c51;text-underline-offset:.2em}
+.lot-guide [data-drive],.up-waterfall-hub .upfall-adventure-option a.parking-trip,.mu a.parking-trip{display:inline-block;font:660 1rem/1.35 system-ui;background:#114a40;color:#fff;padding:12px 15px;border-radius:4px;text-decoration:none;min-height:46px}
+.lot-guide .lot-small,.spring-water .spring-small,.mu .lot-small{font-size:.9rem;color:#405b52}
+.spring-water{padding:19px 0;margin:23px 0}
+.spring-water .spring-eyebrow{font:bold .76rem/1.4 system-ui;letter-spacing:.13em;text-transform:uppercase;color:#416254;margin:0}
+.spring-water h2,.lot-guide h2{font:normal clamp(1.6rem,3vw,2.32rem)/1.12 Georgia,serif;color:var(--pine);margin:6px 0 12px}
+.spring-water .spring-grid{display:grid;grid-template-columns:1fr 1.12fr;gap:clamp(18px,4vw,52px);align-items:start}
+.spring-water .spring-grid>div{min-width:0}
+.spring-water .spring-dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:7px}
+.spring-water #spring-answer{font:600 1.12rem/1.34 system-ui;margin:5px 0 10px}
+.spring-water ul{list-style:none;margin:0;padding:0}
+.spring-water li{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:2px 11px;padding:9px 0;border-bottom:1px solid #bdc9bb;line-height:1.4}
+.spring-water li strong{font-variant-numeric:tabular-nums;font-size:.95rem}
+.spring-water li b{min-width:5em}
+.spring-water li i{display:block;height:10px;background:#216d65}
+.spring-water li+li i{background:var(--rust)}
+.spring-water li a{grid-column:1/-1;padding:6px 0;font-weight:640;justify-self:start}
+.spring-water summary{cursor:pointer;font-weight:640;color:#13554b;padding:10px 0}
+.lot-guide :focus-visible,.spring-water :focus-visible,.parking-trip:focus-visible{outline:3px solid #9a461c;outline-offset:3px}
+.up-waterfall-hub .upfall-adventure-option .trip-order{font:normal clamp(1.3rem,2.7vw,1.72rem)/1.23 Georgia,serif;color:#193b30;margin-bottom:10px}
+.up-waterfall-hub .upfall-adventure-option .route-caution{font-weight:600;color:#753511}
+@media(max-width:780px){
+ .spring-water .spring-grid{grid-template-columns:minmax(0,1fr);gap:8px}
+ .spring-water .spring-dates{gap:7px}
+ .spring-water input{padding-inline:4px}
+}
+@media(max-width:355px){
+ .spring-water .spring-dates{grid-template-columns:1fr}
+ .spring-water li{grid-template-columns:minmax(0,1fr) auto}
+ .spring-water li i{grid-column:1/-1;grid-row:2}
+}
