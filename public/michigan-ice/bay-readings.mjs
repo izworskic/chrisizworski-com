@@ -2,6 +2,7 @@
 // a forecast can fail independently. None of them measures on-ice conditions.
 import {day,offset,fresh} from '../assets/winter-trip-core.mjs';
 import {WATERS as BAYS} from './waters.mjs';
+import {chartLabels as classes} from './concentration.mjs';
 export {BAYS};
 const hour=3600000;
 const dirs='N NNE NE ENE E ESE SE SSE S SSW SW WSW W WNW NW NNW'.split(' ');
@@ -129,8 +130,6 @@ export function sectorSummary(bay,chart){
   const points=chart.pointClasses;
   if(points.length!==chart.samplesExpected||groups.length!==chart.sectors.length||
     points.filter(Boolean).length!==chart.samplesMatched)return null;
-  const classes=['ice-free water','less than 1/10 ice','1/10–3/10 ice','4/10–6/10 ice',
-    '7/10–8/10 ice','9/10–10/10 ice','fast ice'];
   if(points.some(p=>p!==null&&!classes.includes(p)))return null;
   function range(values){
     const labels=values.filter(Boolean).sort((a,b)=>classes.indexOf(a)-classes.indexOf(b));

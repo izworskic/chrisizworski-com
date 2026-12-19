@@ -6,6 +6,8 @@ import {sitesFor,siteFor,closestSample,currentNote,reportMoment,compareMinute} f
 import {satelliteView,satelliteTiming,satellitePanel,bindImages,paintSatellite,coverage} from './satellite.mjs';
 import {radarPanel,radarViewer} from './radar.mjs';
 import {passesFor,radarTiming,searchRadar} from './radar-core.mjs';
+import {locator} from './chart-locators.mjs';
+import {dailyChange,sampleChange} from './daily-change.mjs';
 import {NOTES} from './shore-notes.mjs';
 const root=document.getElementById('bay-report');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -31,6 +33,11 @@ function backupRadar(){
   backupRequest??=searchRadar().then(packet=>backupPacket=packet)
     .catch(()=>({unavailable:true})).finally(()=>{backupRequest=null});
   return backupRequest;
+}
+let chartRequest,comparison;
+function readChartPair(){
+  chartRequest??=wire('/api/ice-change',18000).finally(()=>{chartRequest=null});
+  return chartRequest;
 }
 let satelliteRequest;
 function readSatellite(){
@@ -110,6 +117,7 @@ function showSite(view,r){
     ${primary}
     ${sample?`<p class="br-distance"><b>${sample.distance.toFixed(1)} mi</b> to the closest point we sample.</p>`:''}
     <small>${context}</small>
+    ${sample&&comparison?.kind==='ice'?'<p class="br-near-change">'+esc(sampleChange(comparison,sample.index))+'</p>':''}
     <p>${esc(site.ask)}${esc(followup)}</p>
     ${phone(site.office,site.phone)}
     <small>Confirm winter access and parking. Ice strength is unknown.</small>
@@ -180,6 +188,7 @@ function openReport(id,task){
   const oldRadar=slug===id&&root.querySelector('#br-radar');
   const radarOpen=oldRadar?.open;
   const opened=slug===id&&root.querySelector('#br-sky')?.open;
+  const expanded=slug===id&&root.querySelector('#br-change details')?.open;
   const priorImage=opened?root.querySelector('[data-sky-date][aria-pressed="true"]')?.dataset.skyDate:null;
   const priorDate=slug===id?root.querySelector('#br-date')?.value:null;
   const priorTime=priorDate?root.querySelector('#br-time')?.value:'';
@@ -189,13 +198,17 @@ function openReport(id,task){
   root.hidden=!Object.hasOwn(BAYS,id);
   if(root.hidden){slug=null;return}
   slug=id;
-  chosen=null;more=false;others={};data={};signature='';
+  chosen=null;more=false;others={};data={};signature='';comparison=null;
   refreshed=Date.now();
   const b=BAYS[slug];
   peers=b.peers.slice();
   root.innerHTML=`<div class="br-head"><div><span>${area[b.lake]||'Inland Michigan'} · Ice fishing</span>
     <h2 id="bay-name">${b.name}</h2></div><button type="button" data-bay="refresh">Refresh</button></div>
     <p class="br-limit"><strong>Ice thickness and strength are unknown.</strong> Confirm conditions locally. ${b.lake?'No chart can clear a route onto the ice.':'No Great Lakes ice chart covers this inland lake.'}</p>
+    <section id="br-change" tabindex="-1" aria-label="Day-to-day comparison" hidden>
+      <div class="br-result" role="status"></div>
+      <details${expanded?' open':''} hidden><summary>Map and compare each point</summary><div class="br-points-table"></div></details>
+    </section>
     <div id="br-answers" aria-live="polite"></div>
     ${satellitePanel(id)}
     ${radarPanel}
@@ -249,7 +262,10 @@ function openReport(id,task){
   }
   radar.addEventListener('toggle',recoverRadar);
   const requests={radar:readRadar(),ice:task||wire(chartUrl(id)),weather:wire(historyUrl(id)),wind:b.buoy?wire(windUrl(id)):Promise.resolve(null)};
-  if(b.lake)requests.satellite=readSatellite();
+  if(b.lake){
+    requests.satellite=readSatellite();
+    requests.pair=readChartPair();
+  }
   for(const [key,request] of Object.entries(requests)){
     request.then(result=>{
       if(ticket!==version)return;
@@ -341,6 +357,77 @@ function detail(rows){
   el.textContent=label(row.date)+' · '+(row.state?row.low+'–'+row.high+'°F · '+pattern[row.state]:'Observation missing');
   root.querySelectorAll('[data-day]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.day===row.date)));
 }
+// Retain the disclosure and keyboard focus while unrelated feeds arrive.
+const actions=document.querySelector('#water-detail .water-actions');
+const jump=document.createElement('a');
+jump.id='water-change';
+jump.href='#br-change';
+jump.hidden=true;
+actions?.before(jump);
+jump.addEventListener('click',()=>{
+  const details=root.querySelector('#br-change details');
+  if(details&&!details.hidden)details.open=true;
+});
+function chartLocator(c){
+  const map=locator(slug);
+  if(!map)return '';
+  const {height,positions,path,miles,pixels}=map;
+  const pins=positions.map(([x,y],i)=>{
+    const p=c.points[i];
+    return `<g class="br-pin-${p?.trend||'unknown'}" transform="translate(${x} ${y})">
+      <circle r="11"/><text y="4.5" text-anchor="middle">${i+1}</text></g>`;
+  }).join('');
+  const key=Object.entries({higher:'Blue ↑ higher',lower:'Amber ↓ lower',same:'White = same',overlap:'Purple = unclear',missing:'Dashed = unknown'})
+    .filter(([trend])=>c.counts[trend]).map(([,label])=>label).join(' · ');
+  return `<figure><svg viewBox="0 0 320 ${height}" role="img" aria-label="${esc(BAYS[slug].name)} offshore chart points, numbered to match the tables. North is up.">
+    <rect width="320" height="${height}" fill="#f4f0e3"/>
+    <path d="${path}" fill-rule="evenodd" fill="#bcdfe9" stroke="#5e879a" stroke-width="1.3"/>
+    <path d="M20 9l-6 16 6-3 6 3Z" fill="#153c50"/><text x="15" y="39">N</text>
+    <g transform="translate(306 ${height-12})"><path d="M0 -4V0H-${pixels}v-4" fill="none" stroke="#153c50" stroke-width="2"/>
+    <text text-anchor="end" y="-8">${miles} mi</text></g>${pins}
+    </svg><figcaption>${key}<br>Offshore points · Natural Earth shoreline</figcaption></figure>`;
+}
+function pointTable(sector,c){
+  const row=(field,label)=>'<tr><th scope="row">'+label+'</th>'+sector.cells.map(p=>
+    '<td>'+esc(p?.[field]||'—')+'</td>').join('')+'</tr>';
+  return `<table><caption>${esc(sector.name)}</caption><thead><tr><th scope="col">Chart</th>
+    ${sector.cells.map((_,i)=>'<th scope="col">#'+(sector.start+i+1)+'</th>').join('')}</tr></thead>
+    <tbody>${row('from',c.from)}${row('to',c.to)}
+    <tr><th scope="row">Change</th>${sector.cells.map(p=>{
+      const trend=p?.trend||'unknown';
+      return '<td class="br-'+trend+'">'+({higher:'↑ Up',lower:'↓ Down',same:'Same',overlap:'Unclear',unknown:'—'})[trend]+'</td>';
+    }).join('')}</tr></tbody></table>`;
+}
+function paintChange(c){
+  const box=root.querySelector('#br-change'),details=box.querySelector('details');
+  box.hidden=!c;
+  jump.hidden=c?.kind!=='ice';
+  if(!c)return;
+  const result=box.querySelector('.br-result');
+  details.hidden=c.kind!=='ice';
+  if(c.kind==='missing'){
+    result.innerHTML='<small>Day to day · '+esc(c.reason)+'</small>';
+    return;
+  }
+  if(c.kind==='air'){
+    const delta=(n)=>n===0?'unchanged':Math.abs(n)+'°F '+(n>0?'warmer':'colder');
+    result.innerHTML=`<span class="br-tag">Air temperatures · ${esc(c.dates)}</span>
+      <h3>High ${delta(c.b.high-c.a.high)} · Low ${delta(c.b.low-c.a.low)}</h3>
+      <small>ACIS · ${esc(c.station)} · ${c.a.low}–${c.a.high}°F → ${c.b.low}–${c.b.high}°F. Ice cover is unknown.</small>`;
+    return;
+  }
+  jump.textContent=c.from+' → '+c.to+' · '+c.compact;
+  jump.setAttribute('aria-label',jump.textContent+'. Compare ice charts for '+BAYS[slug].name);
+  const missing=c.total-c.used;
+  result.innerHTML=`<span class="br-tag">Daily ice charts · ${c.from} → ${c.to}</span>
+    <h3>${esc(c.title)}</h3>
+    <div class="br-changes">${c.sectors.map(s=>'<div><b>'+esc(s.name)+'</b><span>'+esc(s.summary)+'</span></div>').join('')}</div>
+    <small>U.S. National Ice Center · ${c.used} of ${c.total} points compared.${missing?' Gaps stay unknown.':''}</small>`;
+  details.querySelector('.br-points-table').innerHTML=chartLocator(c)+
+    '<div class="br-table-pair">'+c.sectors.map(s=>pointTable(s,c)).join('')+'</div>'+
+    '<small>Each number marks the same point on both dates. Percentages show surface cover. A dash marks a missing or conflicting reading. Overlapping ranges give no clear direction. Matching readings cannot tell you if ice moved.</small>'+
+    '<a href="https://usicecenter.gov/Products/GreatLakesData">View the source charts</a>';
+}
 function paint(){
   if(!slug)return;
   const view=bayReadings(slug,data);
@@ -361,6 +448,11 @@ function paint(){
       note.textContent=source;
       wind.replaceChildren(value,note);
     }
+  }
+  const change=dailyChange(slug,view,data.ice===undefined?undefined:data.pair);
+  if(!signature||JSON.stringify(change)!==JSON.stringify(comparison)){
+    comparison=change;
+    paintChange(change);
   }
   const key=JSON.stringify([view,Object.keys(data),scan?.current.start,passesFor(slug,data.radar)[0]?.id]);
   if(key===signature){
@@ -491,7 +583,7 @@ function pick({slug,task}){
     pick.dispatchEvent(new Event('change',{bubbles:true}));
     history.replaceState(history.state,'',location.pathname+location.search+'#br-check');
   }
-  if(first&&!root.hidden&&['#bay-report','#br-check','#br-radar'].includes(location.hash)){
+  if(first&&!root.hidden&&['#bay-report','#br-check','#br-radar','#br-change'].includes(location.hash)){
     document.querySelector(location.hash)?.scrollIntoView({block:'start'});
   }
   first=false;

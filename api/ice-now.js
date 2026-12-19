@@ -13,6 +13,7 @@ export const config = { runtime: 'edge' };
 const UA = { 'User-Agent': 'michigan-ice-report (chrisizworski.com/michigan-ice/)' };
 const USNIC = 'https://mapservices.weather.noaa.gov/vector/rest/services/obs/usnic_greatlakes_ice_chart/MapServer/0/query';
 
+import {concentration} from '../public/michigan-ice/concentration.mjs';
 import { WATERS } from '../public/michigan-ice/waters.mjs';
 
 function localRegion(w) {
@@ -74,28 +75,6 @@ const REGIONS = {
   'burt-mullett': {
     name: 'Burt and Mullett Lakes', lake: null, forecast: [45.44, -84.62], samples: []
   }
-};
-
-const CT = {
-  '00': { rank: 0, label: 'ice-free water' },
-  '55': { rank: 0, label: 'ice-free water' },
-  '01': { rank: 1, label: 'less than 1/10 ice' },
-  '10': { rank: 2, label: '1/10–3/10 ice' }, '12': { rank: 2, label: '1/10–3/10 ice' },
-  '13': { rank: 2, label: '1/10–3/10 ice' }, '20': { rank: 2, label: '1/10–3/10 ice' },
-  '23': { rank: 2, label: '1/10–3/10 ice' }, '24': { rank: 2, label: '1/10–3/10 ice' },
-  '30': { rank: 2, label: '1/10–3/10 ice' },
-  '34': { rank: 3, label: '4/10–6/10 ice' }, '35': { rank: 3, label: '4/10–6/10 ice' },
-  '40': { rank: 3, label: '4/10–6/10 ice' }, '45': { rank: 3, label: '4/10–6/10 ice' },
-  '46': { rank: 3, label: '4/10–6/10 ice' }, '50': { rank: 3, label: '4/10–6/10 ice' },
-  '56': { rank: 3, label: '4/10–6/10 ice' }, '57': { rank: 3, label: '4/10–6/10 ice' },
-  '60': { rank: 3, label: '4/10–6/10 ice' }, '67': { rank: 3, label: '4/10–6/10 ice' },
-  '68': { rank: 4, label: '7/10–8/10 ice' }, '70': { rank: 4, label: '7/10–8/10 ice' },
-  '78': { rank: 4, label: '7/10–8/10 ice' }, '79': { rank: 4, label: '7/10–8/10 ice' },
-  '80': { rank: 4, label: '7/10–8/10 ice' },
-  '81': { rank: 5, label: '9/10–10/10 ice' }, '89': { rank: 5, label: '9/10–10/10 ice' },
-  '90': { rank: 5, label: '9/10–10/10 ice' }, '91': { rank: 5, label: '9/10–10/10 ice' },
-  '92': { rank: 6, label: 'fast ice' },
-  '99': { rank: null, label: 'concentration unknown' }
 };
 
 function seasonStartYear(d) { return michiganIceClock(d).seasonYear; }
@@ -198,11 +177,6 @@ function pointInGeometry(pt, geometry) {
   for (const ring of geometry.rings) if (pointInRing(pt, ring)) inside = !inside;
   return inside;
 }
-function concentration(code) {
-  const key = String(code === null || code === undefined ? '99' : code).padStart(2, '0');
-  return CT[key] || { rank: null, label: 'concentration unknown' };
-}
-
 async function regionalObservation(slug, region, now) {
   if (!region.lake || !region.samples.length) {
     return { slug, name: region.name, scope: 'inland', supported: false, reason: 'No comparable NOAA Great Lakes regional ice-analysis product exists for this inland water.' };
@@ -222,7 +196,7 @@ async function regionalObservation(slug, region, now) {
     if(!found.length)return null;
     const top=found[0];
     // Overlapping classes on a boundary are ambiguous.
-    if(found.some(hit=>hit.date===top.date&&hit.c.rank!==top.c.rank))return null;
+    if(found.some(hit=>hit.date===top.date&&hit.c.code!==top.c.code))return null;
     return top;
   });
   const validAt=hits.map(h=>h?.date).filter(Boolean).sort().at(-1)||null;
@@ -256,7 +230,7 @@ async function regionalObservation(slug, region, now) {
     slug, name: region.name, scope: region.scope || 'local-bay', supported: true, available: true, validAt, ageHours: ah, stale,
     samplesMatched: classifications.length, samplesExpected: region.samples.length,
     confidence, dominantClass: dominant, rangeLabel,
-    ...(sectors?{sectors,sampleSet:region.sampleSet,pointClasses:points.map(p=>p?.label??null)}:{}),
+    ...(sectors?{sectors,sampleSet:region.sampleSet,pointCodes:points.map(p=>p?.code??null),pointClasses:points.map(p=>p?.label??null)}:{}),
     method: region.scope === 'lake-overview'
       ? 'Dates and classes from a limited NOAA/NWS USNIC reference sector. NOT a lake-wide geographic sample.'
       : 'Sample points intersected with NOAA/NWS USNIC daily Great Lakes ice-analysis polygons.',

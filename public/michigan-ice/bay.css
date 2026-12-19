@@ -164,3 +164,47 @@
 @media(max-width:700px){
   .radar-layout{grid-template-columns:minmax(0,1fr);margin:0 12px;gap:16px;padding:12px 0}
 }
+
+/* Consecutive Great Lakes analyses and separate inland station changes. */
+#water-picker #water-change:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:6px;margin:4px 0 -9px;min-height:44px;border-top:1px solid #47677b;color:var(--ice);font:700 14px/1.25 Arial,sans-serif;text-underline-offset:3px}
+#water-change:after{content:"↓";font-size:18px}
+#br-change{scroll-margin-top:10px;background:#f0f7fb;border-bottom:1px solid var(--line);padding:14px 18px}
+#bay-report #br-change:focus-visible{outline-offset:-3px}
+#br-change .br-tag{font-size:12px;letter-spacing:.07em}
+#br-change h3+small{margin-top:6px}
+.br-changes,.br-points-table{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}
+.br-changes{margin:10px 0}
+.br-changes>div{border-left:3px solid #4785a4;background:white;padding:7px 10px}
+.br-changes span{display:block;font-size:14px}
+#br-change details{margin-bottom:-10px}
+#br-change summary,.br-points-table a{min-height:44px;align-content:center;font-weight:bold;color:var(--spruce);cursor:pointer}
+.br-points-table{align-items:center;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+.br-points-table figure{margin:0 auto;width:min(100%,390px)}
+.br-points-table figcaption{font-size:12px;color:#345464;margin-top:4px}
+.br-points-table svg{display:block;width:100%;font:bold 13px Arial,sans-serif;fill:#143a50;border:1px solid #81a4b5;border-radius:5px}
+.br-points-table circle{stroke:#173b52;stroke-width:1.5;fill:white}
+.br-pin-higher circle{fill:#095778}
+.br-pin-higher text{fill:#fff}
+.br-pin-lower circle{fill:#ffbd69}
+.br-pin-unknown circle{stroke-dasharray:3 2}
+.br-pin-overlap circle{fill:#d3cce7}
+.br-table-pair{display:grid;gap:12px}
+.br-points-table table{margin-top:0;width:100%;border-collapse:collapse;background:#fff;color:var(--ink);font:14px/1.35 Arial,sans-serif;font-variant-numeric:tabular-nums}
+.br-points-table caption{text-align:left;font-weight:bold;color:var(--spruce);padding:0 0 5px}
+.br-points-table th,.br-points-table td{padding:7px 4px;text-align:center;border:1px solid #c3d8e4}
+.br-points-table th{white-space:nowrap;background:#e2edf4;font:700 13px/1.25 Arial,sans-serif;color:#153c50;letter-spacing:0;text-transform:none}
+.br-points-table td{overflow-wrap:anywhere}
+.br-points-table .br-higher{background:#d8eefb;color:#104864;font-weight:bold}
+.br-points-table .br-lower{background:#ffe7cb;color:#673712;font-weight:bold}
+.br-points-table small,.br-points-table a{grid-column:1/-1}
+.br-near-change{border-left:3px solid #4785a4;padding-left:9px;font-weight:bold}
+@media(max-width:700px){
+ #br-change{padding:12px}
+ .br-points-table{grid-template-columns:minmax(0,1fr)}
+ .br-changes{gap:6px}
+ .br-changes>div{padding:6px;font-size:14px}
+ .br-changes span{font-size:13px}
+ .br-points-table table{font-size:13px}
+ .br-points-table th,.br-points-table td{padding:7px 2px}
+ #water-picker #water-change:not([hidden]){font-size:13px}
+}

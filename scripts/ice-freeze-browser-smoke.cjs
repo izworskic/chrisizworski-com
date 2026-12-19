@@ -328,6 +328,98 @@ async function checkLocalReport(browser,log){
  log.push({localReport:true,partialSector:true,delayedPriorWaterDiscarded:true});
 }
 
+async function checkDailyChanges(browser,log){
+ const ref=require('../tests/fixtures/michigan-ice-daily.json');
+ const {WATERS}=await import('../public/michigan-ice/waters.mjs');
+ const {chartLabels,concentration}=await import('../public/michigan-ice/concentration.mjs');
+ const stamp='2026-01-20T12:00:00Z';
+ const read=date=>({date,waters:Object.fromEntries(Object.entries(ref[date]).map(([id,codes])=>
+   [id,{sampleSet:WATERS[id].sampleSet,codes}]))});
+ const packet={checked:Date.parse(stamp),before:read('2026-01-18'),latest:read('2026-01-19')};
+ const range=list=>{
+   const values=list.filter(Boolean).sort((a,b)=>chartLabels.indexOf(a)-chartLabels.indexOf(b));
+   return values[0]===values.at(-1)?values[0]||null:values[0]+' to '+values.at(-1);
+ };
+ const regions={};
+ for(const [slug,{sampleSet,codes}] of Object.entries(packet.latest.waters)){
+   const pointClasses=codes.map(code=>code&&concentration(code).label);
+   let first=0;
+   const sectors=Object.entries(WATERS[slug].sectors).map(([name,coords])=>{
+     const values=pointClasses.slice(first,first+coords.length);
+     first+=coords.length;
+     return {name,total:coords.length,matched:values.filter(Boolean).length,cover:range(values)};
+   });
+   regions[slug]={slug,sampleSet,supported:true,scope:'local-bay',available:true,stale:false,
+     validAt:'2026-01-19T21:15:00Z',sectors,samplesExpected:codes.length,samplesMatched:codes.filter(Boolean).length,
+     pointClasses,pointCodes:codes,rangeLabel:range(pointClasses)};
+ }
+ for(const width of [320,390,1280]){
+   const p=await browser.newPage({viewport:{width,height:844},timezoneId:'America/Los_Angeles'});
+   p.setDefaultTimeout(6000);
+   const errors=[],queries=[];
+   let fail=false,release;
+   const delayed=new Promise(done=>release=done);
+   p.on('pageerror',e=>errors.push(e.message));
+   await p.clock.setFixedTime(new Date(stamp));
+   await p.route('**/*',async route=>{
+     const url=new URL(route.request().url());
+     if(url.hostname!=='127.0.0.1')return route.abort();
+     if(url.pathname==='/api/ice-change'){
+       queries.push(url.search);
+       await delayed;
+       return route.fulfill(asJSON(fail?{unavailable:true}:packet));
+     }
+     if(url.pathname==='/api/ice-now')return route.fulfill(asJSON({ok:true,iceSeason:true,generatedAt:stamp,observed:{regions}}));
+     if(url.pathname==='/api/ice'&&url.searchParams.get('region')==='burt-lake'){
+       const b=WATERS['burt-lake'];
+       return route.fulfill(asJSON({ok:true,active:true,today:'2026-01-20',slug:'burt-lake',station:b.airport,
+         climate:b.climate||b.airport,days:[{date:'2026-01-18',low:21,high:30},{date:'2026-01-19',low:15,high:34}]}));
+     }
+     if(url.pathname.startsWith('/api/'))return route.abort();
+     return route.continue();
+   });
+   const pick=id=>p.locator('button[data-water="'+id+'"]').click();
+   await p.goto('http://127.0.0.1:8126/michigan-ice/');
+   assert.deepEqual(queries,[]);
+   await pick('saginaw-bay');
+   await p.locator('#br-answers').getByText(/8 of 8 points/).waitFor();
+   await pick('burt-lake');
+   release();
+   await p.locator('#br-change').getByText(/4°F warmer/).waitFor();
+   assert.equal(await p.locator('#water-change').isVisible(),false);
+   assert.equal(queries.length,1);
+   await pick('saginaw-bay');
+   const jump=p.locator('#water-change');
+   await jump.focus();await p.keyboard.press('Enter');
+   const panel=p.locator('#br-change');
+   await panel.locator('details[open]').waitFor();
+   assert.equal(await panel.locator('svg circle').count(),8);
+   assert.equal(await panel.locator('td.br-higher').count(),2);
+   assert.equal(await panel.locator('td.br-lower').count(),1);
+   assert.match(await panel.innerText(),/Outer bay/);
+   assert.ok(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+   await p.screenshot({path:path.join(out,'daily-saginaw-'+width+'.png')});
+   await p.locator('#br-site').selectOption('linwood-beach');
+   assert.match(await p.locator('#br-local').innerText(),/5.1 mi.*Jan 18 90–100% → Jan 19 90–100%/s);
+   for(const id of Object.keys(regions).slice(1)){
+     await pick(id);await jump.click();
+     await panel.locator('details[open]').waitFor();
+     assert.equal(await panel.locator('svg circle').count(),regions[id].samplesExpected);
+     assert.equal(await panel.locator('.br-pin-unknown').count(),regions[id].samplesExpected-regions[id].samplesMatched);
+     assert.ok(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+   }
+   fail=true;
+   await p.locator('[data-bay=refresh]').click();
+   await panel.getByText(/Change is unknown/).waitFor();
+   assert.equal(await panel.locator('svg').count(),0);
+   assert.ok(await jump.isHidden());
+   assert.ok(queries.every(q=>q===''));
+   assert.deepEqual(errors,[]);
+   await p.close();
+ }
+ log.push('Daily USNIC pairs, six locator maps, inland weather, delayed switch, launch, keyboard and archive outage passed');
+}
+
 async function checkRadar(browser,log){
  const scenes=require('../tests/fixtures/michigan-ice-radar.json');
  const checked=Date.parse('2026-12-19T11:00Z');
@@ -498,6 +590,7 @@ async function run(){
  const browser=await chromium.launch({headless:true});
  const log=[];
  try{
+  await checkDailyChanges(browser,log);
   await checkRadar(browser,log);
   await checkSatellite(browser,log);
   await checkWaters(browser,log);
