@@ -75,3 +75,9 @@ body.fvfu .farm-table table {margin-block:0 10px}
  body.fvfu .farm-table tr > :first-child {position:sticky;left:0;background:#ecf1e8;box-shadow:1px 0 #c3cfc4;max-width:135px;white-space:normal}
 }
 @media print {body .farm-path,.farm-menu {display:none} body.fvfu .farm-table {overflow:visible}}
+
+/* Keep a monetized toolbar in flow so it cannot cover the garden. */
+body[data-analytics-page="michigan-gardening"] .farm-path:has(.google-auto-placed,ins.adsbygoogle,iframe[id^="aswift"],[data-ad-format]) {
+  position:relative;
+  flex-wrap:wrap;
+}
