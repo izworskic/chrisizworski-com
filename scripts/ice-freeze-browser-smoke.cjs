@@ -93,6 +93,12 @@ async function checkWaters(browser,log) {
   assert.match(await reading.innerText(),/Dec 14.*5:08 PM EST/);
   assert.match(await reading.innerText(),/Checking station/);
   assert.match(await pick('saginaw-bay').innerText(),/Chart · Dec 14/);
+  for(const id of ['water-sky','water-radar','water-check','water-save']){
+    assert.ok(await page.locator('#'+id).evaluate(el=>{
+      const r=el.getBoundingClientRect();
+      return r.width>=44&&r.height>=44&&r.bottom<=innerHeight;
+    }),id+' at '+width);
+  }
   assert.match(await pick('lake-st-clair').innerText(),/No recent chart/);
   assert.equal(await page.evaluate(()=>window.__michiganIceNowReady),true,'chart reaches map before ACIS');
   await page.waitForFunction(()=>window.measurements.some(m=>m.name==='ice_water_check'),null,{timeout:4000});
@@ -314,6 +320,7 @@ async function checkLocalReport(browser,log){
  assert.doesNotMatch(await page.locator('#br-local').innerText(),/Tawas/);
  await page.locator('#water-reset').click();
  assert.ok(await page.locator('#water-scan').isVisible());
+ assert.equal(await page.locator('#scan-rows button').count(),4);
  assert.ok(await page.locator('#bay-report').isHidden());
  assert.ok(await page.locator('#water-detail').isHidden());
  assert.deepEqual(errors,[]);
@@ -334,11 +341,24 @@ async function checkRadar(browser,log){
    return c.toDataURL().split(',')[1];
  });
  const errors=[],items=[];
- let unavailable=false,failed=false;
+ let unavailable=false,failed=false,recover=false;
+ const searches=[];
  page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',route=>{
    const url=new URL(route.request().url());
    if(url.hostname==='planetarycomputer.microsoft.com'){
+     if(url.pathname==='/api/stac/v1/search'){
+       searches.push([url.search,route.request().headers().referer]);
+       if(!recover)return route.abort();
+       const features=scenes.map(s=>({
+         type:'Feature',id:s.id,collection:'sentinel-1-rtc',assets:{vv:{}},
+         geometry:{type:'Polygon',coordinates:[s.ring]},
+         properties:{platform:'sentinel-1'+s.id[2].toLowerCase(),'sar:instrument_mode':'IW','sar:polarizations':['VV'],
+           'sat:relative_orbit':s.track,'sat:orbit_state':s.direction,
+           start_datetime:new Date(s.start).toISOString(),end_datetime:new Date(s.end).toISOString()}
+       }));
+       return route.fulfill({...asJSON({type:'FeatureCollection',features}),headers:{'access-control-allow-origin':'*'}});
+     }
      items.push(url.searchParams.get('item'));
      if(failed)return route.abort();
      return route.fulfill({contentType:'image/png',headers:{'access-control-allow-origin':'*'},body:Buffer.from(image,'base64')});
@@ -352,8 +372,9 @@ async function checkRadar(browser,log){
  await page.goto(url);
  await page.locator('#radar-summary').filter({hasText:/7 of 8/}).waitFor();
  assert.equal(items.length,0,'radar images are loaded only on demand');
- await page.locator('#br-radar summary').focus();
+ await page.locator('#water-radar').focus();
  await page.keyboard.press('Enter');
+ assert.ok(await page.locator('#br-radar summary').evaluate(el=>document.activeElement===el));
  const frame=page.locator('.radar-frame img');
  await frame.waitFor();
  assert.match(await page.locator('.radar-coverage').innerText(),/Inner bay · 4 of 4.*Outer bay · 3 of 4/);
@@ -390,6 +411,22 @@ async function checkRadar(browser,log){
  await page.locator('#radar-summary').filter({hasText:/unavailable/}).waitFor();
  assert.equal(await page.locator('.radar-dot').count(),0);
  assert.ok(await page.locator('#br-site option').count()>1);
+ assert.equal(searches.length,1);
+ recover=true;failed=false;
+ await page.locator('button[data-water="saginaw-bay"]').click();
+ await page.locator('#radar-summary').filter({hasText:/unavailable/}).waitFor();
+ assert.equal(searches.length,1,'a closed panel never calls the backup catalog');
+ await page.locator('#br-radar summary').focus();
+ await page.keyboard.press('Enter');
+ await frame.waitFor();
+ assert.equal(await page.locator('.radar-dot').count(),7);
+ assert.equal(searches.length,2);
+ assert.deepEqual(searches[1],['?collections=sentinel-1-rtc&bbox=-87.2,42.28,-82.4,46.0&limit=100',undefined]);
+ await page.locator('button[data-water="houghton-lake"]').click();
+ await page.locator('#water-radar').click();
+ await frame.waitFor();
+ assert.equal(await page.locator('.radar-dot').count(),1);
+ assert.equal(searches.length,2,'reuse the validated statewide result across waters');
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
  assert.deepEqual(errors,[]);
  await page.close();
@@ -424,8 +461,9 @@ async function checkSatellite(browser,log){
  await page.goto('http://127.0.0.1:8126/michigan-ice/?ice-region=saginaw-bay');
  await page.locator('#sky-summary').filter({hasText:/7 of 8/}).waitFor({timeout:5000});
  assert.equal(images.length,0,'imagery loads only on demand');
- await page.locator('#br-sky summary').focus();
+ await page.locator('#water-sky').focus();
  await page.keyboard.press('Enter');
+ assert.ok(await page.locator('#br-sky summary').evaluate(el=>document.activeElement===el));
  await page.locator('.sky-caption').filter({hasText:/NASA GIBS/}).waitFor({timeout:5000});
  assert.match(await page.locator('#sky-reading').innerText(),/33–60% → 96–100%/);
  assert.deepEqual(images,['2026-02-03']);

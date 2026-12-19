@@ -1,113 +1,132 @@
-/* Inline only on the statewide report. Keep the reading order stable while charts load. */
-#water-picker{margin:14px 0 18px;font-family:Arial,sans-serif;color:#183845}
-.water-prompt,.water-actions{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}
-.water-prompt{justify-content:space-between;margin-bottom:10px}
-#water-picker h2{font:700 16px/1.3 Arial,sans-serif;margin:0}
-.water-prompt a{font-size:13px;text-underline-offset:3px}
-.water-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.water-options [data-water]{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:4px;min-width:0;min-height:68px;padding:10px 12px;cursor:pointer;text-align:left;text-decoration:none;color:#133c4a;border:1px solid #94b6c1;border-radius:8px;background:#fff;font:700 15px/1.24 Arial,sans-serif}
-.water-options small{font:400 13px/1.25 Arial,sans-serif;color:#49636c}
-.water-options [data-water]:hover{background:#d4eaec;border-color:#16606b}
-.water-options [aria-pressed=true],.water-options [aria-pressed=true]:hover{background:#105a65;color:white;border-color:#105a65}
+/* Statewide ice report. The archive photograph stays outside the readings. */
+.page{background:#eaf1f5}
+.site-header{padding:0;border-bottom:1px solid #a1bac7}
+.site-header .brandrow{
+  display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:20px 24px;
+  background:linear-gradient(100deg,#061f31f7,#102f47a8 52%,#102e421f),url('/assets/visual-discovery/michigan-ice-discover.jpg') center 30%/cover #143345;color:white
+}
+.site-header .brand,.site-header .stage{font:700 12px/1.3 Arial,sans-serif;text-transform:uppercase;letter-spacing:.13em}
+.site-header .brand{color:#a8e4fa}
+.site-header .stage{grid-area:1/2;border:1px solid #b5d6e5;color:white;background:#102f40d9;border-radius:3px;font-size:11px}
+.site-header .tag{grid-area:2/2;align-self:end;justify-self:end;font:12px/1.3 Arial,sans-serif;letter-spacing:0;color:#fff;background:#102f40db;border-radius:3px;padding:3px 6px}
+.site-header .page-title{margin:0;font-size:clamp(26px,3.2vw,39px);line-height:1.12;text-wrap:balance;color:white}
+.site-header .nav{gap:0 26px;margin:0}
+.site-header .nav a{display:flex;align-items:center;min-height:46px;padding:4px 0;background:none;color:#234554;border-radius:0;font:700 14px/1.25 Arial,sans-serif;border:0;border-bottom:3px solid transparent}
+.site-header .nav a[aria-current]{border-color:#086389;color:#084f70}
+.site-header .nav a:hover{text-decoration:underline}
+#water-picker{--lake:#095778;--ice:#a8e7ff;--ink:#102f46;margin:14px 0 18px;font-family:Arial,sans-serif;color:var(--ink)}
+#water-picker [hidden]{display:none}
+.water-prompt{display:flex;align-items:center;gap:12px;min-height:42px;margin-bottom:6px}
+#water-picker h2{font:700 21px/1.2 Georgia,serif;margin:0}
+.water-prompt a,#water-reset{color:var(--lake);font:14px/1.3 Arial,sans-serif;text-underline-offset:3px}
+.water-prompt a{margin-left:auto}
+#water-reset{background:none;cursor:pointer;text-decoration:underline;border:0;padding:0;font-weight:bold;min-height:42px}
+.water-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.water-options [data-water]{
+  display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;min-width:0;min-height:94px;padding:9px 5px;
+  cursor:pointer;text-align:center;text-decoration:none;color:var(--ink);border:1px solid #a9c2d0;
+  border-radius:8px;background:white;font:700 16px/1.15 Arial,sans-serif;position:relative
+}
+.water-options svg{fill:#226c92}
+.water-options small{font:400 13px/1.2 Arial,sans-serif;color:#435e70}
+.water-options [data-water]:hover{background:#daeff8;border-color:var(--lake)}
+.water-options [aria-pressed=true],.water-options [aria-pressed=true]:hover{background:var(--lake);color:white;border-color:var(--lake)}
 .water-options [aria-pressed=true] small{color:white}
-.water-options [aria-pressed=true] small:before{content:"✓ ";}
-.water-detail{margin-top:9px;background:white;border:1px solid #a1c5ce;border-left:4px solid #16606b;border-radius:7px;padding:13px 16px 7px}
-#water-reading{display:grid;grid-template-columns:1fr 1fr;gap:8px 22px}
-#water-reading h3{margin:0;grid-column:1/-1;font-size:22px;line-height:1.2}
-#water-reading p{margin:0;font:15px/1.37 Arial,sans-serif}
-#water-reading small{display:block;color:#465f69;font:13px/1.4 Arial,sans-serif;margin-top:3px}
-.water-actions{margin-top:10px;border-top:1px solid #d4e2e6}
-.water-actions button,.water-actions a{font:700 14px/1.25 Arial,sans-serif;color:#105a65;background:none;border:0;padding:6px 0;min-height:44px;align-content:center;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-#water-save{margin-left:auto}
-#water-feedback:not(:empty){font-size:13px;padding-bottom:5px}
-#water-picker :focus-visible{outline:3px solid #a33917;outline-offset:2px}
-.water-limit{margin:10px 0 0;font:14px/1.4 Arial,sans-serif}
-.water-limit strong{color:#903318}
-@media(max-width:620px){
-  .wrap{padding:0 14px}
-  .site-header{padding:10px 0}
-  .site-header .brandrow{align-items:center;gap:4px}
-  .site-header .brand{font-size:21px}
-  .site-header .tag{display:none}
-  .site-header .stage{font-size:10px;padding:3px 6px}
-  .nav{margin-top:5px;gap:4px}
-  .nav a{padding:6px 7px;font-size:12px}
-  .page-title{font-size:clamp(22px,6.2vw,26px);margin-top:15px}
-  .water-options [data-water]{min-height:60px;padding:5px 6px;font-size:14px;overflow-wrap:anywhere}
-  .water-options small{font-size:12px}
-  .water-detail{padding:12px 11px 5px}
-  #water-reading{grid-template-columns:minmax(0,1fr)}
-  #water-reading h3{font-size:20px}
-  .water-actions{gap:0 11px}
-  .water-actions button,.water-actions a{font-size:13px}
+.water-options [aria-pressed=true] svg{fill:var(--ice)}
+.water-options [aria-pressed=true]:after{content:"✓";position:absolute;top:6px;right:7px;font-weight:bold}
+#water-scan,.water-detail{
+  margin-top:12px;display:flex;flex-direction:column;justify-content:center;border-radius:10px;
+  background:#0d2d44;color:white;padding:18px 20px 12px;position:relative;font-variant-numeric:tabular-nums
 }
-@media(max-width:359px){
-  .wrap{padding:0 10px}
-  .site-header .brand{font-size:18px}
-  .site-header .stage{letter-spacing:.03em}
-  .nav a{padding:6px 4px}
-  .page-title{font-size:20px}
-  .water-options [data-water]{padding:7px 6px}
-  .water-actions{gap:0 8px}
+#scan-title,#water-reading h3{margin:0;font:700 26px/1.15 Georgia,serif;color:white}
+#scan-note{margin:6px 0 8px;font:14px/1.4 Arial,sans-serif;color:#d2e8f3}
+#scan-rows button{width:100%;display:grid;grid-template-columns:1.35fr 1fr auto auto;gap:6px;align-items:center;border:0;border-top:1px solid #3e6076;padding:8px 0;min-height:47px;color:white;cursor:pointer;background:none;text-align:left;font:15px/1.2 Arial,sans-serif}
+#scan-rows button:after{content:"›";color:var(--ice);font:22px/1 Arial,sans-serif}
+#scan-rows button:hover{background:#20455b}
+#scan-rows small{color:#c4eafa;font:13px/1.25 Arial,sans-serif}
+#water-reading h3{padding-right:95px;margin-bottom:10px}
+#water-full{position:absolute;top:12px;right:20px;min-height:44px;display:flex;align-items:center;text-underline-offset:3px;color:var(--ice);font:700 14px Arial,sans-serif}
+.water-detail{justify-content:flex-start}
+#water-reading p{margin:9px 0 0;font:16px/1.28 Arial,sans-serif}
+#water-reading p:first-of-type{font-size:19px;color:var(--ice)}
+#water-reading small,#water-wind,#water-feedback:not(:empty){display:block;color:#d7e9f4;font:14px/1.35 Arial,sans-serif;margin-top:3px}
+#water-wind:not([hidden]){margin:10px 0 0;color:#fff}
+#water-wind b{font-size:16px}
+#water-wind span{display:block;color:#d7e9f4;margin-top:2px}
+.water-actions{display:flex;align-items:stretch;gap:5px;padding-top:12px;margin-top:auto}
+.water-actions button,.water-actions a{
+  flex:1;min-height:60px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  border-radius:6px;background:#214960;color:white;border:1px solid #587e95;padding:4px 0;
+  font:700 14px/1.2 Arial,sans-serif;text-decoration:none;cursor:pointer
 }
-#water-scan[hidden],#water-picker [hidden]{display:none}
-#water-scan{margin-top:12px;padding:17px 19px;display:grid;grid-template-columns:2fr 3fr;gap:22px;align-items:center;background:#123949;color:white;border-radius:8px}
-#scan-title{margin:0;font:700 24px/1.15 Georgia,serif;color:#fff}
-#scan-note{margin:7px 0 0;font:14px/1.42 Arial,sans-serif;color:#d9ecf2}
-#scan-rows>div{display:grid;grid-template-columns:1.2fr 1fr auto;gap:5px;align-items:baseline;padding:8px 0;font-size:14px;line-height:1.25}
-#scan-rows>div+div{border-top:1px solid #476571}
-#scan-rows small{color:#c2e3eb;font:13px/1.35 Arial,sans-serif;font-variant-numeric:tabular-nums}
-#water-check{font-weight:700}
+#water-check{background:var(--ice);color:#0d2d44;border-color:var(--ice)}
+.water-actions button:hover,.water-actions a:hover,#water-check:hover{background:#fff;color:#0a344c}
+#water-save[aria-pressed=true] svg{fill:currentColor}
+.water-limit{display:flex;align-items:center;gap:10px;background:#fff4d9;color:#633611;border-left:4px solid #bc631c;border-radius:4px;padding:9px 12px;margin:10px 0 0;font:15px/1.4 Arial,sans-serif}
+.water-limit svg{flex:none}
+#water-picker :focus-visible{outline:3px solid #b24715;outline-offset:2px}
+#water-scan :focus-visible,#water-detail :focus-visible{outline-color:#ffd473}
 @media(min-width:850px){
- #water-picker{display:grid;grid-template-columns:1.04fr 1fr;gap:10px 18px}
+ #water-picker{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}
  .water-prompt,.water-limit{grid-column:1/-1;margin:0}
  #water-picker:not(:has(.water-detail:not([hidden]),#water-scan:not([hidden]))) .water-options{grid-column:1/-1}
  #water-scan,.water-detail{margin:0}
- #water-scan{display:block;padding:17px}
- #scan-rows{margin-top:7px}
- #water-reading{grid-template-columns:1fr}
- .water-detail{display:flex;flex-direction:column;justify-content:space-between}
- .water-options [data-water]{padding:11px}
- #water-reading p{font-size:16px}
- .water-limit{font-size:15px}
 }
 @media(max-width:849px){
- #water-scan{grid-template-columns:1fr;gap:6px;padding:14px}
- #scan-title{font-size:21px}
+ #water-picker{margin:5px 0 12px}
+ #water-picker h2{font-size:19px}
+ .water-prompt{margin-bottom:3px}
+ #water-scan,.water-detail{padding:14px;margin-top:9px}
+ .water-options [data-water]{min-height:82px;padding:6px}
+ .water-options svg{height:28px}
+ #water-full{right:14px;top:5px}
+ #water-reading h3,#scan-title{font-size:23px}
+ #water-reading p{font-size:15px}
+ #water-reading p:first-of-type{font-size:17px}
+ #water-reading small,#water-wind,#water-feedback:not(:empty){font-size:13px}
 }
-@media(max-width:480px){
- #scan-rows>div{font-size:13px;grid-template-columns:1.25fr 1fr auto}
- #scan-rows small{font-size:12px}
-}
-@media(max-width:375px){
- .water-actions{gap:0 9px}
- .water-actions a,.water-actions button{font-size:12px}
-}
-/* The dated photograph is confined to the masthead, separate from the live charts. */
-.site-header{padding:0;border-bottom:1px solid #81a3ae}
-.site-header .brandrow{position:relative;align-items:center;background:linear-gradient(95deg,rgba(5,31,47,.96),rgba(5,31,47,.71) 35%,rgba(5,31,47,.04) 78%),url('/assets/visual-discovery/michigan-ice-discover.jpg') center 26%/cover #143345;color:white;min-height:105px;padding:16px 22px}
-.site-header .brand{font-size:clamp(28px,3.3vw,39px);line-height:1.16}
-.site-header .tag{display:block;position:absolute;bottom:6px;right:8px;color:#fff;background:#102f40eb;font:12px/1.35 Arial,sans-serif;padding:3px 7px;letter-spacing:0;border-radius:3px}
-.site-header .stage{color:white;background:#0d414f;border:1px solid #92bfca}
-.site-header .nav{gap:0 18px;margin-top:0}
-.site-header .nav a{display:inline-flex;align-items:center;min-height:44px;padding:6px 0;background:none;color:#224757;border-radius:0;font:700 14px/1.25 Arial,sans-serif;border:0;border-bottom:3px solid transparent}
-.site-header .nav a[aria-current]{border-color:#0a6070;color:#084957}
-.site-header .nav a:hover{text-decoration:underline}
-#water-reset{padding:0;border:0;font:700 13px/1.4 Arial,sans-serif;color:#0a535d;text-decoration:underline;text-underline-offset:3px;cursor:pointer;background:none;min-height:28px}
-.water-prompt a{margin-left:auto}
-@media(max-width:620px){
- .site-header .brandrow{min-height:72px;padding:10px 10px 30px;margin:0 -14px}
- .site-header .brand{font-size:clamp(19px,5.6vw,26px)}
- .site-header .tag{font-size:11px;right:9px;bottom:5px}
+@media(max-width:650px){
+ .wrap{padding:0 12px}
+ .site-header .brandrow{margin:0 -12px;padding:11px 13px 8px;gap:6px;background-position:center 30%}
+ .site-header .brand{font-size:11px}
+ .site-header .stage{font-size:10px;padding:2px 6px}
+ .site-header .tag{grid-area:3/1/4/3;font-size:11px;padding:2px 5px}
+ .site-header .page-title{grid-column:1/-1;font-size:clamp(19px,5.78vw,32px);text-shadow:0 1px 4px #092030}
  .site-header .nav{justify-content:space-between;gap:0 5px}
- .site-header .nav a{font-size:clamp(11px,3.1vw,14px);min-height:39px}
- #water-picker h2{font-size:15px}
- .water-prompt{gap:3px 8px}
+ .site-header .nav a{font-size:clamp(11px,3.18vw,14px);min-height:44px}
+ .water-options{gap:5px}
+ .water-options [data-water]{min-height:74px;padding:5px 4px;font-size:14px;gap:3px}
+ .water-options svg{height:24px}
+ .water-options small{font-size:12px}
+ .water-prompt{gap:8px}
  .water-prompt a,#water-reset{font-size:12px}
+ #water-picker h2{font-size:17px}
+ #scan-note{font-size:13px}
+ #scan-rows button{font-size:13px;gap:4px;padding:6px 0;min-height:44px}
+ #scan-rows small{font-size:12px}
+ .water-limit{font-size:14px;gap:8px;padding:8px;margin-top:8px}
+ .water-actions{gap:4px;padding-top:10px}
+ .water-actions button,.water-actions a{min-height:55px;font-size:13px}
+ #water-scan,.water-detail{padding:12px 10px 10px}
+ #water-reading h3{margin-bottom:6px}
+ #water-full{right:11px;top:4px;font-size:13px}
+ #water-reading p,#water-wind:not([hidden]){margin-top:6px}
+ #water-wind b{font-size:15px}
+}
+@media(max-width:379px){
+ .water-prompt a,#water-reset{font-size:11px}
+ #water-picker h2{font-size:15px}
+ .water-options [data-water]{font-size:13px}
+ .water-limit{font-size:13px}
+ .water-actions button,.water-actions a{font-size:12px}
+ #scan-rows button{grid-template-columns:1.25fr 1fr minmax(63px,auto) 8px}
 }
 @media(max-width:359px){
- .site-header .brandrow{margin:0 -10px}
- .water-prompt a{font-size:11px}
- #water-picker h2{font-size:13px}
- .water-actions{gap:0 7px}
+ .water-options [data-water]{min-height:60px}
+ .water-options svg{display:none}
+ .water-prompt{gap:5px}
+ .water-options small{font-size:11px}
+ .water-actions{gap:3px}
+ .water-actions button,.water-actions a{font-size:11px}
+ #water-picker h2{font-size:14px}
 }

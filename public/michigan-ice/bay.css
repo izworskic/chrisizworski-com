@@ -1,4 +1,4 @@
-#bay-report{--ink:#123849;--spruce:#075f64;--line:#c6dde0;color:var(--ink);background:#fff;border:1px solid #94b8c3;border-radius:14px;overflow:hidden;margin:14px auto 22px;font:15px/1.42 Arial,sans-serif;scroll-margin-top:12px}
+#bay-report{--ink:#102f46;--spruce:#095778;--line:#bed3de;color:var(--ink);background:#fff;border:1px solid #a1bac7;border-radius:10px;overflow:hidden;margin:14px auto 22px;font:15px/1.42 Arial,sans-serif;scroll-margin-top:12px}
 #bay-report [hidden],#bay-report[hidden]{display:none}
 #bay-report *{box-sizing:border-box}
 #bay-report h2,#bay-report h3,#bay-report p{margin:0}
@@ -9,17 +9,17 @@
 #bay-report a{color:#07576a;text-decoration:underline;text-underline-offset:3px}
 #bay-report button:hover,.br-actions a:hover{background:#d9edef}
 #bay-report :focus-visible{outline:3px solid #b9470c;outline-offset:2px}
-.br-head{display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(105deg,#123749,#10595d);color:white;padding:15px 18px}
+.br-head{display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(100deg,#0d2d44,#095778);color:white;padding:15px 18px}
 .br-tag,.br-head span{display:block;font:700 11px/1.35 Arial,sans-serif;letter-spacing:.11em;text-transform:uppercase;color:var(--spruce);margin-bottom:5px}
-.br-head span{color:#ccefe8}
-.br-limit{font-size:14px;color:#6d3012;background:#fff3df;padding:9px 18px}
+.br-head span{color:#b9edff}
+.br-limit{font-size:14px;color:#6d3012;background:#fff4d9;padding:9px 18px}
 .br-pair,.br-week{display:grid;grid-template-columns:1fr 1fr}
 .br-pair>div,.br-forecast,.br-week,.br-context,.br-sources{padding:15px 18px}
 .br-pair>div+div{border-left:1px solid var(--line)}
 .br-pair strong{display:block;font:700 22px/1.2 Georgia,serif;margin-bottom:4px}
 .br-pair p,.br-forecast p,.br-week p{font-size:14px;padding-top:5px}
 .br-sectors,.br-hours{display:grid;gap:6px;grid-template-columns:1fr 1fr;margin:10px 0 0;font-size:14px}
-.br-sectors div,.br-hours div{display:grid;align-content:start;background:#edf5f5;padding:9px 10px;border-radius:6px}
+.br-sectors div,.br-hours div{display:grid;align-content:start;background:#e9f3f9;padding:9px 10px;border-radius:6px}
 .br-hours{grid-template-columns:repeat(4,1fr);margin:10px 0 6px}
 .br-hours span{font:700 18px/1.5 Georgia,serif}
 .br-forecast,.br-week,.br-actions,.br-sources{border-top:1px solid var(--line)}
@@ -67,14 +67,14 @@
 .br-points i.ice{background:#0d5064}
 .br-points i.gap{border-style:dashed;border-color:#865433}
 .br-key{margin-top:6px}
-#br-check{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;background:#f0f6f7;padding:20px 18px;border-top:1px solid var(--line);scroll-margin-top:18px}
+#br-check{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;background:#eef5fa;padding:20px 18px;border-top:1px solid var(--line);scroll-margin-top:18px}
 #br-check:focus-visible{outline-offset:-4px}
 #bay-report #br-check-title{font-size:clamp(21px,2.5vw,25px)}
 #br-check label{font-size:14px;display:inline-block;margin:12px 9px 8px 0}
 #br-check select,#br-time{color:var(--ink);font:16px Arial,sans-serif;background:white;min-height:44px;border:1px solid #628691;border-radius:5px;padding:6px;max-width:100%;margin-top:8px}
 #br-check p{margin:8px 0;max-width:56ch}
 .br-call{padding-left:20px;border-left:1px solid #aac7cb}
-#bay-report .br-phone{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 10px;min-height:44px;background:#0c535e;color:white;border-radius:6px;padding:10px 12px;margin:4px 0 7px;text-decoration:none;font-size:14px}
+#bay-report .br-phone{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 10px;min-height:44px;background:#095778;color:white;border-radius:6px;padding:10px 12px;margin:4px 0 7px;text-decoration:none;font-size:14px}
 .br-phone b{font-size:16px;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:700px){
  #br-check{grid-template-columns:minmax(0,1fr);gap:13px;padding:15px 12px}
@@ -116,7 +116,10 @@
 .br-sky summary::-webkit-details-marker{display:none}
 .br-sky summary b{font:700 18px/1.25 Georgia,serif}
 #bay-report .br-sky small{margin-top:5px}
-.sky-toggle{color:var(--spruce);font-weight:bold;border-bottom:1px solid}
+.sky-toggle{color:var(--spruce);font-weight:bold;border:1px solid #86aabd;padding:10px 12px;border-radius:6px}
+.br-sky summary:hover .sky-toggle,.br-sky[open] .sky-toggle{color:white;background:var(--spruce)}
+#bay-report .br-sky summary:focus-visible{outline-offset:-3px}
+#br-check .br-site select:focus{outline-offset:2px}
 .sky-body{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:0 18px;padding:18px 0;border-block:1px solid var(--line)}
 #bay-report .sky-body p{margin-top:7px}
 .sky-sector{margin:12px 0;padding:10px 0;border-block-start:1px solid var(--line)}
@@ -127,7 +130,7 @@
 .sky-image{min-width:0}
 .sky-dates{margin:10px 0;flex-wrap:wrap}
 #bay-report .sky-dates button{flex:1;padding:6px;font-size:13px;white-space:nowrap}
-#bay-report .sky-dates button[aria-pressed=true]{background:#114c59;color:white;text-decoration:underline;text-underline-offset:4px}
+#bay-report .sky-dates button[aria-pressed=true]{background:#095778;color:white;text-decoration:underline;text-underline-offset:4px}
 .sky-frame{aspect-ratio:7 / 5;display:grid;place-items:center;background:repeating-linear-gradient(135deg,#dbe9eb 0 8px,#f0f6f7 8px 16px);font-weight:bold}
 .sky-frame img{width:100%;height:auto;display:block}
 .sky-links{flex-wrap:wrap;padding:6px 18px;gap:0 20px}
