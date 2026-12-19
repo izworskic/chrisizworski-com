@@ -147,6 +147,11 @@ test('water levels describe ramp depth without claiming access or a weather watc
   assert.equal(mixed.closedCount, 3);
   assert.match(read(3523).headline, /Limited depth margin/);
   assert.match(read(3705).headline, /High water/);
+  for (const site of reservoir.RESERVOIRS) {
+    for (const ramp of site.ramps) {
+      assert.doesNotMatch(ramp.note, /\b(opens?|closed|closes|usable|launchable)\b/i);
+    }
+  }
   for (const ft of [3510, 3523, 3541.7, 3600, 3705]) {
     const result = read(ft);
     for (const text of [result.headline, ...result.ramps.map(r => r.badge)]) {
