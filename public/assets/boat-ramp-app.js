@@ -7,6 +7,7 @@
   var KEY = 'boatRamp.lastLake.v1';
   var draft = 'bass';
   var seq = 0;
+  var retry = $('brRetry');
 
   function $(id) { return document.getElementById(id); }
   function text(id, v) { var el = $(id); if (el) el.textContent = v; }
@@ -23,23 +24,20 @@
     var ramps = (d.ramps || []).slice().sort(function (a, b) { return b.waterOverEndFt - a.waterOverEndFt; });
     var age = Date.now() - Date.parse(d.observedAt);
     var unverified = d.isStale || !Number.isFinite(age) || age < 0 || age > 4 * 3600000;
-    var open = ramps.filter(function (r) { return r.verdict === 'OPEN'; });
     var best = ramps[0];
 
     text('brPlaceName', d.name + ' (' + d.state + ')');
     var vEl = $('brVerdict');
-    var lvl = unverified || d.status === 'CAUTION' ? 'caution' : open.length ? 'open' : 'closed';
+    var lvl = unverified || d.status === 'CAUTION' ? 'caution' : d.status === 'GO' ? 'open' : 'closed';
     vEl.setAttribute('data-level', lvl);
-    vEl.textContent = unverified ? 'Check current ramp conditions before towing'
-      : d.status === 'CAUTION' ? d.headline
-      : open.length ? open.length + ' of ' + ramps.length + ' tracked ramps meet the depth estimate'
-      : 'None of the tracked concrete ramps have enough water for this boat';
+    vEl.textContent = unverified ? 'Check current ramp conditions before towing' : d.headline;
 
     text('brNote', unverified
       ? 'The gauge reading is older than four hours or its time cannot be verified. The table shows the last reported level.'
-      : best && best.waterOverEndFt > 0
-        ? 'Deepest estimated launch is ' + best.name + ' with ' + best.waterOverEndFt.toFixed(1) + ' ft over the concrete slab end.'
-        : 'Water sits below the paved concrete ends on all tracked ramps.');
+      : (best && best.waterOverEndFt > 0
+        ? 'Deepest estimate at ' + best.name + ' — ' + best.waterOverEndFt.toFixed(1) + ' ft over the concrete end. '
+        : 'Water is at or below all tracked concrete ends. ')
+        + 'Confirm access with the ramp operator before you tow.');
 
     var diffPool = d.elevationFt - d.fullPoolFt;
     var facts = $('brFacts');
@@ -79,9 +77,10 @@
 
   function load(id) {
     var my = ++seq;
+    if (retry) retry.hidden = true;
     result.hidden = true;
     status('Checking live USGS reservoir elevation…');
-    fetch('/api/fieldstate-live?domain=reservoir&id=' + encodeURIComponent(id) + '&draft=' + encodeURIComponent(draft) + '&v=2.1', { cache: 'no-store' })
+    fetch('/api/fieldstate-live?domain=reservoir&id=' + encodeURIComponent(id) + '&draft=' + encodeURIComponent(draft) + '&v=2.2', { cache: 'no-store' })
       .then(function (r) { return r.json().then(function (b) { if (!r.ok || b.error) throw new Error(b && b.error || 'Unavailable'); return b; }); })
       .then(function (d) {
         if (my !== seq) return;
@@ -89,13 +88,15 @@
         render(d);
         try { localStorage.setItem(KEY, id); } catch (e) {}
       })
-      .catch(function (err) {
+      .catch(function () {
         if (my !== seq) return;
         result.hidden = true;
-        status('USGS lake elevation did not respond (' + (err && err.message ? err.message : 'unavailable') + '). Try again in a moment.');
+        status('Lake level unavailable. Check with the ramp operator before you tow.');
+        if (retry) retry.hidden = false;
       });
   }
 
+  if (retry) retry.addEventListener('click', function () { load(sel.value); });
   sel.addEventListener('change', function () {
     try { history.replaceState(null, '', '?lake=' + encodeURIComponent(sel.value)); } catch (e) {}
     load(sel.value);
