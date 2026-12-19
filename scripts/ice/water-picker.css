@@ -44,6 +44,7 @@
 #scan-rows button:after{content:"›";color:var(--ice);font:22px/1 Arial,sans-serif}
 #scan-rows button:hover{background:#20455b}
 #scan-rows small{color:#c4eafa;font:13px/1.25 Arial,sans-serif}
+#water-reading p:first-of-type small{white-space:pre-line}
 #water-reading h3{padding-right:95px;margin-bottom:10px}
 #water-full{position:absolute;top:12px;right:20px;min-height:44px;display:flex;align-items:center;text-underline-offset:3px;color:var(--ice);font:700 14px Arial,sans-serif}
 .water-detail{justify-content:flex-start}
@@ -76,8 +77,8 @@
  #water-picker{margin:5px 0 12px}
  #water-picker h2{font-size:19px}
  .water-prompt{margin-bottom:3px}
- #water-scan,.water-detail{padding:14px;margin-top:9px}
- .water-options [data-water]{min-height:82px;padding:6px}
+ #water-scan,.water-detail{padding:12px 14px;margin-top:7px}
+ .water-options [data-water]{min-height:74px;padding:4px 6px;gap:2px}
  .water-options svg{height:28px}
  #water-full{right:14px;top:5px}
  #water-reading h3,#scan-title{font-size:23px}
@@ -95,7 +96,7 @@
  .site-header .nav{justify-content:space-between;gap:0 5px}
  .site-header .nav a{font-size:clamp(11px,3.18vw,14px);min-height:44px}
  .water-options{gap:5px}
- .water-options [data-water]{min-height:74px;padding:5px 4px;font-size:14px;gap:3px}
+ .water-options [data-water]{min-height:66px;padding:3px 4px;font-size:14px}
  .water-options svg{height:24px}
  .water-options small{font-size:12px}
  .water-prompt{gap:8px}
@@ -105,9 +106,9 @@
  #scan-rows button{font-size:13px;gap:4px;padding:6px 0;min-height:44px}
  #scan-rows small{font-size:12px}
  .water-limit{font-size:14px;gap:8px;padding:8px;margin-top:8px}
- .water-actions{gap:4px;padding-top:10px}
+ .water-actions{gap:4px;padding-top:8px}
  .water-actions button,.water-actions a{min-height:55px;font-size:13px}
- #water-scan,.water-detail{padding:12px 10px 10px}
+ #water-scan,.water-detail{padding:10px}
  #water-reading h3{margin-bottom:6px}
  #water-full{right:11px;top:4px;font-size:13px}
  #water-reading p,#water-wind:not([hidden]){margin-top:6px}
@@ -122,7 +123,7 @@
  #scan-rows button{grid-template-columns:1.25fr 1fr minmax(63px,auto) 8px}
 }
 @media(max-width:359px){
- .water-options [data-water]{min-height:60px}
+ .water-options [data-water]{min-height:52px}
  .water-options svg{display:none}
  .water-prompt{gap:5px}
  .water-options small{font-size:11px}

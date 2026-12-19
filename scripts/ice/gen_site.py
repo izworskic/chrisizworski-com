@@ -138,7 +138,7 @@ REGIONS = [
         blurb="Compare the West Arm and East Arm of Grand Traverse Bay. Check the wind at the bay entrance and the air forecast near Traverse City.",
         detail="Old Mission Peninsula divides the bay. Samples on one side cannot establish conditions on the other. Sheltered shorelines can differ from the open water in either arm.",
         notes=[
-            ("Which arm has chart data?", "Look for the matched count in each arm. A missing sample leaves that part of the bay unknown."),
+            ("Which arm has chart data?", "Check how many offshore spots had a reading in each arm. A blank means the chart could not tell us what was there."),
             ("Where is Grand Traverse Light?", "It sits near the entrance to the bay. Wind can differ near Bowers Harbor and at the south end of the West Arm."),
             ("Does the chart cover every pocket?", "The samples do not resolve Suttons Bay, marinas or access points. Ask about the exact location of a local report."),
         ],
@@ -443,7 +443,7 @@ def build_index():
         '<button type="button" id="water-reset" hidden>Overview</button><a href="https://chrisizworski.com/chris-izworski/" rel="author">By Chris Izworski</a></div>'
         '<div class="water-options">' + water_picker + '</div>'
         '<section id="water-scan" hidden aria-labelledby="scan-title">'
-        '<div><h3 id="scan-title">Ice cover at chart points</h3>'
+        '<div><h3 id="scan-title">What did the ice chart show?</h3>'
         '<p id="scan-note"></p></div><div id="scan-rows"></div></section>'
         '<div class="water-detail" id="water-detail" hidden>'
         '<div role="status" aria-live="polite" aria-atomic="true" id="water-reading"></div>'

@@ -65,7 +65,10 @@ test('four real date pairs, six waters and 36 stable map positions retain gaps a
       for(const [i,[x,y]] of map.positions.entries()){
         assert.ok(map.positions.slice(0,i).every(([u,v])=>Math.hypot(x-u,y-v)>22));
       }
-      if(b==='12-18')assert.equal(c.counts.same,c.used);
+      if(b==='12-18'){
+        assert.equal(c.counts.same,c.used);
+        assert.equal(c.title,'Neither chart showed ice at the '+c.used+' offshore spots we compared.');
+      }
       if(b==='02-04'&&id==='thunder-bay')assert.equal(c.counts.overlap,6);
     }
     assert.equal(matched,33);assert.equal(total,36);
