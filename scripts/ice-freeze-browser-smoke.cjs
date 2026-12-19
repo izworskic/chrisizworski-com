@@ -424,7 +424,11 @@ async function checkDailyChanges(browser,log){
    assert.equal(queries.length,1);
    await pick('saginaw-bay');
    const jump=p.locator('#water-change');
-   await jump.focus();await p.keyboard.press('Enter');
+   // The link stays hidden until the second chart request resolves.
+   await jump.waitFor({state:'visible'});
+   await jump.focus();
+   assert.ok(await jump.evaluate(el=>document.activeElement===el));
+   await p.keyboard.press('Enter');
    const panel=p.locator('#br-change');
    await panel.locator('details[open]').waitFor();
    assert.equal(await panel.locator('svg circle').count(),8);
