@@ -105,6 +105,9 @@ test("official agency timestamps normalize to ISO values without inventing a tim
   );
   assert.equal(parseAgencyTimestamp("At 10:00 pm EDT"), null);
   assert.equal(parseAgencyTimestamp("update pending"), null);
+  assert.equal(parseAgencyTimestamp("At Noon EST", "12/19/2026"), "2026-12-19T17:00:00.000Z");
+  assert.equal(parseAgencyTimestamp("At Midnight EDT", "7/28/2026"), "2026-07-28T04:00:00.000Z");
+  assert.equal(parseAgencyTimestamp("At Noon EST"), null);
 });
 
 test("CBP lane normalization never turns missing or closed data into a zero-minute wait", () => {
@@ -230,6 +233,8 @@ test("CBP trend data is labeled as historical context, not a best-time predictio
 });
 
 test("border endpoint fails soft while preserving the complete five-crossing contract", async () => {
+  const previousKey = process.env.ONTARIO511_API_KEY;
+  process.env.ONTARIO511_API_KEY = "test+value/only";
   const originalFetch = global.fetch;
   global.fetch = async (url) => {
     const value = String(url);
@@ -240,6 +245,11 @@ test("border endpoint fails soft while preserving the complete five-crossing con
       });
     }
     if (value.includes("bwt-eng.csv")) return new Response(cbsaCsv, { status: 200 });
+    if (value.includes("511on.ca/")) {
+      const url = new URL(value);
+      assert.equal(url.searchParams.get("key"), "test+value/only");
+      assert.equal(url.searchParams.get("format"), "json");
+    }
     if (value.includes("/get/event")) {
       return new Response(
         JSON.stringify([
@@ -268,11 +278,16 @@ test("border endpoint fails soft while preserving the complete five-crossing con
     assert.equal(response.body.degraded, false);
     assert.equal(response.body.sources.weather_alerts.available, true);
     assert.equal(response.body.sources.weather_alerts.complete, false);
+    assert.equal(response.body.sources.weather_alerts.regions["port-huron"], false);
+    assert.equal(response.body.sources.weather_alerts.regions.detroit, true);
+    assert.doesNotMatch(JSON.stringify(response.body), /test(?:\+|%2B)value/);
     assert.equal(response.body.crossings.find((item) => item.id === "blue-water").approach_traffic.events.length, 1);
     assert.match(response.body.definitions.excluded_delay, /not included/i);
     assert.match(response.headers["cache-control"], /s-maxage=60/);
     assert.ok(response.body.comparisons["to_us:passenger:standard"]);
   } finally {
+    if (previousKey === undefined) delete process.env.ONTARIO511_API_KEY;
+    else process.env.ONTARIO511_API_KEY = previousKey;
     global.fetch = originalFetch;
   }
 });
@@ -306,4 +321,46 @@ test("crossing configuration includes Detroit, Blue Water, and Upper Peninsula c
   assert.ok(CROSSINGS.some((crossing) => crossing.id === "blue-water"));
   assert.ok(CROSSINGS.some((crossing) => crossing.id === "sault-ste-marie"));
   assert.equal(new Set(CROSSINGS.map((crossing) => crossing.detail_path)).size, 5);
+});
+
+test("missing or malformed road and weather reports do not count as clear conditions", async () => {
+  const previousKey = process.env.ONTARIO511_API_KEY;
+  const previousFetch = global.fetch;
+  let calls = 0;
+  global.fetch = async url => {
+    const target = new URL(url);
+    if (target.hostname === "511on.ca") {
+      calls++;
+      if (target.pathname.endsWith("/alerts")) {
+        return Response.json([{Id: 77, HighImportance: true, Message: "Test alert"}]);
+      }
+      return Response.json({ error: "unavailable" });
+    }
+    if (target.hostname === "bwt.cbp.gov") return Response.json(cbpPayload);
+    if (target.hostname === "www.cbsa-asfc.gc.ca") return new Response(cbsaCsv);
+    return Response.json({ error: "no data" });
+  };
+  try {
+    delete process.env.ONTARIO511_API_KEY;
+    const unconfigured = responseRecorder();
+    await borderHandler({ method: "GET" }, unconfigured);
+    assert.equal(calls, 0);
+    assert.equal(unconfigured.body.degraded, true);
+    assert.equal(unconfigured.body.sources.weather_alerts.available, false);
+    assert.equal(unconfigured.body.sources.ontario_approaches.available, false);
+    assert.ok(unconfigured.body.crossings.every(c => !c.approach_traffic.available));
+    assert.equal(unconfigured.body.crossings[0].waits.to_us.passenger.standard.wait_minutes, 5);
+    process.env.ONTARIO511_API_KEY = "fixture-only";
+    const partial = responseRecorder();
+    await borderHandler({ method: "GET" }, partial);
+    assert.equal(calls, 2);
+    assert.equal(partial.body.sources.ontario_approaches.events_available, false);
+    assert.equal(partial.body.sources.ontario_approaches.alerts_available, true);
+    assert.equal(partial.body.warnings.ontario[0].headline, "Test alert");
+    assert.deepEqual(partial.body.comparisons, unconfigured.body.comparisons);
+  } finally {
+    if (previousKey === undefined) delete process.env.ONTARIO511_API_KEY;
+    else process.env.ONTARIO511_API_KEY = previousKey;
+    global.fetch = previousFetch;
+  }
 });
