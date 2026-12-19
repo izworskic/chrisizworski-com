@@ -13,3 +13,17 @@ test("ferry page does not mount obsolete trip personalization",()=>{
  assert.match(html,/id="ferry-form"/);assert.match(html,/href="#ferry-compare"/);assert.match(html,/mackinac-ferry-decision\.js/);
  assert.doesNotMatch(html,/mackinac-hub\.js|data-trip-strip|data-mackinac-platform-focus/);
 });
+test("ferry planner builds one site menu above the Straits shortcuts",async()=>{
+ const {addSiteNavigation}=await import("../lib/site-navigation.mjs");
+ const route="/mackinac-island/ferry-planner/";
+ const html=fs.readFileSync(path.join(root,"public",route,"index.html"),"utf8");
+ const built=addSiteNavigation(html,route);
+ const header=built.match(/<header id="ci-nav"[^>]*>[\s\S]*?<\/header>/);
+ assert.ok(header,"shared site navigation missing");
+ assert.ok(header.index<built.indexOf("data-mackinac-tool-cluster"));
+ for(const link of ['href="/"','href="/tools/"','href="/guides/"','<summary>Menu</summary>']){
+  assert.ok(header[0].includes(link),link);
+ }
+ assert.equal(built.match(/id="ci-nav"/g).length,1);
+ assert.equal(addSiteNavigation(built,route),built);
+});
