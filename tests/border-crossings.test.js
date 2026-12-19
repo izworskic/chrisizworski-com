@@ -364,3 +364,14 @@ test("missing or malformed road and weather reports do not count as clear condit
     global.fetch = previousFetch;
   }
 });
+
+test("a Windsor closure appears at every crossing inside the advertised 25-mile radius", () => {
+  const shared = normalizeOntarioEvents([
+    { ID: 9, Latitude: 42.307, Longitude: -83.057, IsFullClosure: true, Description: "Test closure" },
+  ]);
+  const local = ["ambassador", "detroit-windsor-tunnel", "gordie-howe"].map(id => shared[id]);
+  assert.ok(local.every(rows => rows.length === 1 && rows[0].full_closure));
+  assert.equal(new Set(local.map(rows => rows[0].distance_miles)).size, 3);
+  assert.equal(shared["blue-water"].length, 0);
+  assert.equal(shared["sault-ste-marie"].length, 0);
+});
