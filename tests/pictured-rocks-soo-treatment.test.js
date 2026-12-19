@@ -81,7 +81,17 @@ test('hard feasibility rules remain intact',()=>{
 });
 
 test('real NPS image and source transparency are part of the product surface',()=>{
-  assert.match(html,/npgallery\.nps\.gov\/GetAsset/);
+  const src='/assets/circle-tour/photos/day-06-pictured-rocks.jpg';
+  const photo=fs.readFileSync('public'+src);
+  assert.deepEqual([...photo.subarray(0,3)],[0xff,0xd8,0xff]);
+  assert.deepEqual([...photo.subarray(-2)],[0xff,0xd9]);
+  for(const section of ['<figure class="hero-photo">','<section class="section photo-story">']){
+    const figure=html.split(section)[1].split('</figure>')[0];
+    assert.ok(figure.includes('src="'+src+'" width="500" height="375"'));
+    assert.match(figure,/alt="[^"]*Miners Castle/);
+    assert.match(figure,/NPS photo · public domain/);
+  }
+  assert.doesNotMatch(html,/npgallery\.nps\.gov\/GetAsset\/f09c0dd4/i);
   assert.match(html,/NPS photo · public domain/);
   assert.match(html,/Use the planner to decide\. Use the official sources to commit/);
 });

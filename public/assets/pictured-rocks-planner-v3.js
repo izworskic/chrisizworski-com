@@ -321,7 +321,7 @@ $('#refreshLive').addEventListener('click',()=>loadLive());
 try{const saved=JSON.parse(localStorage.getItem('pictured-rocks-plan-v3')||localStorage.getItem('pictured-rocks-plan-v2')||'null');if(saved){Object.entries(saved).forEach(([k,v])=>{if(form.elements[k])form.elements[k].value=v;});}}catch(e){}
 window.addEventListener('load',()=>{initMap();loadLive();});
 const visualLayer=document.createElement('script');
-visualLayer.src='/assets/pictured-rocks-visual-layer.js?v=20261218-1';
+visualLayer.src='/assets/pictured-rocks-visual-layer.js?v=20261219-1';
 visualLayer.defer=true;
 document.body.appendChild(visualLayer);
 })();
