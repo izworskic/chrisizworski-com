@@ -22,7 +22,7 @@
     return entry && validDate(entry.checked) && entry.checked<=today && entry.checked>=plus(today,-7);
   }
   function fare(entry,date,back,today){
-    if(!fresh(entry,today))return null;
+    if(!fresh(entry,today)||!validDate(date)||!validDate(back)||date>back)return null;
     const r=entry.data;
     const amount=x=>Number.isFinite(x)&&x>0&&x<=150;
     if(!validDate(r?.start)||!validDate(r.end)||date<r.start||back>r.end||
@@ -47,11 +47,12 @@
     const adult=military?r.militaryAdult:r.adult;
     const passenger=adult*adults+child*(kids+(id==="sheplers"?0:age4));
     const passengerMin=adult*adults+child*(r.childConflict?0:kids);
-    const parkCost=input.parking==="none"?0:nights?r.nightPark*nights:r.dayPark;
+    const useFreeLot=id==="winter"&&r.freeLot===true&&input.freeLot===true&&input.parking==="standard";
+    const parkCost=input.parking==="none"||useFreeLot?0:nights?r.nightPark*nights:r.dayPark;
     const bikeCost=bikes*r.bike;
     const subtotal=passenger+bikeCost+parkCost, minSubtotal=passengerMin+bikeCost+parkCost;
     const fees=r.fee===null?null:r.fee*(adults+kids+age4+infants);
-    return {adult,child,subtotal,minSubtotal,fees,passenger,passengerMin,parkCost,bikeCost,
+    return {adult,child,useFreeLot,subtotal,minSubtotal,fees,passenger,passengerMin,parkCost,bikeCost,
       total:subtotal+(fees||0),priceUncertain:subtotal!==minSubtotal};
   }
   const bridge=typeof module!=="undefined"&&module.exports?require("./mackinac-toll-calculator.js"):root.MackinacBridgeCosts;
@@ -64,6 +65,84 @@
     const cents=payment==="card"?bridge.paymentComparison(one,"passenger",2,0).cardOneCents:one*100;
     return cents*crossings/100;
   }
+  // A service period, a basic ticket and a lot price have separate evidence.
+  // None of these announcements enters the scheduled round-trip calculation.
+  const rateDay=iso=>new Date(iso+"T12:00Z").toLocaleDateString("en-US",{timeZone:"UTC",day:"numeric",month:"short"});
+  const cash=n=>n.toLocaleString("en-US",{style:"currency",currency:"USD",minimumFractionDigits:0,maximumFractionDigits:2});
+  function publishedCalendar(feed,today,date){
+    const notes=[];
+    for(const id of ["arnold","classic"]){
+      const entry=feed?.calendar?.[id],r=entry?.data;
+      if(!fresh(entry,today)||!validDate(r?.start)||!validDate(r?.end)||r.start>=r.end||
+        r.start.slice(0,4)!==r.end.slice(0,4)||r.end<today)continue;
+      notes.push({id,start:r.start,end:r.end,covers:date>=r.start&&date<=r.end,
+        label:id==="arnold"?"Arnold Fast · Both ports":"Arnold Classic · St. Ignace",
+        when:rateDay(r.start)+" to "+rateDay(r.end)+", "+r.end.slice(0,4),source:arnold+"tickets/"});
+    }
+    const s=feed?.calendar?.sheplers,month=s?.data?.month;
+    if(fresh(s,today)&&validDate(month+"-01")&&today.slice(0,7)<=month){
+      const label=new Date(month+"-01T12:00Z").toLocaleDateString("en-US",{month:"long",year:"numeric",timeZone:"UTC"});
+      notes.push({id:"sheplers",label:"Shepler’s",when:"Returns in "+label,source:shepler});
+    }
+    return notes;
+  }
+  function fareLead(feed,date,today){
+    if(feed?.schema!==1||!validDate(date)||!validDate(today)||date<today)return "";
+    const lines=[],posted=[];
+    for(const [id,route] of Object.entries(routes)){
+      const ports=["winter","classic"].includes(id)?["stignace"]:["mackinaw","stignace"];
+      const rates=ports.map(port=>fare(feed.fares?.[id+"-"+port],date,date,today));
+      const same=rates.length===2&&rates.every(r=>r&&r.adult===rates[0].adult&&r.kid===rates[0].kid&&r.fee===rates[0].fee);
+      ports.forEach((port,i)=>{
+        if(same&&i)return;
+        const key=id+"-"+port,r=rates[i],place=port==="mackinaw"?"Mackinaw City":"St. Ignace";
+        const name=route.name+(same?"":" · "+place);
+        if(r){
+          const child=r.childConflict?"Confirm child fare":cash(r.kid)+" ages 5–12";
+          const fee=r.fee===null?"Booking fee extra":cash(r.fee)+" fee per ticket";
+          lines.push({amount:r.adult,html:`<div class="ferry-rate"><strong>${cash(r.adult)}</strong><span>adult round trip · ${child}</span><small>${name} · ${fee}</small></div>`});
+          return;
+        }
+        const ticket=feed.tickets?.[key],lot=feed.lots?.[key];
+        const within=e=>fresh(e,today)&&validDate(e.data?.start)&&validDate(e.data?.end)&&e.data.start<=date&&date<=e.data.end;
+        const validPrice=v=>Number.isFinite(v)&&v>0&&v<=150;
+        const facts=[];
+        if((within(ticket)||id==="sheplers"&&fresh(ticket,today)&&ticket.data?.year===Number(date.slice(0,4)))&&validPrice(ticket.data.adult))
+          facts.push(cash(ticket.data.adult)+" adult round trip before fees"+(id==="sheplers"?" for the season":""));
+        if(within(lot)&&validPrice(lot.data.dayPark))facts.push(cash(lot.data.dayPark)+" day parking");
+        if(facts.length)posted.push(`<p><a href="${route.book}">${name}</a> · ${facts.join(" · ")}</p>`);
+      });
+    }
+    const calendar=publishedCalendar(feed,today,date);
+    const inYear=calendar.filter(s=>s.start?.slice(0,4)===date.slice(0,4));
+    const showNow=!lines.length;
+    const notes=calendar.map(s=>`<p><a href="${s.source}">${s.label}</a><br>${s.when}${showNow&&s.covers?" · includes your date":""}</p>`).join("");
+    const rates=lines.sort((a,b)=>a.amount-b.amount).map(x=>x.html);
+    let body=(rates.shift()||"")+posted.join("");
+    if(rates.length)body+=`<details class="ferry-calendar"><summary>Other round-trip fares</summary>${rates.join("")}</details>`;
+    if(showNow&&inYear.length){
+      const hits=inYear.filter(s=>s.covers).length;
+      const label=hits===2?" falls within both Arnold seasons":hits===1?" falls within one Arnold season":" · check service";
+      body=`<strong>${rateDay(date)}${label}</strong>`+body;
+    }
+    if(notes){
+      const content=`${notes}<small>Service dates alone don’t confirm a departure or price.</small>`;
+      body+=showNow?content:`<details class="ferry-calendar"><summary>Summer service dates</summary>${content}</details>`;
+    }
+    return body;
+  }
+
+  // A city is supplied only by the built-in selector. Keep travelers' inputs local.
+  function drivePlan(city,start,now,padding){
+    if(!city||!Number.isInteger(city.minutes)||city.minutes<1||city.minutes>900||
+      ![0,60].includes(city.offset)||!Number.isInteger(padding)||padding<0||padding>240)return null;
+    const leave=minuteOfDay(start,NaN)+city.offset;
+    if(!Number.isFinite(leave))return null;
+    const depart=Math.max(now,leave);
+    return {depart,arrival:depart+city.minutes+padding,local:depart-city.offset};
+  }
+
+
   function compare(input,feed,clock=eastern()){
     const {date,origin,priority,arrive}=input;
     const {today,now}=clock;
@@ -79,7 +158,9 @@
     }
     if(feed?.schema!==1||!feed.fares||!feed.schedules)return {status:"offline",options:[]};
     const back=plus(date,nights), options=[], closures=[];
-    const arrival=minuteOfDay(arrive,0),deadline=minuteOfDay(input.by,1439);
+    const plan=input.city?drivePlan(input.city,input.leave,date===today?now:0,input.padding):null;
+    if(input.city&&!plan)return invalid;
+    const arrival=plan?plan.arrival:minuteOfDay(arrive,0),deadline=minuteOfDay(input.by,1439);
     const goal=nights?0:Number(input.goal??0), extra=Number(input.extra??0);
     const crossings=Number(input.crossings??0);
     if(!Number.isFinite(arrival)||!Number.isFinite(deadline)||
@@ -163,7 +244,7 @@
     return {start,end,days,bands,classicDays,misses,example:example||start};
   }
   if(typeof module!=="undefined"&&module.exports){
-    module.exports={eastern,fare,price,routes,compare,season,crossingCost};
+    module.exports={eastern,fare,price,routes,compare,season,crossingCost,fareLead,publishedCalendar,drivePlan};
     return;
   }
   root.MackinacFerryPrice=compare;
@@ -181,10 +262,81 @@
   const directions=(address,label)=>link("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(address+", MI"),label+" ↗");
   const row=(label,value)=>`<div class="ferry-line"><span>${label}</span><strong>${value}</strong></div>`;
   let feed, comparison, loading=true;
+  function selectedCity(){
+    const item=el("origin").selectedOptions[0];
+    if(!item?.dataset.minutes||el("parking").value==="none")return null;
+    const data=item.dataset;
+    return {name:item.textContent.replace(/[^A-Za-z ]/g,""),minutes:Number(data.minutes),offset:Number(data.offset),
+      lat:Number(data.lat),lon:Number(data.lon)};
+  }
+  function cityClock(mins,city){
+    const shifted=mins-city.offset;
+    return clock((shifted%1440+1440)%1440)+(city.offset?" CT":" ET")+(shifted>=1440?" next day":shifted<0?" previous day":"");
+  }
+  function returnDrive(o,home){
+    const city=o.party.city;
+    if(!city||!o.route.ride)return "";
+    const eta=home+o.route.ride+15+city.minutes+o.drive+o.party.padding;
+    const solar=root.DaylightCore;
+    let daylight="";
+    if(solar?.riseSet&&solar.localMinutes){
+      const zone=city.offset?"America/Chicago":"America/Detroit";
+      const sunset=solar.riseSet(o.back,city.lat,city.lon,zone).set;
+      if(Number.isFinite(sunset)){
+        const localSet=solar.localMinutes(sunset,zone);
+        const delta=eta-city.offset-localSet;
+        daylight=` Sunset there is ${clock(localSet)}.${delta?" That’s about "+duration(Math.abs(delta))+(delta>0?" after":" before")+" sunset.":""}`;
+      }
+    }
+    return `<p class="ferry-drive-home"><strong>Back in ${city.name} around ${cityClock(eta,city)}.</strong>${daylight} Includes 15 min to reach the car. Allow for shuttle waits and traffic.</p>`;
+  }
+  function showDrive(v,et){
+    const panel=el("drive");
+    panel.hidden=!v.city;
+    if(!v.city)return;
+    const plan=drivePlan(v.city,v.leave,v.date===et.today?et.now:0,v.padding);
+    if(!plan){panel.textContent="Check your departure and minutes for stops.";return;}
+    const start=plan.local>minuteOfDay(v.leave,0)?"Your start time has passed. The estimate starts now. ":"";
+    const time=plan.arrival>=1440?"after midnight. Choose an earlier start for a same-day departure":clock(plan.arrival)+" ET";
+    panel.textContent=`${start}From ${v.city.name}, allow ${duration(v.city.minutes)} on the road plus ${v.padding} min for stops. Reach Mackinaw City around ${time}. ${Number(v.extra)} min extra to St. Ignace. City-center estimate without live traffic. Edit stops under trip extras.`;
+  }
+  function showLot(v,et){
+    const back=validDate(v.date)?plus(v.date,v.trip==="overnight"&&Number.isInteger(+v.nights)&&+v.nights<=14&&+v.nights>0?+v.nights:0):v.date;
+    const r=fare(feed?.fares?.["winter-stignace"],v.date,back,et.today);
+    const show=v.parking==="standard"&&v.date>=et.today&&r?.freeLot===true;
+    el("lot").hidden=!show;
+    el("paid").disabled=el("free").disabled=!show;
+    if(!show){el("paid").checked=true;v.freeLot=false;return;}
+    const charge=v.trip==="overnight"?r.nightPark*Number(v.nights):r.dayPark;
+    el("paid-label").textContent="McGregor · "+dollar(charge);
+    el("lot-note").textContent=(v.freeLot?"Railroad selected. Register via the QR code in the lot.":"Save "+dollar(charge)+" with free registered parking at Railroad.")+" Allow time for the shuttle.";
+  }
+  function groupPreset(button){
+    const [adults,kids,bikes]=button.dataset.party.split(",");
+    for(const [key,value] of Object.entries({adults,kids,bikes,age4:"0",infants:"0"}))el(key).value=value;
+    el("military").checked=false;
+    button.closest("details").open=false;
+    render();
+    form.scrollIntoView({block:"start"});
+    el("adults").focus({preventScroll:true});
+  }
+  form.addEventListener("click",e=>{
+    const button=e.target.closest("[data-party]");
+    if(button)groupPreset(button);
+  });
+
+
   function read(){
     const v={};
     for(const k of ["date","origin","trip","nights","adults","kids","age4","infants","bikes","parking","priority","arrive","by","extra","goal","crossings","payment"])v[k]=el(k).value;
     for(const k of ["military","pets","luggage"])v[k]=el(k).checked;
+    v.freeLot=el("free").checked;
+    v.city=selectedCity();
+    if(v.city){
+      v.origin="lower";
+      v.leave=el("leave").value;
+      v.padding=Number(el("padding").value);
+    }else if(!["lower","upper","either"].includes(v.origin))v.origin="either";
     if(v.trip==="overnight"){v.goal="0";v.by="";}
     return v;
   }
@@ -205,7 +357,8 @@
       else{first=lot;text=`Park here and take the shuttle to ${dock}. For help unloading, stop at the dock first.`;}
     }else if(winter){
       text="Use the Classic Dock and register your vehicle. The estimate uses the McGregor lot.";
-      if(o.r?.freeLot)text+=` The Railroad lot is free with registration. Subtract ${dollar(o.parkCost)} if you use it. Shuttle capacity is limited.`;
+      if(o.useFreeLot)text="Park at Railroad, register your vehicle using the lot QR code and allow time for the shuttle to this dock. Check the parking map before driving.";
+      else if(o.r?.freeLot)text+=" Select Railroad above for free registered parking. Shuttle capacity is limited.";
     }else text="This is the dock. Use Arnold’s lot map to find standard parking and a shuttle.";
     if(o.party.pets)text+=s?" Leash or cage your pet.":" Check Arnold’s pet rules before leaving.";
     return `<div class="ferry-stop"><strong>${first}, ${o.title}</strong> ${directions(first+", "+o.title,"Directions")}<br>${text}</div>
@@ -221,7 +374,7 @@
       ${p.age4?row(p.age4+" age four",range(0,o.id==="sheplers"?0:p.age4*o.child)):""}
       ${p.infants?row(p.infants+" age 0–3",dollar(0)):""}
       ${p.bikes?row(p.bikes+" bike(s) × "+dollar(o.r.bike),dollar(o.bikeCost)):""}
-      ${row(p.parking==="none"?"No vehicle":o.nights?o.nights+" night(s) × "+dollar(o.r.nightPark):"Day parking",dollar(o.parkCost))}
+      ${row(p.parking==="none"?"No vehicle":o.useFreeLot?"Railroad · registration required":o.nights?o.nights+" night(s) × "+dollar(o.r.nightPark):"Day parking",dollar(o.parkCost))}
       ${row("Booking fees",o.fees===null?"Extra at checkout":dollar(o.fees))}
       ${o.fees!==null?`<p>Includes ${dollar(o.r.fee)} per passenger ticket, including young children’s tickets.</p>`:""}
       ${p.military?"<p>Bring military ID to the ticket office. Verify eligibility for each traveler.</p>":""}
@@ -244,7 +397,7 @@
     const short=!o.nights&&o.route.ride&&usable<o.goal;
     return `<div class="ferry-fields">${select("To island · ET","out",o.out,depart)}${select("From island · ET","back",choices,home)}</div>
       <p class="ferry-stay">${stay}${short?` · ${duration(o.goal-usable)} short`:""}</p>
-      <p class="ferry-caption">Reach ${o.title} by ${clock(depart-o.route.lead)}. ${o.nights?"":detail}</p>`;
+      <p class="ferry-caption">Reach ${o.title} by ${clock(depart-o.route.lead)}. ${o.nights?"":detail}</p>${returnDrive(o,home)}`;
   }
   function card(o,i,summary=""){
     return `<article class="ferry-option" id="crossing-${o.key}" data-index="${i}">
@@ -333,25 +486,31 @@
     const stay=top.querySelector(".ferry-stay").textContent;
     panel.innerHTML=`<a href="#ferry-results"><span>${label} · ${o.title}</span>
       <strong>${o.route.name}<b>${amount(o)}</b></strong>
-      <em>${stay} ↓</em><span>${clock(depart)} out · ${clock(home)} back${o.fees===null?" · fees extra":""}</span></a>`;
+      <em>${stay} ↓</em><span>${clock(depart)} out · ${clock(home)} back${o.fees===null?" · fees extra":""}</span>
+      <span>${o.party.parking==="none"?"No vehicle":o.useFreeLot?"Free parking":o.parkCost!=null?dollar(o.parkCost)+" parking":""}${o.toll?" + "+dollar(o.toll)+" tolls":""}${o.party.bikes?" + "+o.party.bikes+" bike(s)":""}</span></a>`;
   }
   el("quick").addEventListener("click",e=>{
     if(e.target.closest("[data-next]"))visit(plus(el("date").value,1));
   });
   function syncFields(){
     const overnight=el("trip").value==="overnight";
+    const locations=el("origin").querySelector("optgroup");
+    locations.disabled=el("parking").value==="none";
+    if(locations.disabled&&el("origin").selectedOptions[0]?.dataset.minutes)el("origin").value="either";
+    const city=selectedCity();
     const car=el("origin").value!=="either"&&el("parking").value==="standard";
     const date=el("date").value, winter=feed?.fares?.["winter-stignace"];
     const winterDay=Boolean(fare(winter,date,date,eastern().today));
-    for(const [key,hidden] of Object.entries({nights:!overnight,by:overnight,goal:overnight||winterDay,extra:!car,crossings:!car,payment:!car})){
+    for(const [key,hidden] of Object.entries({leave:!city,padding:!city,arrive:!!city,nights:!overnight,by:overnight,goal:overnight||winterDay,extra:!car,crossings:!car,payment:!car})){
       el(key+"-label").hidden=el(key).disabled=hidden;
     }
+    el("leave-label").firstChild.nodeValue=city?.offset?"Leave home (CT)":"Leave home (ET)";
     const town=el("origin").value==="upper"?"St. Ignace":"Mackinaw City";
     el("arrive").parentElement.firstChild.nodeValue=car?"At "+town+" (ET)":"At either port (ET)";
     el("assumptions").textContent=car?"Extra drive is your estimate for reaching the other port, including time at the bridge. Tolls assume a standard two-axle car.":"With either port or no vehicle selected, the same arrival time is used at each port and no bridge costs are added.";
     const kids=["kids","age4","infants"].reduce((n,k)=>n+Number(el(k).value),0);
     const bikes=Number(el("bikes").value);
-    el("details").textContent=[kids?kids+" kids":"Kids",bikes?bikes+" bikes":"bikes",car?"parking & tolls":"parking & extras"].join(", ");
+    el("details").textContent=[kids?kids+(kids===1?" child":" kids"):"Kids",bikes?bikes+(bikes===1?" bike":" bikes"):"bikes",car?"parking & tolls":"parking & extras"].join(", ")+(city?" · trip extras":"");
   }
 
   function render(){
@@ -361,6 +520,17 @@
     syncFields();
     const v=read();
     if(el("goal").disabled)v.goal=0;
+    showLot(v,et);
+    showDrive(v,et);
+    if(!loading){
+      const front=el("front");
+      const html=fareLead(feed,v.date,et.today);
+      if(front.rendered!==html){
+        front.innerHTML=html;
+        front.rendered=html;
+      }
+      front.hidden=!html;
+    }
     const snapshot=document.querySelector("[data-ferry-snapshot]");
     if(snapshot&&!fresh({checked:snapshot.dataset.ferrySnapshot},et.today))snapshot.remove();
     el("date").min=et.today;
@@ -368,7 +538,7 @@
     el("season-review").hidden=true;
     resetConditions();
     if(!form.checkValidity()){
-      results.innerHTML="<p>Use today or a future date and whole numbers for travelers, nights and bikes.</p>";
+      results.innerHTML="<p>Check the date and times. Use whole numbers for travelers, bikes, nights and stops.</p>";
       return;
     }
     if(loading){results.textContent="Checking published fares and timetables…";return;}
@@ -377,15 +547,17 @@
     if(status!=="ok"){
       const message=status==="closed"?`${closures[0].route.name} lists no service on ${day(closures[0].day)}.`:
         status==="offline"?"The ferry update is unavailable. Use the official links below.":
-        "We don’t have verified round-trip prices or times covering both dates. Check the operators below.";
-      results.innerHTML=`<div class="ferry-alert"><h2>${day(v.date)}</h2><p>${message}</p>${status==="season"?'<a href="#ferry-prices">See published fares and their dates</a>':""}${status==="closed"?'<button type="button" data-next>Try the next day</button>':""}</div>`;
+        "No verified round-trip price or departure pair covers these dates. Check the operators below.";
+      results.innerHTML=`<div class="ferry-alert"><h2>${day(v.date)}</h2><p>${message}</p>${status==="season"?(!el("front").hidden?'<a href="#ferry-front">Check the published details for your date</a>':'<a href="#ferry-prices">See published fares and their dates</a>'):""}${status==="closed"?'<button type="button" data-next>Try the next day</button>':""}</div>`;
       return;
     }
     const [first]=options;
     const dated=v.date===et.today;
     const cross=options.some(o=>o.count);
     const note=tradeoff(comparison,v);
-    const assumptions=v.parking==="none"?"No parking or bridge charges":v.origin==="either"?"Same arrival at both ports · no tolls":"Includes standard parking"+(cross?" and tolls where applicable":"");
+    const assumptions=v.parking==="none"?"No parking or bridge charges":
+      (first.useFreeLot?"Free registered parking":"Standard parking")+
+      (v.origin==="either"?" · same arrival at both ports, no tolls":cross?" · tolls included where applicable":"");
     const summary=`<div class="ferry-conclusion">${note?`<p>${note}</p>`:""}<small>${assumptions}.${dated?" Departures use the later of your arrival and the current time.":""}</small></div>`;
     results.innerHTML=`<div class="ferry-heading"><h2>${headline(comparison,v)}</h2><span>${day(v.date)}</span></div>
       ${!options.some(o=>o.paired)&&dated?'<button type="button" data-next>See tomorrow’s boats →</button>':""}
@@ -436,7 +608,7 @@
     if(document.hidden||loading)return;
     const et=eastern(),date=el("date").value;
     if(date<et.today||date===et.today&&comparison?.options.some(o=>
-      o.paired&&o.out[0]<et.now+o.drive+o.route.lead))render();
+      o.party.city||o.paired&&o.out[0]<et.now+o.drive+o.route.lead))render();
   });
   form.addEventListener("input",render);
   form.addEventListener("submit",e=>{
@@ -509,6 +681,17 @@
     service.textContent=lines.join(" ");
     button.disabled=false;
     expiry=setTimeout(()=>{if(id===generation)service.textContent="The report has expired. Check again for current conditions.";},until-now);
+  });
+  el("copy").hidden=false;
+  el("copy").addEventListener("click",async()=>{
+    const box=el("links");
+    try{
+      await navigator.clipboard.writeText(box.value);
+      el("copied").textContent="Links copied.";
+    }catch{
+      box.focus();box.select();
+      el("copied").textContent="Selected. Use Copy on your device.";
+    }
   });
   // Fixed partner shortcuts contain no travel dates, identifiers or referral codes.
   function applyShortcut(){

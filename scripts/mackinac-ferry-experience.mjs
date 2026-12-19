@@ -1,23 +1,48 @@
+import origins from "../lib/mackinac-island/origins.js";
+
+// Reuse the offline routes only. No addresses, user locations or new routing calls.
+function cityOptions(){
+  return ["Bay City","Detroit","Chicago","Grand Rapids","Traverse City"].map(name=>{
+    const row=origins.lookupOrigin(name);
+    if(!row||!Number.isInteger(row.mackinaw)||!Number.isInteger(row.stIgnace))return "";
+    return `<option value="${name.toLowerCase().replaceAll(" ","-")}" data-minutes="${row.mackinaw}" data-lat="${row.lat}" data-lon="${row.lon}" data-offset="${row.region==="IL"?60:0}">${name}</option>`;
+  }).join("");
+}
+
+const guestLinks=["<p>Plan your Mackinac Island ferry trip</p>", "<ul>",
+  ...[["day-4","Four hours on the island"],["day-6","Six hours on the island"],["overnight-1","One night on the island"]]
+    .map(([id,text])=>`<li><a href="https://chrisizworski.com/mackinac-island/ferry-planner/#${id}" rel="nofollow">${text}</a></li>`),
+  "</ul>"].join("\n").replaceAll("<","&lt;").replaceAll(">","&gt;");
+
 // Indexable entry points stay available if the verified snapshot cannot be loaded.
-export function ferryExperienceMarkup(priceGuide=""){
+export function ferryExperienceMarkup(priceGuide="",lead=""){
   return `<section class="shell ferry-lab" id="ferry-compare" aria-label="Compare ferry costs and times">
   <form id="ferry-form" class="ferry-form" autocomplete="off">
-    <h2>Plan your crossing</h2>
+    <h2 class="ferry-form-title">Fares for your trip</h2>
+    <div id="ferry-front"><!-- ferry-front:start -->${lead}<!-- ferry-front:end --></div>
     <div id="ferry-quick" hidden></div>
+    <fieldset id="ferry-lot" hidden><legend>Winter parking</legend>
+      <div><label><input type="radio" name="winter-lot" id="ferry-paid" checked> <span id="ferry-paid-label">McGregor</span></label>
+      <label><input type="radio" name="winter-lot" id="ferry-free"> <span>Railroad · Free</span></label></div>
+      <small id="ferry-lot-note"></small>
+    </fieldset>
     <div class="ferry-fields">
       <label>Travel date<input id="ferry-date" type="date" required></label>
-      <label>Coming from<select id="ferry-origin"><option value="lower">South (LP)</option><option value="upper">North (UP)</option><option value="either">Either port</option></select></label>
+      <label>Starting point<select id="ferry-origin"><option value="lower">South (LP)</option><option value="upper">North (UP)</option><option value="either">Either port</option><optgroup label="Drive from">${cityOptions()}</optgroup></select></label>
       <label>Adults 13+<input id="ferry-adults" type="number" min="1" max="30" value="2" inputmode="numeric" required></label>
       <label>Visit<select id="ferry-trip"><option value="day">Day trip</option><option value="overnight">Overnight</option></select></label>
-      <label>At your port (ET)<input id="ferry-arrive" type="time" value="09:00" required></label>
+      <label id="ferry-arrive-label">At your port (ET)<input id="ferry-arrive" type="time" value="09:00" required></label>
+      <label id="ferry-leave-label" hidden>Leave home (ET)<input id="ferry-leave" type="time" value="07:00" disabled required></label>
       <label id="ferry-goal-label">Time on island<select id="ferry-goal"><option value="0">Any length</option><option value="120">2 hours</option><option value="180">3 hours</option><option value="240" selected>4 hours</option><option value="300">5 hours</option><option value="330">5½ hours</option><option value="360">6 hours</option><option value="420">7 hours</option><option value="480">8 hours</option></select></label>
       <label id="ferry-nights-label" hidden>Nights away<input id="ferry-nights" type="number" min="1" max="14" value="1" inputmode="numeric" required disabled></label>
       <label id="ferry-by-label">Leave island by<input id="ferry-by" type="time" value="17:00"></label>
-      <label id="ferry-extra-label">Extra drive<select id="ferry-extra"><option value="0">No extra time</option><option value="15">15 min</option><option value="30" selected>30 min</option><option value="45">45 min</option><option value="60">1 hour</option><option value="90">1½ hours</option><option value="120">2 hours</option></select></label>
+      <label id="ferry-extra-label">Across bridge<select id="ferry-extra"><option value="0">No extra time</option><option value="15">15 min</option><option value="30" selected>30 min</option><option value="45">45 min</option><option value="60">1 hour</option><option value="90">1½ hours</option><option value="120">2 hours</option></select></label>
     </div>
+    <p class="ferry-caption" id="ferry-drive" hidden></p>
     <details class="ferry-extras">
       <summary id="ferry-details">Kids, bikes, parking &amp; tolls</summary>
       <div class="ferry-fields">
+        <label id="ferry-padding-label" hidden>Stops each way (min)<input id="ferry-padding" type="number" inputmode="numeric" min="0" max="240" value="15" required disabled></label>
         <label>Kids 5–12<input id="ferry-kids" type="number" min="0" max="30" value="0" inputmode="numeric" required></label>
         <label>Bikes<input id="ferry-bikes" type="number" min="0" max="30" value="0" inputmode="numeric" required></label>
         <label>Kids age 4<input id="ferry-age4" type="number" min="0" max="30" value="0" inputmode="numeric" required></label>
@@ -32,6 +57,13 @@ export function ferryExperienceMarkup(priceGuide=""){
       <label class="ferry-check"><input id="ferry-luggage" type="checkbox">Extra luggage, stroller or help unloading</label>
       <label class="ferry-check"><input id="ferry-pets" type="checkbox">Traveling with a pet</label>
       <label class="ferry-check"><input id="ferry-military" type="checkbox">All paying travelers qualify for military rates</label>
+    </details>
+    <details class="ferry-presets"><summary>Compare sample groups</summary>
+      <p class="ferry-caption">Choose a group to replace the traveler and bike counts at regular rates.</p>
+      <div><button type="button" data-party="1,0,0">Solo</button>
+      <button type="button" data-party="2,0,0">Two adults</button>
+      <button type="button" data-party="2,2,0">Two adults + two kids 5–12</button>
+      <button type="button" data-party="2,0,2">Two adults + two bikes</button></div>
     </details>
     <button type="submit" class="ferry-submit">Compare ferries <span aria-hidden="true">→</span></button>
   </form>
@@ -64,8 +96,18 @@ export function ferryExperienceMarkup(priceGuide=""){
   <section id="guide" class="shell ferry-journey" aria-labelledby="parking-title">
     <div class="ferry-head"><div class="eyebrow">Your first stop</div><h2 id="parking-title">Mackinac Island ferry parking and luggage drop-off</h2>
       <p>Start with the ferry company on your ticket. In St. Ignace, three different docks sit on the same street. If you’re staying overnight, your first stop may be the luggage drop-off.</p>
-      <p>Driving north through the Lower Peninsula from Detroit, Chicago, Grand Rapids or Traverse City? Enter your arrival in Mackinaw City in Eastern time. Set extra drive time for St. Ignace, including the bridge. From the Upper Peninsula, start with St. Ignace instead.</p>
+      <p>Driving north through the Lower Peninsula from Detroit, Chicago, Grand Rapids or Traverse City? Enter your arrival in Mackinaw City in Eastern time. Or choose a city under Starting point and enter your local departure time. Allow for bridge delays when comparing St. Ignace. From the Upper Peninsula, start with St. Ignace instead.</p>
       <p>For a two-day visit, select Overnight and one night. If walking distance matters, confirm shuttle boarding and the nearest drop-off with your operator before parking. With children or bikes, enter ages and bike counts before comparing.</p>
+    </div>
+    <div class="ferry-compare-docks">
+      <h3>Shepler’s or Arnold for parking and luggage?</h3>
+      <table><thead><tr><th scope="col">Summer</th><th scope="col">Shepler’s</th><th scope="col">Arnold Transit</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Day lot</th><td>Shuttle in Mackinaw City. Park at the dock in St. Ignace.</td><td>Choose the lot for your service. Fast and Classic use different St. Ignace docks.</td></tr>
+          <tr><th scope="row">Bags</th><td>Free luggage service. Drop large bags at the dock before parking.</td><td>Carry your own personal bags for free. Carts and freight cost extra.</td></tr>
+          <tr><th scope="row">Overnight</th><td>Use overnight parking. Start at the dock in St. Ignace.</td><td>Check the overnight lot for your dock and confirm the shuttle route.</td></tr>
+        </tbody>
+      </table>
     </div>
     <div class="ferry-docks">
       <article>
@@ -102,5 +144,11 @@ export function ferryExperienceMarkup(priceGuide=""){
       <article><h3>Arnold Fast and Classic</h3><p>The fast ferry takes about 20–25 minutes. Allow 30–40 minutes for Classic. Check the return column for the same service and port.</p><p><a href="https://www.arnoldtransitcompany.com/summer-schedule/">Arnold summer schedule</a></p></article>
       <article><h3>Winter from St. Ignace</h3><p>Check both directions, especially on Sundays and holidays. Wind and ice can change the crossing. Confirm service with Arnold before driving.</p><p><a href="https://www.arnoldtransitcompany.com/winter-schedule/">Winter schedule</a> · <a href="https://marine.weather.gov/MapClick.php?zoneid=LHZ345">Straits forecast</a></p></article>
     </div>
+    <details class="ferry-guest">
+      <summary>Share ferry plans with your guests</summary>
+      <p>Add these links to a lodging or visitor guide. Guests can start with four hours, six hours or one night, then enter their dates. Winter crossing times vary, so check both boats before promising time on the island.</p>
+      <label>HTML for your guide<textarea id="ferry-links" rows="5" readonly>${guestLinks}</textarea></label>
+      <button id="ferry-copy" type="button" hidden>Copy links</button> <span id="ferry-copied" role="status"></span>
+    </details>
   </section>`;
 }

@@ -55,6 +55,7 @@ class Page(HTMLParser):
 class Sources:
     def __init__(self, fixtures=None):
         self.fixtures = fixtures
+        self.unavailable = set()
 
     def read(self, operator, url, filename):
         parsed = urlparse(url)
@@ -72,7 +73,14 @@ class Sources:
     @lru_cache(maxsize=20)
     def page(self, operator, slug):
         path = slug + "/" if slug else ""
-        return Page(self.read(operator, f"https://{HOSTS[operator]}/{path}", operator+"-"+(slug or "home")))
+        key = (operator, slug)
+        if key in self.unavailable:
+            raise OSError("operator page already unavailable in this run")
+        try:
+            return Page(self.read(operator, f"https://{HOSTS[operator]}/{path}", operator+"-"+(slug or "home")))
+        except (OSError, TimeoutError):
+            self.unavailable.add(key)
+            raise
 
     def timetable(self, operator, page, identifier):
         links = [url for url in page.pdf if "schedule" in url.lower()]
@@ -222,8 +230,81 @@ def schedules(src, kind):
     return result
 
 
+def service_window(src, kind):
+    # A ticket window does not prove that a boat runs on a particular day.
+    page = src.page("a", "tickets").text
+    label, port = {
+        "arnold": ("SUMMER FAST FERRY", r"MACKINAW CITY (?:&|AND) ST\. IGNACE"),
+        "classic": ("SUMMER CLASSIC FERRY", r"ST\. IGNACE ONLY")
+    }[kind]
+    lo, hi = season(page, label + " ")
+    require(re.search(label + " " + SPAN + r",? (20\d\d) " + port + r"\b", page),
+            "ticket ports changed")
+    return {"start": str(lo), "end": str(hi)}
+
+
+def opening_month(src):
+    matches = set(re.findall(r"\bSEE YOU IN ([A-Z]+) (20\d\d)\b", src.page("s", "").text))
+    if not matches:
+        return {}  # Normal when the operator is in season.
+    require(len(matches) == 1, "ambiguous opening month")
+    month, year = matches.pop()
+    return {"sheplers": {"month": str(month_day(month+" 1", int(year)))[:7]}}
+
+
+def posted_ticket(src, key):
+    # A separately dated basic fare is useful even when lots or timetables change first.
+    if key.startswith("sheplers"):
+        text = src.page("s", "ticket-options").text
+        adult, _, kids = text.partition("BASIC CHILD")
+        year = capture(r"DURING THE (20\d\d) SEASON", adult.split("BASIC ADULT")[-1])
+        require(capture(r"DURING THE (20\d\d) SEASON", kids.split("ENHANCED ADULT")[0]) == year,
+                "basic fare years disagree")
+        return {"year": int(year), "adult": price(text, r"BASIC ADULT ROUNDTRIP\.*")}
+    if key == "winter-stignace":
+        lo, hi = winter_season(src)
+        text = src.page("a", "winter-rates").text
+        require("VALID UNTIL "+short(hi) in text, "winter dates disagree")
+        amount = price(text.partition("MILITARY RATES")[0], "ADULT ROUND TRIP")
+    else:
+        fast, _, rest = src.page("a", "summer-ferry-rates").text.partition("CLASSIC FERRY SERVICE")
+        classic = key == "classic-stignace"
+        text = rest.partition("MILITARY RATES")[0] if classic else fast
+        lo, hi = season(text, ("CLASSIC" if classic else "MAIN") + " DOCK FROM ")
+        amount = price(text, r"ADULT ROUND TRIP \|")
+    return {"start": str(lo), "end": str(hi), "adult": amount}
+
+
+def posted_lot(src, key):
+    if key.startswith("sheplers"):
+        tickets = src.page("s", "ticket-options").text
+        lo, hi = season(tickets, "DAY PARKING PASS VALID FOR ANY DAY FROM ")
+        port = "MACKINAW CITY" if key.endswith("mackinaw") else r"ST\. IGNACE"
+        cost = price(tickets, port+r" DAY PARKING PASS\.*")
+        if port != "MACKINAW CITY":
+            require(price(src.page("s", "st-ignace-parking").text, r"ST\. IGNACE DAY PARKING \(") == cost,
+                    "day parking disagreement")
+    elif key == "winter-stignace":
+        lo, hi = winter_season(src)
+        text = src.page("a", "winter-parking").text
+        require(f"VALID THROUGH {hi:%B} {hi.day}, {hi.year}".upper() in text, "winter lot dates disagree")
+        lot = text.partition("MCGREGOR LOT")[2].partition("RAILROAD LOT")[0]
+        cost = price(lot, "DAILY PARKING:")
+        require(price(lot, "^", " DAY") == cost, "winter parking disagreement")
+    else:
+        text = src.page("a", "summer-parking").text
+        start, end = capture(r"\bVALID (\d\d?/\d\d?/\d\d) - (\d\d?/\d\d?/\d\d)\b", text)
+        lo, hi = (datetime.strptime(s, "%m/%d/%y").date() for s in (start, end))
+        require(lo.year == hi.year and 0 < (hi-lo).days <= 260, "invalid parking period")
+        mc, _, si = text.partition("ST. IGNACE PARKING")
+        main, _, other = si.partition("CLASSIC DOCK")
+        lot = other if key.startswith("classic") else mc if key.endswith("mackinaw") else main
+        cost = price(lot.partition("MOTORHOME")[0], "STANDARD PARKING:", r" / DAY")
+    return {"start": str(lo), "end": str(hi), "dayPark": cost}
+
+
 def refresh(src, old, today):
-    feed = {"schema": 1, "fares": {}, "schedules": {}}
+    feed = {"schema": 1, "fares": {}, "schedules": {}, "calendar": {}, "tickets": {}, "lots": {}}
     errors = []
     def record(group, key, value):
         previous = old.get(group, {}).get(key, {})
@@ -249,12 +330,30 @@ def refresh(src, old, today):
             # A changed label, date or contradictory price withdraws the affected fact immediately.
             errors.append(f"{group} {keys[0]} needs operator review ({str(exc)[:100]})")
 
+    for service in ("arnold", "classic"):
+        collect("calendar", [service], lambda: {service: service_window(src, service)})
+    collect("calendar", ["sheplers"], lambda: opening_month(src))
     for kind, keys in {"sheplers": ["sheplers-mackinaw", "sheplers-stignace"],
                        "arnold": ["arnold-mackinaw", "arnold-stignace", "classic-stignace"],
                        "winter": ["winter-stignace"]}.items():
         for key in keys:
+            before = len(errors)
             collect("fares", [key], lambda: {key: shepler_rates(src, key.split("-")[1])
                                            if kind == "sheplers" else arnold_rates(src, key)})
+            # Missing evidence may still support an individual item. Do not build
+            # a trip quote by combining facts from different price seasons.
+            if len(errors) > before:
+                collect("tickets", [key], lambda: {key: posted_ticket(src, key)})
+                collect("lots", [key], lambda: {key: posted_lot(src, key)})
+                # A transport fallback must not mask a changed item or season.
+                cached = feed["fares"].get(key, {}).get("data")
+                if cached:
+                    for group in ("lots", "tickets"):
+                        item = feed[group].get(key, {}).get("data", {})
+                        if any(v != (int(cached["start"][:4]) if k == "year" else cached.get(k))
+                               for k, v in item.items()):
+                            del feed["fares"][key]
+                            break
         collect("schedules", keys, lambda: schedules(src, kind))
     return feed, errors
 

@@ -13,6 +13,8 @@ class Pages:
     def __init__(self):
         self.html = {
             "": "November 2, 2030 – April 21, 2031",
+            "tickets": """Summer Fast Ferry April 22 - October 31, 2031 Mackinaw City &amp; St. Ignace
+                Summer Classic Ferry May 22 - September 5, 2031 St. Ignace only""",
             "winter-rates": """
                 Adult round trip <span class="original-price"><span>$99.99</span></span> $47.50
                 Child (5-12) round trip $34 Children under 4 ride free. Booking fee
@@ -102,6 +104,40 @@ class TestMackinacFerry(unittest.TestCase):
         partial, _ = ferry.refresh(self.source, offline, today+timedelta(days=11))
         self.assertNotIn(key, partial["fares"])
         self.assertIn("arnold-stignace", partial["fares"])
+
+    def test_service_dates_are_independent_and_require_confirmed_ports(self):
+        today = date(2031, 1, 10)
+        self.source.html[""] += " See you in April 2031"
+        data, _ = ferry.refresh(self.source, {}, today)
+        self.assertEqual(data["calendar"]["arnold"]["data"]["start"], "2031-04-22")
+        self.assertEqual(data["calendar"]["classic"]["data"]["end"], "2031-09-05")
+        self.assertEqual(data["calendar"]["sheplers"]["data"], {"month": "2031-04"})
+        del self.source.html["tickets"]
+        offline, _ = ferry.refresh(self.source, data, today+timedelta(days=5))
+        self.assertEqual(offline["calendar"]["arnold"], data["calendar"]["arnold"])
+        self.source.html["tickets"] = "Summer Classic Ferry May 22 - September 5, 2031 Mackinaw City only"
+        self.source.html[""] += " See you in May 2031"
+        changed, _ = ferry.refresh(self.source, data, today)
+        self.assertEqual(changed["calendar"], {})
+        self.assertIn("winter-stignace", changed["fares"])
+
+    def test_partial_refresh_does_not_merge_ticket_and_parking_seasons(self):
+        today = date(2031, 1, 10)
+        previous, _ = ferry.refresh(self.source, {}, today)
+        self.source.html["summer-parking"] = self.source.html["summer-parking"].replace("4/22/31 – 10/31/31", "4/22/32 – 10/31/32")
+        del self.source.html["travel-faqs"]
+        data, _ = ferry.refresh(self.source, {}, today)
+        for key, amount in [("arnold-mackinaw", 41), ("classic-stignace", 28), ("sheplers-stignace", 41.50)]:
+            self.assertNotIn(key, data["fares"])
+            self.assertEqual(data["tickets"][key]["data"]["adult"], amount)
+        self.assertEqual(data["lots"]["arnold-mackinaw"]["data"], {
+            "dayPark": 11, "start": "2032-04-22", "end": "2032-10-31"})
+        del self.source.html["winter-parking"]
+        self.source.html["winter-rates"] = self.source.html["winter-rates"].replace("47.50", "50")
+        update, _ = ferry.refresh(self.source, previous, today+timedelta(days=1))
+        self.assertNotIn("winter-stignace", update["fares"])
+        self.assertEqual(update["tickets"]["winter-stignace"]["data"]["adult"], 50)
+        self.assertNotIn("winter-stignace", update["lots"])
 
     def test_no_offsite_downloads(self):
         with self.assertRaises(ValueError):

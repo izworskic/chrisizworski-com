@@ -125,4 +125,26 @@ for (const [minutes, expected] of [[5, [true, 'moving']], [20, [true, 'unknown']
   check('motion@1', 'position age ' + minutes, { lat: 44, lon: -84, seen: ago(minutes), speedKnots: 8, course: 0 },
     v => [motion.positionFresh(v, now), motion.motion(v, now).state], expected);
 }
+const island = require('../../public/assets/mackinac-ferry-decision');
+const origins = require('../../lib/mackinac-island/origins');
+for (const [name, offset, arrival] of [['Bay City', 0, 620], ['Chicago', 60, 950]]) {
+  check('mackinac-ferry@1', name + ' local departure', { name, offset }, data => {
+    const minutes = origins.lookupOrigin(data.name).mackinaw;
+    return island.drivePlan({ minutes, offset: data.offset }, '07:00', 0, 15).arrival;
+  }, arrival, { candidate: data => 7 * 60 + data.offset + origins.lookupOrigin(data.name).mackinaw + 15 });
+}
+for (const [freeLot, expected] of [[false, 111], [true, 96]]) {
+  check('mackinac-ferry@1', freeLot ? 'registered lot' : 'paid lot', { freeLot, adults: 2 }, input => {
+    const amount = island.price({ adult: 44, kid: 32, bike: 19, fee: null, dayPark: 15, freeLot: true },
+      'winter', { ...input, kids: 0, age4: 0, bikes: 0, parking: 'standard' }, 0);
+    return amount.total + island.crossingCost('cash', 2);
+  }, expected, { candidate: data => 44 * data.adults + 8 + (data.freeLot ? 0 : 15) });
+}
+check('mackinac-ferry@1', 'unpriced summer', '2027-07-15', date => {
+  const today = '2026-12-19';
+  const calendar = { arnold: { checked: today, data: { start: '2027-04-21', end: '2027-10-31' } } };
+  const feed = { schema: 1, calendar, fares: {}, schedules: {} };
+  return [island.publishedCalendar(feed, today, date)[0].covers,
+    island.compare({ date, adults: 2, origin: 'lower' }, feed, { today, now: 0 }).options.length];
+}, [true, 0]);
 module.exports = { fixtures, now };
