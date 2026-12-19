@@ -22,6 +22,42 @@ test('NWS tabular parser turns official hourly rows into Skyway wind periods', (
   assert.equal(context.level, 'ROUTINE_CONTEXT');
 });
 
+test('Skyway marine table: convert knots before calculating the peak, and ignore the options menu', () => {
+  const html = `<table>
+    <tr><td>Temperature (&deg;F) Dewpoint (&deg;F)</td><td>Rain</td><td>Swell 2 Hgt/Dir</td></tr>
+    <tr><th>Hour (CST)</th><td>11</td><td>12</td></tr>
+    <tr><th>Surface Wind (kt)</th><td>16</td><td>17</td></tr>
+    <tr><td>Gust</td><td></td><td></td></tr>
+  </table>`;
+  const periods = weather.parseNwsTabularForecast(html);
+  assert.deepEqual(periods.map(p => p.windSpeed), ['18 mph', '20 mph']);
+  assert.equal(periods[1].temperature, undefined);
+  const wind = weather.buildWindContext({ periods });
+  assert.equal(wind.maxWindMph, 20);
+  assert.equal(wind.periods[1].windMph, 20);
+});
+
+test('Skyway gusts inherit the wind unit unless labeled; unknown units allow the marine fallback', () => {
+  const table = (unit, gustLabel, gust) => `<table>
+    <tr><td>Hour (EST)</td><td>11</td></tr>
+    <tr><td>Temperature (&deg;F)</td><td>62</td></tr>
+    <tr><td>Surface Wind (${unit})</td><td>20</td></tr>
+    <tr><td>${gustLabel}</td><td>${gust}</td></tr>
+  </table>`;
+  const periods = weather.parseNwsTabularForecast(table('knots', 'Gust', 35));
+  assert.equal(periods[0].temperatureUnit, 'F');
+  assert.equal(periods[0].windSpeed, '23 mph, gusts 40 mph');
+  assert.equal(weather.buildWindContext({ periods }).level, 'HIGH_WIND_CLOSURE_RISK_CONTEXT');
+  assert.equal(weather.parseNwsTabularForecast(table('kt', 'Gust (mph)', 35))[0].windSpeed, '23 mph, gusts 35 mph');
+  assert.deepEqual(weather.parseNwsTabularForecast(table('unknown', 'Gust', 35)), []);
+  assert.deepEqual(weather.parseNwsTabularForecast(table('kt', 'Gust (unknown)', 35)), []);
+});
+
+test('Reported calm is distinct from a missing forecast', () => {
+  assert.equal(weather.buildWindContext({ periods: [{ windSpeed: '0 mph' }] }).maxWindMph, 0);
+  assert.equal(weather.buildWindContext({ periods: [] }).maxWindMph, null);
+});
+
 test('NWS Tampa Bay marine-zone parser provides a second official fallback and converts knots to mph', () => {
   const html = `
     <div>NWS Forecast for: Tampa Bay waters (GMZ830)</div>
