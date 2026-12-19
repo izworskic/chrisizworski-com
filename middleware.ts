@@ -9,6 +9,7 @@ const FORT_MADISON_PATH = '/national-tools/fort-madison-live';
 const FORT_MADISON_UPSTREAM = 'https://fort-madison-live.vercel.app';
 const PRIMARY_SITE_URL = 'https://chrisizworski.com';
 const PICTURED_ROCKS_HOST = 'picturedrocks.chrisizworski.com';
+const NYC_CROSSING_ALIASES = new Set(['/nyc-crossing', '/nyc-crossing/', '/nyc-crossing/index.html']);
 const MACKINAC_TOLL_CANONICAL_PATH = '/mackinac-bridge-tolls/';
 const MACKINAC_TOLL_DUPLICATE_PATHS = new Set(['/mackinac-bridge-tolls', '/mackinac-bridge-tolls/', '/mackinac-bridge-tolls/index.html']);
 const MICHIGAN_WHITE_CHRISTMAS_CANONICAL_PATH = '/white-christmas-michigan/';
@@ -231,6 +232,9 @@ export const config = {
     '/eisenhower-lock/:path*',
     '/fall-color/:path*',
     '/mackinac-bridge-live/:path*',
+    '/nyc-crossing',
+    '/nyc-crossing/',
+    '/nyc-crossing/index.html',
     '/mackinac-bridge-tolls',
     '/mackinac-bridge-tolls/',
     '/mackinac-bridge-tolls/index.html',
@@ -372,6 +376,11 @@ export default async function middleware(request: Request) {
   }
 
   if (host === PICTURED_ROCKS_HOST) {
+    if (NYC_CROSSING_ALIASES.has(url.pathname)) {
+      const canonical = new URL('/nyc-crossing/', PRIMARY_SITE_URL);
+      canonical.search = url.search;
+      return Response.redirect(canonical, 308);
+    }
     const canonicalPath = MACKINAC_TOLL_DUPLICATE_PATHS.has(url.pathname)
       ? MACKINAC_TOLL_CANONICAL_PATH
       : MICHIGAN_WHITE_CHRISTMAS_DUPLICATE_PATHS.has(url.pathname)
