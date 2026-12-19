@@ -136,6 +136,8 @@ function plan({origin,total,reserve,radius,style,day,candidates,departure}){
 }
 const api={normalize,distance,timeMax,exactTown,validDay,eligible,plan,solarWindow,easternStart,daylightFit,roadPoint,routeHandoff,roadBudget};
 if(typeof module!=='undefined'&&module.exports){module.exports=api;return;}
+// The Munising guide uses the same local clock and daylight buffers as the map.
+root.UPWaterfallDaylight=Object.freeze({easternStart,solarWindow,daylightFit});
 const d=root.document,desk=d?.getElementById('waterfall-adventure'),form=d?.getElementById('adventure-form');
 if(!desk||!form)return;
 const el=id=>d.getElementById(id),input=el('adventure-town'),submit=el('adventure-build'),status=el('adventure-status'),results=el('adventure-results'),date=el('visit-date');

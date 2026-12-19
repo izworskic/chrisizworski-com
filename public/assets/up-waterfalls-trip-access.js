@@ -36,14 +36,16 @@
     if(href)link.href=href;
     else link.removeAttribute('href');
   }
-  function muTrip(ids,day){
+  function muTrip(ids,day,roundTrip=false){
     if(!Array.isArray(ids)||!month(day)||!ids.length)return '';
-    if(ids.length===1)return destination(ids[0]+'-falls',day);
-    if(ids.join(',')!=='wagner,miners'||!policy('miners-falls',day).allow)return '';
-    // Census Munising reference, Wagner DNR lot, Miners lot, then back to town.
-    const origin='46.4309,-86.6194';
-    return 'https://www.google.com/maps/dir/?'+new URLSearchParams({api:'1',origin,destination:origin,travelmode:'driving',
-      waypoints:'46.388944,-86.648995|'+sites['miners-falls'].slice(0,2).join(',')});
+    if(ids.length===1&&!roundTrip)return destination(ids[0]+'-falls',day);
+    // Use only the guide's approved outings. A single timed hike also needs the return leg.
+    if(ids.length===1){
+      if(!['miners','chapel'].includes(ids[0])||!policy(ids[0]+'-falls',day).allow)return '';
+    }else if(ids.length!==2||ids[0]!=='wagner'||ids[1]!=='miners'||!policy('miners-falls',day).allow)return '';
+    const origin='46.4309,-86.6194'; // Census Munising reference
+    const waypoints=ids.map(k=>k==='wagner'?'46.388944,-86.648995':sites[k+'-falls'].slice(0,2).join(',')).join('|');
+    return 'https://www.google.com/maps/dir/?'+new URLSearchParams({api:'1',origin,destination:origin,travelmode:'driving',waypoints});
   }
   const api=Object.freeze({has,month,matches,policy,destination,muTrip,update});
   if(typeof module!=='undefined'&&module.exports){module.exports=api;return;}
