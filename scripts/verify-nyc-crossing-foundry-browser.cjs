@@ -52,7 +52,7 @@ const summary=[];
  await listen();
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||undefined,args:['--no-sandbox']});
  try{
-   for(const width of [360,390,768,1440]){
+   for(const width of [320,360,390,768,1440]){
      const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'});
      await context.route(/pagead2|googletagmanager|google-analytics|doubleclick/,route=>route.abort());
      const page=await context.newPage();
@@ -71,7 +71,21 @@ const summary=[];
      }));
      assert(index.form & 4,'the trip form must precede the toll reference');
      assert(index.scroll<=index.viewport+2,'horizontal overflow at '+width+': '+JSON.stringify(index));
+     const firstView=await page.evaluate(()=>({
+       verdictTop:document.querySelector('.pair-verdict').getBoundingClientRect().top,
+       pricesBottom:Math.max(...Array.from(document.querySelectorAll('.pair-charge'),el=>el.getBoundingClientRect().bottom))
+     }));
+     await page.screenshot({path:path.join(dest,'nyc-first-view-'+width+'.png')});
+     assert.match(baseline,/saves \$5\.96/);
+     assert.match(baseline,/\$7\.46 toll \+ \$9\.00 zone − \$1\.50 credit/);
+     if(width>=360)assert(firstView.pricesBottom<844,'show both prices before scrolling '+JSON.stringify(firstView));
      const before=calls;
+     for(const [key,expected] of [['nj',/Lincoln Tunnel saves \$3\.00/],['brooklyn',/Brooklyn Bridge saves \$5\.96/],['queens',/Queensboro Bridge saves \$5\.96/]]){
+       const preset=page.locator('[data-pair="'+key+'"]');
+       await preset.press('Enter');
+       assert.equal(await preset.getAttribute('aria-pressed'),'true');
+       assert.match(await page.locator('#pairResult').innerText(),expected);
+     }
      await page.selectOption('#pairB','lincoln');
      const changed=await page.locator('#pairResult').innerText();
      assert.match(changed,/Lincoln Tunnel/);
@@ -85,7 +99,7 @@ const summary=[];
      const cardFile=path.join(dest,'nyc-pair-'+width+'.png');
      await page.locator('#crossing-pair').screenshot({path:cardFile});
      assert.equal(errors.length,0,'browser JS errors at '+width+': '+errors.join('; '));
-     summary.push({width,passed:true,apiRequestsDuringPairChange:calls-before,screenshot:path.relative(root,cardFile)});
+     summary.push({width,...firstView,passed:true,apiRequestsDuringPairChange:calls-before,screenshot:path.relative(root,cardFile)});
      await context.close();
    }
    const context=await browser.newContext({viewport:{width:390,height:850}});
@@ -93,6 +107,20 @@ const summary=[];
    const page=await context.newPage();
    await page.goto('http://127.0.0.1:'+server.address().port+'/nyc-crossing/',{waitUntil:'domcontentloaded'});
    await page.waitForSelector('.pair-card');
+   await page.goto('http://127.0.0.1:'+server.address().port+'/nyc-crossing/#from-nj');
+   await page.waitForSelector('[data-pair="nj"][aria-pressed="true"]');
+   assert.match(await page.locator('.pair-verdict').innerText(),/Lincoln Tunnel saves \$3\.00/);
+   await page.selectOption('[name=payment]','nj-ezpass');
+   assert.equal(await page.locator('.pair-charge').count(),0,'dirty form hides previous quote');
+   await page.fill('[name=travelAt]','2027-01-04T08:00');
+   await page.locator('#crossingForm button[type=submit]').click();
+   await page.waitForSelector('.pair-charge');
+   assert.deepEqual(await page.locator('.pair-charge').allInnerTexts(),['$23.67','$26.67']);
+   await page.selectOption('[name=destinationZone]','false');
+   await page.locator('#crossingForm button[type=submit]').click();
+   await page.waitForSelector('.pair-charge');
+   assert.deepEqual(await page.locator('.pair-charge').allInnerTexts(),['$17.67','$17.67']);
+   await page.locator('[data-pair="queens"]').click();
    await page.locator('[name="vehicle"]').selectOption('large-truck');
    await page.locator('#crossingForm button[type=submit]').click();
    // The submit awaits a fresh asynchronous API response. Do not assert on
@@ -106,11 +134,20 @@ const summary=[];
    await page.locator('#crossingForm button[type=submit]').click();
    await page.getByText('Live crossing comparison unavailable',{exact:true}).waitFor();
    assert.doesNotMatch(await page.locator('#results').innerText(),/\d+ min/);
+   assert(await page.locator('#example').isVisible());
+   assert.equal(await page.locator('.pair-charge').count(),0);
+   await page.unroute('**/api/nyc-crossing*');
+   await page.selectOption('[name=vehicle]','car');
+   await page.locator('#crossingForm button[type=submit]').click();
+   await page.waitForSelector('.pair-charge');
+   assert.equal(await page.locator('#example').isVisible(),false);
    summary.push({scenario:'prohibited vehicle and failed API',passed:true});
    await context.close();
    const nojs=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:850}});
    const fallback=await nojs.newPage();
    await fallback.goto('http://127.0.0.1:'+server.address().port+'/nyc-crossing/',{waitUntil:'domcontentloaded'});
+   assert.match(await fallback.locator('#example').innerText(),/saves \$5\.96/);
+   assert.equal(await fallback.locator('#settings').isVisible(),false);
    assert(await fallback.locator('table.static-toll-rates tbody tr').count()===11);
    assert(await fallback.locator('link[rel=canonical]').getAttribute('href')==='https://chrisizworski.com/nyc-crossing/');
    summary.push({scenario:'no-JavaScript official toll source and canonical',passed:true});

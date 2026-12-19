@@ -4,7 +4,30 @@
   const form=$('crossingForm'), results=$('results'), answer=$('answer'), status=$('trafficStatus');
   const pairA=$('pairA'), pairB=$('pairB'), pairResult=$('pairResult');
   const pairState={first:'queens-midtown',second:'queensboro'};
-  let currentSnapshot=null, pairOptionsKey=null;
+  let currentSnapshot=null, pairOptionsKey=null, revision=0, pending=false, dirty=false;
+  const presets=$('presets'), settings=$('settings'), example=$('example');
+  const choices={
+    queens:['queens-midtown','queensboro'],
+    brooklyn:['hugh-carey','brooklyn'],
+    nj:['lincoln','gwb']
+  };
+  function choose(key){
+    [pairState.first,pairState.second]=choices[key];
+    if(currentSnapshot)renderPair(currentSnapshot);
+    else if(pairOptionsKey){
+      pairA.value=pairState.first;
+      pairB.value=pairState.second;
+      showPreset();
+    }
+  }
+  function showPreset(){
+    if(!presets)return;
+    for(const button of presets.querySelectorAll('button')){
+      const [a,b]=choices[button.dataset.pair];
+      button.setAttribute('aria-pressed',String(pairState.first===a&&pairState.second===b));
+    }
+  }
+
   const escapeHtml=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
   function scopeLabel(scope){
@@ -57,6 +80,23 @@
     return '<div class="disruption"><strong>'+labels.join(' · ')+'</strong>'+events+signs+'</div>';
   }
 
+  function breakdown(c){
+    if(!c||c.toll==null||c.total==null)return c?.supported===false
+      ? 'Outside the verified rate dates.' : 'Full vehicle toll unavailable. Check the agency schedule.';
+    if(c.entersZone===false)return money(c.toll)+' crossing only · zone excluded';
+    return money(c.toll)+' toll + '+money(c.zoneBase??c.zone)+' zone'+(c.credit?' − '+money(c.credit)+' credit':'');
+  }
+
+  function assumptions(data,first){
+    const query=data.query||{};
+    const pay={'ny-ezpass':'NY E-ZPass','nj-ezpass':'NJ E-ZPass','other-ezpass':'Other E-ZPass',mail:'Tolls by Mail'};
+    const vehicles={car:'Car',motorcycle:'Motorcycle','small-commercial':'Small commercial','small-truck':'Truck','large-truck':'Large truck',bus:'Bus'};
+    const stamp=first.cost?.pricedAt;
+    const clock=stamp?new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZone:'UTC'}).format(new Date(stamp+'Z'))+' ET':null;
+    return [vehicles[query.vehicle],pay[query.payment],query.destinationZone===false?'Crossing only':'First zone entry',
+      clock,query.destinationZone!==false?first.cost?.periodLabel+' zone rate':null].filter(Boolean).map(escapeHtml).join(' · ');
+  }
+
   // Crossing IDs come from the same API snapshot as the tolls and travel scope.
   // A/B selection changes the answer locally, without another provider request.
   function renderPair(data){
@@ -77,6 +117,7 @@
     if(!routes.some(r=>r.id===pairState.second))pairState.second=routes[1].id;
     pairA.value=pairState.first;
     pairB.value=pairState.second;
+    showPreset();
     if(pairState.first===pairState.second){
       pairResult.innerHTML='<p class="notice">Choose two different crossings to compare the modeled charges and evidence.</p>';
       return;
@@ -93,15 +134,15 @@
           (r.direction?' · '+escapeHtml(r.direction):'')+
           (r.reportedAt?' · '+escapeHtml(r.reportedAt):'')
         : escapeHtml(r.trafficPending||'No verified current segment time');
-      return '<article class="pair-card"><p class="pair-kicker">'+heading+'</p><h3>'+escapeHtml(r.name)+'</h3>'+
-        '<p class="pair-charge">'+money(r.cost?.total)+' <span>modeled road charge</span></p>'+
-        '<p class="detail">Crossing '+money(r.cost?.toll)+' · Zone '+money(r.cost?.zone)+
-        (r.cost?.credit?' · Credit −'+money(r.cost.credit):'')+'</p>'+
-        '<p class="pair-eligibility '+(allowed?'good':'caution')+'">Vehicle: '+escapeHtml(r.eligibility?.state||'REVIEW')+'</p>'+
-        '<p class="detail">'+escapeHtml(r.eligibility?.reason||'Verify posted restrictions.')+'</p>'+
-        '<p class="pair-time">'+time+'</p><p class="detail">'+source+'</p>'+
-        disruptionHtml(r,data.ny511)+
-        '<p><a href="'+escapeHtml(r.cameraUrl)+'" target="_blank" rel="noopener noreferrer">Check official 511NY map</a></p></article>';
+      const advisory=disruptionHtml(r,data.ny511);
+      return '<article class="pair-card"><h3><span class="pair-kicker">'+heading+'</span>'+escapeHtml(r.name)+'</h3>'+
+        '<p class="pair-charge">'+money(r.cost?.total)+'</p>'+
+        '<p class="charge-math">'+breakdown(r.cost)+'</p>'+
+        (allowed?'':'<p class="notice">Vehicle: '+escapeHtml(r.eligibility?.state||'REVIEW')+' · '+escapeHtml(r.eligibility?.reason)+'</p>')+
+        '<p class="pair-time">'+time+'</p>'+advisory+
+        '<details><summary>Traffic source and vehicle check</summary><p class="detail">'+source+'</p>'+
+        (allowed?'<p class="detail">Vehicle: ELIGIBLE · '+escapeHtml(r.eligibility.reason)+'</p>':'')+
+        '<a href="https://511ny.org/" target="_blank" rel="noopener noreferrer">Check official 511NY map</a></details></article>';
     };
     const canCompare=first.eligibility?.state==='ELIGIBLE'&&second.eligibility?.state==='ELIGIBLE'&&
       Number.isFinite(first.cost?.total)&&Number.isFinite(second.cost?.total);
@@ -109,13 +150,24 @@
     if(canCompare){
       const difference=first.cost.total-second.cost.total;
       conclusion=difference===0
-        ? 'Same modeled road charge for these selections.'
-        : (difference<0?escapeHtml(first.name):escapeHtml(second.name))+
-          ' has '+money(Math.abs(difference))+' lower modeled road charges for the selected inputs.';
+        ? 'Both cost '+money(first.cost.total)+' for this comparison.'
+        : escapeHtml(difference<0?first.name:second.name)+' saves '+money(Math.abs(difference))+'.';
     }
-    pairResult.innerHTML='<div class="pair-grid">'+carCard(first,'Option A')+carCard(second,'Option B')+'</div>'+
-      '<div class="pair-verdict"><strong>'+conclusion+'</strong>'+
-      '<p>These are crossing and congestion-zone charges, not complete-trip costs. Live times may cover different roadway lengths or directions, so they cannot establish which route is fastest. Confirm your actual route, restrictions and current incidents before driving.</p></div>';
+    const idsInPair=[first.id,second.id];
+    const sameApproach=[['lincoln','holland','gwb'],['brooklyn','hugh-carey','manhattan','williamsburg'],['queensboro','queens-midtown']].some(group=>idsInPair.every(id=>group.includes(id)));
+    if(canCompare&&!sameApproach)conclusion='Different corridors · '+conclusion;
+    const context=!canCompare?'Check vehicle rules and toll schedules before choosing.'
+      : data.query?.destinationZone===false
+        ? 'Crossing tolls only. The route may still trigger a zone charge.'
+      : idsInPair.includes('verrazzano')
+        ? 'The Verrazzano ends in Brooklyn. Another crossing is needed for Manhattan and its toll is excluded.'
+        : idsInPair.includes('gwb')||idsInPair.includes('rfk')
+          ? 'Zone entry included on both trips. If you stay north of 60th via the bridge, check the crossing toll alone.'
+          : 'Both trips assume a first entry onto local streets in the zone.';
+    pairResult.innerHTML='<div class="pair-verdict"><strong>'+conclusion+'</strong>'+
+      '<p>'+assumptions(data,first)+'</p></div>'+
+      '<div class="pair-grid">'+carCard(first,'Option A')+carCard(second,'Option B')+'</div>'+
+      '<p class="scope-note">'+context+' Different segment times cannot establish which route is fastest.</p>';
   }
 
   function renderDeparture(info){
@@ -167,17 +219,17 @@
     renderPair(data);
     renderDeparture(data.departure);
     const liveCount=data.routes.filter(r=>r.etaState==='LIVE').length;
-    status.textContent=data.trafficState==='UNAVAILABLE'
+    status.textContent=!liveCount||data.trafficState==='UNAVAILABLE'
       ? 'Live times unavailable'
       : 'Live conditions · '+liveCount+' crossings/segments';
-    status.className='status '+(data.trafficState==='UNAVAILABLE'?'off':'live');
+    status.className='status '+(!liveCount||data.trafficState==='UNAVAILABLE'?'off':'live');
 
-    answer.innerHTML='<p class="eyebrow">Decision state</p><h2>Compare live crossing conditions + true road charges</h2><p>'+
-      (liveCount
-        ? 'Official live measurements are used where available, with fixed Mapbox traffic probes filling selected source gaps. Segment lengths differ, so the tool will not falsely rank unlike crossing and approach times as a door-to-door fastest route.'
-        : 'Official live measurements are unavailable right now. Toll and congestion-charge comparisons remain available.')+
-      '</p><p class="muted">'+incidentStamp(data.ny511)+'</p><p class="muted">511NY reports may affect a nearby approach rather than the bridge itself. Always check posted signs and the official road map.</p><p class="muted">Lowest road charge among eligible listed crossings: '+
-      (data.lowestToll?data.lowestToll.name+' at '+money(data.lowestToll.cost.total):'not available')+'.</p>';
+    if(example)example.hidden=true;
+    if(presets)presets.hidden=false;
+    if(pairResult)pairResult.style?.removeProperty('min-height');
+    // Keep the coverage warning with the live evidence. An unrelated low toll
+    // elsewhere in the city is never a recommendation for this pair.
+    answer.innerHTML='<p>'+incidentStamp(data.ny511)+'</p>';
 
     results.innerHTML=data.routes.map(r=>{
       const eta=r.etaMinutes!=null
@@ -185,44 +237,94 @@
         : '<span class="status off">Unavailable</span>';
       const speed=r.speedMph!=null?' · '+r.speedMph+' mph':'';
       const detail=r.etaMinutes!=null
-        ? '<div class="detail">'+(r.direction||'Current direction')+' · '+scopeLabel(r.etaScope)+speed+delayText(r)+'</div>'+
-          '<div class="detail">'+(r.trafficSourceName||'Official traffic source')+(r.reportedAt?' · '+r.reportedAt:'')+'</div>'
-        : '<div class="detail">'+(r.trafficPending||'No fresh official reading connected')+'</div>';
-      return '<tr role="row"><td role="cell" headers="crossing-name"><div class="route-name">'+r.name+'</div><div class="detail">'+r.corridor+' · '+r.cost.periodLabel+'</div></td>'+
+        ? '<div class="detail">'+escapeHtml(r.direction||'Current direction')+' · '+scopeLabel(r.etaScope)+speed+delayText(r)+'</div>'+
+          '<div class="detail">'+escapeHtml(r.trafficSourceName||'Official traffic source')+(r.reportedAt?' · '+escapeHtml(r.reportedAt):'')+'</div>'
+        : '<div class="detail">'+escapeHtml(r.trafficPending||'No fresh official reading connected')+'</div>';
+      return '<tr role="row"><td role="cell" headers="crossing-name"><div class="route-name">'+r.name+'</div><div class="detail">'+r.corridor+' · '+escapeHtml(r.cost.tollPeriodLabel)+'</div></td>'+
         '<td role="cell" headers="crossing-time"><span class="mobile-label" aria-hidden="true">Live crossing / corridor time</span>'+eta+detail+disruptionHtml(r,data.ny511)+'</td>'+
-        '<td role="cell" headers="crossing-charge"><span class="mobile-label" aria-hidden="true">Total road charge</span><div class="cost">'+money(r.cost.total)+'</div><div class="detail">Crossing '+money(r.cost.toll)+' · Zone '+money(r.cost.zone)+(r.cost.credit?' · credit −'+money(r.cost.credit):'')+'</div></td>'+
+        '<td role="cell" headers="crossing-charge"><span class="mobile-label" aria-hidden="true">Total road charge</span><div class="cost">'+money(r.cost.total)+'</div><div class="detail">'+breakdown(r.cost)+'</div></td>'+
         '<td role="cell" headers="crossing-vehicle"><span class="mobile-label" aria-hidden="true">Vehicle check</span><span class="status '+(r.eligibility.state==='ELIGIBLE'?'live':'off')+'">'+r.eligibility.state+'</span><div class="detail">'+r.eligibility.reason+'</div></td>'+
         '<td role="cell" headers="crossing-camera"><span class="mobile-label" aria-hidden="true">Traffic / camera</span><a href="'+r.cameraUrl+'" target="_blank" rel="noopener">511NY ↗</a></td></tr>';
     }).join('');
   }
 
+  function invalidate(){
+    revision++;
+    pending=false;
+    dirty=true;
+    currentSnapshot=null;
+    if(pairResult){
+      pairResult.style.minHeight=pairResult.offsetHeight+'px';
+      pairResult.innerHTML='<p class="notice">Select Compare NYC crossings to update these prices.</p>';
+    }
+    if(example)example.hidden=true;
+    status.textContent='Changes pending';
+    status.className='status off';
+    answer.innerHTML='';
+    results.innerHTML='<tr role="row"><td role="cell" colspan="5">Apply your trip changes to refresh the comparison.</td></tr>';
+  }
+
   async function load(){
+    const request=++revision;
+    pending=true;
+    dirty=false;
+    if(!currentSnapshot&&pairOptionsKey)pairResult.innerHTML='<p>Updating prices…</p>';
+
     const p=new URLSearchParams(new FormData(form));
     p.set('liveBucket',String(Math.floor(Date.now()/60000)));
     try{
       const res=await fetch('/api/nyc-crossing?'+p.toString(),{cache:'no-store'});
       if(!res.ok) throw new Error('decision service '+res.status);
-      render(await res.json());
+      const data=await res.json();
+      if(request!==revision)return;
+      if(!Array.isArray(data.routes)||data.routes.length!==11)throw Error('incomplete comparison');
+      render(data);
     }catch(e){
+      if(request!==revision)return;
       currentSnapshot=null;
+      if(presets)presets.hidden=true;
+      if(example)example.hidden=false;
+      if(pairResult)pairResult.style?.removeProperty('min-height');
       status.textContent='Unable to load decision service';
       status.className='status off';
-      if(pairResult)pairResult.innerHTML='<p class="notice">Current comparisons are unavailable; no live travel-time or current toll claim can be verified. See the published rates and official sources below.</p>';
+      if(pairResult)pairResult.innerHTML='<p class="notice">We could not update your trip. The example below uses fixed rates. <a href="#nyc-toll-rates">Check the toll chart</a> or try again.</p>';
       results.innerHTML='<tr role="row"><td role="cell" colspan="5">Current live comparison unavailable. See the published toll table below.</td></tr>';
       answer.innerHTML='<h2>Live crossing comparison unavailable</h2><p>Check the official roadway feeds before driving. The published car toll guide remains available below.</p>';
       renderDeparture({state:'UNAVAILABLE',reason:'The comparison API is unavailable.'});
+    }finally{
+      if(request===revision)pending=false;
     }
   }
 
-  form.addEventListener('submit',e=>{e.preventDefault();load()});
+  if(settings)settings.hidden=false;
+  if(presets){
+    presets.addEventListener('click',e=>{
+      const b=e.target.closest('button[data-pair]');
+      if(b)choose(b.dataset.pair);
+    });
+    if(location.hash==='#from-nj')choose('nj');
+    window.addEventListener('hashchange',()=>{if(location.hash==='#from-nj')choose('nj')});
+  }
+  form.addEventListener('input',e=>{
+    if(e.target.name&&e.target.name!=='timingCrossing'&&!dirty)invalidate();
+  });
+  form.addEventListener('submit',e=>{
+    e.preventDefault();
+    load();
+    const target=e.submitter?.classList.contains('timing-refresh')?$('nyc-departure-timing'):$('crossing-pair');
+    target?.focus({preventScroll:true});
+    target?.scrollIntoView({block:'start'});
+  });
   if(pairA)pairA.addEventListener('change',()=>{
     pairState.first=pairA.value;
     if(currentSnapshot)renderPair(currentSnapshot);
+    else showPreset();
   });
   if(pairB)pairB.addEventListener('change',()=>{
     pairState.second=pairB.value;
     if(currentSnapshot)renderPair(currentSnapshot);
+    else showPreset();
   });
   load();
-  setInterval(()=>{if(!document.hidden)load()},60000);
+  setInterval(()=>{if(!document.hidden&&!pending&&!dirty)load()},60000);
 })();

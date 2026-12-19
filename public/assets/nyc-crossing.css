@@ -1,4 +1,4 @@
-:root{--ink:#102331;--muted:#59707d;--line:#d7e2e7;--paper:#f6f8f9;--blue:#075985;--green:#0b6b4f;--amber:#9a5b00;--red:#9f2b2b}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}.site-header{max-width:1120px;margin:auto;padding:18px 22px;display:flex;justify-content:space-between}.site-name{font-weight:800;color:var(--ink);text-decoration:none}.site-nav{display:flex;gap:16px}.site-nav a{color:var(--muted)}main{max-width:1120px;margin:auto;padding:0 22px 70px}.breadcrumb{font-size:.85rem;color:var(--muted);padding:12px 0}.breadcrumb a{color:var(--blue)}.intro{display:flex;justify-content:space-between;gap:20px;align-items:end;padding:24px 0}.eyebrow{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--blue);margin:.2rem 0}.intro h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.03;margin:.25rem 0}.lede{max-width:740px;color:var(--muted);font-size:1.08rem}.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 8px 30px #0d34410d;margin:16px 0}.form-grid{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:12px}.field{min-width:0;display:flex;flex-direction:column;gap:5px}.field span{font-size:.78rem;font-weight:700;color:var(--muted)}select,input,button{min-width:0;max-width:100%;font:inherit;border:1px solid #b8cbd3;border-radius:9px;padding:10px;background:#fff;color:var(--ink)}button{cursor:pointer}.primary{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:700}.answer{background:#0d3544;color:#fff;border-radius:18px;padding:20px}.answer h2{font-size:clamp(1.5rem,4vw,2.35rem);margin:.25rem 0}.answer p{margin:.3rem 0;color:#d6e9ee}.answer .muted{color:#b3cbd2}.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{border:1px solid #aac4cc;border-radius:99px;padding:5px 10px;font-size:.82rem}.table-wrap{overflow:auto}.routes{width:100%;border-collapse:collapse;min-width:680px}.routes th,.routes td{text-align:left;border-bottom:1px solid var(--line);padding:12px 8px;vertical-align:top}.routes th{font-size:.75rem;text-transform:uppercase;color:var(--muted)}.route-name{font-weight:800}.status{font-size:.78rem;font-weight:800}.status.live{color:var(--green)}.status.off{color:var(--amber)}.cost{font-weight:800}.detail{font-size:.82rem;color:var(--muted)}.notice{background:#fff7e6;border:1px solid #f0d59a;color:#684500;border-radius:12px;padding:12px}.source-list{display:flex;flex-wrap:wrap;gap:12px;font-size:.86rem}.source-list a{color:var(--blue)}.footer{font-size:.85rem;color:var(--muted);padding-top:25px}@media(max-width:760px){.site-header{align-items:flex-start}.site-nav{font-size:.85rem;gap:9px}.intro{display:block}.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.form-grid .wide{grid-column:1/-1}.panel{padding:16px;border-radius:14px}main{padding:0 14px 50px}.routes{min-width:610px}}
+:root{--ink:#102331;--muted:#425b69;--line:#d7e2e7;--paper:#f6f6f2;--blue:#075985;--green:#0b6b4f;--amber:#9a5b00;--red:#9f2b2b}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}.site-header{max-width:1120px;margin:auto;padding:18px 22px;display:flex;justify-content:space-between}.site-name{font-weight:800;color:var(--ink);text-decoration:none}.site-nav{display:flex;gap:16px}.site-nav a{color:var(--muted)}main{max-width:1120px;margin:auto;padding:0 22px 70px}.breadcrumb{font-size:.85rem;color:var(--muted);padding:12px 0}.breadcrumb a{color:var(--blue)}.eyebrow{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--blue);margin:.2rem 0}.intro h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.03;margin:.25rem 0}.lede{max-width:740px;color:var(--muted);font-size:1.08rem}.panel{background:#fff;border:1px solid var(--line);border-radius:8px;padding:20px;margin:16px 0}.form-grid{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:12px}.field{min-width:0;display:flex;flex-direction:column;gap:5px}.field span{font-size:.78rem;font-weight:700;color:var(--muted)}select,input,button{min-width:0;max-width:100%;font:inherit;border:1px solid #b8cbd3;border-radius:9px;padding:10px;background:#fff;color:var(--ink)}button{cursor:pointer}.primary{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:700}.table-wrap{overflow:auto}.routes{width:100%;border-collapse:collapse;min-width:680px}.routes th,.routes td{text-align:left;border-bottom:1px solid var(--line);padding:12px 8px;vertical-align:top}.routes th{font-size:.75rem;text-transform:uppercase;color:var(--muted)}.route-name{font-weight:800}.status{font-size:.78rem;font-weight:800}.status.live{color:var(--green)}.status.off{color:var(--amber)}.cost{font-weight:800}.detail{font-size:.82rem;color:var(--muted)}.notice{background:#fff7e6;border:1px solid #f0d59a;color:#684500;border-radius:12px;padding:12px}.source-list{display:flex;flex-wrap:wrap;gap:12px;font-size:.86rem}.source-list a{color:var(--blue)}.footer{font-size:.85rem;color:var(--muted);padding-top:25px}@media(max-width:760px){.site-header{align-items:flex-start}.site-nav{font-size:.85rem;gap:9px}.intro{display:block}.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.form-grid .wide{grid-column:1/-1}.panel{padding:16px;border-radius:14px}main{padding:0 14px 50px}.routes{min-width:610px}}
 
 /* Allow native controls and long source details to fit their containing panel. */
 .field select,.field input{width:100%}
@@ -59,29 +59,78 @@
 @media(max-width:760px){.timing-grid{grid-template-columns:minmax(0,1fr)}.timing-window{padding:14px}.timing-median span{display:inline;margin-left:10px}}
 @media(prefers-reduced-motion:reduce){.timing-grid *{transition:none!important;animation:none!important}}
 
-/* NYC Foundry: a paired crossing ledger, not an invented fastest-route map. */
-.crossing-input{border-top:4px solid #246989}
-.crossing-input h2,.comparison-panel h2,#comparison-results h2{font-size:clamp(1.2rem,2.4vw,1.75rem);line-height:1.2;margin:.35rem 0 .6rem}
-.comparison-panel{border:2px solid #afcbd8;background:linear-gradient(150deg,#f5fafc,#fff 60%)}
-.pair-intro{max-width:780px;color:#405c6b;font-size:.94rem}
-.pair-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0 12px}
-.pair-controls select{width:100%;min-height:48px;border-color:#849fae;background:#fff}
-.pair-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
-.pair-card{min-width:0;padding:18px;border:1px solid #cbdce3;border-radius:14px;background:#fff;box-shadow:0 2px 10px #12354809}
-.pair-kicker{margin:0 0 8px;text-transform:uppercase;letter-spacing:.13em;font-size:.7rem;color:#466b7f;font-weight:850}
-.pair-card h3{margin:0;font-size:clamp(1.1rem,2.2vw,1.4rem);line-height:1.2}
-.pair-charge{margin:14px 0 4px;font-size:clamp(1.55rem,3.4vw,2.2rem);font-weight:850;line-height:1.15;color:#133d53;font-variant-numeric:tabular-nums}
-.pair-charge span{display:block;font-size:.76rem;font-weight:650;color:#5b7481;margin-top:5px}
-.pair-time{margin:16px 0 4px;padding-top:12px;border-top:1px solid #dae6ea;font-weight:760;color:#153d51}
-.pair-eligibility{display:inline-block;font-size:.78rem;font-weight:750;padding:3px 8px;border-radius:5px;margin:12px 0 5px}
-.pair-eligibility.good{background:#e5f4ef;color:#0b6247}
-.pair-eligibility.caution{background:#fff2d9;color:#785000}
-.pair-card a{color:var(--blue);text-underline-offset:3px}
-.pair-verdict{background:#e7f2f7;border-left:4px solid #217097;border-radius:5px;padding:13px 17px;margin-top:12px}
-.pair-verdict strong{font-size:1.04rem;color:#153a50}
-.pair-verdict p{margin:7px 0 0;font-size:.88rem;line-height:1.5;color:#345566}
-.pair-controls select:focus-visible,.comparison-panel a:focus-visible{outline:3px solid #cb7b16;outline-offset:3px}
-#crossing-pair,#comparison-results{scroll-margin-top:20px}
-@media(max-width:760px){.pair-grid{grid-template-columns:minmax(0,1fr)}.pair-controls{gap:9px}.pair-card{padding:14px}}
-@media(max-width:480px){.pair-controls{grid-template-columns:minmax(0,1fr)}.comparison-panel{padding:14px}.pair-charge{font-size:1.8rem}}
-@media(prefers-reduced-motion:reduce){.pair-card,.pair-verdict{transition:none!important;animation:none!important}}
+/* An inbound toll comparison, with both prices in view on narrow screens. */
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #ad5505;outline-offset:3px}
+.skip-link{position:absolute;top:-10rem;padding:12px;background:white}
+.skip-link:focus{top:0}
+.site-header{align-items:center;padding-block:14px;border-bottom:1px solid #c7d4d5}
+.site-nav a,main a{color:#075777;text-underline-offset:3px}
+.breadcrumb{padding:12px 0 0}
+.intro{padding:8px 0 2px}
+.intro h1{margin:.25rem 0 .55rem;letter-spacing:-.04em;font-size:clamp(1.85rem,4vw,3.15rem);line-height:1.06}
+.lede{color:#2e4956;font-size:1rem;line-height:1.45;max-width:860px;margin:0}
+#crossingForm{display:flex;flex-direction:column}
+.answer{order:1;color:var(--muted);font-size:.9rem}
+.answer:empty{display:none}
+.answer p{margin:0 0 .75rem}
+.comparison-panel{border-top:5px solid #133d51;min-width:0}
+.comparison-panel h2,#comparison-results h2{font-size:clamp(1.12rem,2vw,1.5rem);margin:0 0 12px;letter-spacing:-.02em;line-height:1.2}
+.presets{display:flex;gap:5px;margin:0 0 14px}
+.presets button{flex:1;max-width:170px;font-size:.94rem;font-weight:700;padding:8px 5px;min-height:44px;border-radius:5px}
+.presets button[aria-pressed="true"]{background:#123d50;color:white;border-color:#123d50;box-shadow:inset 0 -4px #e1aa46}
+.pair-verdict{padding:14px 16px;background:#e5f2ed;border-left:4px solid #156249}
+.pair-verdict strong{font-size:clamp(1.22rem,2.4vw,1.58rem);color:#064f3c;line-height:1.15;display:block;letter-spacing:-.023em}
+.pair-verdict p,.scope-note,.pair-card .detail,.charge-math{font-size:.88rem;color:#364f5e;line-height:1.4;margin:6px 0 0}
+.pair-grid,.pair-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.pair-grid{margin:16px 0 0}
+.pair-card{min-width:0}
+.pair-card h3{font-size:1.08rem;line-height:1.22;margin:0}
+.pair-kicker{display:block;letter-spacing:.09em;color:#466172;font-size:.69rem;text-transform:uppercase;margin:0 0 5px}
+.pair-charge{font-size:clamp(1.8rem,4vw,2.35rem);font-weight:750;letter-spacing:-.04em;line-height:1.1;font-variant-numeric:tabular-nums;margin:6px 0}
+.pair-time{font-size:.91rem;font-weight:700;color:#17435a;border-top:1px solid var(--line);margin:12px 0 0;padding:8px 0 0}
+summary{cursor:pointer;color:var(--blue);font-weight:650;line-height:1.4;padding:10px 0}
+.pair-card details{font-size:.86rem}
+.scope-note{margin-top:5px}
+.settings{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+.pair-controls{margin-bottom:12px;gap:12px}
+.form-grid{grid-template-columns:1.2fr 1fr 1fr 1.25fr}
+.field span{color:#213e4d;font-size:.85rem}
+.field select,.field input{font-size:1rem;min-height:46px;padding:8px 6px;border-radius:5px;border-color:#91a6b1}
+.form-actions{margin-top:15px;gap:12px 18px}
+.form-actions a{font-size:.94rem;font-weight:650}
+.settings .detail{margin:.65em 0 0}
+.static-toll-rates th{font-size:.91rem;text-transform:none}
+.example{color:#163947;max-width:780px}
+#crossing-pair,#from-nj,#nyc-departure-timing,#nyc-bridge-toll-guide{scroll-margin-top:12px}
+.timing-refresh{margin-top:8px}
+@media(max-width:960px){.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.form-grid .wide{grid-column:auto}}
+@media(max-width:760px){
+  .static-toll-rates th{grid-column:1/-1;text-align:left}
+  .static-toll-rates td:before{content:attr(data-label);display:block;color:var(--muted);font-weight:700;font-size:.79rem}
+  .static-toll-rates td:nth-child(2){grid-column:auto}
+  .site-header{padding-block:12px}
+  .comparison-panel{padding:14px;border-radius:6px;margin:12px 0}
+  .pair-grid{gap:12px}
+  .pair-card h3{font-size:1rem}
+  .pair-card .detail,.charge-math,.pair-card details,.pair-time,.scope-note,.pair-verdict p{font-size:.83rem}
+  .pair-verdict{padding:11px}
+  .pair-card summary{padding-block:10px;min-height:44px}
+  .pair-card .notice,.pair-card .disruption{font-size:.85rem;padding:7px}
+  .presets button{font-size:.86rem}
+}
+@media(max-width:600px){
+  .pair-controls,.form-grid{grid-template-columns:minmax(0,1fr);gap:9px}
+  .form-actions button{width:100%}
+  .lede{font-size:.94rem}
+  .site-nav{gap:12px}
+  .pair-card h3{min-height:3.45rem}
+  .breadcrumb{font-size:.8rem}
+  .charge-math{min-height:3.6em}
+}
+@media(max-width:359px){
+  .site-header{gap:5px}
+  .site-nav{gap:8px;font-size:.8rem}
+  .presets button{font-size:.8rem}
+  .pair-card h3{font-size:.92rem}
+}
