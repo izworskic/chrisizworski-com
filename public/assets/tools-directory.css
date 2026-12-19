@@ -178,7 +178,10 @@ body #ci-nav:has(.hm-brand-group){--ci-height:54px}
 
 /* Keep the search controls and the month picker usable as reports arrive. */
 [data-directory-edition][data-choosing] [data-edition-calendar]{visibility:hidden}
-[data-edition-today] .ship-feature figure{aspect-ratio:2.24;background:#e7ebe6;overflow:hidden}
+[data-edition-today] .ship-feature figure{background:#e7ebe6;overflow:hidden}
+[data-edition-today] .ship-feature:has(> figure[hidden])::before{content:"";display:block;margin-bottom:17px}
+[data-edition-today] .ship-feature figure,
+[data-edition-today] .ship-feature:has(> figure[hidden])::before{aspect-ratio:2.24}
 [data-edition-today] .ship-feature img{height:100%}
 [data-edition-today] .ship-feature figcaption{max-width:100%;text-wrap:pretty}
 [data-edition-today] figcaption a{color:#fff;text-decoration:underline;text-underline-offset:2px}
@@ -197,12 +200,27 @@ body #ci-nav:has(.hm-brand-group){--ci-height:54px}
 .edition-more div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .edition-more a{display:flex;align-items:center;min-height:44px;font:600 1rem/1.35 var(--hm-body);color:var(--route);text-decoration:underline;text-underline-offset:3px}
 @media(max-width:940px){
-  [data-edition-today] .ship-feature figure{aspect-ratio:1.45}
+  [data-edition-today] .ship-feature figure,
+  [data-edition-today] .ship-feature:has(> figure[hidden])::before{aspect-ratio:1.45}
 }
 @media(max-width:720px){
-  [data-edition-today] .ship-feature figure{aspect-ratio:2.5}
+  [data-edition-today] .ship-feature figure,
+  [data-edition-today] .ship-feature:has(> figure[hidden])::before{aspect-ratio:2.5;margin-bottom:13px}
   [data-edition-today] .tool-routes a{font-size:.95rem}
   [data-edition-today] .edition-note{font-size:.74rem}
   .edition-more div{grid-template-columns:1fr;gap:0}
   .edition-more a{padding:7px 0}
+}
+
+/* Match the existing search/filter rows, including their mobile gap. */
+@media (scripting: enabled) {
+  .directory-title:has(+ #finder[hidden]) {padding-bottom:75px}
+}
+@media (scripting: enabled) and (max-width: 720px) {
+  .directory-title:has(+ #finder[hidden]) {padding-bottom:115px}
+}
+.cluster-nav:has(.google-auto-placed,ins.adsbygoogle,iframe[id^="aswift"],[data-ad-format]) {
+  position: static;
+  flex-wrap: wrap;
+  overflow: visible;
 }

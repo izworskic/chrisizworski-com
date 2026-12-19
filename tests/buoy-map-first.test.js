@@ -22,8 +22,8 @@ test('Map is the first main visitor experience after the title, with activity ch
   assert.doesNotMatch(html,/I built this because/);
   assert.doesNotMatch(html,/I am <a href="\/about\/">Chris Izworski/);
   assert.ok(html.includes('Maintained by <a href="/about/">Chris Izworski</a>'));
-  assert.ok(html.includes('href="/great-lakes-buoys/map-first.css?v=1"'));
-  assert.ok(html.includes('src="/great-lakes-buoys/map-first.js?v=2"'));
+  assert.ok(html.includes('href="/great-lakes-buoys/map-first.css?v=2"'));
+  assert.ok(html.includes('src="/great-lakes-buoys/map-first.js?v=3"'));
   assert.ok(html.includes('id="buoyMap"'));
   assert.ok(html.includes('class="map-no-script"'));
   assert.ok(html.includes('id="stationList"'));

@@ -200,3 +200,24 @@ button[data-open-camera],.cam-tools button{font:inherit;background:transparent;b
 .rsw-map.map-missing .rsw-map-canvas{position:absolute;clip-path:inset(50%);visibility:hidden;pointer-events:none;max-width:100%;left:0;right:0}
 .rsw-map.map-missing{position:relative}
 .rsw-map.map-missing :is(.rsw-legend,h2+p){display:none}
+
+/* Allow for the five town tabs and the selected riverbank while the
+   enhancement starts. Keep the native camera and riverbank links usable. */
+@media (scripting: enabled) {
+  #rswBoard:not([data-js]) .river-mast {margin-bottom:54px}
+  #rswBoard:not([data-js]) .river-deck {display:grid}
+  #rswBoard .river-deck {min-height:308px}
+  /* Align the links below the usual arrival window. Keep the text status
+     available while reports are pending or no estimate can be made. */
+  #rswBoard .arrival {display:flex;flex-direction:column;min-height:253px}
+  #rswBoard .pass-links {margin-top:auto}
+  #rswBoard:not([data-state=windows]) .rsw-status {margin-block:auto}
+  #rswBoard:not([data-js]) .check-line {min-height:44px}
+  #rswBoard:not([data-state=windows]) .rsw-list {margin:0}
+  #river-map:not([data-js]) .rsw-map-canvas {display:block;visibility:hidden}
+}
+@media (scripting: enabled) and (max-width:740px) {
+  #rswBoard:not([data-js]) .river-deck {display:block}
+  #rswBoard .river-deck {min-height:478px}
+  #rswBoard .arrival {min-height:243px}
+}

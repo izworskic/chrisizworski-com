@@ -179,8 +179,6 @@ a.hf-card:not(.hf-card--more)::after {
 .hf-picture::before, .hf-picture img { width: 100%; aspect-ratio: 1.9; height: auto; display: block; object-fit: cover; }
 .hf-cover:not([data-choosing]) .hf-feature:not([data-edition]) .hf-picture:not(:has(img)) { display: none; }
 .hf-picture:not(:has(img:not([hidden])))::before { content: ''; background: #eaece4; }
-.hf-feature[data-no-photo] { display: block; max-width: 48rem; }
-.hf-feature[data-no-photo] .hf-picture { display: none; }
 .hf-kicker {
   display: block; font: 650 .94rem/1.35 var(--hm-body); color: var(--hf-rust);
 }
@@ -433,3 +431,8 @@ a.hf-card:not(.hf-card--more)::after {
   .hf-picks { display: block; }
   .hm-page .hf-picks a { flex-direction: row; justify-content: space-between; min-height: 44px; }
 }
+
+/* Keep the dateline and the working directory link in the same footprint
+   as the date and inline finder that enhance them. */
+.hf-bay time { min-height: 1lh; }
+.hf-dateline > [data-finder-fallback] { min-height: 48px; align-content: center; }

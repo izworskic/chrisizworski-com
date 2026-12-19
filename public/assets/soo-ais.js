@@ -171,6 +171,11 @@
       cardHeading.textContent = 'Live ship reports are unavailable right now';
       cardBody.append(text('p', data ? 'The last refresh failed. Earlier arrival estimates and chamber observations are not current. Check the last-known positions on the map, then refresh before planning your visit.' : 'The feed did not return usable reports. This does not mean the river is empty.')); 
       cardBody.append(text('p', checkElsewhere()));
+      const links = text('div', '', 'next-ship-actions');
+      const sources = text('a', 'Schedule sources'); sources.href = '#soo-schedule-answer';
+      const camera = text('a', 'Check the camera'); camera.href = '#st-marys-soo-camera-heading';
+      links.append(sources, camera);
+      cardBody.append(links);
       return;
     }
     // Position reports remain useful during maintenance. An approaching vessel
