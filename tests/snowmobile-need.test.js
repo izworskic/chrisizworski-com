@@ -109,7 +109,9 @@ test('search metadata, schema and discovery are correct', () => {
   const g = ld[0]['@graph'];
   assert.ok(g.some((n) => n['@type'] === 'Person' && n['@id'] === 'https://chrisizworski.com/#person'));
   const page = g.find((n) => n['@type'] === 'WebPage');
-  assert.equal(page.url, URL_); assert.equal(page.dateModified, CHECKED_ON);
+  assert.equal(page.url, URL_); assert.equal(page.lastReviewed, CHECKED_ON);
+  assert.equal(page.dateModified, '2026-12-19');
+  assert.ok(page.lastReviewed <= page.dateModified, 'printing the checklist does not refresh the rules');
   const faq = g.find((n) => n['@type'] === 'FAQPage');
   assert.ok(faq.mainEntity.length >= 7);
   for (const q of faq.mainEntity) { assert.ok(html.includes(`>${q.name.replace(/'/g, '&#39;')}</h3>`), q.name); assert.ok(q.acceptedAnswer.text.length >= 300, q.name); }

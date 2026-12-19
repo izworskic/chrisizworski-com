@@ -58,7 +58,7 @@ const ld = {
   '@context': 'https://schema.org',
   '@graph': [
     { '@type': 'Person', '@id': PERSON, name: 'Chris Izworski', url: 'https://chrisizworski.com/' },
-    { '@type': 'WebPage', '@id': `${URL_}#page`, url: URL_, name: 'Michigan Snowmobile Permit, Registration and Rules', description: DESC, inLanguage: 'en-US', dateModified: CHECKED_ON, author: { '@id': PERSON }, publisher: { '@id': PERSON }, isPartOf: { '@id': 'https://chrisizworski.com/snowmobile/#page' }, primaryImageOfPage: { '@type': 'ImageObject', url: IMG, width: 1200, height: 630 } },
+    { '@type': 'WebPage', '@id': `${URL_}#page`, url: URL_, name: 'Michigan Snowmobile Permit, Registration and Rules', description: DESC, inLanguage: 'en-US', dateModified: '2026-12-19', lastReviewed: CHECKED_ON, author: { '@id': PERSON }, publisher: { '@id': PERSON }, isPartOf: { '@id': 'https://chrisizworski.com/snowmobile/#page' }, primaryImageOfPage: { '@type': 'ImageObject', url: IMG, width: 1200, height: 630 } },
     { '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://chrisizworski.com/' },
       { '@type': 'ListItem', position: 2, name: 'Tools', item: 'https://chrisizworski.com/tools/' },

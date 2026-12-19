@@ -13,6 +13,16 @@
     byId('trail-copy').hidden=true;
     message.textContent='';
   }
+  // Keep the selected number and restriction count above the map even on
+  // a short screen. Move secondary actions in DOM order for keyboard users.
+  function placeLinks(){
+    const group=byId('selection-resources');
+    if(group)(screen.open?frame:byId('k-selection')).append(group);
+  }
+  function clearSelection(){
+    byId('selection-resources')?.remove();
+    resetShare();
+  }
   function publicLink(){
     const url=new URL(location.pathname,location.origin);
     const key=select.value;
@@ -49,6 +59,8 @@
       screen.append(frame);
       expand.textContent='Close';
       screen.showModal();
+      screen.scrollTop=0;
+      placeLinks();
       restoreDrag=!drag.hidden&&drag.getAttribute('aria-pressed')==='false';
       if(restoreDrag)drag.click();
       expand.focus({preventScroll:true});
@@ -57,6 +69,7 @@
     screen.onclose=()=>{
       if(restoreDrag&&drag.getAttribute('aria-pressed')==='true')drag.click();
       screen.before(frame);
+      placeLinks();
       expand.textContent='Full map';
       size();
       expand.focus({preventScroll:true});
@@ -76,10 +89,14 @@
     node.append(a);
   }
   function selection(line,features,town){
+    const resources=document.createElement('div');
+    resources.id='selection-resources';
     if(town){
       line.hidden=false;
       line.textContent=town.name+' · Town center';
-      jump(line,'Local report ↓','#'+town.id);
+      jump(resources,'Local report ↓','#'+town.id);
+      line.append(resources);
+      placeLinks();
       return;
     }
     const closed=new Set(),sources=new Map();
@@ -93,7 +110,7 @@
     for(const name of closed)jump(actions,name+' restrictions','#restriction-'+encodeURIComponent(name));
     if(select.value.startsWith('trail-'))jump(actions,'Check parking','#parkingPlanner');
     if(!sources.size)jump(actions,'Regional reports ↓','#ride-reports');
-    line.append(actions);
+    resources.append(actions);
     if(sources.size){
       const group=document.createElement('details');
       const summary=document.createElement('summary');
@@ -101,8 +118,10 @@
       group.append(summary);
       for(const [name,url] of sources)jump(group,name+' ↗',url);
       group.append('Check dates and coverage. Some segments may have no matching club.');
-      line.append(group);
+      resources.append(group);
     }
+    line.append(resources);
+    placeLinks();
   }
   function expire(){
     resetShare();
@@ -111,5 +130,5 @@
     expand.hidden=true;
     byId('mapMoveToggle').hidden=true;
   }
-  window.SledTrailhead={attach,resetShare,selection,expire};
+  window.SledTrailhead={attach,clearSelection,selection,expire};
 })();

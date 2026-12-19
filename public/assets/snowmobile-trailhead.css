@@ -17,7 +17,7 @@
 .trail-page :where(a,button,select,summary):focus-visible,.sled-home :where(a,button,select,summary):focus-visible{outline:3px solid #af400d;outline-offset:2px}
 .trail-page :where(section,[id],details):target,.sled-home :target{scroll-margin-top:66px}
 .trail-back,.trail-return{display:flex;gap:8px;align-items:center;justify-content:space-between}
-.trail-back a,.trail-return a,.ride-more a,.trail-brief a,#k-selection a{
+.trail-back a,.trail-return a,.ride-more a,.trail-brief a,#selection-resources a{
   display:inline-flex;align-items:center;min-height:44px;color:#095958;
   font:700 14px/1.32 var(--ui);text-underline-offset:3px
 }
@@ -104,12 +104,11 @@
 #trail-frame .lg.closure{background:repeating-linear-gradient(to right,#982d15 0 6px,#fff 6px 8px)}
 #trail-frame #restriction-label,#trail-frame #k-selection:not([hidden]){display:block;color:#173d56;border-left:4px solid #275685;background:#edf3fa;padding:8px 12px;font:620 14px/1.38 var(--ui)}
 #trail-frame #restriction-label{background:#fff3df;color:#862706;border-color:currentColor}
-#k-selection a,#k-selection summary{padding:5px 0;margin-right:14px;min-height:44px;cursor:pointer}
-#k-selection>a{margin-left:8px}
-#k-selection summary{display:list-item;font:700 14px/1.5 var(--ui);padding:11px 0}
-#k-selection .selection-links{display:flex;gap:0 12px;flex-wrap:wrap}
-#k-selection .selection-links a{margin:0}
-#k-selection details{max-height:165px;overflow:auto}
+#selection-resources a,#selection-resources summary{padding:5px 0;margin-right:14px;min-height:44px;cursor:pointer}
+#selection-resources summary{display:list-item;font:700 14px/1.5 var(--ui);padding:11px 0}
+#selection-resources .selection-links{display:flex;gap:0 12px;flex-wrap:wrap}
+#selection-resources .selection-links a{margin:0}
+#selection-resources details{max-height:165px;overflow:auto}
 .trail-tools{display:flex;gap:7px;padding:10px 12px 0}
 .trail-tools button{flex:auto}
 #trail-copy,#trail-shared:not(:empty){display:block;padding:8px 12px}
@@ -118,7 +117,12 @@
 .trail-page:has(#trail-screen[open]){overflow:hidden}
 #trail-screen{padding:0;border:none;margin:0;background:white;max-width:none;max-height:none;width:100%;height:100dvh;overscroll-behavior:contain}
 #trail-screen #trail-frame{min-height:100%;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-#trail-screen #map{height:0;flex:1 0 245px}
+#trail-screen #map{height:0;flex:1 0 max(310px,calc(100dvh - 255px))}
+#trail-screen #selection-resources{background:#edf3fa;padding:0 12px}
+#trail-screen .trail-picker label{display:none}
+#trail-screen #mapMoveToggle{display:none}
+.sled-home .creator-credit{opacity:1!important}
+.trail-page .field-camera .camera-out{opacity:1;color:var(--muted)}
 #trail-screen .trail-picker{background:white;position:sticky;top:0;z-index:4}
 .trail-page .need-check{margin-top:12px}
 .need-page .need-count{font:750 17px/1.25 var(--ui);color:var(--ink);margin:0}

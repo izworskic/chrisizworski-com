@@ -367,7 +367,7 @@ function setupBase(d){
 }
 function clearRestrictionFocus(){
   clearKeweenawView();
-  window.SledTrailhead?.resetShare();
+  window.SledTrailhead?.clearSelection();
   RESTRICTION_FOCUS?.remove();RESTRICTION_FOCUS=null;
   const detail=$('#restriction-detail');
   if(detail){detail.hidden=true;detail.replaceChildren?.();}

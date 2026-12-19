@@ -56,16 +56,21 @@ async function trailhead(browser,width,errors){
   assert.match(await selection.innerText(),/LP 7 · 1 mapped segment · Closure feed unverified/);
   await selection.locator('summary').click();
   assert.match(await selection.innerText(),/Greater Grayling Snowmobile Association/);
-  await selection.locator('summary').click();
   await page.locator('#map-share').click();
   assert.equal(await page.evaluate(()=>window.copied),url+'regions/grayling-gaylord.html?trail=7#map');
   await page.locator('#map-expand').click();
   await page.locator('#trail-screen[open] #map').waitFor();
-  assert.ok(await page.evaluate(()=>document.querySelector('#map').clientHeight>400));
+  const geometry=await page.evaluate(()=>{
+    const map=document.querySelector('#map').getBoundingClientRect();
+    const links=document.querySelector('#selection-resources').getBoundingClientRect();
+    return {height:map.height,bottom:map.bottom,links:links.top,screen:innerHeight};
+  });
+  assert.ok(geometry.height>400&&geometry.height>=geometry.screen*.65&&geometry.links>=geometry.bottom,JSON.stringify(geometry));
   await page.keyboard.press('Escape');
   await page.locator('#trail-screen').waitFor({state:'hidden'});
   await page.waitForFunction(()=>document.activeElement.id==='map-expand');
   assert.equal(await picker.inputValue(),'trail-7');
+  assert.ok(await selection.locator('details[open]').isVisible());
   await selection.getByText('Check parking').click();
   await page.locator('.parking-card.trail-paired').waitFor();
   assert.match(await page.locator('#parking-match').innerText(),/LP 7 · 1 county-map parking listing first/);
