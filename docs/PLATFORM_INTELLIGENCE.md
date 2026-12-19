@@ -47,7 +47,7 @@ Keep the receipt short. Include owner and revision, decision, producer and consu
 
 ## Baseline and known gaps
 
-At central revision `e08e65af54f70ede9e6c711487565e8ef55a3232`, 16 replay contracts cover selected functions and 35 declared page bindings. The inventory that motivated this work combined 289 destinations from the registry, tools directory, national listings and guides. It included 259 inspected HTML sources across 22 repositories. These figures describe the December 19 design survey, not automated coverage. This repository runs only its own fixtures. Operator status, live accuracy, performance and adoption remain unverified by the replay.
+The table below records the original findings. At central revision `e08e65af54f70ede9e6c711487565e8ef55a3232`, 16 replay contracts cover selected functions and 35 declared page bindings. The inventory that motivated this work combined 289 destinations from the registry, tools directory, national listings and guides. It included 259 inspected HTML sources across 22 repositories. These figures describe the December 19 design survey, not automated coverage. This repository runs only its own fixtures. Operator status, live accuracy, performance and adoption remain unverified by the replay.
 
 On December 19, offline Chromium at 390 and 1280 px reproduced the Huron 120% result and the Powell five-of-five launch headline with simulated inputs. Both clients hid the result on an injected HTTP 502 and restored it on a successful retry. The river retry used 15-minute data and showed 38%. The browser check was a baseline exercise. The automated test covers the river API success, outage and recovery sequence.
 
@@ -59,6 +59,15 @@ On December 19, offline Chromium at 390 and 1280 px reproduced the Huron 120% re
 | Lake Powell launch | A five-hour-old level produces overall caution with five OPEN rows. | Carry stale status into each affected claim. Join an official notice only to the right ramp and vessel class. |
 | Driving costs | Equivalent round trips differ by one cent on one input and agree on another. | Agree on leg vs trip inputs, rounding stage and displayed total before sharing arithmetic. |
 
-These nine exact differences are migration holds. Add no blanket exemptions or numeric tolerance to hide drift. Repair at the source, remove the matching `known` value with the repair and keep the case. A changed wrong answer fails regression. A corrected answer can pass. The independent river reference tests a narrow elapsed-time example, with no production interpolation policy.
+### Resolution of the original nine cases · 2026-12-19
 
-**Pilot order.** Resolve the alert ambiguity first. Verify Powell model versus operator status and Huron versus the separately owned national river adapter before either is reused. Check blank discharge versus zero and future timestamps in that owning repository. Then compare the two local driving calculators. A later park itinerary can intersect a predicted event, a current road restriction and a return deadline. These are separate candidate changes. No cross-repository rollout is implied.
+All 34 original comparisons pass locally with their original expected answers. The nine former exceptions are removed. The mock USGS response now carries the selected station ID. A regression in any of these cases fails routine verification. Keep the cases and run `node tests/platform/replay.cjs --strict` before reuse. See [adversarial tests](../tests/fieldstate-evidence.test.js) for the failure and recovery cases.
+
+- River, beach driving and wildfire report `alertStatus` as `none`, `active` or `unavailable`. The legacy `alerts` array alone cannot prove that a check succeeded. None means no matching NWS event at that point on that check. Failed checks remove favorable recommendations while retaining stronger restrictions. Tidepool and shellfish use the same gateway without an alert lookup.
+- River and reservoir observations must match the requested station and parameter. Age requires a valid offset and cannot be negative. A river percentage requires a positive reading exactly six elapsed hours before the latest valid observation. A missing or conflicting anchor yields no percentage. An invalid river ID cannot substitute another site.
+- An unverified or over-four-hour-old level withholds all launch estimates in the verdict column. Numeric depths are historical context. The model never establishes an operator opening.
+- Round the fuel bill once, after applying fuel price to total mileage and efficiency. Rounded gallons are display only. Compare tolls for the same number of legs.
+
+Offline Chromium at 390 and 1280 px covered the six FieldState clients and both calculators, including simulated alert loss and recovery and the stale Powell table. This describes controlled tests. Live provider coverage remains a separate release check.
+
+**Pilot order.** Verify Powell model versus operator status and Huron versus the separately owned national river adapter before either is reused. Check blank discharge versus zero and future timestamps in that owning repository. A later park itinerary can intersect a predicted event, a current road restriction and a return deadline. These are separate candidate changes. No cross-repository rollout is implied.

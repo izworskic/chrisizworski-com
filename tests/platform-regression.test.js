@@ -79,7 +79,7 @@ test('FieldState keeps its river response, fails visibly on a gauge outage and r
     if (url.includes('/alerts/')) return { ok: true, json: async () => ({ features: [] }) };
     if (!url.includes('/nwis/iv/')) throw Error('Unexpected fetch');
     if (down) return { ok: false, status: 503 };
-    const series = { variable: { variableCode: [{ value: '00060' }] }, values: [{ value: points }] };
+    const series = { sourceInfo: { siteCode: [{ value: '04174500' }] }, variable: { variableCode: [{ value: '00060' }] }, values: [{ value: points }] };
     return { ok: true, json: async () => ({ value: { timeSeries: [series] } }) };
   });
   for (const outage of [false, true, false]) {

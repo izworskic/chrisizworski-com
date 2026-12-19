@@ -1,3 +1,8 @@
+### 2026-12-19 | Shared decision discrepancies (PE-004)
+
+- Protection merged in #2434 at `f938af10c09d604e6cc8fb8be033fa63e9039786`. [The nine original discrepancies](PLATFORM_INTELLIGENCE.md#baseline-and-known-gaps) now pass strict local replay without exceptions. Offline browser checks covered eight pages. Git history and the repair PR carry subsequent CI and deployment status. No live repair claimed at handoff. GSC and AdSense availability unchecked, direction NOT MEASURED.
+- Next action — compare Lake Powell's modeled depth against operator notices for the exact ramp and boat class before sharing the decision.
+
 ### 2026-12-19 | Shared decision regression protection (PE-004)
 
 - Source baseline `e08e65af54f70ede9e6c711487565e8ef55a3232`. [Offline replay and open discrepancies](PLATFORM_INTELLIGENCE.md#baseline-and-known-gaps) cover selected central tools. Local checks only at handoff, no release or deployment claimed. The introducing PR and Git history carry subsequent status. GSC and AdSense availability unchecked, direction NOT MEASURED. No visitor change.
