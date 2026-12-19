@@ -3,7 +3,7 @@
 'use strict';
 const levels=new Set(['roadside','easy','moderate','steps','difficult']);
 const harder=new Set(['moderate','steps','difficult']);
-const explicitOnly=new Set(['scott-falls','houghton-douglass-falls','gabbro-falls']);
+const explicitOnly=new Set(['scott-falls','houghton-douglass-falls','gabbro-falls','manganese-falls','jacobs-falls','silver-river-falls','montreal-falls-keweenaw']);
 const normalize=v=>String(v||'').trim().toLowerCase().replace(/[, ]+mi(?:chigan)?$/i,'').replace(/[^a-z0-9]+/g,' ').trim();
 function validPoint(p){return !!p&&typeof p.lat==='number'&&typeof p.lon==='number'&&Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&p.lat>=44&&p.lat<=49&&p.lon>=-93&&p.lon<=-82;}
 function distance(a,b){
@@ -150,7 +150,7 @@ function records(){
   const gate=root.SharedItineraryEngine?.candidate(c)===true;
   const samePresque=['manabezho-falls','manido-falls','nawadaha-falls'].includes(x.id);
   const parking=normalize(x.arrivalParking);
-  return {id:x.id,name:x.name,lat:Number(x.lat),lon:Number(x.lng),status:x.status,verified:x.arrivalVerified,region:x.region,level:x.level,policy:gate&&review&&!review.excluded?review.level:'hold',max:timeMax(c.querySelector('.card-aux .small')?.textContent),group:samePresque?'presque-isle-shared':parking||null};
+  return {id:x.id,name:x.name,lat:Number(x.lat),lon:Number(x.lng),status:x.status,verified:x.arrivalVerified,region:x.peninsula||x.region,level:x.level,policy:gate&&review&&!review.excluded?review.level:'hold',max:timeMax(c.querySelector('.card-aux .small')?.textContent),group:x.kwKind==='hungarian'?'hungarian-shared':samePresque?'presque-isle-shared':parking||null};
  });
 }
 function getPlan(){
