@@ -4,6 +4,8 @@ import {BAYS,bayReadings,weatherWeek,sinceReport} from './bay-readings.mjs';
 import {stamp,label,day} from '../assets/winter-trip-core.mjs';
 import {sitesFor,siteFor,closestSample,currentNote,reportMoment,compareMinute} from './shore-check.mjs';
 import {satelliteView,satelliteTiming,satellitePanel,bindImages,paintSatellite,coverage} from './satellite.mjs';
+import {radarPanel,radarViewer} from './radar.mjs';
+import {passesFor,radarTiming} from './radar-core.mjs';
 import {NOTES} from './shore-notes.mjs';
 const root=document.getElementById('bay-report');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -16,6 +18,11 @@ const wire=async (url,timeout=14000)=>{
     return reply.ok?await reply.json():null;
   } catch { return null; }
 };
+let radarRequest,paintRadar;
+function readRadar(){
+  radarRequest??=wire('/api/ice-radar').finally(()=>{radarRequest=null});
+  return radarRequest;
+}
 let satelliteRequest;
 function readSatellite(){
   // All mapped waters share one fetch, even when a visitor switches bays.
@@ -130,6 +137,8 @@ function recheckReport(view){
     ask='Has anyone checked that spot since the warm weather on '+shortDay(r.lastWarm.date)+'?';
   }else if(r.missing)lead='Recorded highs stayed at or below 32°F. The record has gaps.';
   else lead=r.observed===1?'The daily high was at or below 32°F.':'All '+r.observed+' daily highs stayed at or below 32°F.';
+  const latest=passesFor(slug,data.radar)[0];
+  const radar=radarTiming(latest,date,moment);
   const sky=satelliteTiming(satelliteView(slug,data.satellite),date,moment);
   const exact=compareMinute(Date.parse(view.chart?.validAt),moment);
   const timing=exact?{
@@ -151,13 +160,16 @@ function recheckReport(view){
   target.innerHTML=`<p><strong>${esc(lead)}</strong></p>
     ${r.start?'<small>'+esc(climateName(BAYS[slug]))+' · '+range+gaps+' · ET</small>':''}
     ${recent}
-    ${sky?'<p><strong>'+sky+'</strong></p>':''}
+    ${sky?'<p><strong>NOAA · '+sky+'</strong></p>':''}
+    ${radar?'<p>'+radar+' <a href="#br-radar" data-open-radar>View radar · '+stamp(latest.start)+'</a></p>':''}
     ${timing?'<p>'+timing+(timing.includes('newer than')?' Its imagery may be older.':'')+'</p>':''}
     <p>${next}</p><small>Air temperatures cannot tell you whether ice formed, held or broke up.</small>`;
   root.querySelector('#br-ask').textContent=ask;
 }
 
 function openReport(id,task){
+  const oldRadar=slug===id&&root.querySelector('#br-radar');
+  const radarOpen=oldRadar?.open;
   const opened=slug===id&&root.querySelector('#br-sky')?.open;
   const priorImage=opened?root.querySelector('[data-sky-date][aria-pressed="true"]')?.dataset.skyDate:null;
   const priorDate=slug===id?root.querySelector('#br-date')?.value:null;
@@ -177,6 +189,7 @@ function openReport(id,task){
     <p class="br-limit"><strong>Ice thickness and strength are unknown.</strong> Confirm conditions locally. ${b.lake?'No chart can clear a route onto the ice.':'No Great Lakes ice chart covers this inland lake.'}</p>
     <div id="br-answers" aria-live="polite"></div>
     ${satellitePanel(id)}
+    ${radarPanel}
     ${checkPanel(b)}
     <div class="br-actions">${mapLink(b)}
     <a href="#winter-trip">Plan a fishing day</a>
@@ -193,6 +206,9 @@ function openReport(id,task){
     <a href="https://www.michigan.gov/dnr/things-to-do/fishing/weekly">DNR fishing reports</a>
     <a href="https://www.michigan.gov/dnr/education/safety-info/ice-safety">DNR ice guidance</a>
     <a href="${page(id)}">Link to this water</a></details>`;
+  const radar=root.querySelector('#br-radar');
+  paintRadar=radarViewer(radar,id,oldRadar?.dataset?.earlier);
+  if(radarOpen||(first&&location.hash==='#br-radar'))radar.open=true;
   const panel=root.querySelector('#br-sky');
   bindImages(panel,id);
   if(opened){
@@ -210,7 +226,7 @@ function openReport(id,task){
   const active=bayReadings(id,{});
   paint();
   if(!active)return;
-  const requests={ice:task||wire(chartUrl(id)),weather:wire(historyUrl(id)),wind:b.buoy?wire(windUrl(id)):Promise.resolve(null)};
+  const requests={radar:readRadar(),ice:task||wire(chartUrl(id)),weather:wire(historyUrl(id)),wind:b.buoy?wire(windUrl(id)):Promise.resolve(null)};
   if(b.lake)requests.satellite=readSatellite();
   for(const [key,request] of Object.entries(requests)){
     request.then(result=>{
@@ -306,7 +322,10 @@ function paint(){
   if(!slug)return;
   const view=bayReadings(slug,data);
   const scan=satelliteView(slug,data.satellite);
-  const key=JSON.stringify([view,Object.keys(data),scan?.current.start]);
+  const radar=root.querySelector('#br-radar');
+  radar.hidden=!view;
+  if(view)paintRadar(data.radar);
+  const key=JSON.stringify([view,Object.keys(data),scan?.current.start,passesFor(slug,data.radar)[0]?.id]);
   if(key===signature){
     if(view)showSite(view,sinceReport(view,root.querySelector('#br-date').value||null,Date.now(),true));
     return;
@@ -387,6 +406,15 @@ root.addEventListener('change',e=>{
   compare();
 });
 root.addEventListener('click',e=>{
+  if(e.target.closest('[data-open-radar]')){
+    e.preventDefault();
+    const panel=root.querySelector('#br-radar');
+    panel.open=true;
+    if(panel.dataset.earlier)panel.querySelector('.radar-dates button')?.click();
+    panel.querySelector('summary').focus({preventScroll:true});
+    panel.scrollIntoView({block:'start'});
+    return;
+  }
   const button=e.target.closest('button');
   if(!button)return;
   if(!slug||!bayReadings(slug,data))return;
@@ -420,7 +448,7 @@ function pick({slug,task}){
     pick.dispatchEvent(new Event('change',{bubbles:true}));
     history.replaceState(history.state,'',location.pathname+location.search+'#br-check');
   }
-  if(first&&!root.hidden&&['#bay-report','#br-check'].includes(location.hash)){
+  if(first&&!root.hidden&&['#bay-report','#br-check','#br-radar'].includes(location.hash)){
     document.querySelector(location.hash)?.scrollIntoView({block:'start'});
   }
   first=false;

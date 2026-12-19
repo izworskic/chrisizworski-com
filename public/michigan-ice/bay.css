@@ -142,3 +142,22 @@
 .sky-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:7px 0}
 #bay-report .sky-controls small{margin:0}
 #bay-report .sky-play{min-width:98px;white-space:nowrap}
+
+/* Radar passes have their own acquisition times and coverage masks. */
+.br-radar{scroll-margin-top:12px}
+.radar-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:22px;border-top:1px solid var(--line);margin:0 18px;padding:16px 0}
+.radar-dates{display:flex;gap:6px;flex-wrap:wrap}
+#bay-report .radar-dates button{flex:1;min-width:0;padding:7px 4px;font-size:13px}
+#bay-report .radar-dates small{margin-top:4px;color:inherit}
+#bay-report .radar-dates button[aria-pressed=true]{color:white;background:#114c59;text-decoration:underline;text-underline-offset:3px}
+.radar-frame{aspect-ratio:4/3;background:repeating-linear-gradient(135deg,#c4d8db 0 4px,#f1f6f6 4px 9px);position:relative;overflow:hidden;margin:10px 0}
+.radar-frame img{display:block;width:100%;height:auto}
+.radar-frame i{position:absolute;transform:translate(-50%,-50%);pointer-events:none}
+.radar-dot{width:11px;height:11px;background:#ffd96f;border:2px solid #172e37;border-radius:50%;box-shadow:0 0 0 1px #fff}
+.radar-miss::before{content:"×";font:bold 20px/1 Arial;color:#173541;text-shadow:0 0 2px #fff}
+#bay-report .radar-info p,.radar-coverage{margin:12px 0}
+.radar-credit>a{display:inline-flex;min-height:44px;align-items:center;font-weight:600}
+.radar-status{font-weight:600}
+@media(max-width:700px){
+  .radar-layout{grid-template-columns:minmax(0,1fr);margin:0 12px;gap:16px;padding:12px 0}
+}
