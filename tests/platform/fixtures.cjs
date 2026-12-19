@@ -164,4 +164,5 @@ check('mackinac-ferry@1', 'unpriced summer', '2027-07-15', date => {
   return [island.publishedCalendar(feed, today, date)[0].covers,
     island.compare({ date, adults: 2, origin: 'lower' }, feed, { today, now: 0 }).options.length];
 }, [true, 0]);
+require('./window-cases.cjs').register(check);
 module.exports = { fixtures, now };

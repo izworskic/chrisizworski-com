@@ -20,6 +20,13 @@ function field(domain, engine, app, page, needs) {
 }
 
 const contracts = {
+  // Offline consumers only. A changed upstream adapter must rerun these
+  // comparisons. The pilot has no script binding or public request path.
+  'windows@1': { files: ['package.json', 'package-lock.json', 'tests/platform/visit-windows.cjs',
+    'tests/platform/window-cases.cjs', 'public/assets/daylight-core.js'], needs: ['ferry@1'] },
+  'island-visit@1': { files: ['lib/mackinac-island/spatial.js'], scope: 'local',
+    needs: ['windows@1', 'mackinac-ferry@1'] },
+  'tide-visit@1': { files: [], scope: 'local', needs: ['windows@1', 'tides@1'] },
   'alerts@1': { files: ['lib/fieldstate/alerts-and-age.js'] },
   'age@1': { files: ['lib/fieldstate/alerts-and-age.js'] },
   'daylight@1': { files: ['lib/fieldstate/solar.js'] },
