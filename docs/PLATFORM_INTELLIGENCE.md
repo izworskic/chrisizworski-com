@@ -2,6 +2,8 @@
 
 PE-004 v1.0 · Product Engineering OS · Central repository · 2026-12-19
 
+[Current work, release evidence and restart steps](PLATFORM_INTELLIGENCE_PROGRESS.md)
+
 **Start with the decision.** When building a tool, improving an answer or changing an input, find the existing evidence owner and all affected consumers. Preserve today's working path. Run two implementations against the same recorded inputs before anyone receives a new answer. Use this procedure in the existing [engineering loop](PRODUCT_ENGINEERING_OS.md), [design workflow](TOOL_DESIGN_WORKFLOW.md) and [decision value review](DECISION_VALUE.md).
 
 The executable part is offline. It adds no dependency to a request, provider, build artifact, cache, cron or page. It does not switch traffic. Copy, style or guide work with no changed decision or data path only needs a short explanation of that boundary and the usual relevant checks.

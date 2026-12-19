@@ -131,3 +131,14 @@ test('the engineering and experience entrypoints retain the shared workflow', ()
   assert.match(fs.readFileSync(path.join(__dirname, '../docs/PLATFORM_INTELLIGENCE.md'), 'utf8'),
     /node tests\/platform\/replay\.cjs --strict/);
 });
+
+test('the platform procedure leads to a durable cross-repository restart record', () => {
+  const docs = path.join(__dirname, '../docs');
+  assert.match(fs.readFileSync(path.join(docs, 'PLATFORM_INTELLIGENCE.md'), 'utf8'),
+    /\]\(PLATFORM_INTELLIGENCE_PROGRESS\.md\)/);
+  const progress = fs.readFileSync(path.join(docs, 'PLATFORM_INTELLIGENCE_PROGRESS.md'), 'utf8');
+  for (const owner of ['national-outdoor-core','national-rivers','chrisizworski-com','portfolio-sentinel']) {
+    assert.ok(progress.includes('github.com/izworskic/' + owner + '/pull/'), owner);
+  }
+  assert.deepEqual(impact('lib/fieldstate/powell-access.js').pages, ['boat-ramp-water-level-usability']);
+});
