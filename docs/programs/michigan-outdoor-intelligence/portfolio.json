@@ -1,0 +1,1075 @@
+{
+  "reviewed": "2026-12-18",
+  "capabilities": {
+    "trip": {
+      "question": "What fits before a fixed return?",
+      "reuse": [
+        "monClock",
+        "carry",
+        "schedule",
+        "parking"
+      ],
+      "contract": "Keep the local date, zone, lot, arrival deadline and return estimates. Add sequential legs. Use the later return for simultaneous outings. Leave unknown travel time unresolved."
+    },
+    "change": {
+      "question": "What changed after the latest report?",
+      "reuse": [
+        "ice",
+        "snowctx",
+        "river"
+      ],
+      "contract": "Keep the report, observation and retrieval times separate. Distinguish measured, forecast and unknown. Only assert an event after the report if the time interval supports it."
+    },
+    "opportunity": {
+      "question": "Is there a short window worth a trip?",
+      "reuse": [
+        "windows",
+        "ship",
+        "wind"
+      ],
+      "contract": "Intersect relevant local evidence with access and time. Record contrary evidence, misses and the simpler baseline. Withhold timing if the limiting observation is missing."
+    },
+    "adapt": {
+      "question": "What can we keep if one leg fails?",
+      "reuse": [
+        "monAPI",
+        "monClock",
+        "prefs",
+        "corridor"
+      ],
+      "contract": "Preserve the party, route constraints, fixed events and return limit. Remove the invalid leg, check the substitute independently and show why the plan changed."
+    }
+  },
+  "references": {
+    "XC": {
+      "title": "XC · Trail inventory",
+      "url": "https://github.com/izworskic/xcski/blob/9353ea2fb1d5a4ba274229855b9b1991f07fb956/statewide-expansion.json"
+    },
+    "after": {
+      "title": "Michigan After Dark",
+      "url": "https://chrisizworski.com/michigan-dark-sky-field-guide/"
+    },
+    "bex": {
+      "title": "Birding · Arrival notes",
+      "url": "https://github.com/izworskic/michigan-birding-report/blob/711dcbe99f4c58a441c909f6fdd9e9050d327f93/lib/spring-field-experience.js"
+    },
+    "black": {
+      "title": "USGS · Black River near Bessemer",
+      "url": "https://waterdata.usgs.gov/monitoring-location/USGS-04031000/"
+    },
+    "boat": {
+      "title": "Operator · 2027 departures",
+      "url": "https://picturedrocks.com/fares-schedule/"
+    },
+    "bstop": {
+      "title": "Birding · Stops",
+      "url": "https://github.com/izworskic/michigan-birding-report/blob/711dcbe99f4c58a441c909f6fdd9e9050d327f93/lib/spring-field-stops.js"
+    },
+    "carry": {
+      "title": "Isle Royale · Carry calculation",
+      "url": "https://github.com/izworskic/isle-royale-outdoors/blob/d4d7cbf2ce8f61f3caece1e5c322c4f5bc8e4644/public/assets/isle-royale-expedition-engine.mjs"
+    },
+    "change": {
+      "title": "Waterfall update #2420",
+      "url": "https://github.com/izworskic/chrisizworski-com/pull/2420"
+    },
+    "close": {
+      "title": "DNR · Temporary closures",
+      "url": "https://gisagoegle.state.mi.us/arcgis/rest/services/DNR/DNRTrailsOPENDATA/FeatureServer/0"
+    },
+    "color": {
+      "title": "U.P. Travel · Fall color",
+      "url": "https://www.uptravel.com/outdoors-recreation/fall-colors/"
+    },
+    "conditions": {
+      "title": "NPS · Conditions",
+      "url": "https://www.nps.gov/piro/planyourvisit/conditions.htm"
+    },
+    "copper": {
+      "title": "Copper Harbor Trails · Status",
+      "url": "https://www.copperharbortrails.org/trail-status"
+    },
+    "corridor": {
+      "title": "Corridor checks",
+      "url": "https://github.com/izworskic/chrisizworski-com/blob/df85466608aaa14415f5dc1e768ac8ef889858d7/lib/snowmobile/route-breaks.mjs"
+    },
+    "dark": {
+      "title": "Michigan Dark Sky Parks",
+      "url": "https://chrisizworski.com/national-tools/dark-sky/michigan/"
+    },
+    "dnr": {
+      "title": "Michigan DNR · Trail layers",
+      "url": "https://gisagoegle.state.mi.us/arcgis/rest/services/DNR/DNRTrailsOPENDATA/FeatureServer"
+    },
+    "dnrSnow": {
+      "title": "DNR · Snowmobile maps",
+      "url": "https://www.michigan.gov/dnr/things-to-do/snowmobiling/where"
+    },
+    "flies": {
+      "title": "NPS · Biting insects",
+      "url": "https://www.nps.gov/piro/planyourvisit/insects.htm"
+    },
+    "fox1": {
+      "title": "DNR · Fox River at M-28, PDF",
+      "url": "https://www2.dnr.state.mi.us/PUBLICATIONS/PDFS/ArcGISOnline/StoryMaps/fish_troutTrails/PDFs/TT2017036.pdf"
+    },
+    "fox2": {
+      "title": "DNR · Seney campground, PDF",
+      "url": "https://www2.dnr.state.mi.us/publications/pdfs/arcgisonline/storymaps/fish_troutTrails/PDFs/TT2017037.pdf"
+    },
+    "gogebic": {
+      "title": "Lake Gogebic · Time zones",
+      "url": "https://www.uptravel.com/things-to-do/attractions/lake-gogebic-area/"
+    },
+    "groom": {
+      "title": "NPS · Ski trail rules",
+      "url": "https://www.nps.gov/piro/planyourvisit/crosscountryskiing.htm"
+    },
+    "ice": {
+      "title": "Dated ice report changes",
+      "url": "https://github.com/izworskic/chrisizworski-com/pull/2421"
+    },
+    "island": {
+      "title": "Grand Island Ferry Service",
+      "url": "https://www.grandislandup.com/visit-grand-island-mi.php"
+    },
+    "lambros": {
+      "title": "Travel Marquette · Clark Lambros",
+      "url": "https://www.travelmarquette.com/directory/clark-lambros-beach/"
+    },
+    "locks": {
+      "title": "Army Corps · Soo Locks visitor center",
+      "url": "https://www.lrd.usace.army.mil/Missions/Recreation/Display/Article/3833525/soo-locks-visitor-center/"
+    },
+    "marq": {
+      "title": "City of Marquette · Presque Isle",
+      "url": "https://marquettemi.gov/community-services/parks-and-recreation/presque-isle-park/"
+    },
+    "miners": {
+      "title": "NPS · Miners Falls",
+      "url": "https://www.nps.gov/places/miners-falls.htm"
+    },
+    "monAPI": {
+      "title": "Day plan API",
+      "url": "https://github.com/izworskic/michigan-outdoors-now/blob/44ef0cd758eef0271a3b3c52fcf09ec6219b112a/src/app/api/day-plan/route.ts"
+    },
+    "monClock": {
+      "title": "Outdoors Now · Day planner",
+      "url": "https://github.com/izworskic/michigan-outdoors-now/blob/44ef0cd758eef0271a3b3c52fcf09ec6219b112a/src/lib/day-plan.ts"
+    },
+    "monTrail": {
+      "title": "Trail profiles",
+      "url": "https://github.com/izworskic/michigan-outdoors-now/blob/44ef0cd758eef0271a3b3c52fcf09ec6219b112a/src/data/trail-profiles.ts"
+    },
+    "ntn": {
+      "title": "Noquemanon · North Trails",
+      "url": "https://www.noquetrails.org/north-trails"
+    },
+    "orv": {
+      "title": "DNR · ORV route classes",
+      "url": "https://www.michigan.gov/dnr/things-to-do/orv-riding/where"
+    },
+    "paddle": {
+      "title": "Paddle Planner · Clark–Loon",
+      "url": "https://www.paddleplanner.com/tools/portage.aspx?portid=15017"
+    },
+    "parkRules": {
+      "title": "NPS · Pictured Rocks beaches",
+      "url": "https://www.nps.gov/piro/planyourvisit/beaches.htm"
+    },
+    "parking": {
+      "title": "#2420 · Parking check",
+      "url": "https://github.com/izworskic/chrisizworski-com/blob/8d6c184c34c56b9b4e79c1403b0ab3403c0a9280/public/assets/up-waterfalls-arrival-desk.js"
+    },
+    "pork": {
+      "title": "DNR · Porcupine Mountains",
+      "url": "https://www.michigan.gov/recsearch/parks/porkies"
+    },
+    "porkCode": {
+      "title": "Porkies · Road rules",
+      "url": "https://github.com/izworskic/chrisizworski-com/blob/df85466608aaa14415f5dc1e768ac8ef889858d7/public/assets/porkies-conditions.js"
+    },
+    "porkies": {
+      "title": "Porcupine Mountains guide",
+      "url": "https://chrisizworski.com/porcupine-mountains/"
+    },
+    "prefs": {
+      "title": "Saved preferences and return visits",
+      "url": "https://github.com/izworskic/michigan-outdoors-now/blob/44ef0cd758eef0271a3b3c52fcf09ec6219b112a/docs/my-michigan-outdoors.md"
+    },
+    "reroute": {
+      "title": "DNR · Reroutes",
+      "url": "https://gisagoegle.state.mi.us/arcgis/rest/services/DNR/DNRTrailsOPENDATA/FeatureServer/1"
+    },
+    "river": {
+      "title": "River comparisons",
+      "url": "https://github.com/izworskic/chrisizworski-com/blob/df85466608aaa14415f5dc1e768ac8ef889858d7/public/assets/up-waterfalls-river-conditions.js"
+    },
+    "rockCode": {
+      "title": "Filtering code",
+      "url": "https://github.com/izworskic/chrisizworski-com/blob/df85466608aaa14415f5dc1e768ac8ef889858d7/public/assets/michigan-rockhounding.js"
+    },
+    "rocks": {
+      "title": "Michigan EGLE · Rockhounding",
+      "url": "https://www.michigan.gov/egle/public/learn/geology/rockhounding"
+    },
+    "schedule": {
+      "title": "Cruise date rules",
+      "url": "https://github.com/izworskic/chrisizworski-com/blob/df85466608aaa14415f5dc1e768ac8ef889858d7/public/assets/pictured-rocks-v5.js"
+    },
+    "seney": {
+      "title": "USFWS · Drive restrictions",
+      "url": "https://www.fws.gov/locations/seney-national-wildlife-refuge/auto-tour"
+    },
+    "ship": {
+      "title": "Activity logic",
+      "url": "https://github.com/izworskic/michigan-outdoors-now/blob/44ef0cd758eef0271a3b3c52fcf09ec6219b112a/src/lib/opportunity-engine.ts"
+    },
+    "shoe": {
+      "title": "NPS · Snowshoe route",
+      "url": "https://www.nps.gov/places/snowshoe-trail-piro.htm"
+    },
+    "ski": {
+      "title": "NPS · Munising ski area",
+      "url": "https://www.nps.gov/places/munising-ski-area.htm"
+    },
+    "sky": {
+      "title": "U.P. Travel · Dark skies",
+      "url": "https://www.uptravel.com/things-to-do/stargazing-northern-lights/"
+    },
+    "snowctx": {
+      "title": "Snow and weather",
+      "url": "https://github.com/izworskic/chrisizworski-com/blob/df85466608aaa14415f5dc1e768ac8ef889858d7/public/assets/up-waterfalls-weather-context.js"
+    },
+    "snowman": {
+      "title": "Valley Spur · Snowman trail",
+      "url": "https://valleyspur.org/snowshoe/"
+    },
+    "syMap": {
+      "title": "Forest Service map · Older copy, PDF",
+      "url": "https://www.explorewesternup.com/wp-content/uploads/2020/01/sylvania-wilderness-1.pdf"
+    },
+    "syl": {
+      "title": "Recreation.gov · Sylvania",
+      "url": "https://www.recreation.gov/camping/campgrounds/234526"
+    },
+    "tahq": {
+      "title": "DNR · Tahquamenon Falls",
+      "url": "https://www.michigan.gov/recsearch/parks/TahquamenonFalls"
+    },
+    "travel": {
+      "title": "U.P. Travel",
+      "url": "https://www.uptravel.com/outdoors-recreation/"
+    },
+    "trdata": {
+      "title": "Trout · Access records",
+      "url": "https://github.com/izworskic/michigan-trout-report/blob/a3b0327114bb1038b413294de998c85967787ab8/public/trout-access-points.json"
+    },
+    "trpr": {
+      "title": "Trout map update #43",
+      "url": "https://github.com/izworskic/michigan-trout-report/pull/43"
+    },
+    "valley": {
+      "title": "Valley Spur · Lot and trail rules",
+      "url": "https://valleyspur.org/"
+    },
+    "wagner": {
+      "title": "DNR · Wagner Falls",
+      "url": "https://www.michigan.gov/recsearch/parks/wagnerfalls"
+    },
+    "wind": {
+      "title": "Isle Royale · Wind calculation",
+      "url": "https://github.com/izworskic/isle-royale-outdoors/blob/d4d7cbf2ce8f61f3caece1e5c322c4f5bc8e4644/public/assets/isle-royale-expedition-decisions.mjs"
+    },
+    "windows": {
+      "title": "Opportunity rules",
+      "url": "https://github.com/izworskic/michigan-outdoors-now/blob/44ef0cd758eef0271a3b3c52fcf09ec6219b112a/docs/opportunity-detection.md"
+    },
+    "wpbo": {
+      "title": "Whitefish Point Bird Observatory",
+      "url": "https://wpbo.org/visit/"
+    }
+  },
+  "decisions": [
+    {
+      "id": "munising-pair",
+      "title": "One car, two winter sports",
+      "activity": "skiing",
+      "place": "Munising",
+      "region": "Central",
+      "seasons": [
+        "Winter"
+      ],
+      "kind": "Combine",
+      "capability": "trip",
+      "home": "michigan-winter-trails",
+      "tools": [
+        "michigan-winter-trails",
+        "xc-live"
+      ],
+      "sources": [
+        "nps-parks",
+        "nohrsc-snow",
+        "nws-weather",
+        "usno-events",
+        "iem-lsr"
+      ],
+      "evidence": [
+        "ski",
+        "shoe",
+        "groom",
+        "valley",
+        "XC",
+        "snowman",
+        "ice",
+        "conditions"
+      ],
+      "question": "Can I classic ski while my partner snowshoes, then meet back at the car?",
+      "baseline": "Winter Trails names the Munising snowshoe approach. The XC inventory includes Valley Spur. Each describes one person’s options.",
+      "proposal": "Choose the lot that works for both, then use the later of two planned returns. Never add the times of activities happening simultaneously.",
+      "reversal": "A skate skier changes the answer. A storm after the report calls for a fresh check. Never assume a nearby plowed lot serves both routes.",
+      "check": "Switch classic to skate. Remove the NPS pair and check Valley Spur’s main lot. A stale grooming report must stay visible."
+    },
+    {
+      "id": "dock-deadline",
+      "title": "A waterfall before the cruise",
+      "activity": "sightseeing",
+      "place": "Munising",
+      "region": "Central",
+      "seasons": [
+        "Summer",
+        "Fall"
+      ],
+      "kind": "Combine",
+      "capability": "trip",
+      "home": "pictured-rocks",
+      "tools": [
+        "pictured-rocks",
+        "upper-peninsula-waterfalls",
+        "tc-wine"
+      ],
+      "sources": [
+        "nps-parks",
+        "nws-weather"
+      ],
+      "evidence": [
+        "boat",
+        "wagner",
+        "miners",
+        "conditions",
+        "schedule",
+        "change",
+        "parking"
+      ],
+      "question": "Is there time for Miners Falls before our cruise, or just Wagner?",
+      "baseline": "Pictured Rocks has a departure picker and arrival rule. The Munising work in #2420 compares walks and carries the visit date into the day sheet.",
+      "proposal": "Hold dock arrival fixed. Work backwards through parking, return drive, the upper walk estimate and travel out. Name what fits and when to leave.",
+      "reversal": "Protect the dock time when the group starts late. If the road is unverified, take that stop out of the timed plan. Only the operator can cancel the sailing.",
+      "check": "Start 35 minutes later. Wagner should disappear if it no longer fits. Missing parking or route evidence blocks a firm timed suggestion."
+    },
+    {
+      "id": "sylvania-carry",
+      "title": "The second canoe carry",
+      "activity": "canoeing",
+      "place": "Sylvania Wilderness",
+      "region": "West",
+      "seasons": [
+        "Spring",
+        "Summer",
+        "Fall"
+      ],
+      "kind": "Reuse",
+      "capability": "trip",
+      "home": "michigan-paddling-map",
+      "tools": [
+        "isle-royale-map",
+        "michigan-paddling-map"
+      ],
+      "sources": [
+        "ridb",
+        "usfs-trails",
+        "usno-events"
+      ],
+      "evidence": [
+        "syl",
+        "syMap",
+        "paddle",
+        "carry"
+      ],
+      "question": "Could we still make camp if we carry the canoe and packs separately?",
+      "baseline": "The Isle Royale engine already calculates single, double and triple carries, including return walks and handling time. It reproduced both Clark–Loon estimates.",
+      "proposal": "Use the same calculation for Sylvania. The missing work is a reliable local inventory of landings and distances. The ordinary river float picker is a different product.",
+      "reversal": "Clark–Loon distances disagree. If the trip fits only the shorter estimate, show the conflict and suggest checking a same-lake site. Require an actual reservation where applicable.",
+      "check": "At a 1.5-mile walking limit the two estimates disagree. Leave the trip unconfirmed and offer a same-lake alternative to verify."
+    },
+    {
+      "id": "seney-drive",
+      "title": "The one-way decision at Seney",
+      "activity": "birding",
+      "place": "Seney",
+      "region": "Central",
+      "seasons": [
+        "Spring",
+        "Summer",
+        "Fall"
+      ],
+      "kind": "Improve",
+      "capability": "adapt",
+      "home": "outdoors-now",
+      "tools": [
+        "outdoors-now",
+        "birding"
+      ],
+      "sources": [
+        "usno-events",
+        "nws-weather"
+      ],
+      "evidence": [
+        "seney",
+        "monTrail"
+      ],
+      "question": "Can we add the Fishing Loop to Marshland Wildlife Drive before dusk?",
+      "baseline": "Outdoors Now includes the refuge and six named Seney walking profiles in its trail file. Birding already plans stops by place and time.",
+      "proposal": "Add a pre-entry choice for the wildlife drive. Apply vehicle restrictions, loop season and remaining daylight before comparing time for observation stops.",
+      "reversal": "The Fishing Loop closes earlier in fall. If the main drive also falls short, look for a separately verified short stop before entering.",
+      "check": "Change September 30 to October 1. The optional Fishing Loop drops out even while the main drive can still be in season. Check current refuge notices."
+    },
+    {
+      "id": "beach-flies",
+      "title": "Biting flies at Pictured Rocks",
+      "activity": "beaches",
+      "place": "Pictured Rocks",
+      "region": "Central",
+      "seasons": [
+        "Summer"
+      ],
+      "kind": "New",
+      "capability": "opportunity",
+      "home": "pictured-rocks",
+      "tools": [
+        "pictured-rocks",
+        "beach-report",
+        "shorefeel"
+      ],
+      "sources": [
+        "nws-weather"
+      ],
+      "evidence": [
+        "flies"
+      ],
+      "question": "Would we enjoy the beach more before the wind changes?",
+      "baseline": "Beach Conditions already combines wind, weather and water evidence. The park separately describes a mid-to-late-summer stable fly pattern.",
+      "proposal": "Compare warm, humid, southerly hours with the rest of the day. Show a park-specific note about conditions associated with stable flies. Keep it separate from beach hazards.",
+      "reversal": "A different wind removes this particular signal. It cannot rule out biting insects. Do not extend the pattern to every Michigan beach.",
+      "check": "Compare dated observations on matched days with different winds. No percentages, no guarantee of an insect-free hour and no statewide extrapolation."
+    },
+    {
+      "id": "ore-light",
+      "title": "A freighter in the right light",
+      "activity": "photography",
+      "place": "Marquette",
+      "region": "Central",
+      "seasons": [
+        "All"
+      ],
+      "kind": "Combine",
+      "capability": "opportunity",
+      "home": "marquette-ore-dock",
+      "tools": [
+        "marquette-ore-dock",
+        "detroit-freighters",
+        "detroit-sunset"
+      ],
+      "sources": [
+        "jpl-horizons",
+        "nws-weather"
+      ],
+      "evidence": [
+        "marq",
+        "lambros"
+      ],
+      "question": "Should I photograph the ship from Clark Lambros Beach or the Presque Isle entrance?",
+      "baseline": "Marquette shows an ore-dock position and direction of movement. Detroit already has two passage windows and a separate photography outlook.",
+      "proposal": "First test whether a visitor can reach a public viewpoint while both subjects overlap. In Marquette use a current ship observation initially. Verify sight lines and sun angle separately.",
+      "reversal": "If the ship report ages out, keep the light comparison only. A position near the dock cannot establish loading or a departure time.",
+      "check": "Age the vessel report. Keep the photography outlook but remove the joint suggestion. Never infer active loading from a nearby position."
+    },
+    {
+      "id": "sled-range",
+      "title": "Fuel after a snowmobile reroute",
+      "activity": "snowmobiling",
+      "place": "Western U.P. · UP 8",
+      "region": "West",
+      "seasons": [
+        "Winter"
+      ],
+      "kind": "Improve",
+      "capability": "adapt",
+      "home": "snowmobile",
+      "tools": [
+        "snowmobile"
+      ],
+      "sources": [
+        "nohrsc-snow",
+        "nws-weather"
+      ],
+      "evidence": [
+        "close",
+        "reroute",
+        "dnrSnow",
+        "corridor"
+      ],
+      "question": "Does this detour still let us finish the ride on the fuel we brought?",
+      "baseline": "The western U.P. corridor check already asks whether a closure breaks a ride and references an official diversion. Regional club reports are separate.",
+      "proposal": "Add a usable-range input and total distance along a verified route, including the return. Surface the first leg that exceeds the rider’s chosen reserve.",
+      "reversal": "A posted diversion can exceed range. If a connector, station hours or trail state is unknown, show the unresolved leg and the club source. Never invent a shortcut.",
+      "check": "Test a detour that fits one sled but exceeds another’s range. Omit any fuel stop without corroborated hours and trail access."
+    },
+    {
+      "id": "orv-group",
+      "title": "An ORV loop for the whole group",
+      "activity": "orv",
+      "place": "Drummond Island",
+      "region": "East",
+      "seasons": [
+        "Spring",
+        "Summer",
+        "Fall"
+      ],
+      "kind": "New",
+      "capability": "trip",
+      "home": "outdoors-now",
+      "tools": [
+        "outdoors-now",
+        "snowmobile",
+        "michigan-adventure-finder"
+      ],
+      "sources": [
+        "usfs-mvum"
+      ],
+      "evidence": [
+        "orv",
+        "close",
+        "reroute"
+      ],
+      "question": "Will our wider side-by-side fit the whole route our friends ride on ATVs?",
+      "baseline": "The atlas shows ORV trails. The snowmobile code checks specific corridor breaks. Neither establishes permission for a particular ORV on every connector.",
+      "proposal": "Compare the widest machine and vehicle class with each signed segment of one Drummond Island loop. Identify the first incompatible or unverified connector.",
+      "reversal": "A single narrower segment can break a loop. If the signed designation or connector permission is missing, stop at that gap and link to the land manager.",
+      "check": "Test two vehicle classes against the same route with local managers. A trail line or a snowmobile reroute cannot authorize ORV travel."
+    },
+    {
+      "id": "wet-trails",
+      "title": "Mountain biking after a shower",
+      "activity": "biking",
+      "place": "Copper Harbor",
+      "region": "West",
+      "seasons": [
+        "Spring",
+        "Summer",
+        "Fall"
+      ],
+      "kind": "New",
+      "capability": "change",
+      "home": "outdoors-now",
+      "tools": [
+        "outdoors-now"
+      ],
+      "sources": [
+        "nws-weather",
+        "ncei-climate"
+      ],
+      "evidence": [
+        "copper",
+        "dnr"
+      ],
+      "question": "Which portion of the ride did the trail crew’s morning report actually cover?",
+      "baseline": "Copper Harbor’s trail organization publishes status. Outdoors Now has biking layers. A visitor still has to work out which part of a ride a report describes.",
+      "proposal": "Link named segments to dated crew reports and subsequent rain. Flag where conditions could have changed and offer the crew’s own update.",
+      "reversal": "Rain changes confidence in the report. Only the manager can reopen a closed trail. Suppress a complete loop if one segment lacks permission.",
+      "check": "Replay a report followed by rain on one branch. Keep unrelated trails separate. Never turn a weather model into reopening authority."
+    },
+    {
+      "id": "packing-snow",
+      "title": "Snow since the trail was packed",
+      "activity": "skiing",
+      "place": "Marquette · North Trails",
+      "region": "Central",
+      "seasons": [
+        "Winter"
+      ],
+      "kind": "Improve",
+      "capability": "change",
+      "home": "michigan-winter-trails",
+      "tools": [
+        "michigan-winter-trails",
+        "michigan-snow-totals",
+        "xc-live"
+      ],
+      "sources": [
+        "nohrsc-snow",
+        "iem-lsr",
+        "nws-weather"
+      ],
+      "evidence": [
+        "ntn",
+        "XC"
+      ],
+      "question": "Is that fresh powder good news for my fat bike or my snowshoes?",
+      "baseline": "Snow Totals distinguishes accumulation windows. XC separates nearby measurements from operating reports. Marquette’s North Trails publish winter uses.",
+      "proposal": "Put the latest packing report and subsequent snowfall on the same clock. Advise what needs a new check for fat biking versus snowshoeing.",
+      "reversal": "An overnight storm may bury the packed track. Offer a documented snowshoe option if the rider wants to switch. Missing local grooming stays unknown.",
+      "check": "If a daily snowfall interval straddles grooming, report that the amount after grooming is unknown. Do not assign a whole day’s total to that interval."
+    },
+    {
+      "id": "black-river",
+      "title": "The first spring runoff worth a look",
+      "activity": "waterfalls",
+      "place": "Black River · Bessemer",
+      "region": "West",
+      "seasons": [
+        "Spring",
+        "Summer",
+        "Fall"
+      ],
+      "kind": "Combine",
+      "capability": "opportunity",
+      "home": "upper-peninsula-waterfalls",
+      "tools": [
+        "upper-peninsula-waterfalls",
+        "michigan-snow-totals"
+      ],
+      "sources": [
+        "usgs-water",
+        "usgs-flow-normals",
+        "usgs-nldi",
+        "nohrsc-snow"
+      ],
+      "evidence": [
+        "black",
+        "river",
+        "snowctx"
+      ],
+      "question": "Is there evidence of spring runoff yet, or is most of the water still stored in snow?",
+      "baseline": "The waterfall page has regional river trends and seasonal context. It explicitly leaves basin-wide snow water unmeasured. Snowfall totals alone tell a different story.",
+      "proposal": "Compare watershed snow-water loss with the connected river’s response and verified roadside access. Distinguish a thaw from a measured rise. Start with one Black River reach.",
+      "reversal": "A thaw without a river response is a reason to check again. Ice flags, missing history or an uncertain river connection remove the comparison. Avoid promises about the view.",
+      "check": "Check repeated spring thaws against dated photos. Test ice flags, regulation and lag. Drop predictions until the comparison improves on river data alone."
+    },
+    {
+      "id": "falls-views",
+      "title": "A specific view at Tahquamenon",
+      "activity": "waterfalls",
+      "place": "Tahquamenon",
+      "region": "East",
+      "seasons": [
+        "All"
+      ],
+      "kind": "Improve",
+      "capability": "trip",
+      "home": "tahquamenon",
+      "tools": [
+        "tahquamenon",
+        "gooseberry-falls"
+      ],
+      "sources": [
+        "usno-events",
+        "nws-weather"
+      ],
+      "evidence": [
+        "tahq"
+      ],
+      "question": "With one long walk left in us, which view should we save it for?",
+      "baseline": "Tahquamenon already compares both falls by time, interests and easy access. Gooseberry shows how a stair preference can change the walk.",
+      "proposal": "Ask how many steps the party accepts. Name the exact reachable platform and a different view when a segment is closed or unknown.",
+      "reversal": "If a staircase closes or the group rules out steps, switch the viewpoint. Confirm the complete approach before suggesting a step-free route.",
+      "check": "Change the stair limit to zero. Verify the entire approach from the lot. A park-wide accessibility label cannot answer this."
+    },
+    {
+      "id": "winter-road",
+      "title": "The winter start in the Porkies",
+      "activity": "hiking",
+      "place": "Porcupine Mountains",
+      "region": "West",
+      "seasons": [
+        "Winter",
+        "Spring",
+        "Fall"
+      ],
+      "kind": "Improve",
+      "capability": "adapt",
+      "home": "outdoors-now",
+      "tools": [
+        "outdoors-now",
+        "circle-tour",
+        "michigan-winter-activities"
+      ],
+      "sources": [
+        "usno-events",
+        "nohrsc-snow"
+      ],
+      "evidence": [
+        "pork",
+        "porkies",
+        "porkCode"
+      ],
+      "question": "Does Lake of the Clouds still fit if we have to park farther away?",
+      "baseline": "The Porcupine Mountains guide already accounts for seasonal vehicle closures and withholds uncertain scenic drives.",
+      "proposal": "Only after confirming lawful winter access, recalculate from the actual winter starting point. Compare the full return journey with remaining light and a shorter walk.",
+      "reversal": "If the summer road is shut, remove its parking pin from the calculation. With no confirmed winter approach, give the park contact and skip the time claim.",
+      "check": "Replay the same visit either side of a closure. Without a verified approach, suppress the route and leave a park contact."
+    },
+    {
+      "id": "camp-backup",
+      "title": "A backcountry campsite with a land alternative",
+      "activity": "camping",
+      "place": "Sylvania Wilderness",
+      "region": "West",
+      "seasons": [
+        "Spring",
+        "Summer",
+        "Fall"
+      ],
+      "kind": "New",
+      "capability": "adapt",
+      "home": "michigan-paddling-map",
+      "tools": [
+        "isle-royale-map",
+        "michigan-paddling-map"
+      ],
+      "sources": [
+        "ridb",
+        "usfs-trails",
+        "nws-weather"
+      ],
+      "evidence": [
+        "syl"
+      ],
+      "question": "If we decide against paddling, which reserved camps could also be reached on foot?",
+      "baseline": "The Isle Royale planner links camps and travel. Recreation.gov says only some Sylvania sites have maintained hiking access. A booking alone cannot resolve the route.",
+      "proposal": "Before booking, identify a campsite reachable both by paddle and on a verified trail from the car. Show separate travel times and carrying demands for each mode.",
+      "reversal": "A trail on the same lake may never reach the campsite. Leave that alternative unconfirmed unless a mapped spur or the manager verifies it.",
+      "check": "Trace the final spur to the exact site. A nearby trail, campsite on the same lake or unverified landing is insufficient."
+    },
+    {
+      "id": "paddle-return",
+      "title": "The headwind on the way home",
+      "activity": "paddling",
+      "place": "Lake Gogebic",
+      "region": "West",
+      "seasons": [
+        "Spring",
+        "Summer",
+        "Fall"
+      ],
+      "kind": "New",
+      "capability": "trip",
+      "home": "boat-launches",
+      "tools": [
+        "boat-launches",
+        "michigan-paddling-map",
+        "isle-royale-map"
+      ],
+      "sources": [
+        "mi-boat-access",
+        "lagos-locus",
+        "nws-weather"
+      ],
+      "evidence": [
+        "gogebic",
+        "wind"
+      ],
+      "question": "Which put-in keeps the longest headwind off the return paddle?",
+      "baseline": "Boat Launch Finder supplies access and point weather. Isle Royale already computes wind components for a user-entered wind scenario.",
+      "proposal": "Rank two verified inland launches for a specific out-and-back route using different wind hours for each leg. Start on Lake Gogebic only after confirming geometry and coverage.",
+      "reversal": "Reverse the wind or push lunch later to see whether the preferred launch changes. With no route or trustworthy wind, keep the launch list and drop the ranking.",
+      "check": "Move lunch by an hour through a wind shift. Show which return leg changes. If cells or geometry cannot distinguish the options, withhold the ranking."
+    },
+    {
+      "id": "local-time",
+      "title": "Two clocks on Lake Gogebic",
+      "activity": "paddling",
+      "place": "Lake Gogebic",
+      "region": "West",
+      "seasons": [
+        "All"
+      ],
+      "kind": "Improve",
+      "capability": "trip",
+      "home": "michigan-paddling-map",
+      "tools": [
+        "michigan-paddling-map",
+        "outdoors-now",
+        "circle-tour",
+        "boat-launches"
+      ],
+      "sources": [
+        "usno-events"
+      ],
+      "evidence": [
+        "gogebic",
+        "monClock"
+      ],
+      "question": "If pickup is at 5 on the north end, what time is that at the south end?",
+      "baseline": "The paddling tool labels every time Eastern. Outdoors Now formats stops in Detroit time. Lake Gogebic straddles the time-zone boundary.",
+      "proposal": "Store the meeting instant once and show both local clock times. For a 5 pm Eastern north-shore pickup, the south-shore clock reads 4 pm Central.",
+      "reversal": "If the meeting time has no zone, ask which shore or which clock before calculating. Confirm the operator’s stated time zone separately.",
+      "check": "Reverse the pickup and cross a daylight-saving change. Require the operator’s stated time zone for a booking."
+    },
+    {
+      "id": "fox-bank",
+      "title": "The correct bank on the Fox River",
+      "activity": "fishing",
+      "place": "Fox River · Seney",
+      "region": "Central",
+      "seasons": [
+        "Spring",
+        "Summer",
+        "Fall"
+      ],
+      "kind": "Improve",
+      "capability": "trip",
+      "home": "trout-map",
+      "tools": [
+        "trout-map",
+        "trout-report",
+        "michigan-paddling-map"
+      ],
+      "sources": [
+        "mi-trout-regs",
+        "mi-trout-streams",
+        "usgs-water"
+      ],
+      "evidence": [
+        "fox1",
+        "fox2",
+        "trdata",
+        "trpr"
+      ],
+      "question": "Which access gets us to the stretch we want to fish without crossing private land?",
+      "baseline": "The map dataset contains four Fox River entries, including an East Branch site. The proposed #43 change demonstrates reach-specific work on the Au Sable and Jordan.",
+      "proposal": "Extend that approach after checking each Fox crossing. Keep public access, the applicable reach, current regulation source and gauge relevance distinct.",
+      "reversal": "If no suitable gauge exists, keep verified access and rule sources. Never transfer a temperature from a different tributary or promise a catch.",
+      "check": "Compare the M-28 and campground listings with current DNR material. Keep source labels provisional until field and rule checks are complete."
+    },
+    {
+      "id": "count-station",
+      "title": "Which station at Whitefish Point?",
+      "activity": "birding",
+      "place": "Whitefish Point",
+      "region": "East",
+      "seasons": [
+        "Spring",
+        "Fall"
+      ],
+      "kind": "Improve",
+      "capability": "opportunity",
+      "home": "birding",
+      "tools": [
+        "birding"
+      ],
+      "sources": [
+        "nws-weather",
+        "usno-events"
+      ],
+      "evidence": [
+        "wpbo",
+        "bstop",
+        "bex"
+      ],
+      "question": "Which watch station should I visit for the birds I came to see?",
+      "baseline": "Michigan Birding already names the observatory and provides parking and arrival guidance, seasonal context and local trip tools.",
+      "proposal": "Match the target bird group to the published count season and public station. Give a specific check for the Raptor Deck or Waterbird Station before driving.",
+      "reversal": "Outside a count window, remove the staffed-watch expectation. Wind describes exposure. It cannot promise birds or replace a recent report.",
+      "check": "Try the same species question in and out of count season. Separate the presence of observers from the chance of seeing a bird."
+    },
+    {
+      "id": "last-ferry",
+      "title": "The last boat off Grand Island",
+      "activity": "biking",
+      "place": "Grand Island",
+      "region": "Central",
+      "seasons": [
+        "Summer",
+        "Fall"
+      ],
+      "kind": "Combine",
+      "capability": "trip",
+      "home": "great-lakes-ferries",
+      "tools": [
+        "great-lakes-ferries",
+        "pictured-rocks",
+        "circle-tour"
+      ],
+      "sources": [
+        "usfs-trails",
+        "usno-events"
+      ],
+      "evidence": [
+        "island"
+      ],
+      "question": "How far should we ride before turning around for the boat back?",
+      "baseline": "The ferry family knows about route-specific sailing constraints. The operator publishes local trip information. Grand Island needs its own dated service and bicycle rules.",
+      "proposal": "Protect a confirmed pickup. Deduct bike collection, breaks, return pace on that terrain and the boarding allowance. Show where to shorten the ride.",
+      "reversal": "If the sailing, bike capacity or a trail link is unconfirmed, send the rider to the operator. Never count on a later ferry as the backup.",
+      "check": "Delay the outbound trip and remove a return sailing. If pickup or bike capacity cannot be checked, keep the operator link and withhold turnaround advice."
+    },
+    {
+      "id": "aurora-drive",
+      "title": "Drive for the northern lights?",
+      "activity": "astronomy",
+      "place": "Keweenaw",
+      "region": "West",
+      "seasons": [
+        "All"
+      ],
+      "kind": "Reuse",
+      "capability": "opportunity",
+      "home": "aurora",
+      "tools": [
+        "aurora"
+      ],
+      "sources": [
+        "swpc-ovation",
+        "nws-weather",
+        "usno-events",
+        "usgs-tnm"
+      ],
+      "evidence": [
+        "sky",
+        "after",
+        "dark"
+      ],
+      "question": "Do we leave now for a northern view, wait at the cabin or skip the drive?",
+      "baseline": "Michigan After Dark already compares home and destination after drive and setup. It weighs the same dark hour, cloud differences, moon and preferred target. Dark Sky Parks adds site context.",
+      "proposal": "Keep the existing comparison. Add a destination access confirmation and explain when a short-term signal may expire before arrival. Avoid another statewide verdict.",
+      "reversal": "If the forecast expires before arrival, stop the immediate chase suggestion. Terrain cannot account for shoreline trees or buildings.",
+      "check": "When the forecast horizon is too short, show the next check time. Compare an actual field report with the existing recommendation before extending it."
+    },
+    {
+      "id": "trail-color",
+      "title": "Color along a specific trail",
+      "activity": "hiking",
+      "place": "Keweenaw Peninsula",
+      "region": "West",
+      "seasons": [
+        "Fall"
+      ],
+      "kind": "New",
+      "capability": "opportunity",
+      "home": "fall-color",
+      "tools": [
+        "fall-color",
+        "outdoors-now"
+      ],
+      "sources": [
+        "mi-forest-stands",
+        "usa-npn"
+      ],
+      "evidence": [
+        "color",
+        "monTrail"
+      ],
+      "question": "Will the path itself have hardwood color, or is the payoff only at the overlook?",
+      "baseline": "Fall Color ranks regions by dates, recommends drives and carries regional color into river suggestions. Outdoors Now has individual hiking profiles.",
+      "proposal": "Use mapped forest cover on the actual path and recent local observations to distinguish color along the walk from color only at the overlook.",
+      "reversal": "A county near peak may contain a conifer-heavy route. If stands are unmapped or old, label the uncertainty and use recent field notes instead.",
+      "check": "Compare two nearby routes on the same weekend. Suppress an inferred percentage where stand age, coverage or field observations are inadequate."
+    },
+    {
+      "id": "collecting",
+      "title": "Collect here or just look?",
+      "activity": "rockhounding",
+      "place": "Lake Superior shore",
+      "region": "Central",
+      "seasons": [
+        "Spring",
+        "Summer",
+        "Fall"
+      ],
+      "kind": "Reuse",
+      "capability": "trip",
+      "home": "michigan-rockhounding",
+      "tools": [
+        "michigan-rockhounding"
+      ],
+      "sources": [
+        "glahf-shoreline",
+        "usgs-pad",
+        "canada-waves"
+      ],
+      "evidence": [
+        "rocks",
+        "parkRules",
+        "rockCode"
+      ],
+      "question": "After the storm, which shoreline matches what we want to do there?",
+      "baseline": "The existing tool ranks 15 beaches by storm and wave conditions and offers a collecting filter. In the offline test 13 remained, including five with local-rule caveats.",
+      "proposal": "Keep the storm ranking. Separate documented permission, local confirmation needed and view only. The current filter removes only records tagged as national park sites.",
+      "reversal": "A promising gravel shore with a collection ban becomes a photography option only. Unknown permission removes it from collecting results. Never infer that stones are present.",
+      "check": "A strict permission filter should exclude every unconfirmed local rule. The finding concerns the interface, not a legal determination for those beaches."
+    },
+    {
+      "id": "winter-photo",
+      "title": "Set the alarm for a winter photograph?",
+      "activity": "photography",
+      "place": "Marquette",
+      "region": "Central",
+      "seasons": [
+        "Winter"
+      ],
+      "kind": "Combine",
+      "capability": "opportunity",
+      "home": "lake-smoke",
+      "tools": [
+        "lake-smoke",
+        "frozen-lighthouse-watch",
+        "detroit-sunset"
+      ],
+      "sources": [
+        "glos-seagull",
+        "nws-weather",
+        "usno-events"
+      ],
+      "evidence": [
+        "marq"
+      ],
+      "question": "Should I set the alarm for steam over open water or plan a different dawn photograph?",
+      "baseline": "Lake Smoke names Marquette Lower Harbor. Frozen Lighthouse Watch covers nine Lake Michigan lights. Its data cannot establish spray ice in Marquette.",
+      "proposal": "First pair a local steam-fog outlook with dawn and verified land access. Evaluate a spray-ice alternative only at an independently covered site. Never mix harbors by city name.",
+      "reversal": "If the buoy is out for winter or the view is ice-covered, withhold the steam suggestion. Offer a land-based sunrise composition only if access checks out.",
+      "check": "Remove the water observation for winter. Keep sunrise context and remove the steam claim. No shoreline or ice-travel guidance follows from modeled conditions."
+    },
+    {
+      "id": "ship-break",
+      "title": "Can we step away from the Soo?",
+      "activity": "shipwatching",
+      "place": "Sault Ste. Marie",
+      "region": "East",
+      "seasons": [
+        "Spring",
+        "Summer",
+        "Fall"
+      ],
+      "kind": "Improve",
+      "capability": "trip",
+      "home": "soo-locks",
+      "tools": [
+        "soo-locks",
+        "ship-tracker"
+      ],
+      "sources": [
+        "usace-channels",
+        "usno-events"
+      ],
+      "evidence": [
+        "locks"
+      ],
+      "question": "Is there time to leave the viewing area for lunch and get back before the next passage?",
+      "baseline": "Soo Locks already compares estimated ship windows with a visitor’s time and park hours. The main passage calculation is in place.",
+      "proposal": "Add a break calculation using the early edge of the next window, both walks and a user-selected margin. Show the latest time to turn back and refresh.",
+      "reversal": "If a vessel stops reporting, a queue develops or the viewing area closes, drop the countdown and give the official update. An arrival window cannot confirm a lockage.",
+      "check": "A ship slows or the position goes stale. Drop the countdown and return to the current board. An estimated arrival cannot promise a lockage."
+    }
+  ]
+}
