@@ -75,7 +75,75 @@
     }
     return [depth,forecast,meaning];
   }
-  if(typeof module!=='undefined')module.exports={plan,snow,outlook,interpret,dayAt};
+  // Use the map's Eastern clocks and daylight model. A fixed appointment
+  // never supplies a drive estimate or proves that a seasonal road is open.
+  const places={
+    town:{lat:46.4309,lon:-86.6194}, wagner:{lat:46.387663,lon:-86.646554},
+    miners:{lat:46.4746,lon:-86.5315}, chapel:{lat:46.528877,lon:-86.44429}
+  };
+  const names=ids=>ids.map(k=>k[0].toUpperCase()+k.slice(1)+' Falls').join(' then ');
+  const formatTime=new Intl.DateTimeFormat('en-US',{timeZone:zone,hour:'numeric',minute:'2-digit'});
+  const clock=ms=>formatTime.format(ms);
+  function byTime({day,leave,back,minutes,style},sun,roads){
+    const hold=(note,season='')=>({ids:[],note,season});
+    if(!sun||!roads)return hold('The road or daylight check is unavailable. Use the duration planner and check access separately.');
+    if(!roads.month(day)||!leave||!back)return hold('Enter a date, a departure and the time you need to be back in town.');
+    const start=sun.easternStart(day,leave),end=sun.easternStart(day,back);
+    if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start||leave>=back){
+      return hold('Choose a return after you leave, on the same day in Munising.');
+    }
+    const checking=minutes===null;
+    if(!checking&&(!Number.isInteger(minutes)||minutes<1||minutes>=1440)){
+      return hold('Set aside minutes for the round trip, parking and breaks. Check the drive for the suggested stops.');
+    }
+    if(style!=='auto'&&!Object.hasOwn(choices,style))return hold('Choose a walk.');
+    const auto=style==='auto',many=roads.policy('miners-falls',day).allow;
+    const warning=many?'Check the actual round trip in Maps.':
+      'Check the small Wagner lot. This planner limits Miners and Chapel drives to June through September.';
+    const options=auto?['pair','forest','short']:[style];
+    let reason;
+    for(const mode of options){
+      const ids=choices[mode];
+      const gated=ids.find(k=>k!=='wagner'&&!roads.policy(k+'-falls',day).allow);
+      if(gated){
+        if(auto)continue;
+        return hold('Leave this drive off the timed plan. Try the short walk at Wagner.',roads.policy(gated+'-falls',day).note);
+      }
+      const cost=ids.reduce((sum,k)=>sum+durations[k],0);
+      const windows=['town',...ids].map(k=>sun.solarWindow(day,places[k]));
+      const light=sun.daylightFit(start,windows,checking?cost:minutes+cost);
+      if(light.status==='UNAVAILABLE')return hold('Daylight is unavailable for this date. Choose another day.');
+      const limit=Math.min(light.latest,end);
+      const slack=Math.floor((limit-light.finish)/60000);
+      const bound=light.latest<end?'the daylight cutoff at '+clock(light.latest):'your '+clock(end)+' return';
+      if(light.status==='EARLY'){
+        reason=hold('Start at '+clock(light.earliest)+' or later to allow for daylight.',warning);
+        continue;
+      }
+      // With no driving estimate show a ceiling, never a return or a saved itinerary.
+      if(checking){
+        if(slack<=0){
+          reason=hold('Allow more time. The walk leaves no room for the round trip before '+bound+'.',warning);
+          continue;
+        }
+        return {...hold(names(ids)+' · Up to '+slack+' min for both drives, parking and breaks.',
+          'Check the route, then enter your own minutes above. '+(light.latest<end?'Daylight limits the trip to '+clock(limit)+'. ':'')+
+          (many?'Allow for a full lot.':warning)),checkIds:ids,allowance:slack};
+      }
+      if(slack<0){
+        const hint=auto||mode==='short'?'Choose another start or allow more time.':'Try Best fit for a shorter walk.';
+        reason=hold((auto?'Even Wagner Falls':'This walk')+' needs '+(-slack)+(slack===-1?' more minute':' more minutes')+' before '+bound+'. '+hint,warning);
+        continue;
+      }
+      const note=names(ids)+
+        (slack?' · '+slack+' min to spare':' · No time to spare')+(light.latest<end?' before the daylight cutoff.':'.');
+      const detail=cost+' min at the falls + '+minutes+' min for driving, parking and breaks. '+
+        (slack?'Leave by '+clock(start+slack*60000)+' to meet '+bound+'.':'Allow extra time before counting on this plan.')+' '+warning;
+      return {ids,mode,cost,note,season:detail,start,finish:light.finish,end,slack,limit};
+    }
+    return reason||hold('Check road access before planning a drive.');
+  }
+  if(typeof module!=='undefined')module.exports={plan,byTime,snow,outlook,interpret,dayAt};
   if(typeof document==='undefined')return;
   const el=id=>document.getElementById('mu-'+id);
   const form=el('form');
@@ -88,10 +156,35 @@
     if(options.includes(+params.get(key)))el(key).value=params.get(key);
   }
   let active=null;
+  function setTiming(timed){
+    el('duration').setAttribute('aria-pressed',String(!timed));
+    el('timed').setAttribute('aria-pressed',String(timed));
+    form.classList.toggle('mu-timed',timed);
+    for(const key of ['leave','back','minutes','total','reserve']){
+      const off=['total','reserve'].includes(key)?timed:!timed;
+      el(key).disabled=off;
+      el(key).parentElement.hidden=off;
+    }
+    el('how').hidden=!timed;
+    render();
+  }
+  el('duration')?.addEventListener('click',()=>setTiming(false));
+  el('timed')?.addEventListener('click',()=>setTiming(true));
   function render(){
     const day=el('day').value;
     const total=+el('total').value, reserve=+el('reserve').value;
-    const r=plan(day,total,reserve,el('style').value);
+    const timed=form.classList.contains('mu-timed'),style=el('style').value;
+    const estimate=walk=>byTime({day,style:walk,leave:el('leave').value,back:el('back').value,minutes:el('minutes').value===''&&!el('minutes').validity.badInput?null:el('minutes').valueAsNumber},
+      window.UPWaterfallDaylight,window.UPTripAccess);
+    const r=timed?estimate(style):plan(day,total,reserve,style);
+    if(el('times')){
+      el('times').hidden=!timed||!r.ids.length;
+      for(const key of ['start','finish','end'])el(key).textContent=Number.isFinite(r[key])?clock(r[key]):'';
+      const alt=timed&&!r.ids.length&&style!=='auto'?estimate('auto'):null;
+      el('instead').hidden=!alt?.ids.length;
+      el('instead').textContent=alt?.ids.length?'Try '+names(alt.ids)+' · back around '+clock(alt.finish):'';
+    }
+    el('save').textContent=timed?'Open stops and date in my day →':'Open in my waterfall day →';
     const id=r.ids.join(',');
     el('season').textContent=r.season||'';
     el('save').hidden=!id;
@@ -99,17 +192,19 @@
       const q=new URLSearchParams({falls:r.ids.map(k=>k+'-falls').join(','),day});
       el('save').href='/upper-peninsula-waterfalls/?'+q+'#shortlist';
     }else el('save').removeAttribute('href');
-    el('result').textContent=r.note || r.ids.map(k=>k[0].toUpperCase()+k.slice(1)+' Falls').join(' then ')+
+    el('result').textContent=r.note || names(r.ids)+
       ' · '+r.cost+' min on site + '+reserve+' min set aside = '+(r.cost+reserve)+' of '+total+' min.';
     const trip=window.UPTripAccess;
     if(trip){
-      const route=trip.muTrip(r.ids,day);
+      const route=trip.muTrip(r.ids,day,timed);
+      const preview=r.checkIds?trip.muTrip(r.checkIds,day,true):'';
+      trip.update(el('check-drive'),preview);
       trip.update(el('drive'),route);
-      el('drive-note').hidden=!route;
-      const pair=r.ids.length===2;
-      el('drive').textContent=pair?'Open round trip in Google Maps ↗':'Directions to parking ↗';
-      const caution=trip.policy(r.ids.at(-1)+'-falls',day).note;
-      el('drive-note').textContent=route?(pair?'From Munising to Wagner and Miners parking, then back to town. Set your actual start and return in Maps. ':'')+caution:'';
+      el('drive-note').hidden=!(route||preview);
+      const circuit=timed||r.ids.length===2;
+      el('drive').textContent=circuit?'Open round trip in Google Maps ↗':'Directions to parking ↗';
+      const caution=trip.policy((r.checkIds||r.ids).at(-1)+'-falls',day).note;
+      el('drive-note').textContent=(route||preview)?(circuit?'Round trip from central Munising. Set your actual start and return in Maps. ':'')+caution:'';
       for(const a of document.querySelectorAll('[data-guide]')){
         a.href='/upper-peninsula-waterfalls/'+a.dataset.guide+'-falls/'+(trip.month(day)?'?day='+day+'#visitor-parking':'');
       }
@@ -120,7 +215,7 @@
       active=id;
       for(const item of document.querySelectorAll('[data-walk]'))item.hidden=!r.ids.includes(item.dataset.walk);
     }
-    el('preview').hidden=!!id;
+    el('preview').hidden=timed||!!id;
     el('weather-day').textContent=day===today?'For the next few hours in town':'Current conditions only. Check again on your travel date.';
   }
   form.hidden=false;
@@ -132,7 +227,25 @@
     img.addEventListener('error',()=>{img.parentElement.hidden=true;});
     if(img.complete&&!img.naturalWidth)img.parentElement.hidden=true;
   }
-  render();
+  el('instead')?.addEventListener('click',()=>{
+    el('style').value='auto';
+    render();
+    el('result').focus();
+  });
+  // Keep the visitor's clock inputs on this device when comparing spring dates.
+  document.getElementById('spring-bars')?.addEventListener('click',event=>{
+    const link=event.target.closest('a[href]');
+    if(!form.classList.contains('mu-timed')||!link||event.button!==0||event.altKey||event.metaKey||event.ctrlKey||event.shiftKey)return;
+    const into=new URL(link.href);
+    if(into.pathname!=='/upper-peninsula-waterfalls/munising-falls/'||!into.searchParams.has('day'))return;
+    event.preventDefault();
+    el('day').value=into.searchParams.get('day');
+    el('day').dispatchEvent(new Event('change',{bubbles:true}));
+    el('day').focus({preventScroll:true});
+    document.getElementById('walks').scrollIntoView({block:'start'});
+  });
+  if(el('timed'))setTiming(params.get('timing')==='return');
+  else render();
   const button=el('refresh');
   async function refresh(){
     button.disabled=true;

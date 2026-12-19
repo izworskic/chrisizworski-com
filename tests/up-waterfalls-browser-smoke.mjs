@@ -555,6 +555,37 @@ try{
     assert.equal(await page.locator('[data-visit-pick="chapel-falls"]').count(),0);
     assert.match(await page.locator('#visit-baseline').innerText(),/up to 30 minutes at each waterfall/i);
   });
+  await run('Munising return time: adapt the walk and clear stale routes on a missed deadline',async()=>{
+    const trip=await browser.newPage({viewport:{width:390,height:844},timezoneId:'America/Los_Angeles'});
+    try{
+      await trip.route('**/*',route=>new URL(route.request().url()).origin===new URL(base).origin?route.continue():route.abort());
+      await trip.goto(base+'/upper-peninsula-waterfalls/munising-falls/?day=2027-07-10#walks',{waitUntil:'domcontentloaded'});
+      await trip.locator('#mu-timed').click();
+      assert.equal(await trip.locator('#mu-save').getAttribute('href'),null);
+      await trip.locator('#mu-leave').fill('09:00');
+      await trip.locator('#mu-back').fill('13:00');
+      await trip.locator('#mu-minutes').fill('120');
+      assert.equal(await trip.locator('#mu-finish').innerText(),'12:50 PM');
+      assert.match(await trip.locator('#mu-drive').getAttribute('href'),/waypoints=/);
+      await trip.locator('#mu-style').selectOption('pair');
+      await trip.locator('#mu-back').fill('12:49');
+      assert.equal(await trip.locator('#mu-times').isVisible(),false);
+      assert.equal(await trip.locator('#mu-drive').getAttribute('href'),null);
+      assert.equal(await trip.locator('#mu-save').getAttribute('href'),null);
+      await trip.locator('#mu-instead').click();
+      assert.equal(await trip.locator('#mu-finish').innerText(),'12:20 PM');
+      assert.equal(await trip.locator('[data-walk="miners"]').isVisible(),true);
+      await trip.locator('#spring-a').fill('2028-04-22');
+      await trip.locator('#spring-bars a').first().click();
+      assert.equal(await trip.locator('#mu-day').inputValue(),'2028-04-22');
+      assert.equal(await trip.locator('#mu-back').inputValue(),'12:49');
+      assert.equal(await trip.locator('#mu-finish').innerText(),'11:30 AM');
+      assert.equal(await trip.locator('#mu-drive').getAttribute('href'),null);
+      assert.ok(await trip.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      await trip.locator('#mu-duration').click();
+      assert.equal(await trip.locator('#mu-total').isVisible(),true);
+    }finally{await trip.close();}
+  });
   await run('Munising winter car choices agree with the guide, the shared day and private season',async()=>{
     const trip=await browser.newPage({viewport:{width:390,height:844}});
     try{
