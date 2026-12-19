@@ -19,7 +19,7 @@ export function closestSample(slug,id,view){
     for(const [lon,lat] of points){
       const distance=miles(site,{lat,lon});
       if(!closest||distance<closest.distance){
-        closest={distance,sector,cover:matched?c.pointClasses[index]:null,at:matched?c.validAt:null};
+        closest={distance,sector,index,cover:matched?c.pointClasses[index]:null,at:matched?c.validAt:null};
       }
       index++;
     }
