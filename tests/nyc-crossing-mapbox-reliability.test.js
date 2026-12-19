@@ -7,36 +7,9 @@ const { buildSnapshot } = require('../lib/nyc-crossing/engine');
 
 const NOW = new Date('2026-10-07T14:15:00Z');
 const CACHE_URL = 'https://cache.example.test';
-const FIXED_COORDINATES = {
-  queensboro: '-73.944306,40.752111;-73.9547,40.7569;-73.9638,40.7603',
-  williamsburg: '-73.9586,40.7097;-73.972211,40.713747;-73.9853,40.7181',
-  manhattan: '-73.9876,40.70209;-73.99103,40.70835;-73.99485,40.7158',
-  rfk: '-73.925666,40.799503;-73.927788,40.800378;-73.93128,40.79427',
-  verrazzano: '-74.05227,40.60395;-74.04493,40.60628;-74.03916,40.60818',
-};
-// A representative Queensboro westbound line; synthetic geometry tests the
-// exact provider contract without pretending to be a measured traffic route.
-const QUEENSBORO_GEOJSON = { type:'LineString', coordinates:[
-  [-73.944306,40.752111],[-73.950,40.7549],[-73.954700,40.756900],
-  [-73.958,40.7585],[-73.963800,40.760300]
-] };
+const {FIXED_BEARINGS,FIXED_COORDINATES,FIXED_RADII,VERIFIED,routeBody}=require('./nyc-crossing-fixtures.cjs');
 const PROBE_IDS = Object.keys(FIXED_COORDINATES);
 const PROBE_COUNT = PROBE_IDS.length;
-const FIXED_BEARINGS = { manhattan: '340,45;340,45;', rfk: '300,45;300,45;210,60', verrazzano: '67,45;67,45;67,45' };
-
-function routeBody(id = 'queensboro') {
-  return {
-    code: 'Ok',
-    waypoints: [{ distance: 4 }, { distance: 2 }, { distance: 5 }],
-    routes: [{
-      duration: id === 'queensboro' ? 480 : 240,
-      duration_typical: 300,
-      distance: { queensboro: 2600, williamsburg: 2400, manhattan: 1652, rfk: 1614, verrazzano: 1205 }[id],
-      ...(id === 'queensboro' ? { geometry: QUEENSBORO_GEOJSON } : {}),
-      legs: [],
-    }],
-  };
-}
 
 function response(status, body) {
   return { ok: status >= 200 && status < 300, status, json: async () => body };
@@ -64,11 +37,11 @@ function harness(respond = id => response(200, routeBody(id))) {
     const coordinates = decodeURIComponent(parsed.pathname.split('/').pop());
     const id = Object.keys(FIXED_COORDINATES).find(key => FIXED_COORDINATES[key] === coordinates);
     assert.ok(id, 'request must retain the exact three fixed bridge coordinates');
-    assert.equal(parsed.searchParams.get('radiuses'), id === 'rfk' ? '50;30;50' : '200;120;200');
+    assert.equal(parsed.searchParams.get('radiuses'), FIXED_RADII[id] || '200;120;200');
     assert.equal(parsed.searchParams.get('bearings'), FIXED_BEARINGS[id] || null, 'only new probes add inbound carriageway constraints');
     assert.equal(parsed.searchParams.get('alternatives'), 'false');
-    assert.equal(parsed.searchParams.get('overview'), id === 'queensboro' ? 'full' : 'false');
-    assert.equal(parsed.searchParams.get('geometries'), id === 'queensboro' ? 'geojson' : null);
+    assert.equal(parsed.searchParams.get('overview'), VERIFIED.includes(id) ? 'full' : 'false');
+    assert.equal(parsed.searchParams.get('geometries'), VERIFIED.includes(id) ? 'geojson' : null);
     assert.equal(parsed.searchParams.get('depart_at'), 'now');
     h.requests.push({ id, options });
     return h.respond(id, options);
@@ -87,7 +60,7 @@ function assertNoCache(h) {
 test.beforeEach(() => traffic._internal.clearMapboxCache());
 test.afterEach(() => traffic._internal.clearMapboxCache());
 
-test('real attempt signals allow eight seconds; five concurrent probes and one retry bound total routing time to sixteen seconds', async t => {
+test('real attempt signals allow eight seconds; eight concurrent probes and one retry bound total routing time to sixteen seconds', async t => {
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: NOW.getTime() });
   const budgets = [];
   t.mock.method(AbortSignal, 'timeout', ms => {
@@ -102,7 +75,7 @@ test('real attempt signals allow eight seconds; five concurrent probes and one r
   const started = Date.now();
   const pending = h.fetch();
   await drain();
-  assert.equal(h.requests.length, PROBE_COUNT, 'all five probes start concurrently');
+  assert.equal(h.requests.length, PROBE_COUNT, 'all eight probes start concurrently');
   t.mock.timers.tick(7999);
   await drain();
   assert.equal(h.requests.length, PROBE_COUNT, 'no premature 2.5-second abort');
@@ -169,7 +142,7 @@ test('a transient timeout recovers on exactly one retry per probe', async () => 
   assert.match(result.reason, /LIVE \(\d+ ms, attempt 2\)/);
 });
 
-test('successful LIVE routes use normal memory and Redis TTLs and avoid another provider request', async () => {
+test('successful LIVE routes use normal memory and shared cache TTLs and avoid another provider request', async () => {
   const h = harness();
   const result = await h.fetch();
   await drain();
@@ -178,12 +151,12 @@ test('successful LIVE routes use normal memory and Redis TTLs and avoid another 
   assert.ok(traffic._internal.mapboxMemoryCache.expiresAt > Date.now() + 59000);
   const write = h.commands.find(command => command[0] === 'SET');
   assert.deepEqual(write.slice(3), ['EX', 90]);
-  assert.equal(JSON.parse(write[2]).state, 'LIVE');
+  assert.equal(JSON.parse(require('../lib/tool-state')._codec.decode(write[2])).state, 'LIVE');
   assert.equal(await h.fetch(), result);
   assert.equal(h.requests.length, PROBE_COUNT);
   assert.equal(h.commands.filter(command => command[0] === 'GET').length, 1);
   traffic._internal.clearMapboxCache();
-  assert.equal((await h.fetch()).state, 'LIVE', 'successful Redis cache can warm memory');
+  assert.equal((await h.fetch()).state, 'LIVE', 'successful shared cache can warm memory');
   assert.equal(h.requests.length, PROBE_COUNT);
 });
 
@@ -198,19 +171,19 @@ test('PARTIAL results do not delay recovery of their failed probe', async () => 
 });
 
 test('a failure in any new bridge cannot be hidden by the original two LIVE probes or cached', async () => {
-  for (const failedId of ['manhattan', 'rfk', 'verrazzano']) {
+  for (const failedId of ['manhattan', 'rfk', 'verrazzano', ...VERIFIED]) {
     traffic._internal.clearMapboxCache();
     const h = harness(id => id === failedId ? response(503, { message: 'Temporary outage' }) : response(200, routeBody(id)));
     const partial = await h.fetch();
     assert.equal(partial.state, 'PARTIAL');
-    assert.equal(partial.routes.length, 4);
-    assert.ok(partial.routes.some(route => route.crossingId === 'queensboro'));
+    assert.equal(partial.routes.length, PROBE_COUNT - 1);
+    assert.equal(partial.routes.some(route => route.crossingId === 'queensboro'),failedId !== 'queensboro');
     assert.ok(partial.routes.some(route => route.crossingId === 'williamsburg'));
-    assert.equal(h.requests.length, 6);
+    assert.equal(h.requests.length, PROBE_COUNT + 1);
     assertNoCache(h);
     h.respond = id => response(200, routeBody(id));
     assert.equal((await h.fetch()).state, 'LIVE');
-    assert.equal(h.requests.length, 11);
+    assert.equal(h.requests.length, 2 * PROBE_COUNT + 1);
   }
 });
 
@@ -303,7 +276,7 @@ test('network failures do not retry and diagnostics redact tokens in messages an
   assert.doesNotMatch(forbidden.reason, /synthetic-secret-token/);
 });
 
-test('all five fixed bridge probes normalize to finite ETA, typical baseline, and valid distance', async () => {
+test('all eight fixed crossing probes normalize to finite ETA, typical baseline, and valid distance', async () => {
   const result = await harness().fetch();
   assert.equal(result.state, 'LIVE');
   for (const id of Object.keys(FIXED_COORDINATES)) {
@@ -360,11 +333,14 @@ test('legacy LIVE caches covering only the original two bridges cannot hide the 
   const result = await h.fetch();
   assert.equal(result.state, 'LIVE');
   assert.equal(h.requests.length, PROBE_COUNT);
-  assert.equal(result.routes.length, 5);
+  assert.equal(result.routes.length, PROBE_COUNT);
 });
 
-test('missing or bad-status official readings for the three bridges get Mapbox fallbacks; restored official readings win immediately', async () => {
+test('missing or bad-status official readings for bridges and tunnels get Mapbox fallbacks; restored official readings win immediately', async () => {
   const links = [
+    ['4456510', 'queens-midtown', 'QMT W Toll Plaza - Manhattan Side'],
+    ['4456501', 'hugh-carey', 'BBT W Toll Plaza - Manhattan Portal'],
+    ['4616339', 'brooklyn', 'BQE N Atlantic Ave - BKN Bridge Manhattan Side'],
     ['4616340', 'manhattan', 'BQE N Atlantic Ave - MAN Bridge Manhattan Side'],
     ['4456452', 'rfk', 'TBB W - FDR S MANHATTAN TRUSS - E116TH STREET'],
     ['4763652', 'verrazzano', 'VNB E SI GANTRY UPPER LEVEL - BROOKLYN GANTRY UPPER LEVEL'],
@@ -387,7 +363,7 @@ test('missing or bad-status official readings for the three bridges get Mapbox f
     return h.fetchImpl(url, options);
   };
   const fallback = await traffic.fetchTraffic(fetchImpl, { env: h.env });
-  assert.equal(fallback.mapboxCount, 5);
+  assert.equal(fallback.mapboxCount, PROBE_COUNT);
   for (const [, id] of links) {
     assert.equal(fallback.routes.find(route => route.crossingId === id).sourceName, 'Mapbox live traffic routing');
   }
@@ -398,7 +374,7 @@ test('missing or bad-status official readings for the three bridges get Mapbox f
   for (const [, id] of links) {
     assert.equal(restored.routes.find(route => route.crossingId === id).sourceName, 'NYC DOT Traffic Management Center');
   }
-  assert.equal(h.requests.length, 5, 'working fallback cache does not mask a returning official reading');
+  assert.equal(h.requests.length, PROBE_COUNT, 'working fallback cache does not mask a returning official reading');
   assert.equal(buildSnapshot({ traffic: restored }).fastest, null);
 });
 
@@ -421,7 +397,7 @@ test('official PANYNJ and NYC DOT readings still outrank overlapping Mapbox resu
   const merged = traffic.mergeTraffic(pa, dot, mapbox, NOW);
   assert.equal(merged.routes.find(route => route.crossingId === 'lincoln'), pa[0]);
   assert.equal(merged.routes.find(route => route.crossingId === 'queens-midtown'), dot[0]);
-  assert.equal(merged.mapboxCount, PROBE_COUNT);
+  assert.equal(merged.mapboxCount, PROBE_COUNT-1);
   assert.equal(merged.comparable, false);
   const snapshot = buildSnapshot({ traffic: merged });
   assert.equal(snapshot.fastest, null);
@@ -462,11 +438,11 @@ test('production smoke fails authorization/request errors even when another prob
   }
 });
 
-test('production smoke explicitly reports temporary outages as DEGRADED and only all five healthy probes earn PASS', async () => {
+test('production smoke explicitly reports temporary outages as DEGRADED and only all eight healthy probes earn PASS', async () => {
   const { evaluateMapboxHealth } = await import('../scripts/smoke-nyc-crossing-production.mjs');
   assert.equal(evaluateMapboxHealth(smokeSnapshot('UNAVAILABLE', 'queensboro: timeout; williamsburg: HTTP 503')), 'DEGRADED');
   assert.equal(evaluateMapboxHealth(smokeSnapshot('PARTIAL', 'williamsburg: timeout', ['queensboro'])), 'DEGRADED');
-  assert.equal(evaluateMapboxHealth(smokeSnapshot('LIVE', 'five live probes', PROBE_IDS)), 'PASS');
+  assert.equal(evaluateMapboxHealth(smokeSnapshot('LIVE', 'eight live probes', PROBE_IDS)), 'PASS');
   assert.throws(() => evaluateMapboxHealth(smokeSnapshot('UNAVAILABLE', 'NoRoute')), /not a temporary/);
   assert.throws(() => evaluateMapboxHealth(smokeSnapshot('UNAVAILABLE', 'timeout; waypoint snap failure')), /route validation failed/);
   assert.throws(() => evaluateMapboxHealth(smokeSnapshot('NOT_CONFIGURED', 'not configured')), /unexpected mapboxState/);
@@ -475,12 +451,13 @@ test('production smoke explicitly reports temporary outages as DEGRADED and only
 
 test('production smoke reports safely rejected overlong Queensboro alternate routes as DEGRADED without publishing an ETA',async()=>{
   const { evaluateMapboxHealth, isSafelyRejectedQueensboroDetour } = await import('../scripts/smoke-nyc-crossing-production.mjs');
-  const reason = '4 of 5 fixed crossing probes returned usable live-traffic routes. '+
-    'queensboro: Mapbox route-distance sanity failure: crossing probe failed sanity checks (distance 9761.855 m; allowed 1200–5800 m) (19 ms, attempt 1); '+
+  const reason = '7 of 8 fixed crossing probes returned usable live-traffic routes. '+
+    'queensboro: Mapbox route-distance sanity failure: crossing probe failed sanity checks (distance 9761.855 m; allowed 1350–1850 m) (19 ms, attempt 1); '+
     'williamsburg: LIVE (14 ms, attempt 1); manhattan: LIVE (15 ms, attempt 1); '+
-    'rfk: LIVE (13 ms, attempt 1); verrazzano: LIVE (12 ms, attempt 1)';
-  const four = PROBE_IDS.filter(id=>id!=='queensboro');
-  const data = smokeSnapshot('PARTIAL', reason, four);
+    'rfk: LIVE (13 ms, attempt 1); verrazzano: LIVE (12 ms, attempt 1); '+
+    'brooklyn: LIVE (14 ms, attempt 1); queens-midtown: LIVE (12 ms, attempt 1); hugh-carey: LIVE (13 ms, attempt 1)';
+  const remaining = PROBE_IDS.filter(id=>id!=='queensboro');
+  const data = smokeSnapshot('PARTIAL', reason, remaining);
   const queensboro = data.routes.find(item=>item.id==='queensboro');
   assert.equal(queensboro.etaState,'UNAVAILABLE');
   assert.equal(queensboro.etaMinutes,null);
@@ -488,17 +465,17 @@ test('production smoke reports safely rejected overlong Queensboro alternate rou
   assert.equal(isSafelyRejectedQueensboroDetour(data),true);
   assert.equal(evaluateMapboxHealth(data),'DEGRADED');
   for(const bad of [
-    reason.replace('distance 9761.855','distance 5300'),
+    reason.replace('distance 9761.855','distance 1545'),
     reason.replace('distance 9761.855','distance 25001'),
     reason.replace('queensboro: Mapbox route-distance','williamsburg: Mapbox route-distance'),
     reason.replace('rfk: LIVE','rfk: NoRoute'),
     reason + '; manhattan: Mapbox waypoint snap failure'
   ]) {
-    const invalid=smokeSnapshot('PARTIAL',bad,four);
+    const invalid=smokeSnapshot('PARTIAL',bad,remaining);
     assert.equal(isSafelyRejectedQueensboroDetour(invalid),false);
     assert.throws(()=>evaluateMapboxHealth(invalid),/not a temporary third-party outage/);
   }
-  const withFakeEta=smokeSnapshot('PARTIAL',reason,four);
+  const withFakeEta=smokeSnapshot('PARTIAL',reason,remaining);
   withFakeEta.routes.find(item=>item.id==='queensboro').etaMinutes=9.7;
   assert.equal(isSafelyRejectedQueensboroDetour(withFakeEta),false);
   assert.throws(()=>evaluateMapboxHealth(withFakeEta),/not a temporary third-party outage/);
@@ -506,7 +483,7 @@ test('production smoke reports safely rejected overlong Queensboro alternate rou
 
 test('production smoke checks each fixed probe distance limit and finite typical baseline', async () => {
   const { evaluateMapboxHealth } = await import('../scripts/smoke-nyc-crossing-production.mjs');
-  for (const [id, distance] of [['queensboro', 5801], ['williamsburg', 1300], ['manhattan', 3501], ['rfk', 2501], ['verrazzano', 999]]) {
+  for (const [id, distance] of [['queensboro', 1851], ['queens-midtown',2151], ['brooklyn',1601], ['hugh-carey',3101], ['williamsburg', 1300], ['manhattan', 3501], ['rfk', 2501], ['verrazzano', 999]]) {
     const data = smokeSnapshot('LIVE', 'live', PROBE_IDS);
     data.routes.find(route => route.id === id).probeDistanceMeters = distance;
     assert.throws(() => evaluateMapboxHealth(data), /probe distance invalid/);
@@ -514,4 +491,66 @@ test('production smoke checks each fixed probe distance limit and finite typical
   const data = smokeSnapshot('LIVE', 'live', PROBE_IDS);
   data.routes.find(route => route.id === 'williamsburg').baselineMinutes = null;
   assert.throws(() => evaluateMapboxHealth(data), /baseline invalid/);
+});
+
+test('the four repaired routes must follow the correct span or tube in the correct direction', () => {
+  for (const id of VERIFIED) {
+    const accept = body => traffic.normalizeMapboxResponse(id,body,NOW);
+    const valid=routeBody(id);
+    for(const waypoint of valid.waypoints) delete waypoint.distance;
+    assert.equal(accept(valid).scope, 'CROSSING_ONLY');
+    const invalid = [
+      body => { body.routes[0].geometry.coordinates.reverse(); },
+      body => { body.routes[0].geometry.coordinates.splice(1,0,[-73.93,40.78]); },
+      body => { body.routes[0].geometry.coordinates[1]=[NaN,40.745]; },
+      body => { body.routes[0].geometry = routeBody(id==='brooklyn'?'queensboro':'brooklyn').routes[0].geometry; },
+      body => { body.routes[0].geometry.coordinates.splice(-1,0,[...body.waypoints[0].location]); },
+      body => { body.waypoints[1].location = [-73.90,40.70]; },
+      body => { body.waypoints[0].distance = 80; },
+      body => { body.waypoints = []; },
+      body => { body.routes[0].distance = 9761.855; },
+      body => { delete body.routes[0].geometry; },
+    ];
+    for (const mutate of invalid) {
+      const body=routeBody(id);
+      mutate(body);
+      assert.throws(()=>accept(body), /geometry sanity failure|waypoint snap failure|route-distance sanity failure/,id);
+    }
+  }
+});
+
+test('skip metered requests for fresh DOT links, coalesce concurrent lookups and recover on loss',async()=>{
+  const h=harness();
+  const official=['queens-midtown','hugh-carey','brooklyn'].map(crossingId=>({crossingId}));
+  const run=()=>traffic.fetchMapboxTraffic({fetchImpl:h.fetchImpl,env:h.env,now:NOW,official});
+  const both=await Promise.all([run(),run()]);
+  assert.equal(both[0],both[1]);
+  assert.equal(h.requests.length,5);
+  assert.ok(!h.requests.some(request=>official.some(o=>o.crossingId===request.id)));
+  const full=await h.fetch();
+  assert.equal(full.routes.length,8,'subset cache cannot hide a newly missing official reading');
+  assert.equal((await run()).state,'LIVE');
+  assert.equal(h.requests.length,13);
+  const stale=await traffic.fetchMapboxTraffic({fetchImpl:h.fetchImpl,env:h.env,now:new Date(NOW.getTime()+91000)});
+  assert.equal(stale.routes.length,8);
+  assert.equal(h.requests.length,21,'a warm worker cannot extend the age of a shared cache entry');
+});
+
+test('a detour stays isolated and does not turn into an estimate on any other route', async()=>{
+  for(const id of VERIFIED){
+    traffic._internal.clearMapboxCache();
+    const h=harness(key=>{
+      const body=routeBody(key);
+      if(key===id)body.routes[0].distance=9761.855;
+      return response(200,body);
+    });
+    const result=await h.fetch();
+    const snap=buildSnapshot({traffic:traffic.mergeTraffic([],[],result,NOW)});
+    const missing=snap.routes.find(route=>route.id===id);
+    assert.equal(missing.etaMinutes,null);
+    assert.match(missing.trafficPending,/Mapbox/);
+    assert.equal(result.routes.length,7);
+    assert.equal(snap.fastest,null);
+    assertNoCache(h);
+  }
 });

@@ -144,6 +144,29 @@ const summary=[];
    await page.waitForSelector('.pair-charge');
    assert.equal(await page.locator('#example').isVisible(),false);
    summary.push({scenario:'prohibited vehicle and failed API',passed:true});
+   // Replay successful and unavailable segments separately. These timings
+   // are synthetic and must be identified as estimates in both views.
+   const {routeBody,VERIFIED}=require('../tests/nyc-crossing-fixtures.cjs');
+   const {normalizeMapboxResponse}=require('../lib/nyc-crossing/traffic');
+   const routed=VERIFIED.map(id=>normalizeMapboxResponse(id,routeBody(id),new Date('2026-12-19T12:00:00Z')));
+   sampleTraffic.routes=[...sampleTraffic.routes.filter(r=>!VERIFIED.includes(r.crossingId)),...routed];
+   await page.reload({waitUntil:'domcontentloaded'});
+   await page.waitForSelector('.pair-card');
+   for(const tab of ['queens','brooklyn']){
+     await page.locator('[data-pair="'+tab+'"]').click();
+     const times=await page.locator('.pair-time').allInnerTexts();
+     assert.equal(times.length,2);
+     assert(times.every(t=>/min · crossing estimate/.test(t)),JSON.stringify(times));
+     assert.doesNotMatch(await page.locator('#pairResult').innerText(),/fastest:|Live measurement unavailable/);
+     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),true);
+     await page.locator('#crossing-pair').screenshot({path:path.join(dest,'nyc-traffic-'+tab+'.png')});
+   }
+   for (const route of routed) {
+     const row=page.locator('#results tr').filter({hasText:route.approach});
+     assert.equal(await row.count(),1);
+     assert.match(await row.innerText(),/Mapbox live traffic routing/);
+   }
+   summary.push({scenario:'four traffic estimates and scopes',passed:true});
    await context.close();
    const nojs=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:850}});
    const fallback=await nojs.newPage();
