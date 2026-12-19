@@ -1,0 +1,128 @@
+'use strict';
+
+// All inputs are synthetic. Run production functions with injected provider responses.
+const { river, reservoir, solar, coastal, wildfire } = require('../../lib/fieldstate');
+const { fetchNwsAlerts, computeAgeMinutes } = require('../../lib/fieldstate/alerts-and-age');
+const motion = require('../../public/assets/ais-movement');
+const ferry = require('../../public/assets/ferry-planning-core');
+const wildlife = require('../../public/assets/wildlife-field-evidence');
+const parks = require('../../public/assets/national-park-timed-entry-engine');
+const parkData = require('../../data/national-parks/timed-entry-2027.json');
+const { calculateRoadTripCost } = require('../../public/assets/road-trip-cost-engine');
+const compareTrip = require('../../public/drive-or-fly-calculator/trip');
+
+const now = Date.parse('2026-12-19T16:00:00Z');
+const ago = minutes => new Date(now - minutes * 60000).toISOString();
+const response = (body, ok = true) => ({ ok, json: async () => body });
+const fixtures = [];
+function check(key, name, input, run, expected, options = {}) {
+  fixtures.push({ key, name, input, run, expected, ...options });
+}
+
+function alerts({ ok, features }) {
+  return fetchNwsAlerts(44, -84, ['flood'], async () => response({ features }, ok));
+}
+check('alerts@1', 'empty success', { ok: true, features: [] }, alerts, []);
+check('alerts@1', 'failed request', { ok: false }, alerts, null, { known: [] });
+check('alerts@1', 'malformed success', { ok: true }, alerts, null, { known: [] });
+check('alerts@1', 'warning after outage', { ok: true, features: [{ properties: { event: 'Flood Warning' } }] },
+  async input => (await alerts(input)).map(a => a.event), ['Flood Warning']);
+for (const [name, stamp, age] of [['missing', null, null], ['unqualified', '2026-12-19 15:00', null],
+  ['offset', '2026-12-19T10:00:00-05:00', 60]]) {
+  check('age@1', name, stamp, t => computeAgeMinutes(t, now), age);
+}
+check('age@1', 'future observation', ago(-30), t => computeAgeMinutes(t, now), null, { known: 0 });
+check('daylight@1', 'daylight order', { lat: 32.85, lon: -117.27, dateStr: '2026-06-21', timeZone: 'America/Los_Angeles' },
+  input => { const d = solar.computeDaylight(input); return d.civilDawnH < d.sunriseH && d.sunriseH < d.sunsetH && d.sunsetH < d.civilDuskH; }, true);
+
+async function flow({ id, points }) {
+  const series = { variable: { variableCode: [{ value: '00060' }] }, values: [{ value: points }] };
+  const result = await river.fetchLiveRiver(id, {}, async url => {
+    if (url.includes('/alerts/')) return response({ features: [] });
+    if (!url.includes('/nwis/iv/')) throw Error('Unexpected source');
+    return response({ value: { timeSeries: [series] } });
+  });
+  return [result.riverId, result.observedAt, result.cfs, result.surgePct];
+}
+
+// Deliberately narrow, independent reference. Require a real six-hour observation.
+// No interpolation, broad timestamp tolerance or inferred station identity.
+function referenceFlow({ id, points }) {
+  const last = points.at(-1);
+  const before = points.find(p => Date.parse(p.dateTime) === Date.parse(last.dateTime) - 6 * 3600000);
+  const pct = before && Number(before.value) > 0
+    ? Math.round(100 * (Number(last.value) - Number(before.value)) / Number(before.value)) : null;
+  return [id, last.dateTime, Number(last.value), pct];
+}
+for (const minutes of [15, 30, 60]) {
+  const points = Array.from({ length: 720 / minutes + 1 }, (_, i) => ({
+    value: String(100 + i * minutes / 6), dateTime: ago(720 - i * minutes)
+  }));
+  const input = { id: 'huron-mi', points };
+  const observed = ['huron-mi', ago(0), 220];
+  check('flow@1', minutes + ' minute samples', input, flow, [...observed, 38],
+    { candidate: referenceFlow, ...(minutes === 15 ? {} : { known: [...observed, 120] }) });
+  if (minutes === 15) {
+    check('flow@1', 'missing six-hour anchor', { ...input, points: points.slice(-5) },
+      flow, [...observed, null], { known: [...observed, 5], candidate: referenceFlow });
+    check('flow@1', 'wrong reach', { ...input, id: 'missing-reach' },
+      async data => (await flow(data))[0], null, { known: 'guadalupe-tx' });
+  }
+}
+
+function ramps(minutes) {
+  const lake = reservoir.RESERVOIRS.find(r => r.id === 'lake-powell');
+  const r = reservoir.evaluateReservoirRamps(lake, { elevationFt: 3600, observedAt: ago(minutes), nowMs: now });
+  return [r.reservoirId, r.status, r.isStale, r.ramps.length, r.ramps.filter(x => x.verdict === 'OPEN').length];
+}
+check('ramps@1', 'current', 5, ramps, ['lake-powell', 'GO', false, 5, 5]);
+check('ramps@1', 'stale rows', 300, ramps, ['lake-powell', 'CAUTION', true, 5, 0],
+  { known: ['lake-powell', 'CAUTION', true, 5, 5] });
+
+const hourly = values => values.map((v, i) => ({ t: '2026-06-21 ' + (10 + i) + ':00', v: String(v) }));
+check('tides@1', 'observed anomaly', { hourly: hourly([5.5, 0.2, -1.4, 0.1, 4.5]),
+  hilo: [{ t: '2026-06-21 12:00', v: '-1.4', type: 'L' }], observedFt: 5.9, observedTime: '2026-06-21 10:00' },
+  data => coastal.analyzeTidepoolSpot(coastal.TIDEPOOL_SPOTS.find(s => s.id === 'la-jolla-cove'), data).nextWindow.minAdjFt, -1);
+check('shellfish@1', 'slack water', { hourly: hourly([1, 1.05, 1]),
+  hilo: [{ t: '2026-06-21 11:00', v: '1.05', type: 'H' }], observedFt: 1, observedTime: '2026-06-21 11:00' },
+  data => coastal.analyzeShellfishSpot(coastal.SHELLFISH_SPOTS.find(s => s.id === 'chesapeake-annapolis-md'), data).curve[1].isSlack, true);
+check('beach@1', 'warning overrides water level', { hourly: hourly([0.8]), observedFt: 0.8,
+  observedTime: '2026-06-21 10:00', alerts: [{ event: 'Coastal Flood Warning' }] },
+  data => coastal.analyzeBeachDrivingSpot(coastal.BEACH_DRIVING_SPOTS.find(s => s.id === 'obx-corolla-4x4'), data).status, 'NO-GO');
+check('smoke@1', 'warning with low AQI', { label: 'Bend', lat: 44.05, lon: -121.31,
+  hourlyAqi: [{ t: '2026-08-15T08:00', usAqi: 32, pm25: 7.5, ozone: 30, dust: 2 }],
+  fires: [], alerts: [{ event: 'Red Flag Warning' }] }, data => wildfire.evaluateWildfireSmoke(data).status, 'CAUTION');
+
+const road = miles => Math.round(100 * calculateRoadTripCost({ oneWayMiles: miles, roundTrip: true,
+  gasPriceUsd: 3.25, mpg: 28, oneWayTollsUsd: 18, riders: 2 }).gasTotalUsd);
+const trip = miles => compareTrip({ miles, mpg: 28, gas: 3.25, tolls: 36, people: 2,
+  fees: 0, fare: 65, ground: 0, rooms: 0, wear: 0 }).road;
+check('road@1', 'round trip tolls', 337, road, 11423);
+check('trip@1', 'total tolls', 337, trip, 11423);
+check('cost-comparison@1', 'round fuel once in cents', 300, miles => [road(miles), trip(miles)],
+  [10564, 10564], { known: [10565, 10564] });
+
+check('parks@1', 'two release dates', '2027-07-15', date => {
+  const r = parks.computeReleaseDates(parkData.parks.find(p => p.id === 'rocky-mountain'), date);
+  return [r.requiredOnDate, r.primaryReleaseDate, r.secondaryReleaseDate];
+}, [true, '2027-06-01', '2027-07-14']);
+for (const [name, type, date, result] of [
+  ['forecast', 'weather', '2026-12-19', [false, 'recent']],
+  ['survey', 'agency-survey', '2026-12-09', [true, 'recent']],
+  ['community', 'research-community', '2026-12-09', [true, 'aging']],
+  ['future', 'agency-survey', '2026-12-20', [true, 'unverified-date']]
+]) {
+  check('wildlife@1', name, { type, date }, data => {
+    const r = wildlife.assess(data.type, data.date, now);
+    return [r.animalObserved, r.dateStatus];
+  }, result);
+}
+check('ferry@1', 'nonexistent departure', '02:30', t => ferry.localInstant('2027-03-14', t, 'America/Detroit'), null);
+check('ferry@1', 'after clock advance', '03:30', t => ferry.localInstant('2027-03-14', t, 'America/Detroit'),
+  Date.parse('2027-03-14T07:30:00Z'));
+for (const [minutes, expected] of [[5, [true, 'moving']], [20, [true, 'unknown']],
+  [31, [false, 'unknown']], [-1, [false, 'unknown']]]) {
+  check('motion@1', 'position age ' + minutes, { lat: 44, lon: -84, seen: ago(minutes), speedKnots: 8, course: 0 },
+    v => [motion.positionFresh(v, now), motion.motion(v, now).state], expected);
+}
+module.exports = { fixtures, now };

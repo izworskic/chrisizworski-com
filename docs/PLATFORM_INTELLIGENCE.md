@@ -1,0 +1,64 @@
+# Platform intelligence and regression protection
+
+PE-004 v1.0 · Product Engineering OS · Central repository · 2026-12-19
+
+**Start with the decision.** When building a tool, improving an answer or changing an input, find the existing evidence owner and all affected consumers. Preserve today's working path. Run two implementations against the same recorded inputs before anyone receives a new answer. Use this procedure in the existing [engineering loop](PRODUCT_ENGINEERING_OS.md), [design workflow](TOOL_DESIGN_WORKFLOW.md) and [decision value review](DECISION_VALUE.md).
+
+The executable part is offline. It adds no dependency to a request, provider, build artifact, cache, cron or page. It does not switch traffic. Copy, style or guide work with no changed decision or data path only needs a short explanation of that boundary and the usual relevant checks.
+
+## Start here
+
+Run from the repository root with the project's Node version. All fixtures are synthetic.
+
+```sh
+node tests/platform/replay.cjs --impact lib/fieldstate/alerts-and-age.js
+node tests/platform/replay.cjs
+node tests/platform/replay.cjs --strict flow@1
+node --test tests/platform-regression.test.js
+```
+
+- **Impact** takes repository-relative paths. It lists direct contracts, downstream consumers, page slugs and the replay scope including upstream dependencies. Unmapped means investigate. Search the owner source, generator, imports, scripts, API clients, saved-state readers and downstream repositories before concluding coverage. The graph is deliberately explicit and incomplete.
+- **Regression** runs through the existing `npm test` glob on every normal verification. New differences, broken declared script bindings, missing fixtures, unsupported dependencies, cycles and local inputs crossing into public contracts fail. An exact existing discrepancy prints HOLD. A candidate must match the independent expectation even if the current answer is on hold.
+- **Migration** uses `--strict` with the changed contracts or with no arguments for the entire suite. The selection includes their consumers and those consumers’ prerequisites. Exit 0 means the selected offline expectations passed, 1 means failure or unknown scope, 2 means unresolved known differences. A hold stops reuse of the affected decision. Unrelated work keeps its ordinary gates. Exit 0 alone never enables traffic or authorizes a release.
+
+## What to share
+
+Keep three records separate. The [network registry](../benchmarks/tool-network-registry.json) connects related destinations for readers. The [contract map](../tests/platform/contracts.cjs) traces implementation dependencies. Each domain owner records which evidence can support a specific claim. A link between two tools proves neither a shared engine nor permission to reuse a fact.
+
+1. **Source adapter.** Reuse the authoritative fetch and cache where licensing, location, cadence and meaning agree. Normalize stable entity ID, exact reach or direction, coordinates and datum when relevant, units, provider reference, observed time, retrieval time, timezone, valid interval, expiry and quality. Preserve true zero. Keep absent, malformed, delayed, stale, future, unavailable and explicitly negative observations distinct. Bound retries and timeouts. Prefer an immutable versioned export where practical.
+2. **Reusable calculations.** Test identity and geography, time series, overlapping windows, eligibility rules, authority and closure overrides, route and travel time, itemized costs, seasonal context and changes since the last observation. Establish the second real use before extracting a common module. Keep unlike evidence separate. A ferry timetable, a measured position and an operator cancellation support different claims.
+3. **Decision policy.** The owning tool decides what the visitor can do, why, what changes it and what to check next. Record thresholds, source precedence, freshness by claim, uncertainty and fallback. An official closure overrides a model of physical clearance. Weather cannot establish a wildlife sighting. A still-current ship position may be too old to infer movement. Never infer safety from missing information.
+4. **Presentation and operations.** Each tool owns its rendering, interaction and recovery. Keep personal inputs, saved routes, location history and private estimates local. Keep analytics and revenue data in the existing private systems. No shared cache of personal answers and no new live telemetry by default.
+
+Version the consumer contract independently of provider and code versions. The `@1` keys here are replay identities. For incompatible meaning, units, schema or fallback, add a new major alongside the old one. Keep the previous reader, cache namespace and saved state usable until all known consumers are migrated and rollback has been exercised. Never route the portfolio through one required online service.
+
+## Apply it in a change
+
+| Stage | Evidence in the existing PR or operating record |
+| --- | --- |
+| Trace | Visitor question, current answer, owning repository, provider, contract version, impacted paths and unverified consumers. Consult the [source catalog](outdoor-sources/README.md) and the relevant domain OS. Pin the source revision. |
+| Baseline | Add the producer, versioned dependencies, local scope where needed, direct page loads and synthetic cases in [fixtures](../tests/platform/fixtures.cjs). Exercise the real adapter, relevant API response and rendered answer. Preserve raw units, time and place. Hold independent expectations fixed during comparison. |
+| Shadow | Compare the same input and clock in isolation. Test healthy, zero, absent, stale, future, conflicting, out-of-order, duplicate, wrong-entity, outage and recovery cases as applicable. Check the action, reason, time, cost, authority and fallback. Explain intentional differences with source evidence. Never duplicate production fetches just to run an experiment. |
+| Prove | Run affected strict replay and owner tests. Compare the useful decision with the strongest existing alternative. In the browser verify 390 px and desktop, keyboard, saved state, errors and recovery. Compare page weight, request count, latency and existing performance budgets. Preserve URLs, canonicals, indexed facts, attribution, navigation, ads and tracking. |
+| Opt in | Only after normal review, checks and explicit owner release approval, enable one consumer with a default-off switch or reversible pinned import. Name the exact reversal and who owns it. Test disabled, failed, enabled and reverted states before widening. Keep a failed candidate outside the live response. If the old evidence is also invalid, withhold the claim and show the official check. |
+| Observe | Check the actual production route and data meaning, freshness and recovery using existing Portfolio Sentinel coverage where applicable. Link the matching release and probe evidence. If coverage is missing, record the gap and use the owning repository's process. No new probe or schedule is installed here. Revert the affected consumer on unexplained changes, errors or latency regression and add the failing case before retrying. |
+
+Keep the receipt short. Include owner and revision, decision, producer and consumers, cases run and holds, expected improvement, browser and cost evidence, switch or revert, and deployed evidence or pending status. Resume from the first missing item. At the regular OS review, check the first relevant PR for actual use, new unregistered consumers, stale holds and operational escapes. Retire obsolete contracts only after tracing remaining readers.
+
+## Baseline and known gaps
+
+At central revision `e08e65af54f70ede9e6c711487565e8ef55a3232`, 16 replay contracts cover selected functions and 35 declared page bindings. The inventory that motivated this work combined 289 destinations from the registry, tools directory, national listings and guides. It included 259 inspected HTML sources across 22 repositories. These figures describe the December 19 design survey, not automated coverage. This repository runs only its own fixtures. Operator status, live accuracy, performance and adoption remain unverified by the replay.
+
+On December 19, offline Chromium at 390 and 1280 px reproduced the Huron 120% result and the Powell five-of-five launch headline with simulated inputs. Both clients hid the result on an injected HTTP 502 and restored it on a successful retry. The river retry used 15-minute data and showed 38%. The browser check was a baseline exercise. The automated test covers the river API success, outage and recovery sequence.
+
+| Decision | Synthetic observation | Required before reuse |
+| --- | --- | --- |
+| Alert availability | Failed request and malformed success both resemble verified empty results. | Carry unavailable through the caller and client, distinguish confirmed empty and verify recovery with a warning. |
+| Observation age | A timestamp 30 minutes in the future reads as zero minutes old. | Reject unverified time and preserve valid offsets. |
+| River identity and trend | Unknown ID selected another river in the engine. At 15, 30 and 60 minute cadence, the same rise returned 38%, 120% and 120%. A short history also reported a six-hour change. | Verify the exact station. Compare by elapsed time. The test-only reference yields 38% at each cadence and withholds a missing anchor. Test the full response and UI before enabling. |
+| Lake Powell launch | A five-hour-old level produces overall caution with five OPEN rows. | Carry stale status into each affected claim. Join an official notice only to the right ramp and vessel class. |
+| Driving costs | Equivalent round trips differ by one cent on one input and agree on another. | Agree on leg vs trip inputs, rounding stage and displayed total before sharing arithmetic. |
+
+These nine exact differences are migration holds. Add no blanket exemptions or numeric tolerance to hide drift. Repair at the source, remove the matching `known` value with the repair and keep the case. A changed wrong answer fails regression. A corrected answer can pass. The independent river reference tests a narrow elapsed-time example, with no production interpolation policy.
+
+**Pilot order.** Resolve the alert ambiguity first. Verify Powell model versus operator status and Huron versus the separately owned national river adapter before either is reused. Check blank discharge versus zero and future timestamps in that owning repository. Then compare the two local driving calculators. A later park itinerary can intersect a predicted event, a current road restriction and a return deadline. These are separate candidate changes. No cross-repository rollout is implied.

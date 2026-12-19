@@ -270,6 +270,8 @@ For each Wave Two release and later portfolio investment, add a short identity/s
 
 ## 4. Shared craftsmanship: one platform, many products
 
+**Shared decision logic (PE-004).** Apply [platform intelligence](PLATFORM_INTELLIGENCE.md) at intake, before introducing a second implementation or changing evidence used by another tool. Record the owner, input contract, affected routes, replay, failure behavior and reversal in the operating record. Compare the old and candidate answers on identical inputs. Resolve the affected migration holds before enabling a consumer and carry the same scenario through Experience OS and the existing Sentinel acceptance process.
+
 Four candidate families from the Production Design Standard:
 - Live intelligence: freighters, locks, aurora, weather and ice. Lead with dated evidence and the next useful action; preserve distinctions among observation, forecast, inference, simulation and unknown.
 - Geographic discovery: waterfalls, beaches, rivers, parks and adventure. Recognizable geography, accurate real photographs, map/list continuity, verified access and useful fallbacks.

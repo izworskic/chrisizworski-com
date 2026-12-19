@@ -6,6 +6,8 @@ Use this workflow inside [Product Engineering](PRODUCT_ENGINEERING_OS.md) and [E
 
 Use [decision value](DECISION_VALUE.md) for sites, guides and tools. Before proposing layouts, describe the unresolved choice, the relationship between signals and the action it makes possible. Compare a strong existing alternative and a case where changing one input reverses the choice. If the combination leaves visitors doing the same work, revisit the question.
 
+Apply [platform intelligence](PLATFORM_INTELLIGENCE.md) before choosing a new engine or changing a decision. Carry one identical visitor scenario from the existing answer through the proposed answer, loss of evidence, recovery and rollback. Verify the first useful action on phone and desktop. For a static guide, record why a calculation adds no value when applicable.
+
 **Every new tool and every existing-tool improvement.** Before choosing sources or design, consult the [outdoor source catalog](outdoor-sources/README.md). Run `node docs/outdoor-sources/lookup.cjs "visitor decision"` (add `--tool <registry-id>` for existing tools), or read the catalog directly. Record the useful source IDs or why current data suffice in the existing plan. Check gaps and contribute reusable discoveries. A match never authorizes a feed. For separate owners, consult this central resource and keep implementation in the owning repository.
 
 Inspect the current phone and desktop experience, the canonical entry points, the owning generator and the last release. Write the visitor’s question in their own words. Explore at least one competing question. Establish what research would make you change your mind.
