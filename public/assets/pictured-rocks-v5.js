@@ -128,7 +128,12 @@ function mount(doc){
   const sourceLink='<a href="'+CRUISE_URL+'" target="_blank" rel="noopener">Official schedule and ticket booking ↗</a>';
   let busy=false,initialized=false;
   const cancel=$('v5Canceled'),jump=$('v5First'),dock=$('v5Dock');
+  const beforeCruise=window.PicturedRocksBeforeCruise?.mount(doc);
   cancel.disabled=false;
+  function refreshFalls(){
+    const now=new Date(),today=todayDetroit(now),clock=nowDetroit(now);
+    beforeCruise?.refresh(commitment(date.value,time.value,today,clock),date.value,today,clock,cancel.checked);
+  }
   function current(){
     const now=new Date();
     return commitment(date.value,time.value,todayDetroit(now),nowDetroit(now));
@@ -156,6 +161,7 @@ function mount(doc){
     state.dataset.state=cancel.checked?'CANCELED':truth.code;
     const value=current();
     lastClockState=clockState();
+    beforeCruise?.refresh(value,date.value,today,nowDetroit(now),cancel.checked);
     dock.hidden=cancel.checked||!value.slot;
     if(dock.hidden){dock.replaceChildren();return;}
     const metric=(label,t)=>'<span>'+label+'<strong>'+formatTime(t)+'</strong></span>';
@@ -266,6 +272,9 @@ function mount(doc){
     if(e.target.name==='water'){
       if(e.target.value!=='cruise'){time.value='';cancel.checked=false;}
       changed();
+    }else if(e.target.type==='radio'&&time.value){
+      refreshFalls();
+      if(!result.hidden)doc.dispatchEvent(new CustomEvent('pictured-rocks:replan'));
     }
   });
   form.addEventListener('submit',refreshSlots,true);
@@ -287,6 +296,7 @@ function mount(doc){
   function tick(){
     if(doc.hidden)return;
     if(lastClockState!==clockState())changed();
+    else if(date.value===todayDetroit()&&time.value)refreshFalls();
   }
   // Re-evaluate a tab brought back after an overnight stay or a past sailing.
   doc.addEventListener('visibilitychange',tick);

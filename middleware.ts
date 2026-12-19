@@ -90,7 +90,7 @@ const PICTURED_ROCKS_SEARCH_SCHEMA = `<script type="application/ld+json">${JSON.
       description: PICTURED_ROCKS_DESCRIPTION,
       keywords: 'Pictured Rocks trip planner, Pictured Rocks map, Pictured Rocks itinerary, Pictured Rocks weather, Pictured Rocks hiking, Pictured Rocks boat cruise',
       inLanguage: 'en-US',
-      dateModified: '2026-12-18',
+      dateModified: '2026-12-19',
       isPartOf: { '@id': 'https://picturedrocks.chrisizworski.com/#website' },
       author: { '@id': 'https://chrisizworski.com/#person' },
       mainEntity: { '@id': 'https://picturedrocks.chrisizworski.com/#app' },

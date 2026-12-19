@@ -8,8 +8,8 @@
   {
     "id": "dock-deadline",
     "state": "pilot",
-    "action": "Check the cruise repair PR and deployed calendar first. Once live, test the dock deadline against the Munising return planner in #2426. Preserve parking and walking time separately.",
-    "evidence": "The operator lists 18 ranges for May 8 through October 24, 2027. The calendar hands off the visit date only. A scheduled time cannot confirm a ticket or a feasible waterfall stop."
+    "action": "Check the Pictured Rocks before-cruise pilot and deployment. Before May 8, recheck the operator calendar, road guidance and both parking points. Compare correct stop choices and missed dock targets with the return-to-town alternative in #2426.",
+    "evidence": "Calendar #2427 verified live. Synthetic timing checks in tests/pictured-rocks-before-cruise.test.js hold 1:15 PM fixed through a 35-minute delay. No live parking, travel, seat or visitor outcome evidence."
   },
   {
     "id": "collecting",
