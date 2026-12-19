@@ -11,8 +11,26 @@
    1146:['UP Thunder Riders','https://misorva.org/region-1-district-1-sponsors/'],
    1363:['Moose Country','https://moosecountrysc.com/']
  };
- const clubFor=f=>String(f.properties?.groomingSponsor||'').match(/^(\d{4}) Snow /)?.[1];
- const trailFor=f=>String(f.properties?.trailNetwork||'').match(/^UP (\d{1,3}[A-Z]{0,2})$/)?.[1];
+ // Keep the club embed's existing area IDs. Only link out when the full
+ // agency name matches the verified sponsor catalog or an exact local name.
+ const catalog=JSON.parse(document.getElementById('trail-sponsors')?.textContent||'{}');
+ const additional={1133:'Superior Snowmobile Club',1128:'Sno Valley Riders Snowmobile Club',
+   1208:'Iron Range Trail Club',1146:'UP Thunder Riders'};
+ const canonical=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
+ function sponsor(f){
+   const text=String(f.properties?.groomingSponsor||'').trim().replace(/\s+/g,' ');
+   const m=text.match(/^(\d{4}) Snow (.+)$/i)||text.match(/^Snow (.+) (\d{4})$/i);
+   if(!m)return [];
+   return /^Snow /i.test(text)?[m[2],m[1]]:[m[1],m[2]];
+ }
+ const clubFor=f=>sponsor(f)[0];
+ function sourceFor(f){
+   const [id,name]=sponsor(f);
+   const record=catalog[id],expected=record?.[0]||additional[id];
+   if(!expected||canonical(name)!==canonical(expected))return null;
+   return clubs[id]||[record[1],'https://misorva.org/trail-reports/'+record[2]];
+ }
+ const trailFor=f=>String(f.properties?.trailNetwork||'').match(/^(?:UP|LP) (\d{1,3}[A-Z]{0,2})$/)?.[1];
  function choice(search){
    const q=new URLSearchParams(search);
    if(q.has('club'))return 'club-'+q.get('club');
@@ -30,9 +48,14 @@
      if(group.children.length)select.append(group);
    };
    const numbers=[...new Set(features.map(trailFor).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
-   const ids=new Set(features.map(clubFor));
-   add('DNR trail numbers','trail',numbers.map(id=>[id,'UP '+id]));
-   add('Club areas in this region','club',Object.entries(clubs).filter(([id])=>ids.has(id)).map(([id,[name]])=>[id,name]));
+   const trails=new Map(),areas=new Map();
+   for(const f of features){
+     const number=trailFor(f),[id,name]=sponsor(f);
+     if(number)trails.set(number,f.properties.trailNetwork);
+     if(id)areas.set(id,sourceFor(f)?.[0]||name);
+   }
+   add('DNR trail numbers','trail',numbers.map(id=>[id,trails.get(id)]));
+   add('DNR grooming areas','club',[...areas].sort((a,b)=>a[1].localeCompare(b[1])));
  }
  // Anchor shields to actual line vertices, never a town or a route centroid.
  // Keep controls, place names and nearby shields clear on a narrow screen.
@@ -44,7 +67,7 @@
      layer.clearLayers();
      const used=new Set(),size=map.getSize(),host=map.getContainer();
      const bounds=host.getBoundingClientRect();
-     const avoid=[...host.querySelectorAll('.sled-place span,.place,.leaflet-control')].map(el=>{
+     const avoid=[...host.querySelectorAll('.sled-place span,.place,.leaflet-control')].filter(el=>el.parentElement?.style.opacity!=='0').map(el=>{
        const r=el.getBoundingClientRect();
        return {x:r.left-bounds.left,y:r.top-bounds.top,w:r.width||el.scrollWidth,h:r.height||el.scrollHeight};
      });
@@ -69,5 +92,5 @@
    draw();map.on('moveend',draw);
    return ()=>{map.off('moveend',draw);map.removeLayer(layer);};
  }
- window.KeweenawMap={clubs,matches,choice,populate,labelTrails};
+ window.KeweenawMap={clubs,matches,choice,populate,labelTrails,sourceFor,trailFor};
 })();

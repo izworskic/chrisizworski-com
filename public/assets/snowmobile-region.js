@@ -12,6 +12,10 @@ function regionFresh(){return !REGION_EXPIRED&&window.SnowmobileComparison?.bund
 function expireRegion(){
  if(REGION_EXPIRED)return;
  REGION_EXPIRED=true;
+ window.SledTrailhead?.expire();
+ const stamp=$('#trail-stamp');if(stamp)stamp.textContent='Map report expired.';
+ const match=$('#parking-match');if(match)match.hidden=true;
+ $('.trail-actions a[href="#ride-alerts"]')?.classList?.remove('has-alerts');
  const town=$('#k-town');if(town)town.disabled=true;
  removeTrailLabels?.();removeTrailLabels=null;
  clearRestrictionFocus();
@@ -93,6 +97,7 @@ function render(d){
   $('#forecastSnow').textContent=fresh?forecastSnowLabel(d):'Not current';
   $('#routeStatus').textContent=routeStatusLabel(d);
   $('#sourceAge').textContent=formatEvidenceTime(d.generatedAt);
+  const stamp=$('#trail-stamp');if(stamp)stamp.textContent='Map report · '+formatEvidenceTime(d.generatedAt);
   $('#sourceLine').textContent=sourceLine(d);
   renderTrustReceipt(d);
   $('#drive').innerHTML=active?driveVerdict(d):'<strong>Not a riding verdict yet.</strong> In-season condition scoring activates Dec. 1.';
@@ -106,9 +111,9 @@ function render(d){
       const id=JSON.stringify([s.trailNetwork,s.band,s.reasons?.[0]]);
       if(seen.has(id))return false;
       seen.add(id);return true;
-    }).sort((a,b)=>Number(Boolean(b.veto))-Number(Boolean(a.veto))||Number(b.groomingSponsor?.startsWith('1149 ')||false)-Number(a.groomingSponsor?.startsWith('1149 ')||false));
+    });
   }
-  const segs=rows.filter(s=>Number.isFinite(s.score)||s.veto||s.band==='UNKNOWN').sort((a,b)=>(a.score??999)-(b.score??999)).slice(0,10);
+  const segs=rows.filter(s=>Number.isFinite(s.score)||s.veto||s.band==='UNKNOWN').sort((a,b)=>Number(!!b.veto)-Number(!!a.veto)||(a.score??999)-(b.score??999)).slice(0,10);
   const segHead=$('#segments');
   if(segHead)segHead.innerHTML=segs.length?segs.map(s=>`<div class="segment"><div><span class="badge ${bandClass(s.band)}">${esc(s.band)}</span> <strong>${esc(s.trailNetwork||s.id)}</strong></div><div class="small">${esc(s.groomingSponsor||'Grooming sponsor not stated')} · ${s.miles?esc(s.miles.toFixed(1))+' mi':'length not stated'} · ${esc(s.surface||'surface unknown')}</div><div>${esc((s.reasons||[])[0]||'No condition explanation available.')}</div></div>`).join(''):(active?'<p>No verified segment condition is available.</p>':'<p>Off-season: segments are listed by DNR status only.</p>');
   const evidence=$('#reports');
@@ -326,18 +331,26 @@ function setupBase(d){
       style:{weight:1,color:'#71969c',fillColor:'#f9f9ee',fillOpacity:1}}).addTo(MAP);
   }).catch(()=>{});
   function mapAlive(){return Boolean(MAP&&document.body.contains(MAP.getContainer()));}
+  const places=[];
   for(const town of window.SLED_MAP_TOWNS||[]){
     const text=document.createElement('span');text.textContent=town.name;
     const icon=L.divIcon({className:'sled-place',html:text,iconSize:[0,0]});
     const pin=L.marker([town.lat,town.lon],{icon,interactive:false,keyboard:false,zIndexOffset:-100}).addTo(MAP);
-    if($('#k-town')){
-      const visible=()=>{
-        const {x,y}=MAP.latLngToContainerPoint(pin.getLatLng()),size=MAP.getSize();
-        pin.setOpacity(x<town.name.length*3.6||x>size.x-town.name.length*3.6||y<18||y>size.y?0:1);
-      };
-      MAP.on('moveend',visible);
-    }
+    places.push({text,pin});
   }
+  // Give towns priority over number shields. Keep neighboring names from
+  // running together at overview zoom, with the town picker always available.
+  MAP.on('moveend',()=>{
+    const size=MAP.getSize(),used=[];
+    for(const {text,pin} of places){
+      const {x,y}=MAP.latLngToContainerPoint(pin.getLatLng());
+      const half=text.offsetWidth/2+3;
+      const show=x>=half&&x<=size.x-half&&y>=20&&y<size.y&&
+        !(x-half<61&&y<123)&&!used.some(p=>Math.abs(y-p.y)<19&&Math.abs(x-p.x)<p.half+half);
+      pin.setOpacity(show?1:0);
+      if(show)used.push({x,y,half});
+    }
+  });
   const reset=$('#map-reset');
   if(reset){
     reset.hidden=false;
@@ -354,6 +367,7 @@ function setupBase(d){
 }
 function clearRestrictionFocus(){
   clearKeweenawView();
+  window.SledTrailhead?.resetShare();
   RESTRICTION_FOCUS?.remove();RESTRICTION_FOCUS=null;
   const detail=$('#restriction-detail');
   if(detail){detail.hidden=true;detail.replaceChildren?.();}
@@ -375,6 +389,7 @@ function checkRestrictions(d){
     if(!regionFresh()||!groups.has(trail))return;
     const matches=groups.get(trail);
     const select=$('#k-town');if(select)select.value='restriction';
+    if(PARKING_RESULTS.length)rankParking();
     const notices=new Map();
     for(const feature of matches){
       const text=feature.properties.reasons?.[0]||'DNR restriction. Check the latest agency notice for details.';
@@ -385,7 +400,7 @@ function checkRestrictions(d){
     const note=$('#restriction-detail');
     const label=document.createElement('strong');
     label.id='restriction-label';label.className='ui';
-    $('#map-reset').before(label);
+    $('#trail-selection').prepend(label);
     const focus=(features,part)=>{
       if(!regionFresh())return;
       const lines={type:'FeatureCollection',features};
@@ -402,7 +417,7 @@ function checkRestrictions(d){
       MAP.closePopup();
       MAP.fitBounds(bounds,{padding:[32,32],maxZoom:13,animate:false});
       $('#map').focus({preventScroll:true});
-      $('#map').scrollIntoView({block:'start',behavior:'instant'});
+      ($('#trail-frame')||$('#map')).scrollIntoView({block:'start',behavior:'instant'});
     };
     note.hidden=false;
     note.innerHTML='<strong>'+esc(trail)+' · '+matches.length+' affected segment'+(matches.length===1?'':'s')+'</strong>'+
@@ -424,21 +439,32 @@ function checkRestrictions(d){
     focus(matches);
   };
   function restore(){
-    if(!location.hash.startsWith('#restriction-')||!regionFresh()){if(RESTRICTION_FOCUS)clearRestrictionFocus();return;}
+    if(!location.hash.startsWith('#restriction-')||!regionFresh()){
+      if(RESTRICTION_FOCUS&&regionFresh())setTownView('',true);
+      return;
+    }
     const trail=requested();
     if(trail)open(trail);
     else{
       clearRestrictionFocus();
       mapStatus('That restriction was not located in this update. Verify the DNR map before choosing a route.');
-      $('#map').scrollIntoView({block:'start',behavior:'instant'});
+      ($('#trail-frame')||$('#map')).scrollIntoView({block:'start',behavior:'instant'});
     }
   }
   if(groups.size){
     host.hidden=false;
-    host.innerHTML='<strong>Locate DNR restrictions</strong><p>These trails have affected sections. Select a trail to see where.</p>';
+    const alert=$('.trail-actions a[href="#ride-alerts"]');
+    if(alert)alert.classList.add('has-alerts');
+    host.innerHTML='<strong>Locate DNR restrictions</strong><p>Choose a trail to see affected sections.</p>';
     for(const trail of [...groups.keys()].sort((a,b)=>a.localeCompare(b,'en',{numeric:true}))){
       const button=document.createElement('button');button.type='button';button.textContent=trail;
-      button.onclick=()=>{history.replaceState(null,'','#restriction-'+encodeURIComponent(trail));open(trail);};host.append(button);
+      button.onclick=()=>{
+        const url=new URL(location.href);
+        for(const key of ['town','trail','club'])url.searchParams.delete(key);
+        url.hash='restriction-'+encodeURIComponent(trail);
+        history.replaceState(null,'',url);
+        open(trail);
+      };host.append(button);
     }
   }
   restore();
@@ -461,9 +487,15 @@ function setTownView(value,initial=false){
   const line=$('#k-selection');
   select.value=key;
   clearRestrictionFocus();
+  if(PARKING_RESULTS.length)rankParking();
   MAP.closePopup();
-  if(town)MAP.setView([town.lat,town.lon],11,{animate:false});
-  else if(key==='region')MAP.fitBounds(LAYER.getBounds(),{padding:[20,20],maxZoom:13,animate:false});
+  if(town){
+    MAP.setView([town.lat,town.lon],11,{animate:false});
+    window.SledTrailhead?.selection(line,[],town);
+  }else if(key==='region'||(!key&&window.SNOWMOBILE_REGION!=='keweenaw-copper-country')){
+    MAP.fitBounds(LAYER.getBounds(),{padding:[24,24],maxZoom:13,animate:false});
+    if(value&&!valid){line.hidden=false;line.textContent='No exact match in this update. Showing the full region.';}
+  }
   else if(key){
     const features=window.KeweenawMap.matches(DATA.scoredGeometry.features,key);
     const bounds=L.geoJSON({type:'FeatureCollection',features},{interactive:false,style:{color:'#253b76',weight:10,opacity:.65}});
@@ -472,8 +504,9 @@ function setTownView(value,initial=false){
       MAP.fitBounds(bounds.getBounds(),{padding:[24,24],maxZoom:12,animate:false});
       const count=features.filter(f=>f.properties?.band==='CLOSED').length;
       line.hidden=false;
-      line.textContent=select.selectedOptions[0].text+' · '+features.length+' mapped segment'+(features.length===1?'':'s')+' in this region. '+
-        (count?count+' with a restriction. ':'')+'Check club notices before riding.';
+      line.textContent=select.selectedOptions[0].text+' · '+features.length+' mapped segment'+(features.length===1?'':'s')+
+        (count?' · '+count+' restricted':'')+(DATA.closures?.verified?'':' · Closure feed unverified');
+      window.SledTrailhead?.selection(line,features);
     }
   }else{
     MAP.fitBounds([[47.02,-88.67],[47.55,-87.77]],{padding:[40,24],maxZoom:11,animate:false});
@@ -487,7 +520,7 @@ function setTownView(value,initial=false){
   if(!initial){url.hash='map';history.replaceState(null,'',url);}
   const code=$('.k-share textarea'),preview=$('.k-share a');
   if(code&&preview){
-    const suffix=key.startsWith('club-')?'?club='+key.slice(5):key==='ontonagon'?'?town=ontonagon':'';
+    const suffix=key.startsWith('club-')&&window.KeweenawMap.clubs[key.slice(5)]?'?club='+key.slice(5):key==='ontonagon'?'?town=ontonagon':'';
     preview.href='/embed/keweenaw/'+suffix;
     code.value=code.defaultValue.replace('/embed/keweenaw/','/embed/keweenaw/'+suffix);
     const direct=preview.nextElementSibling;
@@ -508,7 +541,22 @@ function drawMap(d){
     setupBase(d);
   }
   if(LAYER)LAYER.remove(); if(CLOSURE_LAYER)CLOSURE_LAYER.remove();
-  LAYER=L.geoJSON(fc,{style:f=>{const p=f.properties||{};return {weight:p.band==='CLOSED'?6:3,opacity:.9,color:mapBandColor(p.band)}},onEachFeature:(f,l)=>{const p=f.properties||{};const title=p.trailNetwork||p.id||'DNR trail segment';const band=p.band||'DNR DESIGNATED';const score=Number.isFinite(p.score)?` · ${p.score}/100`:'';const why=Array.isArray(p.reasons)&&p.reasons.length?`<br>${esc(p.reasons[0])}`:'';const status=p.officialStatus?`<br>DNR snowmobile status: ${esc(p.officialStatus)}`:'';const groom=p.groomType?`<br>Grooming type: ${esc(p.groomType)} · ${esc(p.groomingSponsor||'sponsor not stated')}`:`<br>${esc(p.groomingSponsor||'Grooming sponsor not stated')}`;l.bindPopup(`<strong>${esc(title)}</strong><br>${esc(band)}${score}${status}${groom}${why}`,{autoPan:false});l.on('click',e=>{if(ROUTE_MODE)onMapClick(e);else track('snowmobile_segment_open',{segment:String(p.id||title),band:String(p.band||'unknown')});})}}).addTo(MAP);
+  LAYER=L.geoJSON(fc,{
+    style:f=>{const band=f.properties?.band;return {weight:band==='CLOSED'?6:3,opacity:.9,color:mapBandColor(band)};},
+    onEachFeature:(f,l)=>{
+      const p=f.properties||{};
+      const number=window.KeweenawMap?.trailFor(f);
+      const follow=number?`<br><button type="button" data-follow-trail="${number}">Show all of ${esc(p.trailNetwork)} in this region</button>`:'';
+      const title=p.trailNetwork||p.id||'DNR trail segment';
+      const band=p.band||'DNR DESIGNATED';
+      const score=Number.isFinite(p.score)?` · ${p.score}/100`:'';
+      const why=Array.isArray(p.reasons)&&p.reasons.length?`<br>${esc(p.reasons[0])}`:'';
+      const status=p.officialStatus?`<br>DNR snowmobile status: ${esc(p.officialStatus)}`:'';
+      const groom=p.groomType?`<br>Grooming type: ${esc(p.groomType)} · ${esc(p.groomingSponsor||'sponsor not stated')}`:`<br>${esc(p.groomingSponsor||'Grooming sponsor not stated')}`;
+      l.bindPopup(`<strong>${esc(title)}</strong><br>${esc(band)}${score}${status}${groom}${why}${follow}`,{autoPan:false});
+      l.on('click',e=>{if(ROUTE_MODE)onMapClick(e);else track('snowmobile_segment_open',{segment:String(p.id||title),band:String(p.band||'unknown')});});
+    }
+  }).addTo(MAP);
   const closures=CLOSURES||[];if(closures.length)CLOSURE_LAYER=L.geoJSON({type:'FeatureCollection',features:closures},{style:{weight:7,opacity:1,color:'#9e2e15',dashArray:'7 5'},onEachFeature:(f,l)=>{const p=f.properties||{};l.bindPopup(`<strong>Official DNR temporary closure</strong><br>${esc(p.trailName||p.TrailNameP||p.DNRTrail||'Trail segment')}<br>${esc(p.detail||p.PublicComm||p.OpenClosed||'Closure detail available from DNR')}`)}}).addTo(MAP);
   if(JUNCTION_LAYER)JUNCTION_LAYER.remove();
   JUNCTION_LAYER=L.geoJSON(d.routeJunctions||{type:'FeatureCollection',features:[]},{pointToLayer:(f,latlng)=>L.circleMarker(latlng,{radius:6,color:'#fff',weight:2,fillColor:'#176d9c',fillOpacity:1,className:'route-junction'}),onEachFeature:(f,l)=>{l.bindTooltip?.(esc(f.properties.label)+' · route junction',{direction:'top'});l.on('click',e=>{if(!ROUTE_MODE&&ROUTE_POINTS.length){setRouteHint('Choose Edit stops to change this route, or Start over for a new one.');return;}if(!ROUTE_MODE)toggleRouteMode();onMapClick({...e,latlng:{lat:f.geometry.coordinates[1],lng:f.geometry.coordinates[0]},junction:f.properties});});}}).addTo(MAP);
@@ -518,9 +566,12 @@ function drawMap(d){
     window.KeweenawMap.populate(select,fc.features);
     const marker=new Option('Restriction','restriction');
     marker.disabled=true;marker.hidden=true;select.append(marker);
+    window.SledTrailhead?.attach(MAP,regionFresh);
     select.disabled=false;
     select.onchange=()=>setTownView(select.value);
-    setTownView(window.KeweenawMap.choice(location.search),true);
+    const initial=window.KeweenawMap.choice(location.search);
+    const entryTown=window.SLED_MAP_TOWNS?.find(t=>'#'+t.id===location.hash);
+    setTownView(initial||entryTown?.name.toLowerCase().replaceAll(' ','-')||'',true);
     removeTrailLabels=window.KeweenawMap.labelTrails(MAP,fc.features);
   }else try{MAP.fitBounds(LAYER.getBounds(),{padding:[20,20],maxZoom:13,animate:false})}catch{MAP.setView(d.mapCenter||[44.9,-85.6],8);}
   MAP.once('movestart',()=>track('snowmobile_map_interaction',{action:'move'}));
@@ -530,7 +581,7 @@ function drawMap(d){
 function toggleSnowDepth(){
   const btn=$('#toggleSnowDepth'); if(!MAP||!btn||!DATA||!regionFresh())return;
   const legend=$('#depth-key');
-  if(SNOW_LAYER&&MAP.hasLayer(SNOW_LAYER)){if(legend)legend.hidden=true;MAP.removeLayer(SNOW_LAYER);btn.textContent='Show NOAA snow depth';btn.setAttribute('aria-pressed','false');track('snowmobile_snow_depth_toggle',{state:'off'});return}
+  if(SNOW_LAYER&&MAP.hasLayer(SNOW_LAYER)){if(legend)legend.hidden=true;MAP.removeLayer(SNOW_LAYER);btn.textContent='Snow depth';btn.setAttribute('aria-pressed','false');track('snowmobile_snow_depth_toggle',{state:'off'});return}
   if(!SNOW_LAYER){
     const b=DATA&&DATA.bbox;const box=b?{minLon:b.minLon,minLat:b.minLat,maxLon:b.maxLon,maxLat:b.maxLat}:(()=>{const c=DATA.mapCenter||[44.9,-85.6],half=0.6;return {minLon:c[1]-half,minLat:c[0]-half,maxLon:c[1]+half,maxLat:c[0]+half};})();
     // Match Leaflet's projection and aspect ratio. ArcGIS expands mismatched extents.
@@ -548,10 +599,10 @@ function toggleSnowDepth(){
     if(layer!==SNOW_LAYER||!MAP.hasLayer(layer))return;
     if(legend)legend.hidden=true;
     MAP.removeLayer(SNOW_LAYER);SNOW_LAYER=null;
-    btn.textContent='Show NOAA snow depth';btn.setAttribute('aria-pressed','false');
+    btn.textContent='Snow depth';btn.setAttribute('aria-pressed','false');
     mapStatus('The NOAA depth layer did not load. Try it again or check the station observations.');
   });
-  SNOW_LAYER.addTo(MAP);btn.textContent='Hide NOAA snow depth';btn.setAttribute('aria-pressed','true');SNOW_LAYER.bringToBack();track('snowmobile_snow_depth_toggle',{state:'on'});
+  SNOW_LAYER.addTo(MAP);btn.textContent='Hide snow';btn.setAttribute('aria-pressed','true');SNOW_LAYER.bringToBack();track('snowmobile_snow_depth_toggle',{state:'on'});
 }
 function routeModeButton(){return $('#routeModeToggle');}
 function routeResultHost(){return $('#routeResult');}
@@ -598,7 +649,7 @@ function selectSearchedJunction(id){
 function updateJunctionStyles(){
   const overview=!ROUTE_MODE&&MAP?.getZoom?.()<=9;
   const component=ROUTE_POINTS[0]?.component;
-  JUNCTION_LAYER?.eachLayer?.(l=>{const p=l.feature.properties,connected=component===undefined||p.component===component;l.setRadius?.(ROUTE_MODE?8:overview?2:5);l.setStyle?.({weight:overview?1:2,fillColor:connected?'#176d9c':'#9caaaF',fillOpacity:connected?1:.5});const el=l.getElement?.();if(el){el.setAttribute('role','button');el.setAttribute('tabindex',ROUTE_MODE&&connected?'0':'-1');el.setAttribute('aria-label',p.label+' — '+(connected?'Add route stop':'Not connected to your start'));if(!el.dataset.routeKeyBound){el.dataset.routeKeyBound='1';el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onMapClick({latlng:l.getLatLng(),junction:p,originalEvent:e});}});}}});
+  JUNCTION_LAYER?.eachLayer?.(l=>{const p=l.feature.properties,connected=component===undefined||p.component===component;l.setRadius?.(ROUTE_MODE?8:overview?1.5:5);l.setStyle?.({weight:overview? .5:2,fillColor:connected?'#176d9c':'#9caaaF',fillOpacity:overview? .54:connected?1:.5});const el=l.getElement?.();if(el){el.setAttribute('role','button');el.setAttribute('tabindex',ROUTE_MODE&&connected?'0':'-1');el.setAttribute('aria-label',p.label+' — '+(connected?'Add route stop':'Not connected to your start'));if(!el.dataset.routeKeyBound){el.dataset.routeKeyBound='1';el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onMapClick({latlng:l.getLatLng(),junction:p,originalEvent:e});}});}}});
 }
 function syncRouteControls(){
   const n=ROUTE_POINTS.length,available=routeAvailable();
@@ -773,17 +824,39 @@ function parkingCard(site){
     '<p class="parking-access-note">This is a DNR-listed parking location near a mapped trail, not proof of a trail entrance. Confirm the lot, approach and permissions with DNR or the local groomer.</p>';
   const season=DATA?.season?.active===false?'<p class="parking-season-note">Off-season: not authorization to ride.</p>':
     DATA?.closures?.verified!==true?'<p class="parking-season-note">Current closure checks incomplete; verify directly with DNR.</p>':'';
-  return '<article class="parking-card"><div class="parking-card-top"><strong>'+esc(site.name)+'</strong><span>DNR asset #'+site.id+'</span></div>'+
+  return '<article class="parking-card" data-lot="'+site.id+'"><div class="parking-card-top"><strong>'+esc(site.name)+'</strong><span>DNR asset #'+site.id+'</span></div>'+
     tier+'<p class="parking-distance">Approximately '+esc(nearby)+' ('+esc(site.nearTrail||'DNR trail')+')</p>'+
     comment+checkNote+season+
     '<div class="parking-actions">'+(view?'<a href="'+view+'" target="_blank" rel="noopener noreferrer" data-parking-location="'+site.id+'">View DNR parking location in Google Maps</a>':'')+
     (url?'<a href="'+url+'" target="_blank" rel="noopener noreferrer" data-parking-directions="'+site.id+'">Directions toward mapped parking</a>':'')+
     mapRef+operatorLinks+trailLookup+(MAP?'<button type="button" class="parking-map-focus" data-parking-focus="'+site.id+'">Show on map</button>':'')+'</div></article>';
 }
+// Reorder only the displayed list. An exact county-map listing can come
+// first, but distance and access evidence never change with the map choice.
+function rankParking(){
+  const note=$('#parking-match'),host=$('#parkingResults'),picker=$('#k-town');
+  if(!note||!host||!picker||!PARKING_RESULTS.length)return;
+  const trail=picker.value.startsWith('trail-')?picker.selectedOptions[0].textContent:'';
+  const code=trail.replaceAll(' ','');
+  const listed=site=>code&&accessEvidence(site).grade==='DNR_MAP_PAIRED'&&accessEvidence(site).trailCodes.includes(code);
+  const ordered=PARKING_RESULTS.slice().sort((a,b)=>Number(!!listed(b))-Number(!!listed(a)));
+  const count=ordered.filter(listed).length;
+  note.hidden=!trail;
+  note.textContent=count?`${trail} · ${count} county-map parking listing${count===1?'':'s'} first. Check plowing and access before towing.`:
+    `No exact county-map listing for ${trail} in these results. Showing regional lots.`;
+  const cards=[...host.querySelectorAll('.parking-card')];
+  if(cards.length!==ordered.length)return;
+  const byId=new Map(cards.map(card=>[card.dataset.lot,card]));
+  for(const site of ordered.reverse()){
+    const card=byId.get(String(site.id));
+    if(card){card.classList.toggle('trail-paired',Boolean(listed(site)));host.prepend(card);}
+  }
+}
 async function loadParking(){
   const status=$('#parkingStatus'),host=$('#parkingResults'),button=$('#loadParking');
   if(!status||!host||!DATA||REGION_EXPIRED)return;
   if(!window.SnowmobileParking){status.textContent='Parking finder unavailable. Check the official DNR map.';return;}
+  const note=$('#parking-match');if(note)note.hidden=true;
   status.textContent='Checking the Michigan DNR snowmobile parking records…';if(button)button.disabled=true;
   host.innerHTML='';PARKING_LAYER?.remove?.();PARKING_LAYER=null;PARKING_RESULTS=[];
   try{
@@ -809,6 +882,7 @@ async function loadParking(){
       status.textContent=result.total+' DNR-listed snowmobile parking assets (public-owner) are within 0.9 mi straight-line of mapped trails. '+paired+' of the displayed records have independently corroborated county-map or public-trailhead evidence. Source checked '+time+'. No physical entrance, lot plowing or trailer capacity has been verified.';
       host.innerHTML=PARKING_RESULTS.map(parkingCard).join('');
       if(result.total>PARKING_RESULTS.length)host.innerHTML+='<p class="small">Showing '+PARKING_RESULTS.length+' of '+result.total+' nearby locations, with source-corroborated public trailheads and county-map entries first. '+parkingSourceLink()+' for the full DNR inventory.</p>';
+      rankParking();
       drawParkingPins(PARKING_RESULTS);
     }
     track('snowmobile_parking_source_checked',{region:DATA.key,source_records:body.sourceRecords,regional_matches:result.total});
@@ -859,6 +933,8 @@ document.addEventListener('keydown',e=>{LOOPS?.handleKey(e);});
 
 document.addEventListener('input',e=>{if(LOOPS?.handleInput(e))return;if(e.target?.id==='junctionSearch')renderJunctionMatches();});
 document.addEventListener('click',e=>{
+  const follow=e.target?.closest?.('[data-follow-trail]');
+  if(follow&&regionFresh()&&!ROUTE_MODE){setTownView('trail-'+follow.dataset.followTrail);return;}
   const townLink=e.target?.closest?.('[data-town-junction-lat][data-town-junction-lon]');
   if(townLink&&MAP){
     const lat=Number(townLink.dataset.townJunctionLat),lon=Number(townLink.dataset.townJunctionLon);
@@ -920,8 +996,8 @@ function inheritTrip(){
 // Stop following a link immediately if the visitor starts browsing elsewhere.
 function followEntry(){
   const hash=window.location?.hash;
-  if(hash!=='#map'&&hash!=='#parkingPlanner')return;
-  const target=$(hash);
+  if(!['#map','#parkingPlanner','#ride-plan'].includes(hash))return;
+  const target=hash==='#map'?($('#trail-frame')||$(hash)):$(hash);
   if(!target||!window.ResizeObserver)return;
   const align=()=>{if(location.hash===hash)target.scrollIntoView({block:'start',behavior:'instant'});};
   const observer=new ResizeObserver(align);
@@ -934,13 +1010,19 @@ function followEntry(){
   for(const name of events)window.addEventListener(name,stop,{passive:true});
   setTimeout(stop,26000);
 }
+window.addEventListener?.('hashchange',()=>{
+  if(location.hash==='#parkingPlanner'&&regionFresh()&&!PARKING_RESULTS.length&&!$('#loadParking')?.disabled)loadParking();
+});
 async function load(){
   const key=window.SNOWMOBILE_REGION;
   followEntry();
   try{const r=await fetch(`/api/snowmobile?region=${encodeURIComponent(key)}&v=20261005-junction-dots-5`,globalThis.AbortSignal?.timeout?{signal:AbortSignal.timeout(25000)}:undefined);const payload=await r.json();if(!r.ok)throw new Error(payload.detail||payload.error||r.status);const d={...payload.region,season:payload.season,sources:payload.sources,generatedAt:payload.generatedAt,truthBoundary:payload.truthBoundary,operational:payload.operational};render(d);inheritTrip();
     if(window.location?.hash==='#parkingPlanner'&&regionFresh())loadParking();
   }
-  catch(e){mapFallback('The trail report could not load.');mapStatus('Check the DNR map or refresh this page to try again.');$('#status').textContent='DATA UNAVAILABLE';$('#drive').innerHTML='<strong>No ride recommendation.</strong> Live source verification failed, so the page is not substituting guessed conditions.';updateRouteAvailability();setRouteHint('Trail route planning is unavailable while the source data cannot be loaded. Use the official DNR trail maps below.');const segHead=$('#segments'); if(segHead)segHead.innerHTML='<p>'+esc(e.message)+'</p>';}
+  catch(e){mapFallback('The trail report could not load.');mapStatus('Check the DNR map or refresh this page to try again.');
+    const cv=$('#closureVerify');if(cv)cv.textContent='Closure feed unavailable. Verify with DNR before towing.';
+    const retry=$('#map-status');if(retry?.append){const btn=document.createElement('button');btn.type='button';btn.textContent='Retry';btn.onclick=()=>location.reload();retry.append(btn);}
+    $('#status').textContent='DATA UNAVAILABLE';$('#drive').innerHTML='<strong>No ride recommendation.</strong> Live source verification failed, so the page is not substituting guessed conditions.';updateRouteAvailability();setRouteHint('Trail route planning is unavailable while the source data cannot be loaded. Use the official DNR trail maps below.');const segHead=$('#segments'); if(segHead)segHead.innerHTML='<p>'+esc(e.message)+'</p>';}
 }
 if(window.SnowmobileCitySearch)ORIGIN_SEARCH=window.SnowmobileCitySearch.attach($('#originPreset'),$('#originPresetResults'),{mode:'places',onClear:()=>{const host=$('#personalDrive');if(host)host.textContent='Choose a matching town, then check the drive.';},onInvalid:message=>{const host=$('#personalDrive');if(host)host.textContent=message;}});
 const clubHost=$('#clubStaging');

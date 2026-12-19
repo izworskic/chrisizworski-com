@@ -6,9 +6,23 @@ import { metadataFor, imageFor, socialExtras, discoveryGraph, discoverySections 
 import { planningFor } from '../lib/snowmobile/planning.mjs';
 import { townsForRegion, townSectionsFor } from '../lib/snowmobile/town-discovery.mjs';
 
+// Use the same DNR sponsor names and source URLs as the route export.
+import sponsorSources from '../lib/snowmobile/route-club-sources.cjs';
+
 const root = process.cwd();
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+const trailCss='<link rel="stylesheet" href="/assets/snowmobile-trailhead.css">';
+const townKey=name=>name.toLowerCase().replaceAll(' ','-');
+function trailActions(){
+  const links=[
+    ['#ride-plan','Plan ride','M5 18a2 2 0 1 1 0 .1M7 18h9c5 0 5-6 0-6H8C3 12 3 6 8 6h9m2 0a2 2 0 1 1 0 .1'],
+    ['#parkingPlanner','Parking','M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2M10 17V7h3a3 3 0 0 1 0 6h-3'],
+    ['#ride-reports','Clubs','M4 5h16v12H9l-5 4V5M8 9h8m-8 4h5'],
+    ['#ride-alerts','Closures','M12 3 2 20h20L12 3Zm0 6v4m0 3v.2']
+  ];
+  return `<nav class="trail-actions" aria-label="Plan this ride">${links.map(([href,label,d])=>`<a href="${href}"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="${d}"/></svg>${label}</a>`).join('')}</nav>`;
+}
 function pageFor(region) {
   const canonical = `https://chrisizworski.com/snowmobile/regions/${region.key}.html`;
   const {title,description}=metadataFor(region);
@@ -21,16 +35,16 @@ function pageFor(region) {
   const cameraScript = region.cameraId ? `<script defer src="/assets/field-camera.js"></script>` : '';
   const cameraCss = region.cameraId ? `<link rel="stylesheet" href="/assets/field-camera.css">` : '';
   const isKeweenaw=region.key==='keweenaw-copper-country';
-  const shortcuts=`  <nav class="sled-jumps" aria-label="Plan this ride"><a href="#map">Trail map</a><a href="#parkingPlanner">Parking &amp; directions</a><a href="#snow-town-guide-title">Town reports</a><a href="#local-planning-title">Club sources</a></nav>
-  <div id="segment-notices" hidden></div>`;
+  const clubJump=region.legacyCorridor?'#reports':'#localClubDesk';
+  const reports=planning.reports.slice(0,3).map(r=>`<a href="${esc(r.url)}">${esc(r.name)}</a>`).join('');
   const embed='<iframe title="Keweenaw snowmobile trail map" src="https://chrisizworski.com/embed/keweenaw/" width="100%" height="440" style="border:0" loading="lazy" referrerpolicy="no-referrer"></iframe>';
   const fieldCheck=isKeweenaw?`
   <section class="panel" id="keweenawFieldCheck" aria-labelledby="keweenaw-field-title">
+    <h2 id="keweenaw-field-title"><a href="https://www.keweenawsnowmobileclub.com/trail-conditions/" data-keweenaw-action="club_report">Keweenaw Snowmobile Club report</a></h2>
+    <p id="keweenawNotice" role="status">Check the club report for the lift bridge crossing and trail changes.</p>
     <div class="k-links ui"><a href="#map" data-keweenaw-action="map">Jump to trail map</a>
       <a href="https://www.keweenawsnowmobileclub.com/maps/">Print club map</a>
       <a href="#parkingPlanner" data-keweenaw-action="staging">Parking</a></div>
-    <h2 id="keweenaw-field-title"><a href="https://www.keweenawsnowmobileclub.com/trail-conditions/" data-keweenaw-action="club_report">Keweenaw Snowmobile Club report</a></h2>
-    <p id="keweenawNotice" role="status">Check the club report for the lift bridge crossing and trail changes.</p>
     <details><summary>Grooming, DNR checks &amp; staging</summary>
       <p id="keweenawGrooming" role="status">No numbered grooming observation verified yet.</p>
       <p><span id="closureVerify" role="status">Official closure coverage not checked yet.</span> ·
@@ -40,14 +54,28 @@ function pageFor(region) {
     </details>
   </section>
 `:'';
-  const mapTop=isKeweenaw?`<div class="k-tools ui">
-    <label><span>Town or trail</span> <select id="k-town" disabled aria-label="Zoom to a town, trail or club"><option value="">Keweenaw</option>${townsForRegion(region.key).map(t=>`<option value="${esc(t.name.toLowerCase().replaceAll(' ','-'))}">${esc(t.name)}</option>`).join('')}<option value="region">All counties</option></select></label>
-    <button type="button" id="toggleSnowDepth" class="map-layer-button" aria-pressed="false">Show NOAA snow depth</button>
+  const mapTop=`<div class="trail-picker">
+    <label for="k-town">Find a town, trail or club</label>
+    <select id="k-town" disabled aria-label="Zoom to a town, trail or club">
+      <option value="">${isKeweenaw?'Keweenaw':'Whole region'}</option>
+      <optgroup label="Trail towns">${townsForRegion(region.key).map(t=>`<option value="${esc(townKey(t.name))}">${esc(t.name)}</option>`).join('')}</optgroup>
+      ${isKeweenaw?'<option value="region">All counties</option>':''}
+    </select>
+    <button type="button" id="map-expand" hidden aria-haspopup="dialog">Full map</button>
+  </div>
+  <div id="trail-selection" aria-live="polite">
+    <div id="k-selection" hidden></div>
+  </div>`;
+  const tools=`<div class="trail-tools">
     <button type="button" id="mapMoveToggle" aria-pressed="false" hidden>Move map</button>
-    <button type="button" class="map-layer-button" id="map-reset" hidden>Reset map</button>
-  </div><div id="k-selection" class="ui" role="status" hidden></div>`:'';
+    <button type="button" id="toggleSnowDepth" title="NOAA modeled snow depth" aria-pressed="false" disabled>Snow depth</button>
+    <button type="button" id="map-reset" hidden>Reset</button>
+    <button type="button" id="map-share" title="Copy link to the selected town, trail or club area" hidden>Share</button>
+  </div>
+  <div id="trail-copy" hidden><label for="trail-link">Share this map selection</label><input id="trail-link" type="url" readonly></div>
+  <span id="trail-shared" role="status"></span>`;
   const share=isKeweenaw?`<details class="k-share ui" data-no-ads><summary>Put this trail map on your club website</summary>
-    <p>The free map shows Michigan DNR trail lines and links to local reports. No ads or sign-in. Paste this code into a custom HTML block.</p>
+    <p>The embed supports the Keweenaw overview, listed club areas and Ontonagon. Use the direct link for a numbered trail. The free map shows Michigan DNR trail lines and links to local reports. No ads or sign-in. Paste this code into a custom HTML block.</p>
     <textarea readonly rows="4" aria-label="Club map embed code">${esc(embed)}</textarea>
     <a href="/embed/keweenaw/">Preview the club map</a> · <a href="${canonical}#map">Use a direct link instead</a></details>`:'';
   const closureLine=isKeweenaw?'':'<p class="small" id="closureVerify">Checking the official DNR closure feed…</p>';
@@ -56,7 +84,7 @@ function pageFor(region) {
   const localDeskBlock=region.legacyCorridor?'':`<section class="local-club-desk ui" id="localClubDesk" aria-labelledby="localClubTitle"><h3 id="localClubTitle">From the local groomer clubs</h3><p>Read the last dated postings from clubs in different parts of this region. Old reports stay labeled old. No one club speaks for the whole region; its condition report does not override DNR closures.</p><p class="small" id="localClubStatus" role="status" aria-live="polite">Checking source dates with Michigan's snowmobile clubs…</p><div class="local-club-reports" id="localClubReports" aria-label="Dated local club reports"></div></section>`;
   const localDeskScript=region.legacyCorridor?'':`<script src="/assets/snowmobile-local-reports.js?v=${isKeweenaw?'20261217-keweenaw-notices':'20261129-freshness-1'}"></script>\n`;
 
-  return `<!doctype html><html lang="en-US"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><link rel="canonical" href="${canonical}"><meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1"><meta name="google-adsense-account" content="ca-pub-8222782620788075"><meta name="theme-color" content="#123246"><meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${imageFor(region)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(description)}"><meta name="twitter:image" content="${imageFor(region)}">${socialExtras(region)}<link rel="stylesheet" href="/vendor/leaflet/leaflet.css"><link rel="stylesheet" href="/assets/snowmobile.css?v=${isKeweenaw?'20261203-keweenaw-brief-1':'20261123-name-1'}">${cameraCss}<link rel="stylesheet" href="/assets/snowmobile-atlas.css">${isKeweenaw?'<link rel="stylesheet" href="/assets/snowmobile-keweenaw.css">':''}<script async src="https://www.googletagmanager.com/gtag/js?id=G-Y5D2V2W7HN"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-Y5D2V2W7HN');</script><script async crossorigin="anonymous" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8222782620788075"></script><script type="application/ld+json">${JSON.stringify({
+  return `<!doctype html><html lang="en-US"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><link rel="canonical" href="${canonical}"><meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1"><meta name="google-adsense-account" content="ca-pub-8222782620788075"><meta name="theme-color" content="#123246"><meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${imageFor(region)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(description)}"><meta name="twitter:image" content="${imageFor(region)}">${socialExtras(region)}<link rel="stylesheet" href="/vendor/leaflet/leaflet.css"><link rel="stylesheet" href="/assets/snowmobile.css?v=${isKeweenaw?'20261203-keweenaw-brief-1':'20261123-name-1'}">${cameraCss}<link rel="stylesheet" href="/assets/snowmobile-atlas.css">${isKeweenaw?'<link rel="stylesheet" href="/assets/snowmobile-keweenaw.css">':''}${trailCss}<script async src="https://www.googletagmanager.com/gtag/js?id=G-Y5D2V2W7HN"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-Y5D2V2W7HN');</script><script async crossorigin="anonymous" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8222782620788075"></script><script type="application/ld+json">${JSON.stringify({
     '@context': 'https://schema.org',
     '@graph': [
       { '@type': 'Person', '@id': 'https://chrisizworski.com/#person', name: 'Chris Izworski', url: 'https://chrisizworski.com/' },
@@ -70,19 +98,52 @@ function pageFor(region) {
       ] }
     ]
   })}</script></head>
-<body>
+<body class="trail-page">
 <header class="top"><div class="topin"><a class="brand" href="/">Chris Izworski</a></div></header>
-<script>window.SNOWMOBILE_REGION=${JSON.stringify(region.key)};window.SLED_MAP_TOWNS=${JSON.stringify(townsForRegion(region.key).map(({name,lat,lon})=>({name,lat,lon}))).replace(/</g,'\\u003c')};</script>
+<script>window.SNOWMOBILE_REGION=${JSON.stringify(region.key)};window.SLED_MAP_TOWNS=${JSON.stringify(townsForRegion(region.key).map(({name,lat,lon,id})=>({name,lat,lon,id}))).replace(/</g,'\\u003c')};</script>
 <main class="shell"${isKeweenaw?' id="keweenaw"':''}>
-  <div class="crumb"><a href="/">Home</a> › <a href="/tools/">Tools</a> › <a href="/snowmobile/">Michigan Snowmobile Trail Conditions</a> › ${esc(region.shortLabel)}</div>
-  <div class="eyebrow">Michigan · Snowmobiling</div>
-  <h1>${esc(region.shortLabel)} Snowmobile Trail Map &amp; Conditions</h1>
-  <p class="lede">${isKeweenaw?'Pick a town, trail number or club to see its area.':esc(region.description)}</p>
-${isKeweenaw?'':shortcuts+'\n'}${fieldCheck}  <section class="grid">
-    <div class="panel route-planner" id="routePlanner">${mapTop||`<h2>Plan your trail route</h2><div class="map-tools"><div class="map-legend-inline"><span><i class="lg excellent"></i>good/excellent</span><span><i class="lg fair"></i>fair</span><span><i class="lg marginal"></i>marginal/poor</span><span><i class="lg closure"></i>official closure</span></div><button type="button" id="toggleSnowDepth" class="map-layer-button" aria-pressed="false">Show NOAA snow depth</button></div><div class="map-interaction ui"><button type="button" id="mapMoveToggle" aria-pressed="false" hidden>Move map</button><span class="small">On phones, enable Move map to drag the view; switch it off to scroll the page.</span></div><button type="button" class="map-layer-button" id="map-reset" hidden>Reset map</button>`}<div id="map" tabindex="0" role="region" aria-label="Snowmobile trail map"><div class="map-unavailable ui">Loading trail lines… <a href="https://www.michigan.gov/dnr/things-to-do/snowmobiling/where">Open the official DNR map</a></div></div><p class="small" id="map-status" role="status" hidden></p><p class="small" id="depth-key" hidden>NOAA modeled snow depth increases from gray through teal and blue to purple. Blank areas can lack data. Check the packed base with the club. <a href="https://mapservices.weather.noaa.gov/raster/rest/services/snow/NOHRSC_Snow_Analysis/MapServer/3">NOAA color scale</a></p><div id="restriction-detail" aria-live="polite" hidden></div>${isKeweenaw?`
-${shortcuts}
-<div class="map-tools"><div class="map-legend-inline"><span><i class="lg unknown"></i>surface unknown</span><span><i class="lg excellent"></i>good/excellent</span><span><i class="lg fair"></i>fair</span><span><i class="lg marginal"></i>marginal/poor</span><span><i class="lg closure"></i>official closure</span></div></div>${share}<h2>Plan your trail route</h2>`:''}<p class="small">Official Michigan DNR designated snowmobile trail geometry for ${esc(region.shortLabel)}. In season, line color follows verified/reconciled segment condition where surface evidence supports one; unverified segments remain neutral. Official temporary closure geometry is overlaid separately.</p><p class="small">Find a mapped junction by DNR trail name or number, or tap a blue dot on the map. Build your route from connected, nonclosed designated trail segments (up to 12 stops). Choose Return to start for a loop. Unmarked crossings are not junctions. Map junctions are not verified parking sites or proof of rideable conditions.</p><div class="route-toolbar"><div class="route-controls"><button type="button" id="routeModeToggle" aria-pressed="false" disabled>Plan a route</button><button type="button" id="buildRoute" disabled>Build route</button><button type="button" id="closeRouteLoop" class="secondary-btn" hidden disabled>Return to start</button><button type="button" id="undoRoute" class="secondary-btn" disabled>Undo last stop</button><button type="button" id="editRoute" class="secondary-btn" hidden>Edit stops</button><button type="button" id="clearRoute" class="secondary-btn" hidden>Clear route</button></div><p class="small ui" id="mapRouteHint" role="status" aria-live="polite">Loading trail map…</p></div><div class="junction-find"><label for="junctionSearch">Find a mapped junction by trail number or name</label><input id="junctionSearch" type="search" autocomplete="off" placeholder="Try UP 8, LP 7, or a trail name" aria-controls="junctionSearchResults" disabled><div id="junctionSearchResults" class="junction-search-results" role="status" aria-live="polite">Loading selectable junctions…</div></div><ol id="routeStops" class="route-stops" aria-label="Selected route stops" hidden></ol><details class="loop-finder ui" id="loopFinder"><summary>Find a loop of a set length</summary><p>Pick one mapped junction and how far you want to ride. The planner searches the open, mapped DNR trail in this region for rides that come back to where you started, then draws the one you choose on the map above.</p><div class="loop-form"><div class="loop-field"><label for="loopStartSearch">Start junction: trail number or name</label><input id="loopStartSearch" type="search" autocomplete="off" placeholder="Try UP 8, LP 7, or a trail name" aria-controls="loopStartResults" disabled><div id="loopStartResults" class="junction-search-results" role="status" aria-live="polite">Loading selectable junctions…</div><p class="small loop-start-chosen" id="loopStartChosen" hidden></p></div><div class="loop-field"><label for="loopMiles">Ride length in miles</label><input id="loopMiles" type="number" inputmode="numeric" min="5" max="300" step="1" value="60" disabled><div class="loop-presets" role="group" aria-label="Common ride lengths"><button type="button" class="secondary-btn" data-loop-miles="30" aria-pressed="false">30 mi</button><button type="button" class="secondary-btn" data-loop-miles="60" aria-pressed="true">60 mi</button><button type="button" class="secondary-btn" data-loop-miles="100" aria-pressed="false">100 mi</button></div></div></div><div class="loop-actions"><button type="button" id="findLoops" disabled>Find loops</button><button type="button" id="clearLoops" class="secondary-btn" hidden>Clear loop options</button></div><p class="small" id="loopStatus" role="status" aria-live="polite"></p><div id="loopOptions" class="loop-options" role="radiogroup" aria-label="Rides that return to your start" hidden></div><p class="small loop-truth">Loops are built from shortest-path legs on official DNR trail centerlines and skip segments this data marks closed. The search is not every possible circuit, and a mapped loop is not proof of snow, grooming or permission to ride. A start junction is not a parking lot.</p><noscript><p class="small">The loop finder needs JavaScript. Use the <a href="https://www.michigan.gov/dnr/things-to-do/snowmobiling/where">official DNR snowmobile trail map</a> to plan a loop by hand.</p></noscript></details><div id="routeResult" class="route-result" role="status" aria-live="polite" hidden></div><section class="parking-planner ui" id="parkingPlanner" aria-labelledby="parkingTitle"><div><h3 id="parkingTitle">Where can I stage near a trail?</h3><p>Find DNR-listed snowmobile parking, then check whether the DNR county trail map also identifies that location with a numbered snowmobile trail. A mapped pairing does <strong>not</strong> verify a lawful connection or plowed trailer access. Directions stop at the parking pin.</p></div>${stagingBlock}<button type="button" id="loadParking" class="parking-load">Find DNR-listed parking</button><p class="small" id="parkingStatus" role="status" aria-live="polite">Parking inventory has not been checked yet.</p><div id="parkingResults" role="region" class="parking-results" aria-label="DNR-listed snowmobile parking locations"></div><p class="small parking-caveat"><strong>Before towing:</strong> A parking asset is not proof that the lot is open, plowed, trailer-friendly, connected to a legal trail or accessible today. Many DNR lots require a Recreation Passport. Verify on the <a href="https://www.michigan.gov/dnr/things-to-do/snowmobiling/where" target="_blank" rel="noopener">official DNR interactive snowmobile map</a> and confirm current restrictions. Parking pins never become route stops automatically.</p></section><p class="small route-truth">Stops use the selected mapped junction or trail end. Ride time uses an assumed average speed. This is distance planning, not turn-by-turn GPS navigation or confirmation of good trail conditions.</p><p class="small snow-note">NOAA NOHRSC snow depth is an analyzed regional snowpack layer built from observations and a snow model. It is useful context, but <strong>it is not trail base and does not prove a groomed surface.</strong></p>${closureLine}</div>
-    <aside class="panel"><h2>Trail segment reports</h2><div id="segments">Loading official trail segments…</div></aside>
+  <header class="trail-mast">
+    <div class="trail-back"><a href="/snowmobile/">← Michigan trail map</a><a href="/snowmobile/what-you-need/">Permits &amp; rules</a></div>
+    <h1>${esc(region.shortLabel)} <span>Snowmobile Trail Map &amp; Conditions</span></h1>
+    ${trailActions()}
+  </header>
+  <section class="route-planner" id="routePlanner" aria-label="Regional map and ride planner">
+    <div class="trail-board">
+      ${fieldCheck}
+      <div class="trail-chart">
+        <div id="trail-frame" class="ui">
+          ${mapTop}
+          <div id="map" tabindex="0" role="region" aria-label="Snowmobile trail map"><div class="map-unavailable ui">Loading trail lines… <noscript>The interactive map requires JavaScript.</noscript> <a href="https://www.michigan.gov/dnr/things-to-do/snowmobiling/where">Open the official DNR map</a></div></div>
+          ${tools}
+          <p class="small" id="map-status" role="status" hidden></p>
+          <p class="small" id="depth-key" hidden>NOAA modeled snow depth increases from gray through teal and blue to purple. Snow depth does not verify trail base or grooming.</p>
+          <div id="restriction-detail" aria-live="polite" hidden></div>
+          <div class="map-tools"><div class="map-legend-inline"><span><i class="lg unknown"></i>surface unknown</span><span><i class="lg excellent"></i>good/excellent</span><span><i class="lg fair"></i>fair</span><span><i class="lg marginal"></i>marginal/poor</span><span><i class="lg closure"></i>official closure</span></div></div>
+        </div>
+        <dialog id="trail-screen" aria-label="Expanded trail map"></dialog>
+        ${share}
+      </div>
+      <aside class="trail-brief ui" aria-label="Before you tow">
+        <section id="ride-alerts">
+          <h2>Trail changes</h2><p id="trail-stamp" class="small"></p>
+          <div id="segment-notices" hidden></div>
+          ${closureLine}
+          <a href="https://www.michigan.gov/dnr/things-to-do/snowmobiling/where">DNR maps &amp; closures ↗</a>
+        </section>
+        <section id="ride-reports">
+          ${isKeweenaw?`<h2>More local reports</h2>`:`<h2>Local trail reports</h2><p>Check the report date and which trails the crew covered.</p><div class="trail-clubs">${reports}</div>`}
+          <a href="${clubJump}">Grooming reports &amp; dates ↓</a>
+          <a href="#snow-town-guide-title">Reports by town ↓</a>
+        </section>
+      </aside>
+    </div>
+    <div class="grid">
+    <div class="panel" id="ride-plan">
+      <div class="trail-return"><h2>Plan your trail route</h2><a href="#map">Back to map ↑</a></div>
+      <p class="small">Tap blue junction dots or search by trail number. Add up to 12 connected stops. Choose Return to start for a loop. Unmarked crossings are not junctions.</p>
+      <div class="route-toolbar"><div class="route-controls"><button type="button" id="routeModeToggle" aria-pressed="false" disabled>Plan a route</button><button type="button" id="buildRoute" disabled>Build route</button><button type="button" id="closeRouteLoop" class="secondary-btn" hidden disabled>Return to start</button><button type="button" id="undoRoute" class="secondary-btn" disabled>Undo last stop</button><button type="button" id="editRoute" class="secondary-btn" hidden>Edit stops</button><button type="button" id="clearRoute" class="secondary-btn" hidden>Clear route</button></div><p class="small ui" id="mapRouteHint" role="status" aria-live="polite">Loading trail map…</p></div><div class="junction-find"><label for="junctionSearch">Find a mapped junction by trail number or name</label><input id="junctionSearch" type="search" autocomplete="off" placeholder="Try UP 8, LP 7, or a trail name" aria-controls="junctionSearchResults" disabled><div id="junctionSearchResults" class="junction-search-results" role="status" aria-live="polite">Loading selectable junctions…</div></div><ol id="routeStops" class="route-stops" aria-label="Selected route stops" hidden></ol><details class="loop-finder ui" id="loopFinder"><summary>Find a loop of a set length</summary><p>Pick one mapped junction and how far you want to ride. The planner searches the open, mapped DNR trail in this region for rides that come back to where you started, then draws the one you choose on the map above.</p><div class="loop-form"><div class="loop-field"><label for="loopStartSearch">Start junction: trail number or name</label><input id="loopStartSearch" type="search" autocomplete="off" placeholder="Try UP 8, LP 7, or a trail name" aria-controls="loopStartResults" disabled><div id="loopStartResults" class="junction-search-results" role="status" aria-live="polite">Loading selectable junctions…</div><p class="small loop-start-chosen" id="loopStartChosen" hidden></p></div><div class="loop-field"><label for="loopMiles">Ride length in miles</label><input id="loopMiles" type="number" inputmode="numeric" min="5" max="300" step="1" value="60" disabled><div class="loop-presets" role="group" aria-label="Common ride lengths"><button type="button" class="secondary-btn" data-loop-miles="30" aria-pressed="false">30 mi</button><button type="button" class="secondary-btn" data-loop-miles="60" aria-pressed="true">60 mi</button><button type="button" class="secondary-btn" data-loop-miles="100" aria-pressed="false">100 mi</button></div></div></div><div class="loop-actions"><button type="button" id="findLoops" disabled>Find loops</button><button type="button" id="clearLoops" class="secondary-btn" hidden>Clear loop options</button></div><p class="small" id="loopStatus" role="status" aria-live="polite"></p><div id="loopOptions" class="loop-options" role="radiogroup" aria-label="Rides that return to your start" hidden></div><p class="small loop-truth">Loops are built from shortest-path legs on official DNR trail centerlines and skip segments this data marks closed. The search is not every possible circuit, and a mapped loop is not proof of snow, grooming or permission to ride. A start junction is not a parking lot.</p><noscript><p class="small">The loop finder needs JavaScript. Use the <a href="https://www.michigan.gov/dnr/things-to-do/snowmobiling/where">official DNR snowmobile trail map</a> to plan a loop by hand.</p></noscript></details><div id="routeResult" class="route-result" role="status" aria-live="polite" hidden></div><section class="parking-planner ui" id="parkingPlanner" aria-labelledby="parkingTitle"><div><h3 id="parkingTitle">Where can I stage near a trail?</h3><p>Find DNR-listed snowmobile parking, then check whether the DNR county trail map also identifies that location with a numbered snowmobile trail. A mapped pairing does <strong>not</strong> verify a lawful connection or plowed trailer access. Directions stop at the parking pin.</p></div>${stagingBlock}<button type="button" id="loadParking" class="parking-load">Find DNR-listed parking</button><p class="small" id="parkingStatus" role="status" aria-live="polite">Parking inventory has not been checked yet.</p><p id="parking-match" role="status" hidden></p><div id="parkingResults" role="region" class="parking-results" aria-label="DNR-listed snowmobile parking locations"></div><p class="small parking-caveat"><strong>Before towing:</strong> A parking asset is not proof that the lot is open, plowed, trailer-friendly, connected to a legal trail or accessible today. Many DNR lots require a Recreation Passport. Verify on the <a href="https://www.michigan.gov/dnr/things-to-do/snowmobiling/where" target="_blank" rel="noopener">official DNR interactive snowmobile map</a> and confirm current restrictions. Parking pins never become route stops automatically.</p></section><p class="small route-truth">Stops use the selected mapped junction or trail end. Ride time uses an assumed average speed. This is distance planning, not turn-by-turn GPS navigation or confirmation of good trail conditions.</p><p class="small snow-note">NOAA NOHRSC snow depth is an analyzed regional snowpack layer built from observations and a snow model. It is useful context, but <strong>it is not trail base and does not prove a groomed surface.</strong></p></div>
+    <aside class="panel trail-segments"><h2>Trail segment reports</h2><p>${esc(region.description)}</p><p class="small">Official Michigan DNR designated snowmobile trail geometry for ${esc(region.shortLabel)}. A neutral line means surface unknown. See the DNR for temporary closures. A mapped junction is not a parking site.</p><div id="segments">Loading official trail segments…</div></aside>
+    </div>
   </section>
 
 <link rel="stylesheet" href="/assets/winter-trip.css">
@@ -149,7 +210,10 @@ ${region.key==='eastern-up'?'<section class="panel"><h2>Munising winter ice view
 ${stagingScript}<script src="/assets/snowmobile-route-export.js?v=20261113-gpx-1"></script>
 <script src="/assets/snowmobile-loop-finder.js?v=20261115-loop-finder-1"></script>
 <script src="/assets/snowmobile-city-search.js?v=20261123-name-1"></script>
-${isKeweenaw?'<script src="/assets/snowmobile-keweenaw.js"></script>\n':''}<script src="/assets/snowmobile-region.js?v=20261217-atlas${isKeweenaw?'-keweenaw':''}"></script>
+<script type="application/json" id="trail-sponsors">${JSON.stringify(sponsorSources.CATALOG).replace(/</g,'\\u003c')}</script>
+<script src="/assets/snowmobile-keweenaw.js?v=20261219"></script>
+<script src="/assets/snowmobile-trailhead.js"></script>
+<script src="/assets/snowmobile-region.js?v=20261217-atlas-20261219"></script>
 <script src="/assets/snowmobile-town-evidence.js?v=20261129-freshness-1"></script>\n${localDeskScript}${cameraScript}
 </body></html>`;
 }
@@ -157,7 +221,7 @@ ${isKeweenaw?'<script src="/assets/snowmobile-keweenaw.js"></script>\n':''}<scri
 const outDir = path.join(root, 'public/snowmobile/regions');
 fs.mkdirSync(outDir, { recursive: true });
 for (const region of REGIONS) {
-  const html = addSiteNavigation(pageFor(region), '/snowmobile/regions/'+region.key+'.html');
+  const html = addSiteNavigation(pageFor(region).replace(/^[ \t]+$/gm,''), '/snowmobile/regions/'+region.key+'.html');
   const out = path.join(outDir, `${region.key}.html`);
   fs.writeFileSync(out, html);
   for (const needle of [region.key, region.label, 'SNOWMOBILE_REGION', '/assets/snowmobile-region.js', 'id="routePlanner"', 'id="routeModeToggle"', 'id="routeResult"', 'id="loopFinder"', '/assets/snowmobile-loop-finder.js']) {
@@ -171,6 +235,12 @@ console.log(sitemapUrls.join('\n'));
 // The statewide directory remains crawlable and usable when its API is unavailable.
 const indexPath=path.join(root,'public/snowmobile/index.html');
 let index=fs.readFileSync(indexPath,'utf8');
+// A fast, crawlable route to the map, even when live summaries fail.
+const townLinks=REGIONS.flatMap(r=>townsForRegion(r.key).map(t=>({
+  name:t.name,href:`/snowmobile/regions/${r.key}.html?town=${encodeURIComponent(townKey(t.name))}#map`
+}))).sort((a,b)=>a.name.localeCompare(b.name));
+index=index.replace(/<!-- town maps -->[\s\S]*?<!-- end town maps -->/,()=>
+  '<!-- town maps -->'+townLinks.map(t=>`<a href="${esc(t.href)}">${esc(t.name)}</a>`).join('')+'<!-- end town maps -->');
 const choices=REGIONS.map(r=>{
   const keweenaw=r.key==='keweenaw-copper-country';
   const report=keweenaw?'https://www.keweenawsnowmobileclub.com/trail-conditions/':planningFor(r.key).reports[0].url;

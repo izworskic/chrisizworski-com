@@ -71,14 +71,13 @@ const ld = {
 
 const select = (name, label, opts) => `<label for="need-${name}"><span>${esc(label)}</span><select id="need-${name}" name="${name}">${opts.map((o) => `<option value="${o.id}">${esc(o.label)}</option>`).join('')}</select></label>`;
 
-const html = `<!doctype html><html lang="en-US"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(TITLE)}</title><meta name="description" content="${esc(DESC)}"><link rel="canonical" href="${URL_}"><meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1"><meta name="google-adsense-account" content="ca-pub-8222782620788075"><meta name="theme-color" content="#123246"><meta name="author" content="Chris Izworski"><meta property="og:type" content="article"><meta property="og:site_name" content="Chris Izworski"><meta property="og:locale" content="en_US"><meta property="og:title" content="${esc(TITLE)}"><meta property="og:description" content="${esc(DESC)}"><meta property="og:url" content="${URL_}"><meta property="og:image" content="${IMG}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Michigan snowmobile trail maps, route planning and conditions — built by Chris Izworski"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(TITLE)}"><meta name="twitter:description" content="${esc(DESC)}"><meta name="twitter:image" content="${IMG}"><meta name="twitter:image:alt" content="Michigan snowmobile trail maps, route planning and conditions — built by Chris Izworski"><link rel="stylesheet" href="/assets/snowmobile.css?v=20261005-trip-compare-1"><link rel="stylesheet" href="/assets/snowmobile-need.css?v=20261019-1"><script async src="https://www.googletagmanager.com/gtag/js?id=G-Y5D2V2W7HN"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-Y5D2V2W7HN');</script><script async crossorigin="anonymous" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8222782620788075"></script><script type="application/ld+json">${JSON.stringify(ld)}</script></head>
-<body>
+const html = `<!doctype html><html lang="en-US"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(TITLE)}</title><meta name="description" content="${esc(DESC)}"><link rel="canonical" href="${URL_}"><meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1"><meta name="google-adsense-account" content="ca-pub-8222782620788075"><meta name="theme-color" content="#123246"><meta name="author" content="Chris Izworski"><meta property="og:type" content="article"><meta property="og:site_name" content="Chris Izworski"><meta property="og:locale" content="en_US"><meta property="og:title" content="${esc(TITLE)}"><meta property="og:description" content="${esc(DESC)}"><meta property="og:url" content="${URL_}"><meta property="og:image" content="${IMG}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Michigan snowmobile trail maps, route planning and conditions — built by Chris Izworski"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(TITLE)}"><meta name="twitter:description" content="${esc(DESC)}"><meta name="twitter:image" content="${IMG}"><meta name="twitter:image:alt" content="Michigan snowmobile trail maps, route planning and conditions — built by Chris Izworski"><link rel="stylesheet" href="/assets/snowmobile.css?v=20261005-trip-compare-1"><link rel="stylesheet" href="/assets/snowmobile-need.css?v=20261019-1"><link rel="stylesheet" href="/assets/snowmobile-trailhead.css"><script async src="https://www.googletagmanager.com/gtag/js?id=G-Y5D2V2W7HN"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-Y5D2V2W7HN');</script><script async crossorigin="anonymous" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8222782620788075"></script><script type="application/ld+json">${JSON.stringify(ld)}</script></head>
+<body class="trail-page">
 <header class="top"><div class="topin"><a class="brand" href="/">Chris Izworski</a></div></header>
 <main class="shell need-page">
-  <div class="crumb"><a href="/">Home</a> › <a href="/tools/">Tools</a> › <a href="/snowmobile/">Michigan Snowmobile Trail Conditions</a> › What you need to ride</div>
-  <div class="eyebrow">Before you load the sleds</div>
+  <div class="trail-back"><a href="/snowmobile/">← Michigan trail map</a><a href="#need-title">Ride checklist ↓</a></div>
   <h1>Michigan snowmobile permit, registration and rules</h1>
-  <p class="lede">Tell it who is riding and where, and it lists what Michigan requires: the trail permit, registration, safety certificate and gear. Every rule comes from the Michigan DNR and was checked on ${CHECKED_ON_LONG}. Nothing you choose is saved or sent anywhere.</p>
+  <p class="lede">Choose the rider and where you’ll ride. The checklist updates here. Nothing you choose is saved or sent anywhere.</p>
 
   <section class="panel need-check" aria-labelledby="need-title">
     <h2 id="need-title">What does my ride need?</h2>
@@ -87,7 +86,8 @@ const html = `<!doctype html><html lang="en-US"><head><meta charset="utf-8"><met
       ${select('age', 'Rider’s age', OPTIONS.age)}
       ${select('where', 'Where will you ride?', OPTIONS.where)}
     </form>
-    <p id="need-count" class="small need-count" role="status"></p>
+    <div class="trail-return"><p id="need-count" class="small need-count" role="status"></p><button type="button" id="need-print" hidden>Print checklist</button></div>
+    <p class="small trail-date">Michigan DNR rules checked ${CHECKED_ON_LONG}. Confirm current requirements before you ride.</p>
     <ul id="need-result" class="need-list" aria-live="polite">
       <li class="need-item need-need"><strong>Trail permit: required on public land</strong><p>${p.fee}, valid ${p.validFrom} through ${p.validTo}. Turn on JavaScript to tailor this list to your ride, or read the full rules below.</p></li>
     </ul>
@@ -133,7 +133,7 @@ const html = `<!doctype html><html lang="en-US"><head><meta charset="utf-8"><met
 </main>
 <footer class="footer">Built by <a href="https://chrisizworski.com/chris-izworski/">Chris Izworski</a> · Rules from the Michigan DNR, checked ${CHECKED_ON_LONG}. Not an official DNR product. © 2026 Chris Izworski · <a href="/about/">About Chris</a></footer>
 <script type="application/json" id="need-facts">${JSON.stringify({ permit: FACTS.permit, registration: FACTS.registration, season: FACTS.season, certificate: FACTS.certificate, helmet: FACTS.helmet, lights: FACTS.lights })}</script>
-<script src="/assets/snowmobile-need.js?v=20261019-1"></script>
+<script src="/assets/snowmobile-need.js?v=20261019-1-print"></script>
 </body></html>
 `;
 

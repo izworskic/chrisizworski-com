@@ -1,0 +1,195 @@
+/* Map, club desk and permits. Keep the map above the trip-planning forms. */
+.trail-page,.sled-home{
+  --ink:#102e37;--muted:#465f69;--paper:#f1f5f4;--line:#c3d2d4;
+  --card:#fff;--accent:#155764;--accent-deep:#123e47;--max:1220px;
+  --pine:#103f40;--ice:#daebef;--signal:#aa3b0b;
+  --ui:system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+.trail-page .shell,.sled-home .shell{padding-top:0;max-width:var(--max)}
+.trail-page [hidden],.trail-quick [hidden]{display:none!important}
+.trail-page .panel,.sled-home .panel:not(.route-break-tool){border-radius:8px}
+.trail-page :where(.panel,.trail-board) :where(p,ul,ol,button,label,select,input,summary,.small),
+.trail-page .ui,.trail-mast,.sled-mast,.trail-quick,.trail-back,.sled-home .panel :where(label,input,.small,button,select){
+  font-family:var(--ui)
+}
+.trail-page .small{font-size:14px;line-height:1.46}
+.trail-page .shell :where(h2,h3),.sled-home .shell h2{font-family:var(--ui);letter-spacing:-.035em;line-height:1.16}
+.trail-page :where(a,button,select,summary):focus-visible,.sled-home :where(a,button,select,summary):focus-visible{outline:3px solid #af400d;outline-offset:2px}
+.trail-page :where(section,[id],details):target,.sled-home :target{scroll-margin-top:66px}
+.trail-back,.trail-return{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.trail-back a,.trail-return a,.ride-more a,.trail-brief a,#k-selection a{
+  display:inline-flex;align-items:center;min-height:44px;color:#095958;
+  font:700 14px/1.32 var(--ui);text-underline-offset:3px
+}
+.trail-back a{text-decoration:none}
+.trail-back a:hover,.trail-return a:hover,.trail-brief a:hover{color:var(--signal);text-decoration:underline}
+.trail-back a:last-child{color:#374f5a}
+.trail-mast,#keweenaw .trail-mast,.sled-mast{padding:0}
+.trail-mast h1,#keweenaw .trail-mast h1,.sled-mast h1,.need-page h1{
+  margin:2px 0 12px;font:850 clamp(32px,4.2vw,56px)/1.04 var(--ui);letter-spacing:-.055em;
+  color:var(--ink);text-wrap:balance
+}
+.trail-mast h1 span{display:block;font-size:clamp(16px,2vw,22px);line-height:1.22;color:#3b5c62;letter-spacing:-.025em;font-weight:620;margin-top:5px}
+.trail-mast h1:before,.sled-mast h1:before{
+  display:inline-block;content:"";height:.55em;width:.55em;background:#d85c19;
+  border:.058em solid #fff;outline:.03em solid #b94812;transform:rotate(45deg);margin:0 .35em .045em .14em
+}
+.sled-mast h1 span{color:#24635f}
+.sled-home .sled-mast .lede,.need-page .lede{font:500 17px/1.4 var(--ui);color:#36535a;margin:0 0 15px}
+.sled-home .trail-quick{display:flex;gap:8px;align-items:start;flex-wrap:wrap}
+.trail-quick .route-break-tool,.trail-quick #trail-towns{flex:1;margin:0;min-width:0}
+.sled-home .trail-quick .route-break-inline-link,.trail-quick #trail-towns summary{
+  display:flex;align-items:center;justify-content:space-between;border:1px solid #9db5b4;
+  font:700 15px/1.25 var(--ui);border-radius:6px;min-height:46px;background:#fff;
+  padding:7px 14px;color:var(--ink);gap:7px;cursor:pointer;list-style:none
+}
+.sled-home .trail-quick .route-break-inline-link{color:#8b330f;background:#fff9ee;border-color:#dcba9e}
+.sled-home .trail-quick .route-break-inline-link:before,#trail-towns summary::-webkit-details-marker{display:none}
+.sled-home .trail-quick summary:hover{box-shadow:inset 0 0 0 1px currentColor}
+#trail-towns summary:after{content:'+';font-size:22px}
+#trail-towns[open] summary:after{content:'−'}
+.trail-quick #trail-towns[open],.trail-quick .route-break-tool:has([open]){flex-basis:100%}
+.trail-directory{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));margin:6px 0 0;gap:2px}
+.trail-directory a{display:flex;align-items:center;font:660 14px/1.2 var(--ui);background:#fff;min-height:46px;color:#134c50;padding:8px 12px;text-underline-offset:3px}
+.trail-directory a:hover,.ride-more a:hover{background:#e2efeb}
+.ride-more{display:flex;gap:8px 16px;flex-wrap:wrap;border-block:1px solid var(--line);margin:10px 0 0}
+.sled-home #ride-region{font:750 19px/1.22 var(--ui)}
+.sled-home #ride-open{background:var(--pine)}
+.sled-home #ride-answer strong,.sled-home #ride-snow strong{font:750 17px/1.22 var(--ui);letter-spacing:-.01em}
+.sled-home .atlas-tools,.trail-actions{background:var(--pine);color:#fff}
+.sled-home .atlas-tools #map-title,.sled-home .atlas-tools button{color:#fff}
+.sled-home .atlas-tools button{padding-inline:8px;text-underline-offset:4px}
+.sled-home .atlas-tools button:hover,.sled-home .atlas-tools button[aria-pressed=true]{color:#103539;background:#f8edc9}
+.sled-home .atlas-tools :focus-visible,.trail-actions a:focus-visible{outline:3px solid #ffcd7b;outline-offset:-3px}
+.trail-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:hidden;border-radius:8px 8px 0 0}
+.trail-actions a{min-height:54px;display:flex;align-items:center;justify-content:center;gap:9px;color:white;font:700 16px/1.25 var(--ui);text-decoration:none}
+.trail-actions a+a{border-left:1px solid #46716e}
+.trail-actions svg{fill:none;stroke:#b8ded9;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.trail-actions a.has-alerts{background:#8f310f;color:#fff}
+.trail-actions a.has-alerts svg{stroke:#fff4dc}
+.trail-actions a:hover{background:#256261}
+.trail-board{display:grid;grid-template-columns:minmax(0,2.18fr) minmax(290px,1fr);background:white;border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px}
+.trail-chart,.trail-brief,.trail-page .grid>*,.trail-page .route-planner{min-width:0}
+.trail-page .grid{grid-template-columns:minmax(0,2.18fr) minmax(290px,1fr);gap:14px;margin-top:14px}
+.trail-page .grid>.panel{margin-top:0;align-self:start}
+.trail-page .trail-return h2{margin:0}
+.trail-return a{flex:none}
+.trail-brief{border-left:1px solid var(--line)}
+.trail-brief>section{padding:20px 22px;font:15px/1.46 var(--ui)}
+.trail-brief>section+section{border-top:1px solid var(--line)}
+.trail-brief h2{font:780 21px/1.2 var(--ui);letter-spacing:-.035em;margin:0 0 6px}
+.trail-brief p,.trail-brief #segment-notices p{margin:5px 0}
+.trail-brief #segment-notices{margin:10px 0;padding:10px 12px;border-left:3px solid #b84614;font-size:14px}
+.trail-brief #segment-notices button{min-width:58px;margin:3px 6px 0 0;border:1px solid #c8a285;background:white;border-radius:5px}
+.trail-brief #segment-notices button:hover{background:#ffe5d0}
+.trail-brief a{padding-right:12px}
+.trail-clubs{display:flex;flex-direction:column;border-bottom:1px solid var(--line);margin-bottom:4px}
+#keweenaw .trail-chart .k-share{margin:0 12px;padding:0}
+#trail-frame{background:#fff;color:var(--ink);font:14px/1.35 var(--ui)}
+.trail-picker{display:flex;align-items:center;gap:10px;padding:12px}
+.trail-picker label{font-weight:680}
+.trail-picker #k-town{min-width:0;flex:1;min-height:46px;max-width:100%;border:1px solid #7c9799;background:#f1f7f6;border-radius:5px;padding:6px 9px;font:730 16px/1.3 var(--ui);color:#163f48;cursor:pointer;text-overflow:ellipsis}
+#trail-frame button,#need-print{font:700 14px/1.2 var(--ui);min-height:44px;cursor:pointer;color:#11494b;background:#fff;border-radius:5px;border:1px solid #90adad;padding:7px 12px}
+#trail-frame button:disabled{opacity:.63;cursor:default}
+#trail-frame button:hover,#need-print:hover{background:#e2efed}
+#trail-frame button[aria-pressed=true],#trail-frame #map-expand{background:#133e49;color:white;border-color:#133e49}
+#trail-frame #map-reset{float:none;margin:0}
+#trail-frame #map{isolation:isolate;background:#d8ebef;height:clamp(415px,55vh,600px);width:100%;border-radius:0;scroll-margin-top:148px}
+#trail-frame #map .leaflet-tile-pane{filter:saturate(.52)}
+#map .sled-number{pointer-events:none;display:grid;place-items:center;border:1.5px solid #fff;border-radius:5px;background:#123952;color:white;font:800 12px/1 var(--ui);box-shadow:0 1px 2px #122f425e}
+#map .sled-place span{font-weight:800;color:#092e34;text-shadow:1px 0 #fff,-1px 0 #fff,0 1px #fff,0 -1px #fff,0 0 3px #fff}
+#trail-frame .map-tools{margin:0;padding:9px 12px 12px}
+#trail-frame .map-legend-inline{gap:5px 14px;color:#3a555b;line-height:1.35}
+#trail-frame .lg.unknown{background:#486f73}
+#trail-frame .lg.closure{background:repeating-linear-gradient(to right,#982d15 0 6px,#fff 6px 8px)}
+#trail-frame #restriction-label,#trail-frame #k-selection:not([hidden]){display:block;color:#173d56;border-left:4px solid #275685;background:#edf3fa;padding:8px 12px;font:620 14px/1.38 var(--ui)}
+#trail-frame #restriction-label{background:#fff3df;color:#862706;border-color:currentColor}
+#k-selection a,#k-selection summary{padding:5px 0;margin-right:14px;min-height:44px;cursor:pointer}
+#k-selection>a{margin-left:8px}
+#k-selection summary{display:list-item;font:700 14px/1.5 var(--ui);padding:11px 0}
+#k-selection .selection-links{display:flex;gap:0 12px;flex-wrap:wrap}
+#k-selection .selection-links a{margin:0}
+#k-selection details{max-height:165px;overflow:auto}
+.trail-tools{display:flex;gap:7px;padding:10px 12px 0}
+.trail-tools button{flex:auto}
+#trail-copy,#trail-shared:not(:empty){display:block;padding:8px 12px}
+#trail-link{width:100%;font-size:16px;padding:8px}
+#map-status button{margin-left:9px}
+.trail-page:has(#trail-screen[open]){overflow:hidden}
+#trail-screen{padding:0;border:none;margin:0;background:white;max-width:none;max-height:none;width:100%;height:100dvh;overscroll-behavior:contain}
+#trail-screen #trail-frame{min-height:100%;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#trail-screen #map{height:0;flex:1 0 245px}
+#trail-screen .trail-picker{background:white;position:sticky;top:0;z-index:4}
+.trail-page .need-check{margin-top:12px}
+.need-page .need-count{font:750 17px/1.25 var(--ui);color:var(--ink);margin:0}
+.need-page .trail-date{margin:8px 0}
+.need-page .need-item strong{font-family:var(--ui)}
+@media(max-width:900px){
+  .trail-board,.trail-page .route-planner .grid{grid-template-columns:minmax(0,1fr)}
+  .trail-brief{border:0;border-top:1px solid var(--line)}
+  .trail-brief>section{padding:14px}
+  .trail-quick .route-break-inline-link span{display:none}
+}
+@media(max-width:650px){
+  .trail-page .shell,#keweenaw.shell,.sled-home .shell{padding:0 12px 30px}
+  .trail-mast h1,#keweenaw .trail-mast h1,.sled-mast h1,.need-page h1{font-size:clamp(26px,7.4vw,36px);margin:0 0 10px}
+  .trail-mast h1 span{font-size:clamp(15px,4vw,20px)}
+  .sled-home .sled-mast .lede,.need-page .lede{font-size:15px;line-height:1.35;margin-bottom:10px}
+  .sled-home .trail-quick .route-break-inline-link,.trail-quick #trail-towns summary{padding:6px 10px;font-size:14px;gap:2px}
+  .sled-home .atlas-tools button{padding-inline:4px;font-size:13px}
+  .sled-home .atlas-tools #map-title{font-size:16px}
+  .trail-actions a{flex-direction:column;gap:4px;font-size:13px;min-height:60px}
+  .trail-picker{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 7px;padding:8px 10px}
+  .trail-picker label{grid-column:1/-1;font-size:13px}
+  .trail-picker #k-town{width:100%}
+  #trail-frame #map{height:clamp(295px,44svh,460px);scroll-margin-top:160px}
+  #trail-frame button{padding:6px 5px;font-size:13px}
+  #trail-frame #map-expand{padding-inline:12px}
+  .trail-tools{justify-content:space-between;gap:4px;padding:8px 7px 0}
+  #trail-frame .map-legend-inline{gap:4px 10px}
+  .trail-return{flex-wrap:wrap}
+  .trail-back a{font-size:13px}
+  .trail-page #ride-plan,.trail-page .need-check{padding:12px}
+  .trail-page .need-form{gap:8px}
+}
+@media(max-width:369px){
+  .trail-quick summary,.sled-home .trail-quick .route-break-inline-link,#trail-frame .trail-tools button,.trail-quick #trail-towns summary{font-size:12px}
+  .sled-home .atlas-tools #map-title{font-size:14px}
+}
+@media print{
+  .trail-page:has(.need-page) :is(header,footer,.trail-back,#need-print,.need-page>section:not(.need-check),.need-page>.lede){display:none!important}
+  .trail-page .need-page,.trail-page .need-check{padding:0;margin:0;border:0}
+  .trail-page .need-page .need-form{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .need-page .need-item{break-inside:avoid}
+}
+
+/* The Keweenaw club posts lift bridge and season notices independently. */
+#keweenaw #routePlanner{padding:0}
+#keweenaw .trail-board{grid-template-rows:auto 1fr}
+#keweenaw .trail-chart{grid-column:1;grid-row:1/3}
+#keweenaw .trail-board #keweenawFieldCheck{
+  grid-column:2;grid-row:1;margin:0;padding:14px 20px;border-radius:0;
+  border-left:1px solid var(--line);border-bottom:1px solid var(--line);background:#fffaee;
+  font:14px/1.4 var(--ui)
+}
+#keweenaw .trail-board #keweenawFieldCheck:before{display:none}
+#keweenaw .trail-board #keweenaw-field-title{margin:0 0 5px}
+#keweenaw .trail-board #keweenaw-field-title a{font:750 17px/1.25 var(--ui);color:#183c48}
+#keweenaw .trail-board .k-links{gap:0 14px;margin:0}
+#keweenaw .trail-board .k-links a,#keweenaw .trail-board summary{padding:12px 0;font-size:13px}
+#keweenaw #keweenawFieldCheck summary{border-top:1px solid #dbd5c3}
+#trail-frame{scroll-margin-top:55px}
+@media(max-width:900px){
+  #keweenaw .trail-chart,#keweenaw .trail-board #keweenawFieldCheck{grid-column:auto;grid-row:auto}
+  #keweenaw .trail-board #keweenawFieldCheck{padding:10px 12px 0;border-left:none}
+}
+@media(max-width:370px){
+  #keweenaw .trail-board .k-links{gap:0 9px}
+  #keweenaw .trail-board .k-links a{font-size:12px}
+}
+
+#trail-stamp{font-variant-numeric:tabular-nums}
+#parking-match{padding:12px;background:#e4f3ee;border-left:4px solid #286557;font-weight:650}
+.parking-card.trail-paired{border:2px solid #286557}
+#trail-frame .leaflet-popup-content{max-height:175px;overflow:auto}
+#trail-frame .leaflet-popup-content button{margin-top:8px}
