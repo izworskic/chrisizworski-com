@@ -109,3 +109,36 @@
 @media(max-width:700px){
  #br-local:not([hidden])+.br-evidence{padding:13px 0 0;border-left:none;border-top:1px solid #aac7cb}
 }
+
+/* Surface samples and daylight imagery are distinct evidence. */
+.br-sky{border-top:1px solid var(--line)}
+.br-sky summary{padding:13px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}
+.br-sky summary::-webkit-details-marker{display:none}
+.br-sky summary b{font:700 18px/1.25 Georgia,serif}
+#bay-report .br-sky small{margin-top:5px}
+.sky-toggle{color:var(--spruce);font-weight:bold;border-bottom:1px solid}
+.sky-body{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:0 18px;padding:18px 0;border-block:1px solid var(--line)}
+#bay-report .sky-body p{margin-top:7px}
+.sky-sector{margin:12px 0;padding:10px 0;border-block-start:1px solid var(--line)}
+.sky-sector>div,.sky-dates,.sky-links{display:flex;align-items:center;gap:6px}
+.sky-sector>div{justify-content:space-between}
+.sky-sector b{color:var(--spruce)}
+.sky-sector p{display:inline-block;font-size:13px;margin-right:14px}
+.sky-image{min-width:0}
+.sky-dates{margin:10px 0;flex-wrap:wrap}
+#bay-report .sky-dates button{flex:1;padding:6px;font-size:13px;white-space:nowrap}
+#bay-report .sky-dates button[aria-pressed=true]{background:#114c59;color:white;text-decoration:underline;text-underline-offset:4px}
+.sky-frame{aspect-ratio:7 / 5;display:grid;place-items:center;background:repeating-linear-gradient(135deg,#dbe9eb 0 8px,#f0f6f7 8px 16px);font-weight:bold}
+.sky-frame img{width:100%;height:auto;display:block}
+.sky-links{flex-wrap:wrap;padding:6px 18px;gap:0 20px}
+.sky-links a,.sky-full{display:inline-flex;align-items:center;min-height:44px;font-size:14px}
+@media(max-width:700px){
+ .sky-body{grid-template-columns:minmax(0,1fr);margin:0 12px;gap:17px;padding:14px 0 6px}
+ .br-sky summary,.sky-links{padding-inline:12px}
+}
+.sky-points{margin-top:8px}
+.sky-points span{flex:1;text-align:center;font:600 13px/1.5 Arial,sans-serif;background:linear-gradient(to right,#b3dce1 var(--pct),#eef5f6 var(--pct));padding:6px 0;border-radius:3px}
+.sky-points .sky-gap{background:#fff;border:1px dashed #718c94;padding:5px 0;color:#4d636e}
+.sky-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:7px 0}
+#bay-report .sky-controls small{margin:0}
+#bay-report .sky-play{min-width:98px;white-space:nowrap}

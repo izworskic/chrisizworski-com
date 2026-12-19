@@ -321,10 +321,71 @@ async function checkLocalReport(browser,log){
  log.push({localReport:true,partialSector:true,delayedPriorWaterDiscarded:true});
 }
 
+async function checkSatellite(browser,log){
+ const {WATERS}=await import('../public/michigan-ice/waters.mjs');
+ const id='saginaw-bay',start=Date.parse('2026-02-04T18:00:20Z');
+ const scene=(hours,cells)=>({start:start-hours*3600000,end:start-hours*3600000+571000,
+   waters:{[id]:{sampleSet:WATERS[id].sampleSet,cells}}});
+ const ice=pct=>({pct,mode:'day'});
+ const cells=[null,96,100,100,98,37,63,52].map(n=>n?ice(n):null);
+ const page=await browser.newPage({viewport:{width:390,height:844},timezoneId:'America/Los_Angeles'});
+ const errors=[],images=[];
+ let blocked=false;
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.clock.setFixedTime(new Date('2026-02-04T19:00Z'));
+ await page.route('**/*',route=>{
+   const url=new URL(route.request().url());
+   if(url.hostname==='gibs.earthdata.nasa.gov'){
+     images.push(url.searchParams.get('TIME'));
+     return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="560" height="400"/>'});
+   }
+   if(url.hostname!=='127.0.0.1')return route.abort();
+   if(url.pathname==='/api/ice-satellite')return route.fulfill(asJSON({scans:[
+     scene(0,blocked?Array(8).fill('cloud'):cells),scene(24,[null,ice(33),ice(60),null,null,null,null,null])
+   ]}));
+   if(url.pathname.startsWith('/api/'))return route.abort();
+   return route.continue();
+ });
+ await page.goto('http://127.0.0.1:8126/michigan-ice/?ice-region=saginaw-bay');
+ await page.locator('#sky-summary').filter({hasText:/7 of 8/}).waitFor({timeout:5000});
+ assert.equal(images.length,0,'imagery loads only on demand');
+ await page.locator('#br-sky summary').focus();
+ await page.keyboard.press('Enter');
+ await page.locator('.sky-caption').filter({hasText:/NASA GIBS/}).waitFor({timeout:5000});
+ assert.match(await page.locator('#sky-reading').innerText(),/33–60% → 96–100%/);
+ assert.deepEqual(images,['2026-02-03']);
+ await page.locator('[data-sky-date]').last().click();
+ await page.waitForFunction(()=>document.querySelector('.sky-caption').textContent.includes('Feb 4 · NASA'));
+ assert.deepEqual(images,['2026-02-03','2026-02-04']);
+ await page.locator('.sky-play').click();
+ await page.waitForFunction(()=>document.querySelector('.sky-caption').textContent.includes('Feb 1 · NASA'));
+ await page.locator('.sky-play').click();
+ assert.equal(await page.locator('.sky-play').innerText(),'Play 4 days');
+ await page.locator('#br-date').selectOption('2026-02-04');
+ for(const [at,answer] of [['12:59',/After your report/],['13:01',/overlaps/],['13:10',/predates/]]){
+   await page.locator('#br-time').fill(at);
+   assert.match(await page.locator('#br-since').innerText(),answer);
+ }
+ blocked=true;
+ await page.locator('[data-bay=refresh]').click();
+ await page.waitForFunction(()=>document.querySelector('#sky-summary').innerText.includes('Clouds hid all'));
+ assert.equal(await page.locator('[data-sky-date][aria-pressed=true]').getAttribute('data-sky-date'),'2026-02-01');
+ assert.doesNotMatch(await page.locator('#sky-reading').innerText(),/%/);
+ await page.locator('button[data-water="houghton-lake"]').click();
+ await page.locator('#br-sky summary').click();
+ assert.match(await page.locator('#sky-reading').innerText(),/inland lake/);
+ assert.doesNotMatch(await page.locator('#sky-reading').innerText(),/%|GOES-19/);
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+ assert.deepEqual(errors,[]);
+ await page.close();
+ log.push('GOES report timing, same-point history, cloud gaps, dated imagery, refresh and inland switch passed');
+}
+
 async function run(){
  const browser=await chromium.launch({headless:true});
  const log=[];
  try{
+  await checkSatellite(browser,log);
   await checkWaters(browser,log);
   await checkDelayedChart(browser,log);
   await checkLocalReport(browser,log);

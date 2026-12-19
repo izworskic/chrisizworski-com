@@ -110,6 +110,7 @@
   "dependencies": {
     "@mapbox/vector-tile": "^2.0.4",
     "@vercel/oidc": "3.8.8",
+    "h5wasm": "0.11.1",
     "national-ballard-locks": "github:izworskic/national-ballard-locks#c0d0db1726dff6922efd059e3bf4da2091c01108",
     "ontario-fishing-lake-finder": "github:izworskic/ontario-fishing-lake-finder#ac39319686010d5a7e3e0f1fd3422cb9a664aba9",
     "pbf": "^4.0.1"
