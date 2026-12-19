@@ -36,3 +36,9 @@ The owner authorized building shared river calculations and a Lake Powell operat
 ## Receipts
 
 Checkpoint 1. Baseline and ownership recorded. No new consumer released.
+
+Checkpoint 2. [Core #57](https://github.com/izworskic/national-outdoor-core/pull/57) adds two CommonJS subpaths. Both adopters pin `e905adefd085424f827d545f84694fbddd7c0c74`. Keep this commit reachable on main with a merge commit or replace both pins and reverify. Root exports are unchanged. [National Rivers #12](https://github.com/izworskic/national-rivers/pull/12) at `a522ce5f4e3da36482bf4b53a1593e5f623d5568` and core passed GitHub verification and preview status. National Rivers passed 49 tests and offline 390/1280 px browser checks including independent expiry with no polling.
+
+From an installed site checkout run `node scripts/verify-platform-rivers.cjs ../national-rivers` with the installed trusted sibling revision above. All 17 paired checks passed. At 15, 30 and 60 minute cadences the complete series yields +38% and the one-hour series withholds the trend. Zero is a reading but cannot supply a float time. National Rivers keeps signed reversing discharge without calculating a percentage across reversal. FieldState requires positive flow for trip advice. Each uses its original age limit (three and four hours respectively). Site strict replay and 24 focused tests passed locally. Undo a river adoption by reverting that consumer's code and pin together. No new river provider calls or scheduling changes.
+
+Next receipt due for the Lake Powell source adapter, browser decision, gateway and expiry checks. Neither river change has been released at this checkpoint.

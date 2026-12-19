@@ -58,7 +58,9 @@ module.exports = async function handler(req, res) {
       payload = await wildfire.fetchLiveWildfireSmoke({ parkId, lat, lon, label });
     }
     if (domain !== 'tidepool' && domain !== 'shellfish' && payload.status === 'UNAVAILABLE') {
-      return res.status(502).json({ engine: 'fieldstate-v2', domain, error: payload.headline });
+      // Existing clients expect an error if a float estimate cannot be computed.
+      const reading = domain === 'river' && payload.cfs === 0 ? payload : {};
+      return res.status(502).json({ engine: 'fieldstate-v2', domain, ...reading, error: payload.headline });
     }
     // A stale cache hit must not prolong an alert check or a gauge's useful life.
     if (payload.alertStatus || domain === 'reservoir') {
