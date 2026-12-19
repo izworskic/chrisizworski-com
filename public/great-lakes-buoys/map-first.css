@@ -158,6 +158,9 @@
 
 /* The station list uses the map's footprint if Leaflet is unavailable. */
 .water-desk .map-wrap.map-unavailable #buoyMap {overflow:auto;scroll-padding:8px}
+/* A sparse feed should never leave a tall, mostly empty panel. */
+.water-desk .map-wrap.map-unavailable:not(:has(.map-alternatives button:nth-child(4))) {height:auto}
+.water-desk .map-wrap.map-unavailable:not(:has(.map-alternatives button:nth-child(4))) #buoyMap {height:auto;max-height:196px}
 .map-alt .map-alternatives {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:7px;margin-top:14px}
 .map-alt button {font:600 14px/1.4 system-ui;color:#133848;background:white;border:1px solid #9dbbb9;border-radius:6px;min-height:44px;text-align:left;overflow-wrap:anywhere;padding:8px;cursor:pointer}
 #liveStrip {min-height:74px;align-content:center}

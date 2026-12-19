@@ -49,12 +49,12 @@ function record(label, status, note) {
 async function main(){
   await new Promise((resolve,reject)=>server.listen(0,'127.0.0.1',e=>e?reject(e):resolve()));
   const base='http://127.0.0.1:'+server.address().port;
-  const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+  const browser=await chromium.launch({executablePath:process.env.CHROME_PATH || undefined,headless:true,args:['--no-sandbox']});
   try{
     for(const width of [360,390,768,1280,1440]){
       const context=await browser.newContext({viewport:{width,height:850},deviceScaleFactor:1,reducedMotion:'reduce'});
-      // Block external ads, analytics, tiles and CDN deliberately. This proves the
-      // data/list experience is independent of third-party map availability.
+      // The fixture server omits the Leaflet assets here to test map outages.
+      // Block external ads, analytics and tiles throughout.
       await context.route('**/*',r=>{
         const u=new URL(r.request().url());
         if(u.hostname==='127.0.0.1')r.continue();
@@ -136,6 +136,11 @@ async function main(){
       // Missing Leaflet cannot steal the station list or leave 560px of blank map.
       assert.equal(await page.locator('.map-wrap.map-unavailable').count(),1);
       assert.match(await page.locator('.map-alt').innerText(),/Browse station list/);
+      const fallbackButtons=page.locator('.map-alt button[data-station]');
+      assert.equal(await fallbackButtons.count(),fixture.stations.length);
+      await fallbackButtons.last().press('Enter');
+      assert.equal(await page.locator('#mapStationPicker').inputValue(),await fallbackButtons.last().getAttribute('data-station'));
+      assert.equal(await page.evaluate(()=>document.activeElement.id),'mapStationTitle');
       const unavailableMap=await page.locator('.map-wrap.map-unavailable').boundingBox();
       assert.ok(unavailableMap.height<210,'failed map must collapse into short list fallback, not a blank panel: '+unavailableMap.height);
       const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
@@ -249,17 +254,14 @@ async function main(){
       });
       await context.route('**/*',r=>{
         const u=new URL(r.request().url());
-        if(u.hostname==='127.0.0.1')return r.continue();
-        if(u.hostname==='unpkg.com' && /^\/leaflet@1\.9\.4\/dist\/leaflet\.(js|css)$/.test(u.pathname)){
+        if(u.hostname!=='127.0.0.1') return r.abort();
+        if(/^\/assets\/leaflet-1\.9\.4\.(js|css)$/.test(u.pathname)){
           const ext=u.pathname.endsWith('.css')?'css':'js';
-          return r.fulfill({
-            status:200,
-            contentType:ext==='css'?'text/css':'application/javascript',
-            headers:{'access-control-allow-origin':'*'},
-            body:fs.readFileSync(path.join(leafletDir,'leaflet.'+ext))
-          });
+          const body=fs.readFileSync(path.join(root,'public',u.pathname));
+          assert.deepEqual(body,fs.readFileSync(path.join(leafletDir,'leaflet.'+ext)));
+          return r.fulfill({status:200,contentType:ext==='css'?'text/css':'application/javascript',body});
         }
-        return r.abort();
+        return r.continue();
       });
       const page=await context.newPage();
       const errors=[];

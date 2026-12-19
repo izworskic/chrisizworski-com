@@ -592,7 +592,7 @@ function renderMap(stations) {
     box.classList.add('map-unavailable');
     const map = document.getElementById('buoyMap');
     if (!map.querySelector('.map-alt')) {
-      map.innerHTML = '<div class="map-alt"><strong>Map is unavailable</strong><p>Choose a station to see its observations, or <a href="#stationList">browse the full list</a>.</p><div class="map-alternatives" role="group" aria-label="Buoy stations by lake"></div></div>';
+      map.innerHTML = '<div class="map-alt"><strong>Map is unavailable</strong><p>Choose a station to see its observations. <a href="#stationList">Browse station list</a></p><div class="map-alternatives" role="group" aria-label="Buoy stations by lake"></div></div>';
     }
     return;
   }
