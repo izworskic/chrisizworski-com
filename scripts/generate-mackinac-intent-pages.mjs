@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import planner from "../public/assets/mackinac-ferry-decision.js";
 import {ferryExperienceMarkup} from "./mackinac-ferry-experience.mjs";
 import {priceGuide} from "./mackinac-ferry-prices.mjs";
 
@@ -12,6 +13,7 @@ for(const s of ["day-trip","with-kids","2-day-itinerary","from-detroit","from-ch
   if(fs.existsSync("public/mackinac-island/"+s+"/index.html"))throw Error("Retired intent page recreated: "+s);
 }
 // This is part of the normal site build, including data-only updates. No live fetch during deploy.
-const next=html.slice(0,start)+ferryExperienceMarkup(priceGuide(feed))+"\n"+html.slice(end);
+const today=planner.eastern().today;
+const next=html.slice(0,start)+ferryExperienceMarkup(priceGuide(feed,today),planner.fareLead(feed,today,today))+"\n"+html.slice(end);
 if(next!==html)fs.writeFileSync(file,next);
 console.log("Built dated Mackinac ferry comparison on the existing canonical page.");

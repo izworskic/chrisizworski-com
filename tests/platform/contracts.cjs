@@ -43,6 +43,14 @@ const contracts = {
   'wildlife@1': client('public/assets/wildlife-field-evidence.js', [
     'winter-eagle-watching', 'michigan-shed-antlers', 'waterfowl-freeze-line'
   ]),
+  'mackinac-ferry@1': client('public/assets/mackinac-ferry-decision.js', ['mackinac-island/ferry-planner'], {
+    scope: 'local',
+    files: ['public/assets/mackinac-ferry-decision.js', 'lib/mackinac-island/origins.js',
+      'public/assets/mackinac-toll-calculator.js', 'public/assets/daylight-core.js',
+      'scripts/mackinac_ferry.py', 'scripts/mackinac_timetables.py', 'public/data/mackinac-ferry.json',
+      'scripts/generate-mackinac-intent-pages.mjs', 'scripts/mackinac-ferry-experience.mjs',
+      'scripts/mackinac-ferry-prices.mjs']
+  }),
   'ferry@1': client('public/assets/ferry-planning-core.js', [
     'put-in-bay-ferry', 'lake-michigan-ferry/lake-express', 'lake-michigan-ferry/ss-badger',
     'isle-royale-ferry-comparison', 'chi-cheemaun-ferry', 'pelee-island-ferry',

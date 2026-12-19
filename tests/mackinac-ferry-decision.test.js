@@ -168,7 +168,23 @@ test("published data contains only supported services, numeric fares, dated and 
  const allowed=["arnold-mackinaw","arnold-stignace","sheplers-mackinaw","sheplers-stignace","classic-stignace","winter-stignace"];
  const iso=d=>assert.equal(new Date(d).toISOString().slice(0,10),d);
  const only=(o,keys)=>assert.ok(Object.keys(o).every(k=>keys.includes(k)));
- only(feed,["schema","fares","schedules"]);
+ only(feed,["schema","fares","schedules","calendar","tickets","lots"]);
+ for(const group of ["calendar","tickets","lots"]){
+  only(feed[group]??{},group==="calendar"?["arnold","classic","sheplers"]:allowed);
+  for(const [key,entry] of Object.entries(feed[group]??{})){
+   only(entry,["checked","data"]);iso(entry.checked);
+   const r=entry.data;
+   if(group==="calendar"&&key==="sheplers"){only(r,["month"]);iso(r.month+"-01");continue;}
+   const amount=group==="tickets"?"adult":"dayPark";
+   if(group!=="calendar")assert.ok(Number.isFinite(r[amount])&&r[amount]>0&&r[amount]<=150);
+   if(group==="tickets"&&key.startsWith("sheplers")){
+    only(r,["year",amount]);assert.ok(Number.isInteger(r.year)&&r.year>=2000&&r.year<=2099);
+   }else{
+    only(r,group==="calendar"?["start","end"]:["start","end",amount]);
+    iso(r.start);iso(r.end);assert.ok(r.start<r.end);
+   }
+  }
+ }
  assert.equal(feed.schema,1);
  for(const group of ["fares","schedules"]){
   only(feed[group],allowed);
@@ -209,7 +225,10 @@ test("published page retains source links and is in sync with server markup",asy
  const {ferryExperienceMarkup}=await import("../scripts/mackinac-ferry-experience.mjs");
  const guide=html.match(/<!-- ferry-prices:start -->([\s\S]*?)<!-- ferry-prices:end -->/);
  assert.ok(guide);
- assert.ok(html.includes(ferryExperienceMarkup(guide[1])));
+ const lead=html.match(/<!-- ferry-front:start -->([\s\S]*?)<!-- ferry-front:end -->/);
+ assert.ok(lead);
+ assert.ok(html.includes(ferryExperienceMarkup(guide[1],lead[1])));
+ for(const fragment of ["day-4","day-6","overnight-1"])assert.ok(html.includes("ferry-planner/#"+fragment+'" rel="nofollow"'));
  assert.match(html,/sheplersferry.com\/st-ignace-parking\//);
  assert.doesNotMatch(ferryExperienceMarkup(),/2026|\$\d+/);
  assert.doesNotMatch(js,/2026-/);
@@ -369,4 +388,57 @@ test("seasonal findings follow changed prices and disappear for incomplete or co
  assert.doesNotMatch(priceGuide(f,clock.today),/ferry-study/);
  assert.equal(engine.season(fixture,clock.today,{...visit,kids:1}),null);
  assert.equal(engine.season(fixture,clock.today,{...visit,trip:"overnight"}),null);
+});
+
+test("the adult fare leads the page while the parking choice changes the receipt",()=>{
+ const lead=engine.fareLead(testFeed,checked,checked);
+ assert.match(lead,/\$44.*adult round trip.*\$32.*Booking fee extra/);
+ const run=(changes={},f=testFeed)=>trip({date:checked,goal:0,...changes},f,{today:checked,now:0}).options[0];
+ assert.equal(run().total,111);
+ assert.equal(run({freeLot:true}).total,96);
+ assert.equal(run({freeLot:true,trip:"overnight",nights:2}).parkCost,0);
+ assert.equal(run({freeLot:true,parking:"none"}).useFreeLot,false);
+ const noLot=structuredClone(testFeed);
+ delete noLot.fares[winterKey].data.freeLot;
+ assert.equal(run({freeLot:true},noLot).total,111);
+ assert.equal(trip({freeLot:true}).options[0].useFreeLot,false);
+});
+
+test("published summer windows do not invent departures or carry prices into another year",()=>{
+ const date="2027-07-15", span={start:"2027-04-21",end:"2027-10-31"};
+ const f={...testFeed,calendar:{
+  arnold:{checked,data:span},classic:{checked,data:{start:"2027-05-28",end:"2027-09-05"}},
+  sheplers:{checked,data:{month:"2027-04"}}}};
+ const lead=()=>engine.fareLead(f,date,checked);
+ assert.match(lead(),/Jul 15 falls within both Arnold seasons/);
+ assert.match(lead(),/Returns in April 2027/);
+ assert.doesNotMatch(lead(),/\$|AM|PM/);
+ assert.equal(winter({date},f).status,"season");
+ assert.equal(engine.fareLead(f,date,"2026-12-25"),"");
+ assert.equal(engine.fareLead(f,date,"2026-12-16"),"");
+ assert.equal(engine.publishedCalendar(f,checked,"2027-05-27").filter(r=>r.covers).length,1);
+ f.calendar.classic.data.end="2027-02-30";
+ assert.match(lead(),/one Arnold season/);
+ f.tickets={"arnold-mackinaw":{checked,data:{...span,adult:46}}};
+ f.lots={"arnold-mackinaw":{checked,data:{...summer,dayPark:17}}};
+ assert.match(lead(),/\$46 adult round trip before fees/);
+ assert.doesNotMatch(lead(),/\$17/);
+ f.tickets["arnold-mackinaw"].data.adult=0;
+ f.lots["arnold-mackinaw"].data={...span,dayPark:18};
+ assert.match(lead(),/\$18 day parking/);
+ assert.doesNotMatch(lead(),/\$0/);
+ assert.deepEqual(winter({date},f).options.length,0);
+});
+
+test("city drives use local departure, current time, stops, crossing and boarding buffers",()=>{
+ const city={minutes:185,offset:0}, chi={minutes:455,offset:60};
+ assert.equal(engine.drivePlan(city,"07:00",0,15).arrival,620);
+ assert.equal(engine.drivePlan(chi,"06:00",0,15).arrival,890);
+ assert.equal(engine.drivePlan(chi,"06:00",480,15).arrival,950);
+ assert.equal(engine.drivePlan(city,"25:00",0,15),null);
+ assert.equal(trip({city,leave:"08:00",padding:-1}).status,"invalid");
+ for(const o of trip({city,leave:"07:00",padding:15}).options){
+  assert.ok(o.out.every(t=>t>=620+o.route.lead+(o.port==="stignace"?30:0)));
+ }
+ assert.ok(trip({city:chi,leave:"22:00",padding:15}).options.every(o=>!o.paired));
 });
