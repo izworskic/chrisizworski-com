@@ -13,6 +13,89 @@ const data={season:{active:true},generatedAt:at,statewide:{closuresVerified:true
     route:{band:'CLOSED',routeState:'ROUTE_BROKEN'}}]};
 const snow={checked:at,dates:['2026-12-16','2026-12-17'],
   rows:[{name:'Test hill',lat:47.12,lon:-88.57,days:[[7,0],[7,2]]}]};
+// Exercise a Lower Peninsula ride independently of the Keweenaw fixture.
+async function trailhead(browser,width,errors){
+  const page=await browser.newPage({viewport:{width,height:844},hasTouch:width<900});
+  page.setDefaultTimeout(7000);
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.clock.setFixedTime(new Date(at));
+  await page.addInitScript(()=>{
+    Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.copied=text;}}});
+  });
+  let inventory=0,unavailable=false;
+  await page.route('**/*',r=>{
+    const u=new URL(r.request().url());
+    if(u.origin!==origin)return r.abort();
+    if(u.pathname==='/api/snowmobile-parking'){
+      inventory++;
+      return r.fulfill({json:{sourceRecords:1,sourceCheckedAt:at,accessStatus:'NOT_VERIFIED',sites:[
+        {id:28,lat:44.66257,lon:-84.76726,name:'Snowmobile Trail LP 7',directionsNote:'Snowmobile Parking / ORV Parking NW of Int of M72 and South Blue Bear Trail'}]}});
+    }
+    if(!u.pathname.startsWith('/api/'))return r.continue();
+    if(unavailable||u.pathname!=='/api/snowmobile'||u.searchParams.get('region')!=='grayling-gaylord')
+      return r.fulfill({status:503,json:{error:'Unavailable'}});
+    const features=['LP 7','LP 79','LP 7A'].map((trailNetwork,i)=>({type:'Feature',
+      geometry:{type:'LineString',coordinates:[[-84.772,44.662+i*.01],[-84.763,44.666+i*.01]]},
+      properties:{id:'test-'+i,trailNetwork,band:'UNKNOWN',groomingSponsor:i?'2570 Snow Different Sponsor':'2570 Snow Greater Grayling Snowmobile Association'}}));
+    return r.fulfill({json:{generatedAt:at,season:{active:true},region:{
+      key:'grayling-gaylord',route:{},legacyCorridor:true,closures:{verified:false},
+      mapCenter:[44.66,-84.76],scoredGeometry:{type:'FeatureCollection',features},
+      routeJunctions:{type:'FeatureCollection',features:[]},weather:{},reports:{},segments:[]}}});
+  });
+  await page.goto(url);
+  await page.locator('#trail-towns summary').click();
+  assert.equal(await page.locator('#trail-towns a').count(),27);
+  await page.locator('#trail-towns').getByText('Frederic',{exact:true}).click();
+  const picker=page.locator('#k-town');
+  await page.waitForFunction(()=>document.querySelector('#k-town')?.disabled===false);
+  assert.equal(await picker.inputValue(),'frederic');
+  assert.equal(await page.locator('#k-selection a').getAttribute('href'),'#trail-conditions-near-frederic');
+  await page.evaluate(()=>history.replaceState(null,'','?origin=private&town=frederic#map'));
+  await picker.selectOption('trail-7');
+  const selection=page.locator('#k-selection');
+  assert.match(await selection.innerText(),/LP 7 · 1 mapped segment · Closure feed unverified/);
+  await selection.locator('summary').click();
+  assert.match(await selection.innerText(),/Greater Grayling Snowmobile Association/);
+  await page.locator('#map-share').click();
+  assert.equal(await page.evaluate(()=>window.copied),url+'regions/grayling-gaylord.html?trail=7#map');
+  await page.locator('#map-expand').click();
+  await page.locator('#trail-screen[open] #map').waitFor();
+  const geometry=await page.evaluate(()=>{
+    const map=document.querySelector('#map').getBoundingClientRect();
+    const links=document.querySelector('#selection-resources').getBoundingClientRect();
+    return {height:map.height,bottom:map.bottom,links:links.top,screen:innerHeight};
+  });
+  assert.ok(geometry.height>400&&geometry.height>=geometry.screen*.65&&geometry.links>=geometry.bottom,JSON.stringify(geometry));
+  await page.keyboard.press('Escape');
+  await page.locator('#trail-screen').waitFor({state:'hidden'});
+  await page.waitForFunction(()=>document.activeElement.id==='map-expand');
+  assert.equal(await picker.inputValue(),'trail-7');
+  assert.ok(await selection.locator('details[open]').isVisible());
+  await selection.getByText('Check parking').click();
+  await page.locator('.parking-card.trail-paired').waitFor();
+  assert.match(await page.locator('#parking-match').innerText(),/LP 7 · 1 county-map parking listing first/);
+  assert.equal(inventory,1);
+  await picker.selectOption('trail-7A');
+  assert.equal(await selection.locator('details').count(),0,'a reassigned sponsor must not inherit a club link');
+  assert.match(await page.locator('#parking-match').innerText(),/No exact county-map listing for LP 7A/);
+  assert.equal(await page.locator('.parking-card.trail-paired').count(),0);
+  assert.equal(await page.locator('#routeStops li').count(),0);
+  await page.locator('#map-reset').click();
+  assert.equal(await picker.inputValue(),'');
+  assert.equal(await selection.isVisible(),false);
+  assert.equal(await page.locator('#map .sled-number').count()>0,true);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  unavailable=true;
+  await page.reload();
+  await page.locator('#map-status button').waitFor();
+  assert.ok(await picker.isDisabled());
+  assert.ok(await page.locator('#map .map-unavailable a').first().isVisible());
+  assert.match(await page.locator('#closureVerify').innerText(),/unavailable/);
+  assert.ok(await page.locator('#map-share').isHidden());
+  await page.close();
+  console.log('PASS',width,'trail town, LP suffixes, club identity, share privacy, dialog, parking and unavailable data');
+}
+
 async function run(){
   const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,args:['--no-sandbox']});
   try{
@@ -134,6 +217,7 @@ async function run(){
       await p.close();
       console.log('PASS',width,'startup without reports, seven pins, Back, keyboard, fallback, zoom, retry, stale evidence and missing Leaflet');
     }
+    for(const width of [390,1440])await trailhead(browser,width,errors);
     const plain=await browser.newPage({javaScriptEnabled:false});
     await plain.route('https://**',r=>r.abort());
     await plain.goto(url);

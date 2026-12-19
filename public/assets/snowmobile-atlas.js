@@ -24,6 +24,7 @@
     $('ride-open').href=base+'#map';
     $('ride-open').textContent='Open '+hub.label+' trail map →';
     $('ride-parking').href=base+'#parkingPlanner';
+    $('ride-plan-link').href=base+'#ride-plan';
     $('ride-source').href=hub.source;
     return base;
   }
