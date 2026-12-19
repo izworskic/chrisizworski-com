@@ -19,6 +19,8 @@ const rows=[row('Herman','Baraga','keweenaw',6.4,46.7,-88.4),row('Example zero',
 const historical=row('Historical fixture','Baraga','keweenaw',3,46.7,-88.4,240);
 const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lZkAAAAASUVORK5CYII=','base64');
 function payload(mode){
+ if(mode==='snapshot'||mode==='bulk')return {...payload('current'),degraded:true,reportSource:'bulk',
+  generatedAt:new Date(now-3600000).toISOString(),snapshot:mode==='snapshot'};
  const reports=mode==='quiet'?[]:rows;
  const generatedAt=new Date(now-(mode==='stale'?3:0)*3600000).toISOString();
  return {ok:mode!=='failed',generatedAt,degraded:false,reports:mode==='failed'?[]:reports,windows:Object.fromEntries(C.WINDOWS.map(w=>[w,{placeCount:C.rowsFor(reports,w,now).length}])),alerts:[],offices:[],lastSnow:mode==='quiet'?{latest:historical,reportedAt:historical.reportedAt,sameDay:[historical]}:null};
@@ -103,6 +105,24 @@ function stationPayload(mode){
    await noOverflow(page);
    assert.deepEqual(errors,[]);
    report.cases.push({width,state:'current-empty-recovery',result:'PASS'});await ctx.close();
+  }
+  for(const mode of ['bulk','snapshot']){
+   const {ctx,page,errors}=await pageFor(390,mode,false,true,null,true);
+   await ready(page);
+   const summary=page.locator('#snowSummary');
+   assert.match(await page.locator('#snowStamp').innerText(),/backup export/);
+   assert.match(await summary.innerText(),/Herman/);
+   if(mode==='snapshot'){
+    assert.match(await summary.innerText(),/Saved reports from/);
+    await select(page,'eastern-up');
+    assert.match(await summary.innerText(),/Newer reports may be missing/);
+    assert.equal(await summary.getByRole('button',{name:'Refresh reports'}).count(),1);
+    await page.clock.fastForward(3600000+1000);
+    assert.match(await summary.innerText(),/rankings are paused/);
+    assert.doesNotMatch(await summary.innerText(),/Herman|Saved reports/);
+   }else assert.doesNotMatch(await summary.innerText(),/Saved reports/);
+   await noOverflow(page);assert.deepEqual(errors,[]);
+   report.cases.push({width:390,state:mode,result:'PASS'});await ctx.close();
   }
   for(const mode of ['quiet','stale','failed']){
    const {ctx,page,errors}=await pageFor(390,mode);

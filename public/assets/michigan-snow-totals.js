@@ -862,7 +862,16 @@
       ? 'Historical map: last archived report day, ' + C.when(d.lastSnow.reportedAt).replace(/,[^,]*$/, '') + '. Not current snowfall.'
       : rows.length ? 'Each dot is one official report, larger and darker for more snow. Tap a dot for the time, source and remark.'
       : 'No reports in the selected region and time window. Actual snowfall is unknown.';
-    $('snowStamp').textContent = 'Checked ' + C.when(d.generatedAt) + ' ET. Sources: NWS Local Storm Reports via the Iowa Environmental Mesonet archive, and active NWS alerts from api.weather.gov.' + (d.degraded ? ' Some sources did not respond; figures may be incomplete.' : '');
+    var checked = C.when(d.generatedAt) + ' ET';
+    if (d.snapshot) {
+      var notice = document.createElement('strong');
+      notice.textContent = 'Saved reports from ' + checked + '. Newer reports may be missing. ';
+      $('snowSummary').prepend(notice);
+      addRefresh($('snowSummary'));
+    }
+    var source = d.reportSource === 'bulk' ? 'the Iowa Environmental Mesonet backup export' : 'the Iowa Environmental Mesonet archive';
+    $('snowStamp').textContent = 'Checked ' + checked + '. NWS Local Storm Reports via ' + source + '. ' +
+      ((d.errors || []).indexOf('winter-alerts') >= 0 ? 'The NWS alert check is unavailable.' : 'Alert source is api.weather.gov.');
     document.querySelectorAll('.windows button').forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-window') === state.window)); });
     syncUrl();
   }
@@ -1039,7 +1048,7 @@
     .then(function (d) {
       state.reportsPending = false;
       state.data = d;
-      if (!d.ok) { $('snowSummary').textContent = 'The NWS snow report archive did not respond just now. Try again in a few minutes.'; mapFallback(); renderTown(); return; }
+      if (!d.ok) { $('snowSummary').textContent = 'The NWS snow report archive did not respond. Actual snowfall is unknown.'; addRefresh($('snowSummary')); mapFallback(); renderTown(); return; }
       if (olderThan(d.generatedAt, 2)) { expireReports(); checkFreshness(); return; }
       scheduleFreshness();
       // Open on the shortest window that has snow, so a quiet day still shows the latest storm.
@@ -1050,7 +1059,7 @@
       if (state.places) fillTownList();
       (state.town ? loadPlaces() : Promise.resolve()).then(function () { render(Boolean(state.region)); });
     })
-    .catch(function () { state.reportsPending = false; $('snowSummary').textContent = 'Snow reports did not load just now. Try again in a few minutes.'; mapFallback(); renderTown(); });
+    .catch(function () { state.reportsPending = false; $('snowSummary').textContent = 'Snow reports did not load just now. Actual snowfall is unknown.'; addRefresh($('snowSummary')); mapFallback(); renderTown(); });
   fetch('/api/michigan-snow-totals?view=season', { headers: { Accept: 'application/json' } })
     .then(function (r) { return r.json(); })
     .then(function (s) { state.season = s; seasonExpired = !seasonIsFresh(s); renderSeason(); if (state.data) renderTown(); checkFreshness(); })

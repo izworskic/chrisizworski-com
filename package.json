@@ -109,6 +109,7 @@
   },
   "dependencies": {
     "@mapbox/vector-tile": "^2.0.4",
+    "@vercel/functions": "3.9.8",
     "@vercel/oidc": "3.8.8",
     "h5wasm": "0.11.1",
     "national-ballard-locks": "github:izworskic/national-ballard-locks#c0d0db1726dff6922efd059e3bf4da2091c01108",
