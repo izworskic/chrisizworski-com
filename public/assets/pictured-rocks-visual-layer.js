@@ -12,7 +12,7 @@ function load(src,id,onload){
 load('/assets/pictured-rocks-visual-layer-core.js?v=20260928-1','picturedRocksVisualCore',()=>{
   load('/assets/pictured-rocks-image-fix.js?v=20260928-1','picturedRocksImageFix',()=>{
     load('/assets/pictured-rocks-fall-ranger.js?v=20260928-1','picturedRocksFallRanger',()=>{
-      load('/assets/pictured-rocks-operators.js?v=20260928-2','picturedRocksOperators');
+      load('/assets/pictured-rocks-operators.js?v=20261218-1','picturedRocksOperators');
     });
   });
 });

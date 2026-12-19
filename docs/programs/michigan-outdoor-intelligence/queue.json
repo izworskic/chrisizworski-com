@@ -1,15 +1,15 @@
 [
   {
     "id": "munising-pair",
-    "state": "pilot",
-    "action": "Resume the Winter Trails change. Check PR and live status first. After release compare correct lots, on-time returns and solo trail discovery before expanding.",
-    "evidence": "The ski technique and partner activity each change which lot works. Joint visitor demand remains unmeasured."
+    "state": "monitor",
+    "action": "Winter Trails #2424 is live. Compare correct lots, on-time returns and solo trail discovery before expanding.",
+    "evidence": "Production page and assets verified December 18, 2026. User outcomes and joint demand remain unmeasured."
   },
   {
     "id": "dock-deadline",
-    "state": "repair",
-    "action": "Recheck the operator's 2027 schedule against the existing departure picker. Repair date coverage and preserve cancellation and unknown states before timing Wagner Falls.",
-    "evidence": "The audited picker covered a 2026 schedule. A ticket deadline is unusable without the correct date and arrival rule."
+    "state": "pilot",
+    "action": "Check the cruise repair PR and deployed calendar first. Once live, test the dock deadline against the Munising return planner in #2426. Preserve parking and walking time separately.",
+    "evidence": "The operator lists 18 ranges for May 8 through October 24, 2027. The calendar hands off the visit date only. A scheduled time cannot confirm a ticket or a feasible waterfall stop."
   },
   {
     "id": "collecting",

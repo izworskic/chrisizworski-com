@@ -8,11 +8,11 @@ const sitemap=fs.readFileSync('public/sitemap-pictured-rocks.xml','utf8');
 const css=fs.readFileSync('public/assets/pictured-rocks-v5.css','utf8');
 async function handler(){return (await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(middleware)).toString('base64'))).default}
 test('search acquisition freezes the proven query-first title and single canonical',()=>{
- assert.match(middleware,/Pictured Rocks Trip Planner 2026: Map, Itinerary & Weather/);
+ assert.match(middleware,/Pictured Rocks Trip Planner 2027: Map, Itinerary & Weather/);
  assert.match(html,/<meta name="robots" content="noindex,nofollow">/);
  assert.match(html,/rel="canonical" href="https:\/\/picturedrocks\.chrisizworski\.com\/"/);
  assert.match(middleware,/PICTURED_ROCKS_HOST = 'picturedrocks\.chrisizworski\.com'/);
- assert.match(sitemap,/<lastmod>2026-10-13<\/lastmod>/);
+ assert.match(sitemap,/<lastmod>2026-12-18<\/lastmod>/);
  assert.doesNotMatch(sitemap,/\/labs\//);
 });
 test('crawlable decision answers are fully visible without JS or fabricated FAQ rich result',()=>{

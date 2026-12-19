@@ -33,7 +33,7 @@ test('a chosen source-published 2026 boat slot is not a confirmed seat',()=>{
 test('invalid or unpublished departures are refused instead of invented',()=>{
  assert.equal(v5.commitment('2026-10-15','09:00',today).code,'DEPARTURE_NEEDED');
  assert.equal(v5.commitment('2026-11-01','10:00',today).code,'SEASON_ENDED');
- assert.equal(v5.commitment('2027-07-02','10:00',today).code,'TIMETABLE_UNVERIFIED');
+ assert.equal(v5.commitment('2028-07-02','10:00',today).code,'TIMETABLE_UNVERIFIED');
  assert.equal(v5.commitment('2026-10-12','10:00',today).code,'PAST_DATE');
  assert.equal(v5.commitment('2026-02-30','10:00',today).code,'DATE_REQUIRED');
 });
@@ -61,12 +61,15 @@ test('no keyed or blocked basemap dependency and NPS fallback remain',()=>{
 test('tour answers carry operator, time, fares, source and no false claims',()=>{
  assert.match(html,/100 City Park Drive/);
  assert.match(html,/30–45 minutes/);
- assert.match(html,/2026 Spray Falls adult fare is \$56/);
+ assert.match(html,/Adults age 13 and up are \$60/);
  assert.match(html,/published times are not seat inventory/i);
+ assert.match(html,/2027 season runs May 8 through October 24/);
+ assert.doesNotMatch(html,/\$56|\$19|2026 published season/);
  assert.match(html,/Recreational kayaks and canoes should not be used/);
  assert.match(html,/10\.5-mile Chapel Loop/);
  const v5script=fs.readFileSync('public/assets/pictured-rocks-v5.js','utf8');
- assert.match(v5script,/NOT a ticket or confirmed departure/);
+ assert.match(v5script,/Confirm the sailing with the operator/);
+ assert.match(v5script,/Scheduled example · not booked/);
  assert.match(v5script,/No verified date-specific published departure list/);
  assert.match(v5script,/NOT seat availability/);
 });
