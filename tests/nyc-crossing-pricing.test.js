@@ -80,3 +80,20 @@ test('crawlable comparison has the correct prices, route exceptions and direct N
   for(const text of ['62nd Street','Pearl Street','Trinity Place','2027-tolls.html','document/138931','id="from-nj"'])assert.ok(html.includes(text),text);
   assert.match(fs.readFileSync('public/nj-turnpike-parkway-tolls/index.html','utf8'),/href="\/nyc-crossing\/#from-nj"/);
 });
+
+test('only the duplicate NYC calculator on the Pictured Rocks host redirects to the main calculator',async()=>{
+  const {stripTypeScriptTypes}=require('node:module');
+  const source=stripTypeScriptTypes(fs.readFileSync('middleware.ts','utf8'));
+  const {default:middleware,config}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+  const host='https://picturedrocks.chrisizworski.com';
+  for(const path of ['/nyc-crossing','/nyc-crossing/','/nyc-crossing/index.html']){
+    assert.ok(config.matcher.includes(path));
+    const response=await middleware(new Request(host+path+'?via=nj'));
+    assert.equal(response.status,308);
+    assert.equal(response.headers.get('location'),'https://chrisizworski.com/nyc-crossing/?via=nj');
+    assert.equal(await middleware(new Request('https://chrisizworski.com'+path)),undefined);
+  }
+  for(const path of ['/nyc-bridges/','/nyc-crossing/other','/api/nyc-crossing']){
+    assert.equal(await middleware(new Request(host+path)),undefined);
+  }
+});

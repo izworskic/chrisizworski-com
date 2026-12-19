@@ -72,12 +72,14 @@ const summary=[];
      assert(index.form & 4,'the trip form must precede the toll reference');
      assert(index.scroll<=index.viewport+2,'horizontal overflow at '+width+': '+JSON.stringify(index));
      const firstView=await page.evaluate(()=>({
+       priceTops:Array.from(document.querySelectorAll('.pair-charge'),el=>el.getBoundingClientRect().top),
        verdictTop:document.querySelector('.pair-verdict').getBoundingClientRect().top,
        pricesBottom:Math.max(...Array.from(document.querySelectorAll('.pair-charge'),el=>el.getBoundingClientRect().bottom))
      }));
      await page.screenshot({path:path.join(dest,'nyc-first-view-'+width+'.png')});
      assert.match(baseline,/saves \$5\.96/);
      assert.match(baseline,/\$7\.46 toll \+ \$9\.00 zone − \$1\.50 credit/);
+     assert(Math.abs(firstView.priceTops[0]-firstView.priceTops[1])<1,'align the two prices at '+width);
      if(width>=360)assert(firstView.pricesBottom<844,'show both prices before scrolling '+JSON.stringify(firstView));
      const before=calls;
      for(const [key,expected] of [['nj',/Lincoln Tunnel saves \$3\.00/],['brooklyn',/Brooklyn Bridge saves \$5\.96/],['queens',/Queensboro Bridge saves \$5\.96/]]){

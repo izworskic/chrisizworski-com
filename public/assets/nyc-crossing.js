@@ -137,12 +137,12 @@
       const advisory=disruptionHtml(r,data.ny511);
       return '<article class="pair-card"><h3><span class="pair-kicker">'+heading+'</span>'+escapeHtml(r.name)+'</h3>'+
         '<p class="pair-charge">'+money(r.cost?.total)+'</p>'+
-        '<p class="charge-math">'+breakdown(r.cost)+'</p>'+
+        '<p class="charge-math">'+breakdown(r.cost)+'</p><div class="evidence">'+
         (allowed?'':'<p class="notice">Vehicle: '+escapeHtml(r.eligibility?.state||'REVIEW')+' · '+escapeHtml(r.eligibility?.reason)+'</p>')+
         '<p class="pair-time">'+time+'</p>'+advisory+
         '<details><summary>Traffic source and vehicle check</summary><p class="detail">'+source+'</p>'+
         (allowed?'<p class="detail">Vehicle: ELIGIBLE · '+escapeHtml(r.eligibility.reason)+'</p>':'')+
-        '<a href="https://511ny.org/" target="_blank" rel="noopener noreferrer">Check official 511NY map</a></details></article>';
+        '<a href="https://511ny.org/" target="_blank" rel="noopener noreferrer">Check official 511NY map</a></details></div></article>';
     };
     const canCompare=first.eligibility?.state==='ELIGIBLE'&&second.eligibility?.state==='ELIGIBLE'&&
       Number.isFinite(first.cost?.total)&&Number.isFinite(second.cost?.total);
@@ -163,9 +163,9 @@
         ? 'The Verrazzano ends in Brooklyn. Another crossing is needed for Manhattan and its toll is excluded.'
         : idsInPair.includes('gwb')||idsInPair.includes('rfk')
           ? 'Zone entry included on both trips. If you stay north of 60th via the bridge, check the crossing toll alone.'
-          : 'Both trips assume a first entry onto local streets in the zone.';
+          : 'Both trips include the first zone entry of the day.';
     pairResult.innerHTML='<div class="pair-verdict"><strong>'+conclusion+'</strong>'+
-      '<p>'+assumptions(data,first)+'</p></div>'+
+      '<p>'+assumptions(data,first)+' · <a href="#settings">Change trip</a></p></div>'+
       '<div class="pair-grid">'+carCard(first,'Option A')+carCard(second,'Option B')+'</div>'+
       '<p class="scope-note">'+context+' Different segment times cannot establish which route is fastest.</p>';
   }

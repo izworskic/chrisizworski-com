@@ -83,7 +83,12 @@
 .pair-verdict strong{font-size:clamp(1.22rem,2.4vw,1.58rem);color:#064f3c;line-height:1.15;display:block;letter-spacing:-.023em}
 .pair-verdict p,.scope-note,.pair-card .detail,.charge-math{font-size:.88rem;color:#364f5e;line-height:1.4;margin:6px 0 0}
 .pair-grid,.pair-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
-.pair-grid{margin:16px 0 0}
+.pair-grid{margin:16px 0 0;row-gap:0}
+@supports (grid-template-rows:subgrid){
+  .pair-card{display:grid;grid-row:span 4;grid-template-rows:subgrid;align-items:start}
+}
+#settings{scroll-margin-top:12px}
+.pair-verdict a{white-space:nowrap;font-weight:700}
 .pair-card{min-width:0}
 .pair-card h3{font-size:1.08rem;line-height:1.22;margin:0}
 .pair-kicker{display:block;letter-spacing:.09em;color:#466172;font-size:.69rem;text-transform:uppercase;margin:0 0 5px}
@@ -111,7 +116,7 @@ summary{cursor:pointer;color:var(--blue);font-weight:650;line-height:1.4;padding
   .static-toll-rates td:nth-child(2){grid-column:auto}
   .site-header{padding-block:12px}
   .comparison-panel{padding:14px;border-radius:6px;margin:12px 0}
-  .pair-grid{gap:12px}
+  .pair-grid{column-gap:12px}
   .pair-card h3{font-size:1rem}
   .pair-card .detail,.charge-math,.pair-card details,.pair-time,.scope-note,.pair-verdict p{font-size:.83rem}
   .pair-verdict{padding:11px}
