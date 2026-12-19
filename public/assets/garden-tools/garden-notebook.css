@@ -1,0 +1,284 @@
+/* The Living Garden's paper, ink and cover, shared by the Michigan garden pages.
+   Garden navigation, result colors and print layouts belong to their original sheets. */
+@media screen {
+ body {
+  --gn-pine:#113b2b;
+  --gn-paper:#fbf7e9;
+  --gn-ink:#203e32;
+  --gn-rust:#91401c;
+  --gn-rule:#d6cdaf;
+  --gn-title:Georgia,"Times New Roman",serif;
+  --gn-body:"Instrument Sans",Arial,sans-serif;
+  --gn-width:1160px;
+ }
+ body.fvfu,body.hm-page,body:has(.gn-cover) {
+  --fvfu-ink:var(--gn-ink);
+  --fvfu-display:var(--gn-title);
+  --fvfu-paper:var(--gn-paper);
+  --fvfu-teal:#225a43;
+  --fvfu-teal-deep:#853818;
+  --hm-display:var(--gn-title);
+  --hm-body:var(--gn-body);
+  margin:0;background:var(--gn-paper);color:var(--gn-ink);font-family:var(--gn-body);
+ }
+ body .farm-path {background:var(--gn-pine);box-shadow:none;border-bottom:1px solid #ffffff42}
+ body .farm-path a {font-family:var(--gn-body)}
+ body .farm-path + :is(.fvfu-place,.fvf-place) {
+  background:var(--gn-pine);color:#dce8cb;font:500 .76rem/1.35 var(--gn-body);padding:4px 0 0;
+ }
+ body .farm-head,body.fvfu .farm-path ~ header.site-header,
+ body .farm-path ~ :is(header.site-header,header.menu,header.masthead,div.masthead) {
+  background:var(--gn-pine);color:#fffdf3;border:0;
+  padding:9px max(16px,calc((100% - var(--gn-width))/2));margin:0;max-width:none;
+  box-sizing:border-box;box-shadow:none;min-height:0;
+ }
+ body .farm-path ~ header :is(.topnav,.container) {padding:0;max-width:none;width:100%;margin:0 auto;min-height:0}
+ body .farm-path ~ :is(header,div.masthead,.farm-head) :is(.fvf-seal,.fvfu-seal,.fvf-seal img,.fvfu-seal img) {
+  width:40px;height:40px;min-width:0;flex:0 0 auto;
+ }
+ body .farm-path ~ :is(header,div.masthead,.farm-head) :is(.fvf-wordmark,.fvfu-wordmark,.fvfu-wordmark a) {
+  font:italic 1.25rem/1.12 var(--gn-title);color:#fff9de;letter-spacing:0;margin:0;text-transform:none
+ }
+ body .farm-path ~ :is(header,div.masthead,.farm-head) :is(.fvf-byline,.fvf-byline a,.site-title,.site-title a,.fvf-brand small,.masthead-sub),
+ body .farm-path ~ :is(header,.farm-head) .farm-menu > summary,
+ body .farm-path ~ header :is(.topnav, .container, .fvf-brand) a,
+ body .farm-path ~ header.masthead nav a {color:#eaf1dd}
+ body .farm-head .farm-menu>summary:focus-visible,body .farm-path ~ header :focus-visible {outline:2px solid #ffcf76;outline-offset:2px}
+ body .farm-path ~ header .site-title,body .farm-head .fvf-byline {font-size:.77rem;line-height:1.35;margin:1px 0 0}
+ body .farm-path ~ header .farm-menu nav {background:#fffdf5}
+ body .farm-path ~ header .farm-menu nav a {color:#174733}
+ body .farm-path ~ header .farm-menu nav a:focus-visible {outline-color:#93401b}
+ body .farm-menu > summary {padding-inline:4px;min-height:44px}
+ body .farm-head,body .farm-path ~ header.site-header {z-index:5;position:relative}
+ body .gn-cover,#garden-season .sp-cover {
+  display:block;box-sizing:border-box;position:relative;isolation:isolate;min-height:0;
+  background:var(--gn-pine);color:#fffdf6;text-align:left;
+ }
+ body .gn-cover .gn-photo,#garden-season .sp-photo {
+  position:absolute;inset:0 0 0 auto;z-index:-2;width:60%;height:100%;object-fit:cover;
+  object-position:50% 49%;max-width:none;margin:0;border:0;border-radius:0;box-shadow:none;
+ }
+ body .gn-cover::before,#garden-season .sp-cover::before {
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(90deg,#113b2b 40%,#113b2bdf 52%,#113b2b60 73%,#113b2b20);
+ }
+ body .gn-cover .gn-page,#garden-season .sp-title {
+  width:100%;max-width:var(--gn-width);box-sizing:border-box;margin:auto;padding:24px 0 17px;
+  border-top:1px solid #f7edbc50;
+ }
+ body .gn-cover h1,#garden-season .sp-title h1 {
+  font:400 clamp(2.2rem,4.15vw,3.65rem)/1.04 var(--gn-title);letter-spacing:-.038em;
+  color:#fffef4;text-transform:none;max-width:63%;text-wrap:balance;text-align:left;
+  margin:0;padding:0;border:none;overflow-wrap:anywhere;text-shadow:0 1px 3px #001c0e;
+ }
+ body .gn-cover h1 em {color:inherit}
+ body .gn-cover .gn-prompt {
+  font:400 1.03rem/1.45 var(--gn-body);margin:12px 0 0;color:#f2f4df;
+  max-width:min(63%,56ch);text-wrap:pretty;text-shadow:0 1px 3px #001c0e;
+ }
+ body .gn-links {display:flex;align-items:center;flex-wrap:wrap;gap:0 24px;margin:6px 0 0}
+ body .gn-links a {
+  font:650 .95rem/1.25 var(--gn-body);display:inline-flex;align-items:center;
+  color:#ffe2a9;text-decoration:underline;text-underline-offset:.3em;text-decoration-thickness:1px;
+  min-height:44px;text-shadow:0 1px 3px #001c0e;letter-spacing:0;background:none;padding:0;margin:0;
+ }
+ body .gn-links a:hover,body .gn-links a:focus-visible {color:white;text-decoration-thickness:2px}
+ body .gn-links a:focus-visible {outline:2px solid #ffcf76;outline-offset:1px}
+ @media(max-width:1200px) {
+  body .gn-cover .gn-page,#garden-season .sp-title {padding-inline:clamp(16px,3vw,32px)}
+ }
+ /* One spread. The right-hand page always follows the crop on the left. */
+ body #garden-season {
+  display:block;margin:0 auto;width:100%;max-width:none;border:0;border-radius:0;box-shadow:none;
+  background:var(--gn-paper);overflow:visible;padding:0;
+ }
+ #garden-season #sp-season {font:700 .74rem/1.25 var(--gn-body);letter-spacing:.14em;margin:0 0 7px}
+ #garden-season .sp-book {
+  margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:var(--gn-width);
+  padding:0;align-items:stretch;border-bottom:1px solid var(--gn-rule);background:var(--gn-paper)
+ }
+ #garden-season .gn-choices,#garden-season .gn-dates {
+  padding:clamp(20px,3vw,38px);min-width:0;box-sizing:border-box;
+ }
+ #garden-season .gn-choices {padding-left:max(18px,calc(580px - 50vw + 20px))}
+ #garden-season .gn-dates {border-left:1px solid var(--gn-rule);background:#fffdf5}
+ #garden-season #sp-prompt,#garden-season #sp-answer h2 {
+  font:400 clamp(1.85rem,2.65vw,2.45rem)/1.1 var(--gn-title);color:var(--gn-pine);
+  max-width:24ch;letter-spacing:-.028em;text-wrap:pretty;text-transform:none;margin:0 0 16px;
+ }
+ #garden-season .sp-nav {
+  border-block:1px solid var(--gn-rule);margin:0 0 18px;display:grid;grid-template-columns:repeat(4,1fr)
+ }
+ #garden-season .sp-nav button {padding:8px 0 6px;flex-direction:column;gap:3px;line-height:1.3}
+ #garden-season .sp-nav button::before {
+  content:"";display:block;width:38px;height:38px;background:url("./notebook-stages.svg") no-repeat 0 0 / 400% 100%;
+ }
+ #garden-season .sp-nav button[data-step="plant"]::before {background-position:33.333% 0}
+ #garden-season .sp-nav button[data-step="tend"]::before {background-position:66.667% 0}
+ #garden-season .sp-nav button[data-step="harvest"]::before {background-position:100% 0}
+ #garden-season .sp-nav button[aria-pressed="true"] {background:#efe8d3;border-color:var(--gn-rust);color:#843a1c}
+ #garden-season .sp-nav button:focus-visible {outline-offset:-3px}
+ #garden-season .sp-book :is(input,select) {font-size:1rem;font-weight:450}
+ #garden-season #sp-answer .sp-kicker {color:var(--gn-rust);margin:0 0 8px}
+ #garden-season #sp-answer h2 {margin:0 0 10px}
+ #garden-season #sp-answer p:not(.sp-kicker) {font-size:1rem;line-height:1.5}
+ #garden-season #sp-actions :first-child {background:var(--gn-pine);border-radius:4px}
+ #garden-season #sp-actions :first-child:hover {background:#225f47}
+ #garden-season #sp-extra:not(:empty) {border-color:var(--gn-rule)}
+ body.hm-page :is(.garden-desk,#sp-list,.garden-door,.planner-door,.garden-welcome) {max-width:var(--gn-width)}
+ .hm-page .garden-desk #garden-tools h2,.hm-page .garden-desk .garden-month h2,
+ .hm-page .garden-door h2,.hm-page .garden-door .garden-question h3,.hm-page .garden-welcome h2,
+ .hm-page .planner-door>summary,.hm-page .guide-card h3,.hm-page .cat-title {
+  font-family:var(--gn-title);font-weight:400;letter-spacing:-.02em;text-transform:none
+ }
+ .hm-page .garden-desk #garden-tools h2,.hm-page .garden-door h2 {font-size:clamp(1.75rem,2.4vw,2.15rem)}
+ .hm-page .garden-desk .garden-month h2 {font-size:1.45rem}
+ .hm-page .garden-desk .farm-picks a {border-color:var(--gn-rule)}
+ .hm-page .garden-desk .farm-picks img {border-radius:3px}
+ .hm-page :is(.garden-month,.garden-question:not(.garden-pest-feature),.planner-door,.guide-card,.garden-welcome) {
+  border-color:var(--gn-rule);border-radius:5px;box-shadow:none;background-color:#fffdf6
+ }
+ .hm-page .garden-door {padding-inline:0;border:none;border-top:1px solid var(--gn-rule);background:none;border-radius:0}
+ .hm-page .garden-question-grid .garden-pest-feature {border-radius:5px;background:#153f2e}
+ .hm-page .garden-question-grid .garden-question h3 {font-size:1.58rem}
+ .hm-page .guide-card h3 {font-size:1.32rem}
+ /* Local controls and results. Keep all state-specific answer colors. */
+ body.fvfu .farm-path ~ .wrap {padding-top:16px}
+ body.fvfu .wrap > :is(.byline,.meta,.sub) {
+  font:400 .9rem/1.45 var(--gn-body);text-align:left;margin:0 0 12px;padding:0 0 10px;
+  border-bottom:1px solid var(--gn-rule);color:#495f51
+ }
+ body.fvfu .wrap > .lede {font:400 1.11rem/1.58 var(--gn-body);color:#253e30;max-width:68ch}
+ body.fvfu .wrap > h2,body.fvfu .wrap > h3,body.fvfu .content h2 {
+  font:400 clamp(1.65rem,2.8vw,2.2rem)/1.15 var(--gn-title);color:var(--gn-pine);
+  border-color:var(--gn-rule);letter-spacing:-.025em
+ }
+ body.fvfu .wrap > h3 {font-size:1.38rem}
+ body.fvfu :is(.variety-card,.gardener-note,.step-list li,.tool-strip,.catalogs li) {border-radius:5px;box-shadow:none}
+ body.fvfu :is(.variety-card,.gardener-note,.tool-strip,.catalogs li) {border-color:var(--gn-rule)}
+ body.fvfu .gn-reference {border:0;border-bottom:1px solid var(--gn-rule);padding:0;margin:0;background:none}
+ body.fvfu .gn-reference summary {
+  color:#234b34;font:600 1rem/1.4 var(--gn-body);padding:11px 0;cursor:pointer;min-height:44px;box-sizing:border-box
+ }
+ body.fvfu .gn-reference summary::marker {color:var(--gn-rust)}
+ body.fvfu .gn-reference summary:focus-visible {outline:2px solid var(--gn-rust)}
+ body.fvfu .gk,body .cp-tool,body .tp,body #finder {font-family:var(--gn-body)}
+ body.fvfu .gk .gk-card,body .cp-tool,body #explorer .card,body #whole-garden .card,body .tp {
+  box-shadow:none;border:1px solid var(--gn-rule);border-radius:6px;background:#fffdf5
+ }
+ body.fvfu .gk .gk-card {margin:14px 0;padding:clamp(14px,2.8vw,26px)}
+ body.fvfu .gk .gk-field label,body.fvfu .gk .gk-q {color:#264433}
+ body.fvfu .gk :is(select,input[type="date"],input[type="number"],input[type="text"]),
+ body .tp :is(select,input[type="date"]),body #explorer select,body #finder :is(input[type="search"],select) {
+  border-color:#849888;border-radius:4px;font-size:1rem;min-height:44px
+ }
+ body.fvfu .gk :is(.gk-btn,.gk-filter button,.gk-seg span,.gk-chart,.gk-answer),
+ body #explorer .answer,body .cp-tool .cp-card,body #finder :is(button,input),body .tp button {border-radius:4px}
+ body.fvfu .gk .gk-badge {
+  background:none;border-radius:0;text-transform:none;padding:0;
+  font:700 .86rem/1.4 var(--gn-body);letter-spacing:.02em
+ }
+ body.fvfu .gk .gk-answer :is(h2,h3.gk-title),body .cp-tool .cp-card .cp-title,body #explorer #result-heading,
+ body #watchdesk #answer-heading,body .tp .tp-head h2,body #bed-check #cp-heading,body .bee-first-answer h2 {
+  font:400 clamp(1.55rem,2.75vw,2.2rem)/1.12 var(--gn-title);letter-spacing:-.024em;text-wrap:pretty
+ }
+ body.fvfu .gk .gk-facts {border-top:1px solid #9da99b;padding-top:10px}
+ body.fvfu .gk :is(select,input,button,a):focus-visible {outline:3px solid #974319}
+ body.fvfu .gk .gk-seg input:focus-visible+span {outline-color:#974319}
+ body.fvfu .gk .gk-answer {margin-top:14px;padding:clamp(13px,2vw,20px)}
+ body.fvfu .gk .gk-chart {border-color:var(--gn-rule)}
+ body.fvfu .gk .gk-chart h3 {font:400 1.35rem/1.24 var(--gn-title)}
+ /* Pages with a specialized masthead or layout keep their own working surfaces. */
+ body .farm-path ~ div.masthead {padding-block:8px;display:flex;align-items:center;gap:12px;position:relative;z-index:5}
+ body .masthead .farm-menu {order:1}
+ body .masthead .farm-menu .nav-strip {position:absolute;top:100%;left:0;right:0;background:#fffdf5;padding:10px}
+ body .masthead .farm-menu .nav-strip a {color:var(--gn-ink);text-transform:none;letter-spacing:0;min-height:44px}
+ body .masthead .farm-menu .nav-strip a:hover {background:#efe8d3}
+ body .masthead .farm-menu summary {color:#fff9de}
+ body .masthead .fvfu-mm-brand {display:flex;align-items:center;gap:10px}
+ body .gk .mm-card {border-color:var(--gn-rule);border-radius:4px}
+ body #matchmaker .gk-card>.gk-answer:first-child {margin-top:0}
+ body .farm-path ~ :is(header,.farm-head,div.masthead) :is(img.fvf-seal,.fvfu-seal img,.fvf-seal img) {border-radius:50%;background:#fffae7}
+ body .farm-path ~ header.masthead .fvf-brand a.fvf-wordmark {font:italic 1.2rem/1.2 var(--gn-title)}
+ body .farm-path ~ header.site-header .farm-menu {position:static}
+ @media(max-width:840px){body .farm-path ~ div.masthead .masthead-sub {display:none}}
+ body .masthead .fvfu-mm-brand {margin:0}
+ body .farm-path ~ .masthead .masthead-sub {margin:3px 0 0;font:400 .9rem/1.4 var(--gn-body)}
+ body.fvfu .farm-path ~ nav.site-nav {
+  background:#eee9d7;border-bottom:1px solid var(--gn-rule);padding-block:0
+ }
+ body.fvfu .farm-path ~ nav.site-nav a {color:var(--gn-ink);text-transform:none;letter-spacing:0}
+ body .gn-cover + .hero {background:none;color:var(--gn-ink);padding:18px}
+ body .gn-cover + .hero .sub {color:var(--gn-ink);margin:0 auto}
+ body #watchdesk {padding-top:15px}
+ body #watchdesk .intro .issue,body #watchdesk .intro .field-figure,body #watchdesk .hero-copy .eyebrow {display:none}
+ body #watchdesk .intro {margin:0 0 14px;padding:0;border:0}
+ body #watchdesk .hero-row {display:block;padding:0}
+ body #watchdesk .hero-row .lede {margin:0;font:400 1rem/1.45 var(--gn-body);max-width:64ch}
+ body .gn-cover + .intro {padding:14px 0;background:none}
+ body .gn-cover + .intro p {margin:0 auto;max-width:61ch}
+ body #main .hero.container {padding-top:20px}
+ body #main :is(.hero-figure,.bee-first-answer,.bee-nest-year) {border-radius:5px;box-shadow:none}
+ @media(max-width:840px) {
+  body .gn-cover::before,#garden-season .sp-cover::before {
+   background:linear-gradient(90deg,#113b2b,#113b2bee 38%,#092f21c7 70%,#092f217a)
+  }
+  body .gn-cover .gn-photo,#garden-season .sp-photo {width:78%}
+  body .gn-cover .gn-page,#garden-season .sp-title {padding-block:15px 7px}
+  body .gn-cover h1,#garden-season .sp-title h1 {font-size:clamp(1.9rem,6.3vw,2.65rem);max-width:100%;line-height:1.06}
+  body .gn-cover .gn-prompt {font-size:.95rem;max-width:42ch;margin-top:8px;line-height:1.4}
+  body .gn-links {margin-top:3px;gap:0 17px}
+  body .gn-links a {font-size:.88rem}
+  #garden-season .sp-book {grid-template-columns:1fr}
+  #garden-season .gn-choices,#garden-season .gn-dates {padding:17px 20px}
+  #garden-season .gn-choices {padding-bottom:0}
+  #garden-season .gn-dates {border:0;border-top:1px solid var(--gn-rule)}
+  #garden-season #sp-prompt,#garden-season #sp-answer h2 {max-width:100%;font-size:1.8rem;margin-bottom:10px}
+  #garden-season .sp-nav {margin-bottom:12px}
+ }
+ @media(max-width:640px) {
+  body .farm-path ~ :is(header.site-header,header.menu,header.masthead,div.masthead),body .farm-head,
+  body.fvfu .farm-path ~ header.site-header {padding:4px 14px;gap:8px}
+  body .farm-path ~ :is(header,div.masthead,.farm-head) :is(.fvf-wordmark,.fvfu-wordmark,.fvfu-wordmark a) {font-size:1.06rem}
+  body .farm-path ~ :is(header,div.masthead,.farm-head) :is(.fvf-seal,.fvfu-seal,.fvf-seal img,.fvfu-seal img) {width:34px;height:34px}
+  body .farm-path ~ header.site-header .site-title,body .farm-head .fvf-byline {font-size:.73rem}
+  body .farm-path + :is(.fvfu-place,.fvf-place) {font-size:.69rem;padding-top:3px}
+  body .gn-cover .gn-page,#garden-season .sp-title {padding-block:12px 3px}
+  body .gn-cover h1 {font-size:clamp(1.7rem,7.5vw,2.15rem)}
+  body .gn-links a {font-size:.84rem}
+  #garden-season .sp-title h1 {font-size:clamp(1.62rem,7.2vw,2.1rem)}
+  #garden-season .sp-title .gn-links {gap:0 14px}
+  #garden-season #sp-season {font-size:.69rem;margin:0 0 6px}
+  #garden-season .gn-choices,#garden-season .gn-dates {padding-inline:16px}
+  #garden-season .gn-choices {padding-top:14px}
+  #garden-season #sp-prompt {font-size:1.62rem;margin-bottom:12px}
+  #garden-season .sp-nav button {font-size:.87rem;padding:5px 0}
+  #garden-season .sp-nav button::before {width:31px;height:31px}
+  #garden-season #sp-answer h2 {font-size:1.65rem;margin-bottom:6px}
+  #garden-season #sp-answer p:not(.sp-kicker) {font-size:.94rem;line-height:1.42}
+  #garden-season #sp-actions {margin-top:10px}
+  #garden-season .gn-dates {padding-top:13px}
+  body.fvfu .farm-path ~ .wrap {padding:12px 15px 24px}
+  body.fvfu .wrap > .lede {font-size:1.03rem}
+  /* Leave room for the packet sizes and prices on a narrow phone. */
+  body.seed-finder-page .gn-cover .gn-prompt {display:none}
+  body.seed-finder-page .gn-cover .gn-page {padding-block:7px 0}
+  body.seed-finder-page .gn-cover h1 {font-size:1.48rem;text-wrap:pretty}
+  body.fvfu.seed-finder-page .farm-path ~ .wrap {padding-top:5px}
+  body.seed-finder-page .wrap>.answer {font-size:.85rem;margin:0;line-height:1.3}
+  body.seed-finder-page #finder .search {margin-block:6px}
+  body #watchdesk .answer-sheet .primary-answer {font:400 1.35rem/1.25 var(--gn-title)}
+  body #watchdesk .answer-sheet {padding:18px}
+  body .farm-path ~ header.menu nav,body .farm-path ~ header.masthead nav {column-gap:14px;row-gap:0}
+  body .farm-path ~ header.menu nav a,body .farm-path ~ header.masthead nav a {display:inline-flex;align-items:center;min-height:36px}
+  body.fvfu .gk .gk-card {margin:8px 0 12px}
+  body.fvfu .gk .gk-facts {grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:8px}
+  body.fvfu .gk .gk-facts > * {overflow-wrap:anywhere}
+  body.fvfu .farm-path ~ nav.site-nav {font-size:.82rem;gap:0 5px}
+  body.fvfu .farm-path ~ nav.site-nav a {padding-inline:4px}
+ }
+}
+@media print {
+ .gn-photo,.gn-links {display:none}
+ .gn-cover h1,.gn-cover .gn-prompt {color:black;background:white;text-shadow:none}
+}

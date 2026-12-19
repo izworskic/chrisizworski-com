@@ -539,12 +539,7 @@ body.hm-page{--hm-display:"Playfair Display",Georgia,serif;--hm-body:"Instrument
 <link rel="stylesheet" href="/assets/garden-tools/garden-path.css?v=20261215">
 <noscript><style>.garden-desk [data-garden-month][hidden]{display:block}</style></noscript>
 <link rel="stylesheet" href="/assets/garden-tools/tomato-plan.css?v=20261216">
-<style>
-#garden-season .sp-beds{display:inline-flex;flex-direction:column;gap:3px;margin-top:16px;padding:12px 17px;border-radius:6px;background:#fbebbf;color:#153f30;text-decoration:none;font:700 1.1rem/1.2 var(--hm-body);max-width:100%}
-#garden-season .sp-beds span{font:500 .92rem/1.35 var(--hm-body)}
-#garden-season .sp-beds:hover,#garden-season .sp-beds:focus-visible{background:white;text-decoration:underline;outline:3px solid #f1b65a;outline-offset:3px}
-@media(max-width:640px){#garden-season .sp-title{width:100%}#garden-season .sp-beds{margin-top:12px;padding:10px 12px}#garden-season .sp-cover::before{background:linear-gradient(95deg,#0b2d20f5,#0b2d20bf 72%,#0b2d2044)}}
-</style>
+<link rel="stylesheet" href="/assets/garden-tools/garden-notebook.css?v=20261219">
 </head>
 <body class="hm-page" data-analytics-page="michigan-gardening">
 <a class="hm-skip" href="#garden-questions">Skip to gardening tools</a>
@@ -607,41 +602,48 @@ body.hm-page{--hm-display:"Playfair Display",Georgia,serif;--hm-body:"Instrument
   <div class="sp-title">
    <p id="sp-season">Freighter View Farms</p>
    <h1>Michigan Gardening Tools</h1>
-   <p class="pn-lede" id="sp-prompt">From seed packet to harvest basket</p>
-   <a class="sp-beds" href="/living-garden/" data-track-tool="living-garden" data-placement="michigan-gardening">The Living Garden →<span>Plan a bed from the first sowing to the crop that follows.</span></a>
+   <div class="gn-links">
+    <a class="sp-beds" href="/living-garden/" data-track-tool="living-garden" data-placement="michigan-gardening" aria-label="Plan a bed with The Living Garden">Plan a bed →</a>
+    <a href="#plant-now">What to plant this week</a>
+   </div>
   </div>
  </div>
  <section class="sp-book" id="sp-book" aria-label="My garden season" hidden>
-  <div class="sp-nav" role="group" aria-label="Explore a stage">
-   <button type="button" data-step="seeds"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M4 20C2 10 8 4 20 3c1 10-3 17-12 17M3 21l12-12M9 15v-4m2 2h4"/></svg>Seeds</button>
-   <button type="button" data-step="plant"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M12 21v-6C12 9 9 6 2 6c0 6 4 9 10 9Zm0-3c0-8 3-14 10-14 0 6-3 9-10 9M5 21h14"/></svg>Plant</button>
-   <button type="button" data-step="tend"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M12 2C10 6 5 11 5 15a7 7 0 0 0 14 0c0-4-5-9-7-13ZM9 14q-1 3 2 4"/></svg>Tend</button>
-   <button type="button" data-step="harvest"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M3 10h18l-3 10H6L3 10ZM8 10l4-7 4 7m-6 4v2m4-2v2"/></svg>Harvest</button>
+  <div class="gn-choices">
+   <p class="pn-lede" id="sp-prompt">What would you like to grow?</p>
+   <div class="sp-nav" role="group" aria-label="Explore a stage">
+    <button type="button" data-step="seeds">Seeds</button>
+    <button type="button" data-step="plant">Plant</button>
+    <button type="button" data-step="tend">Tend</button>
+    <button type="button" data-step="harvest">Harvest</button>
+   </div>
+   <div class="sp-choose">
+    <label for="sp-crop">What are you growing?<select id="sp-crop"></select></label>
+    <button id="sp-change" type="button" aria-expanded="false" aria-controls="sp-location">Change town</button>
+   </div>
+   <form id="sp-location" hidden>
+    <label for="sp-place">Michigan town or ZIP<input id="sp-place" type="text" list="pnTowns" autocomplete="off" required maxlength="80"></label>
+    <button type="submit">Update</button>
+    <span id="sp-error" role="alert"></span>
+   </form>
+   <div class="sp-save-row">
+    <button type="button" id="sp-save" hidden>Save crop</button>
+    <a href="#sp-list" id="sp-count" hidden>Saved crops</a>
+   </div>
+   <p id="sp-status" role="status"></p>
   </div>
-  <div class="sp-choose">
-   <label for="sp-crop">Crop or variety<select id="sp-crop"></select></label>
-   <button id="sp-change" type="button" aria-expanded="false" aria-controls="sp-location">Change town</button>
+  <div class="gn-dates">
+   <div id="sp-answer" aria-live="polite" aria-atomic="true"></div>
+   <div id="sp-actions"></div>
+   <div id="sp-extra"></div>
   </div>
-  <form id="sp-location" hidden>
-   <label for="sp-place">Michigan town or ZIP<input id="sp-place" type="text" list="pnTowns" autocomplete="off" required maxlength="80"></label>
-   <button type="submit">Update</button>
-   <span id="sp-error" role="alert"></span>
-  </form>
-  <div class="sp-save-row">
-   <button type="button" id="sp-save" hidden>Save crop</button>
-   <a href="#sp-list" id="sp-count" hidden>Saved crops</a>
-  </div>
-  <p id="sp-status" role="status"></p>
-  <div id="sp-answer" aria-live="polite" aria-atomic="true"></div>
-  <div id="sp-actions"></div>
-  <div id="sp-extra"></div>
  </section>
  <noscript><p><a href="/seed-finder/">Choose seeds</a> · <a href="/zone-6a-planting-calendar/">See the planting calendar</a> · <a href="/michigan-garden-pest-watch/">Inspect plants</a> · <a href="/heirloom-seed-saving-guide/">Save seeds at harvest</a></p></noscript>
 </div>
 <section id="sp-list" aria-labelledby="sp-list-title" hidden>
  <div class="sp-list-head"><h2 id="sp-list-title">In my garden</h2><a href="#plant-now">Crop planner</a></div>
  <div id="sp-items"></div>
- <p id="sp-local">Bookmark this page in this browser to come back to your garden.</p>
+ <p id="sp-local">Your crops stay in this browser. Pick one to see its dates again.</p>
 </section>
 <div class="garden-desk">
 <div id="garden-tools" tabindex="-1">
@@ -655,12 +657,12 @@ body.hm-page{--hm-display:"Playfair Display",Georgia,serif;--hm-body:"Instrument
   <a href="#growing-season"><img src="/assets/garden/chris-izworski-fresh-harvested-tomatoes.jpg" alt="" width="80" height="80">Harvest timing</a>
  </div>
 </div>
-<div id="garden-find-wrap" class="garden-find" hidden><label for="garden-find">Search featured tools</label><input id="garden-find" data-hub-search="garden" data-search-tip="Try a crop like peppers, a task like watering or a problem like aphids." type="search" placeholder="Try tomatoes, pests, frost or seeds" autocomplete="off"><div class="hub-search-results" data-hub-search-results hidden></div><p id="garden-find-status" role="status" aria-live="polite"></p></div>
+<div id="garden-find-wrap" class="garden-find" hidden><label for="garden-find">Find a crop, a garden job or a problem</label><input id="garden-find" data-hub-search="garden" data-search-tip="Try a crop like peppers, a task like watering or a problem like aphids." type="search" placeholder="Try tomatoes, pests, frost or seeds" autocomplete="off"><div class="hub-search-results" data-hub-search-results hidden></div><p id="garden-find-status" role="status" aria-live="polite"></p></div>
 <section class="garden-month" data-garden-month aria-labelledby="garden-month-title" hidden><h2 id="garden-month-title" tabindex="-1">Garden jobs this month</h2><noscript><a href="#pnJobs">Browse seasonal jobs</a></noscript><ul class="garden-month__list" data-garden-month-list></ul></section>
 <section class="starred-tools" data-tool-stars data-cards="article.guide-card" data-title="h3 a" data-id="href" data-placement="garden-hub" aria-labelledby="starred-tools-title" hidden><h2 id="starred-tools-title">Your garden tools</h2><p class="starred-tools__hint" data-stars-hint>Star a <a href="#gardening-tools-suite">guide or tool</a> to keep it here in this browser.</p><ul class="starred-tools__list" data-stars-list></ul></section>
 </div>
 <section class="garden-door" id="garden-questions" aria-labelledby="garden-door-title">
- <div class="garden-door-head"><div><p class="garden-door-kicker">From Freighter View Farms</p><h2 id="garden-door-title">More garden questions</h2><p>Choose a question to open the right tool.</p></div><a class="garden-all-guides" href="#gardening-tools-suite">Browse all garden guides ↓</a></div>
+ <div class="garden-door-head"><div><p class="garden-door-kicker">From Freighter View Farms</p><h2 id="garden-door-title">More garden questions</h2><p>Start with the job you have in mind.</p></div><a class="garden-all-guides" href="#gardening-tools-suite">Browse all garden guides ↓</a></div>
  
  <div class="garden-question-grid" id="garden-question-grid">
   <section class="garden-question garden-pest-feature" data-garden-category aria-labelledby="garden-pest-feature-heading">
