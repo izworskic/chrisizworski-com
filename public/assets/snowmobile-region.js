@@ -340,15 +340,20 @@ function setupBase(d){
   }
   // Give towns priority over number shields. Keep neighboring names from
   // running together at overview zoom, with the town picker always available.
-  MAP.on('moveend',()=>{
+  // Leaflet's first moveend can precede insertion of the marker elements.
+  // Recheck on load with actual label widths, then after every move.
+  MAP.on('load moveend',()=>{
     const size=MAP.getSize(),used=[];
     for(const {text,pin} of places){
       const {x,y}=MAP.latLngToContainerPoint(pin.getLatLng());
-      const half=text.offsetWidth/2+3;
-      const show=x>=half&&x<=size.x-half&&y>=20&&y<size.y&&
-        !(x-half<61&&y<123)&&!used.some(p=>Math.abs(y-p.y)<19&&Math.abs(x-p.x)<p.half+half);
+      const half=(text.offsetWidth||text.textContent.length*8)/2+3;
+      const fits=cy=>x>=half&&x<=size.x-half&&cy>=10&&cy<size.y-11&&
+        !(x-half<61&&cy<118)&&!used.some(p=>Math.abs(cy-p.cy)<19&&Math.abs(x-p.x)<p.half+half);
+      const above=fits(y-10),cy=above?y-10:y+10;
+      const show=above||fits(cy);
+      text.style.transform=above?'':'translate(-50%,10%)';
       pin.setOpacity(show?1:0);
-      if(show)used.push({x,y,half});
+      if(show)used.push({x,cy,half});
     }
   });
   const reset=$('#map-reset');
