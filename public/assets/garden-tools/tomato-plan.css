@@ -57,3 +57,10 @@
 @media(max-width:355px){.tp .tp-fields{grid-template-columns:1fr}.tp input[type=date]{font-size:1rem}}
 .tp-skip:not([hidden]){display:inline-block;color:#164838;font-weight:650;margin:0 0 14px;text-underline-offset:3px}
 .tp-skip[hidden]{display:none!important}
+
+/* A short first-harvest reference occupies the planner's first screen
+   before enhancement and stays usable if the garden modules never load. */
+.tp .tp-guide {padding:clamp(15px,3vw,25px)}
+@media (scripting: enabled) {
+  #tp-planner:has(.tp-content[hidden]) {min-height:24rem}
+}
