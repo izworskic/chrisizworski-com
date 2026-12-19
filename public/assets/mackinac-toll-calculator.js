@@ -199,6 +199,15 @@
     share.hidden = false;
   }
 
+  // Reuse the bridge authority calculations without mounting another calculator.
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = { calculateToll: calculateToll, paymentComparison: paymentComparison };
+    return;
+  }
+  if (byId("ferry-form")) {
+    window.MackinacBridgeCosts = { calculateToll: calculateToll, paymentComparison: paymentComparison };
+    return;
+  }
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init);
   } else {

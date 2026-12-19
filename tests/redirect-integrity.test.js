@@ -17,7 +17,7 @@ test('retired page aliases resolve identically with and without the directory sl
     for (const variant of variants) {
       assert.equal(variant.destination, rule.destination, base);
       if (/^\/about(?:\/|\.html|$)/.test(base)) assert.equal(variant.statusCode, 301, base);
-      else assert.equal(variant.permanent, !base.startsWith('/mackinac-island'), base);
+      else assert.equal(variant.permanent, base !== '/mackinac-island', base);
     }
   }
 });
