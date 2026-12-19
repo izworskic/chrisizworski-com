@@ -155,7 +155,9 @@
         refs.appendChild(link('Directions to verified visitor parking', parkingUrl, true));
       } else {
         article.appendChild(node('p', 'day-sheet-no-navigation',
-          'No verified parking coordinates available for directions here. Check the visitor guide and agency.'));
+          window.UPTripAccess?.has(c.dataset.id)
+            ? (window.UPTripAccess.policy(c.dataset.id,day()).allow?'Check the park guide for the approach.':window.UPTripAccess.policy(c.dataset.id,day()).note)
+            : 'No verified parking coordinates available for directions here. Check the visitor guide and agency.'));
       }
       article.appendChild(refs); entries.appendChild(article);
     });

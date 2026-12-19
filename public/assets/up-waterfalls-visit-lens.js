@@ -78,6 +78,8 @@ function roadReview(c,when,base){
  let reason='';
  if(id==='horseshoe-falls'&&(m>=11||m<=4)){
   reason='The operator lists early May to mid-October. Leave this paid attraction off the driving plan outside its season.';
+ }else if(winter&&id==='laughing-whitefish-falls'){
+  reason='Winter approach only. The DNR lists a seasonal road with no plowing or turnaround. Leave this drive off the plan.';
  }else if(winter&&['miners-falls','elliot-falls','sable-falls','chapel-falls','mosquito-falls','bridalveil-falls','spray-falls'].includes(id)){
   reason='Winter approach only. From December through March, unplowed park roads are closed to cars. The usual parking and walk times do not apply.';
  }else if((m>=11||m<=4)&&['upper-hungarian-falls','middle-hungarian-falls','lower-hungarian-falls'].includes(id)){
@@ -173,7 +175,7 @@ function render(){
   const id=c.dataset.id,card=document.createElement('article');card.className='visit-pick';card.dataset.visitPick=id;
   if(selectedId===id)card.classList.add('is-selected');
   const head=textEl('p','WATERFALLS TO EXPLORE · '+c.dataset.region,'visit-kicker');
-  const title=document.createElement('h3');const guide=document.createElement('a');guide.href=c.dataset.url;guide.textContent=c.dataset.name;title.appendChild(guide);
+  const title=document.createElement('h3');const guide=document.createElement('a');guide.href=c.dataset.url+(window.UPTripAccess?.has(c.dataset.id)&&data.valid?'?day='+date.value+'#visitor-parking':'');guide.textContent=c.dataset.name;title.appendChild(guide);
   const time=textEl('p','On site: '+(effort.text||'published time unavailable')+' · '+safeText(c.dataset.statusLabel),'visit-meta');
   const why=textEl('p',access.notice[0],'visit-why');
   const remaining=access.notice.slice(1);

@@ -1,4 +1,4 @@
-"""Reproduce western spring bars from USGS approved daily means, out of the build.
+"""Use --compare for the three-river date comparison. Reproduce western spring bars from USGS approved daily means, out of the build.
 An optional directory contains previously downloaded {station}.history responses.
 """
 import calendar
@@ -16,12 +16,19 @@ SERIES = {
     '04032150': '89364c6bc8274b6ba599b66e9890b152',
 }
 
-def records(station):
+COMPARISON = {
+    '04044755': '686f58fdb525425fa37a1684e09a91c7',  # Miners River
+    '04031000': SERIES['04031000'],  # Black River
+    '04033000': SERIES['04033000'],  # Middle Branch Ontonagon above reservoir
+}
+
+def records(station, series=SERIES):
     url = ('https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items?'
            f'monitoring_location_id=USGS-{station}&parameter_code=00060&statistic_id=00003'
            '&datetime=2016-01-01%2F2025-12-31&limit=5000&f=json')
-    if len(sys.argv)>1:
-        data=json.loads((Path(sys.argv[1])/(station+'.history')).read_text())
+    local=[arg for arg in sys.argv[1:] if arg!='--compare']
+    if local:
+        data=json.loads((Path(local[0])/(station+'.history')).read_text())
     else:
         with urllib.request.urlopen(url,timeout=55) as response:
             data=json.load(response)
@@ -31,7 +38,7 @@ def records(station):
     for row in data['features']:
         p=row['properties']
         if (p['time_series_id'], p['monitoring_location_id'], p['parameter_code'], p['statistic_id'],
-            p['unit_of_measure']) != (SERIES[station], 'USGS-'+station, '00060', '00003', 'ft^3/s'):
+            p['unit_of_measure']) != (series[station], 'USGS-'+station, '00060', '00003', 'ft^3/s'):
             raise ValueError('Changed station, series or units')
         dt=datetime.date.fromisoformat(p['time'])
         if dt in daily or not 2016<=dt.year<=2025:
@@ -60,5 +67,23 @@ def profile(station):
                            'cfs':round(statistics.median(medians),1) if len(medians)>=8 else None})
     return result
 
+def paired_windows(station):
+    """Keep year order so only years represented in BOTH windows are compared."""
+    daily = records(station, COMPARISON)
+    dates = range(2017, 2025) if station == '04044755' else range(2016, 2026)
+    windows = []
+    for month in (4, 5, 6):
+        for start, end in [(1, 15), (16, calendar.monthrange(2025, month)[1])]:
+            values = []
+            for year in dates:
+                group = [daily.get(datetime.date(year, month, day)) for day in range(start, end+1)]
+                good = [x for x in group if x is not None]
+                values.append(round(statistics.median(good), 4) if len(good) >= 12 else None)
+            windows.append(values)
+    return windows
+
 if __name__=='__main__':
-    print(json.dumps({k:profile(k) for k in SERIES},indent=2))
+    if '--compare' in sys.argv:
+        print(json.dumps({k:paired_windows(k) for k in COMPARISON}))
+    else:
+        print(json.dumps({k:profile(k) for k in SERIES},indent=2))

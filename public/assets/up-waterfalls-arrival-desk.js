@@ -66,6 +66,12 @@
     // A tourism listing or waterfall point never meets this driving gate.
     const proof = new URL(safeLink(d.parkingSource));
     if (proof.username || proof.password || proof.port) return null;
+    const trip=window.UPTripAccess;
+    const managed=['miners-falls','chapel-falls','laughing-whitefish-falls'].includes(d.id);
+    if(managed){
+      if(!trip?.matches(d))return null;
+      return trip.destination(d.id,el('visit-date')?.value)||null;
+    }
     const parkingHost = proof.hostname.toLowerCase();
     if (!['michigan.gov', 'www.michigan.gov', 'keweenawlandtrust.org', 'www.keweenawlandtrust.org'].includes(parkingHost)) return null;
     const lat = Number(d.parkingLat), lng = Number(d.parkingLng);
@@ -149,6 +155,8 @@
         notices.unshift('Golf Course Road is seasonal and unplowed in winter. The parking route is not offered for these months.');
       }
     }
+    const trip=window.UPTripAccess;
+    if(trip?.has(d.id))notices.unshift(trip.policy(d.id,el('visit-date')?.value).note);
     if (!notices.length) notices.push('Conditions can change. Read the cited park or land-manager notice before leaving home.');
     watch.replaceChildren();
     [...new Set(notices)].slice(0, 3).forEach(note => {
@@ -157,7 +165,7 @@
       watch.appendChild(item);
     });
     links.replaceChildren();
-    if (d.url?.startsWith('/') && !d.url.startsWith('//')) links.appendChild(link('Read the waterfall guide', d.url, 'arrival-action'));
+    if (d.url?.startsWith('/') && !d.url.startsWith('//')) links.appendChild(link('Read the waterfall guide', d.url+(trip?.has(d.id)&&currentMonth()?'?day='+el('visit-date').value+'#visitor-parking':''), 'arrival-action'));
     const source = safeLink(d.arrivalSource);
     if (source) links.appendChild(link('Check arrival source', source, 'arrival-action arrival-action-outline'));
     const parkingSource = safeLink(d.parkingSource);

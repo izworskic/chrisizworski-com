@@ -42,6 +42,14 @@ try{
       assert.ok(ids.length<=3&&!ids.includes('munising-falls'));
       const road=page.locator('[data-adventure-plan]').first();
       assert.match(await road.locator('.upfall-adventure-light').innerText(),/buffered daylight/i);
+      const trips=await page.locator('#adventure-results a.parking-trip').evaluateAll(links=>links.map(link=>link.href));
+      assert.equal(trips.length,2,'both July Munising choices reach actual parking');
+      for(const [i,url] of trips.entries()){
+        const u=new URL(url);
+        assert.equal(u.origin,'https://www.google.com');
+        assert.equal(u.searchParams.get('origin'),u.searchParams.get('destination'));
+        assert.equal(u.searchParams.get('waypoints'),i===0?'46.388944,-86.648995|46.474010,-86.542860':'46.382215,-87.077335');
+      }
       const manual=road.locator('.adventure-road-minutes');
       await manual.fill('720');
       assert.equal(await road.getByRole('button',{name:'Add these stops to my day'}).isDisabled(),true);
@@ -60,6 +68,10 @@ try{
       await page.locator('#adventure-build').click();
       assert.match(await page.locator('#adventure-status').innerText(),/held outside June through September/);
       assert.equal(await page.locator('[data-adventure-plan]').count(),0);
+      assert.equal(await page.locator('#adventure-results a.parking-trip').count(),0);
+      for(const id of ['miners-falls','chapel-falls','laughing-whitefish-falls']){
+        assert.equal(await page.evaluate(k=>window.UPWaterfallArrivalDesk.parkingDirections(k),id),null);
+      }
       await page.screenshot({path:screenshots+'/adventure-mobile.png',fullPage:false});
     }finally{
       await page.locator('#clear-list').click();
@@ -553,6 +565,17 @@ try{
       await trip.locator('#mu-style').selectOption('pair');
       assert.equal(await trip.locator('#mu-save').isVisible(),false);
       await trip.locator('#mu-total').selectOption('240');
+      // Follow the chosen spring across years until either comparison date is edited.
+      await trip.locator('#mu-day').fill('2028-04-22');
+      assert.equal(await trip.locator('#spring-a').inputValue(),'2028-04-22');
+      assert.equal(await trip.locator('#spring-b').inputValue(),'2028-06-10');
+      assert.match(await trip.locator('#spring-bars a').last().getAttribute('href'),/day=2028-06-10/);
+      await trip.locator('#mu-day').fill('2029-06-09');
+      assert.equal(await trip.locator('#spring-b').inputValue(),'2029-04-21');
+      await trip.locator('#spring-b').fill('2029-05-05');
+      await trip.locator('#mu-day').fill('2030-05-18');
+      assert.equal(await trip.locator('#spring-a').inputValue(),'2029-06-09');
+      assert.equal(await trip.locator('#spring-b').inputValue(),'2029-05-05');
       await trip.locator('#mu-day').fill('2027-07-10');
       await trip.locator('#mu-save').click();
       await trip.locator('#upfall-day-sheet').waitFor();

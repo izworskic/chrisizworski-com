@@ -271,6 +271,16 @@
           "source": "https://algercountychamber.com/waterfalls",
           "description": "Destination location published by visitor authority"
         }
+      },
+      "parkingLocation": {
+        "lat": 46.47401,
+        "lng": -86.54286,
+        "source": "https://www.nps.gov/places/miners-falls.htm",
+        "authority": "National Park Service",
+        "label": "Miners Falls lot off H-11",
+        "reviewed": "2026-12-18",
+        "certainty": "Approximate lot interior located on federal imagery using the NPS approach description. Not an NPS-published GPS coordinate.",
+        "imagery": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=-9634111.1%2C5856491.2%2C-9633761.1%2C5856781.2&bboxSR=3857&imageSR=3857&size=700%2C580&format=jpg&f=image"
       }
     },
     {
@@ -325,6 +335,16 @@
           "source": "https://gisp.mcgi.state.mi.us/arcgis/rest/services/BaseMap/General_Geology/MapServer/7",
           "description": "Michigan GIS waterfall feature ID 201; this is not parking"
         }
+      },
+      "parkingLocation": {
+        "lat": 46.51934,
+        "lng": -86.46174,
+        "source": "https://www.nps.gov/places/chapel-falls.htm",
+        "authority": "National Park Service",
+        "label": "Chapel Basin trailhead lot",
+        "reviewed": "2026-12-18",
+        "certainty": "Approximate lot interior located on federal imagery using the NPS approach description. Not an NPS-published GPS coordinate.",
+        "imagery": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=-9625059.7%2C5863857.0%2C-9624709.7%2C5864147.0&bboxSR=3857&imageSR=3857&size=700%2C580&format=jpg&f=image"
       }
     },
     {
@@ -541,6 +561,16 @@
           "source": "https://gisp.mcgi.state.mi.us/arcgis/rest/services/BaseMap/General_Geology/MapServer/7",
           "description": "Michigan GIS waterfall feature ID 193; this is not parking"
         }
+      },
+      "parkingLocation": {
+        "lat": 46.382215,
+        "lng": -87.077335,
+        "source": "https://www.michigan.gov/recsearch/parks/laughingwhitefish",
+        "authority": "Michigan DNR",
+        "label": "Laughing Whitefish Falls lot",
+        "reviewed": "2026-12-18",
+        "certainty": "DNR site reference checked within the parking area",
+        "imagery": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=-9693579.6%2C5841667.4%2C-9693229.6%2C5841957.4&bboxSR=3857&imageSR=3857&size=700%2C580&format=jpg&f=image"
       }
     },
     {
