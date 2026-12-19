@@ -162,3 +162,18 @@
 #copyState input{box-sizing:border-box;width:min(100%,26rem);padding:10px;font-size:16px}
 #nightVisit:not([hidden]),#nightDetail{display:inline-flex;align-items:center;min-height:44px}
 .wf-story-narrative a[href],.ds-explainer-card li a[href]{color:#9cf5d6;text-decoration:underline;text-underline-offset:3px}
+
+/* The local guide, regional comparison and hourly chart arrive together.
+   No viewport lock: a longer forecast, zoom or an open panel can grow. */
+@media (scripting: enabled) {
+  #aurora-decision .local-answer:has(#darkTonight:empty) {min-height:12rem}
+  #aurora-decision:has(#areaForecasts[hidden]) .ns-links {margin-top:15rem}
+  #aurora-decision:has(#compareSky[hidden]) .sky-note {margin-bottom:3.5rem}
+}
+@media (scripting: enabled) and (max-width:680px) {
+  #aurora-decision .local-answer:has(#darkTonight:empty) {min-height:14rem}
+  #aurora-decision:has(#areaForecasts[hidden]) .ns-links {margin-top:17rem}
+  #aurora-decision:has(#compareSky[hidden]) .sky-note {margin-bottom:4.75rem}
+}
+/* Keep the entire NOAA graphic visible within the existing 400px cap. */
+.oval-wrap #ovalImg {width:min(100%,400px);aspect-ratio:1;object-fit:contain}

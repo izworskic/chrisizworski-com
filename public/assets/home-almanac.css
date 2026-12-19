@@ -153,6 +153,11 @@ body.hm-page {
   background: rgba(255, 254, 250, 0.95);
 }
 
+/* A late Auto ad must scroll with the document, not pin a tall masthead. */
+.hm-masthead:has(.google-auto-placed, ins.adsbygoogle, iframe[id^="aswift"], [data-ad-format]) {
+  position: relative;
+}
+
 .hm-masthead__inner {
   display: flex;
   justify-content: space-between;
@@ -1135,6 +1140,7 @@ body.hm-page {
 }
 
 .hm-portrait-card img {
+  aspect-ratio: auto 1200 / 630;
   width: 100%;
   height: auto;
   display: block;
@@ -1373,4 +1379,16 @@ body.hm-page {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+}
+
+/* Decorative shoreline for unavailable cover photos. No extra request
+   or archive credit. The two covers keep their own responsive ratios. */
+.hf-feature[data-no-photo] .hf-picture::before,
+[data-edition-today] .ship-feature:has(> figure[hidden])::before {
+  background:
+    linear-gradient(15deg, #234f51 34%, transparent 34.3%) left bottom / 54% 53% no-repeat,
+    linear-gradient(-12deg, #163e40 36%, transparent 36.3%) right bottom / 69% 57% no-repeat,
+    linear-gradient(0deg, #568789 35%, transparent 35%),
+    radial-gradient(circle at 62% 49%, #fff1c0 0 11%, transparent 11.3%),
+    linear-gradient(#b2d1d3, #f8c799 65%);
 }

@@ -220,3 +220,27 @@
 #shipMap .is-selected .ship-glyph{background:#ffe5ab;outline:2px solid #926331}
 .wc-fleet .wc-back{display:inline-block;margin:8px 12px}
 #trafficBriefRows:has(+ #showReports[aria-expanded="true"]:not([hidden])){max-height:clamp(240px,40vh,430px);overflow-y:auto;padding:4px}
+
+/* The lock rail, search and map are enhanced in place. Reserve their
+   responsive space without exposing inactive buttons to keyboard users. */
+@media (scripting: enabled) {
+  #canal-map:has(.wc-route[hidden])::after {content:"";display:block;height:49px}
+  .wc-brief-head:has(+ .wc-find[hidden])::after {content:"";min-height:36px}
+  #trafficBriefState:empty {min-height:1lh}
+  .wc-brief-head:has(+ .wc-find[hidden]) {margin-bottom:63px}
+  .wc-map:has(.ship-map-stage[hidden])::before {
+    content:"";display:block;height:clamp(455px,52vh,600px);background:#e2eff1;
+  }
+}
+@media (scripting: enabled) and (max-width:900px) {
+  #canal-map:has(.wc-route[hidden])::after {height:44px}
+  .wc-map:has(.ship-map-stage[hidden])::before {height:clamp(320px,43vh,465px)}
+}
+@media (scripting: enabled) and (max-width:760px) {
+  .wc-brief-head:has(+ .wc-find[hidden]) {margin-bottom:56px}
+}
+
+@media (max-width:374px) {
+  /* Season badge and date link can wrap independently on narrow phones. */
+  .welland-season-strip {min-height:57px;align-content:center}
+}

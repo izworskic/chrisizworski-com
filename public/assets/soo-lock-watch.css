@@ -218,3 +218,22 @@ body[data-analytics-page="soo-locks"] .body{padding-top:14px}
   .lock-watch .lw-itinerary:not([hidden]){padding:10px 14px}
   .lock-watch .lw-actions>*{flex:1 1 160px}
 }
+
+/* Allow for the default fleet summary, arrival card and planner. These
+   minimums never cap a name, live report, itinerary or an expanded control. */
+@media (scripting: enabled) {
+  #soo-watchlist:has(#my-ships[hidden]) {min-height:47px}
+  #soo-lock-watch:has(.lw-controls[hidden]) .lw-head {margin-bottom:144px}
+  #soo-next-ship {min-height:20rem}
+}
+@media (scripting: enabled) and (max-width:719px) {
+  #soo-lock-watch:has(.lw-controls[hidden]) .lw-head {margin-bottom:15rem}
+  #soo-next-ship {min-height:23rem}
+}
+@media (scripting: enabled) and (max-width:420px) {
+  #soo-watchlist:has(#my-ships[hidden]) {min-height:70px}
+}
+
+@media (scripting: enabled) and (max-width:360px) {
+  #soo-next-ship {min-height:29rem}
+}

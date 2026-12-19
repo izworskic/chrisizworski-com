@@ -174,3 +174,13 @@ body{background:#f6f7f4;color:var(--deep)}
 }
 body[data-analytics-page] .seo-author-credit a{color:#e3f3f5!important}
 #finder-tile-note{position:absolute;z-index:451;top:6px;left:54px;right:8px;max-width:400px;margin:0;padding:6px 10px;border-radius:6px;background:#fff6dd;color:#624505;font:600 13px/1.35 system-ui;pointer-events:none}
+
+/* Leave room for the collapsed watch list and the first search message. */
+@media (scripting: enabled) {
+  .finder-intro:has(+ #my-ships[hidden]) {margin-bottom:71px}
+  .vessel-search:has(#freighterSearchStatus[hidden])::after {content:""; display:block; height:27px}
+}
+@media (scripting: enabled) and (max-width:700px) {
+  .finder-intro:has(+ #my-ships[hidden]) {margin-bottom:64px}
+  .vessel-search:has(#freighterSearchStatus[hidden])::after {height:46px}
+}
