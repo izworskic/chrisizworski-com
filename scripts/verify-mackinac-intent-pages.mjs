@@ -12,6 +12,15 @@ assert(!html.includes('href="/mackinac-island/"'),"retired root linked from ferr
 for(const slug of retired){assert(!fs.existsSync("public/mackinac-island/"+slug+"/index.html"),"retired page present "+slug);assert(!map.includes("<loc>https://chrisizworski.com/mackinac-island/"+slug+"/</loc>"),"retired sitemap entry "+slug)}
 assert(!map.includes("<loc>https://chrisizworski.com/mackinac-island/</loc>"),"retired root sitemap");
 assert(map.includes("<loc>https://chrisizworski.com/mackinac-island/ferry-planner/</loc>"),"ferry sitemap missing");
-assert(redirects.some(r=>r.source==="/mackinac-island/"&&r.destination==="/mackinac-island/ferry-planner/"),"root redirect missing");
-for(const slug of retired)assert(redirects.some(r=>r.source==="/mackinac-island/"+slug+"/"&&r.destination==="/mackinac-island/ferry-planner/"),"retired redirect missing "+slug);
+// Avoid sending unrelated lodging, dining and event searches to a fare form.
+const gone=new Set(["where-to-stay","dining","things-to-do","events","around-the-straits"]);
+for(const slug of ["",...retired]){
+  const destination=slug==="fall"?"/fall-color/mackinac-island-fall-color/":"/mackinac-island/ferry-planner/";
+  for(const suffix of ["","/"]){
+    const source="/mackinac-island"+(slug?"/"+slug:"")+suffix;
+    const matches=redirects.filter(r=>r.source===source);
+    if(gone.has(slug))assert(matches.length===0,"unrelated redirect "+source);
+    else assert(matches.length===1&&matches[0].destination===destination&&matches[0].permanent===Boolean(slug),"alias mismatch "+source);
+  }
+}
 if(bad.length){bad.forEach(x=>console.error("Mackinac ferry-only: "+x));process.exit(1)}console.log("PASS: Mackinac ferry-only release; 16 subpages retired.");

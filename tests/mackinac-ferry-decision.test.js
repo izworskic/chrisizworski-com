@@ -272,10 +272,101 @@ test("the reference separates past summer pricing from winter quotes and withhol
  const {priceGuide}=await import("../scripts/mackinac-ferry-prices.mjs");
  const mixed=structuredClone(historical);
  for(const e of Object.values(mixed.fares))e.checked=checked;
- Object.assign(mixed.fares,testFeed.fares);
+ Object.assign(mixed.fares,structuredClone(testFeed.fares));
  const printed=priceGuide(mixed,checked);
  assert.ok(printed.includes("Past summer fares for reference only"));
  assert.ok(printed.indexOf("Winter ferry")<printed.indexOf("Past summer fares"));
  for(const e of Object.values(mixed.fares))e.data.nightPark=null;
  assert.equal(priceGuide(mixed,checked),"");
+});
+
+// A compact, frozen summer replay. The live checks and season can roll forward.
+const engine=require(file);
+const visit={date:"2026-07-15",origin:"lower",trip:"day",adults:2,parking:"standard",priority:"price",
+ arrive:"09:00",by:"17:00",extra:30,crossings:2,payment:"cash",goal:240};
+const clock={today:"2026-04-20",now:0};
+const fixture=structuredClone(historical);
+for(const [key,{data:r,checked}] of Object.entries(fixture.fares)){
+ const out=key.startsWith("classic")?[540,600,660,720]:key.startsWith("sheplers")?[600,630,660]:[570,615,690];
+ fixture.schedules[key]={checked,data:[{start:r.start,end:r.end,out,back:[900,960,1020,1080]}]};
+}
+const trip=(changes={},feed=fixture,when=clock)=>engine.compare({...visit,...changes},feed,when);
+
+test("bridge, parking and boarding time make a cheaper ticket a different trip",()=>{
+ const {choice,options}=trip();
+ assert.equal(choice.key,"classic-stignace");
+ assert.deepEqual([choice.total,choice.toll,choice.drive,choice.out[0],choice.returns.at(-1),choice.usable],[75,8,30,660,1020,290]);
+ assert.equal(choice.fees,null);
+ const fast=get(options,"arnold");
+ assert.deepEqual([fast.total,fast.usable],[84,350]);
+ assert.equal(trip({adults:1}).choice.key,"arnold-mackinaw");
+ assert.equal(trip({adults:1}).choice.total,47);
+ const six=trip({goal:360}).choice;
+ assert.deepEqual([six.key,six.total,six.usable],["sheplers-mackinaw",97,374]);
+ assert.equal(trip({priority:"time"}).choice.key,six.key);
+ assert.equal(trip({goal:375}).choice,null);
+});
+
+test("origin, per-crossing rounding, parking and later returns affect the same comparison",()=>{
+ assert.equal(trip({payment:"card"}).choice.total,75.18);
+ assert.equal(trip({crossings:1,payment:"card"}).choice.total,71.09);
+ const north=trip({origin:"upper"});
+ assert.equal(north.choice.total,67);
+ assert.equal(get(north.options,"arnold").toll,8);
+ for(const args of [{origin:"either"},{parking:"none"}]){
+  const o=trip(args).choice;
+  assert.deepEqual([o.toll,o.drive,o.out[0]],[0,0,600]);
+ }
+ assert.equal(trip({parking:"none"}).choice.total,52);
+ assert.equal(trip({by:""}).choice.usable,350);
+ assert.equal(trip({by:"16:59"}).choice.key,"arnold-mackinaw");
+ assert.equal(trip({extra:90}).choice.key,"arnold-mackinaw");
+ assert.equal(trip({trip:"overnight",nights:1,goal:600,by:""}).choice.usable,null);
+});
+
+test("unknown tolls, disputed child prices and missing schedules suppress a firm price winner",()=>{
+ assert.equal(trip({payment:"other"}).choice,null);
+ assert.equal(trip({age4:1}).choice,null);
+ const family=trip({kids:1});
+ assert.equal(family.choice,null);
+ assert.equal(family.uncertain,true);
+ assert.deepEqual([family.options[0].floor,family.options[0].total],[75,94]);
+ const missing=structuredClone(fixture);
+ delete missing.schedules["classic-stignace"];
+ assert.equal(trip({},missing).choice,null);
+ assert.equal(trip({arrive:"10:76"}).status,"invalid");
+ assert.equal(trip({by:"24:00"}).status,"invalid");
+ assert.equal(trip({crossings:-1}).status,"invalid");
+ assert.equal(trip({goal:800}).status,"invalid");
+});
+
+test("same-day departures honor the current clock and winter stays unquantified",()=>{
+ // Supply an in-season check time without making the archived fares stale.
+ const f=structuredClone(fixture);
+ for(const entry of [...Object.values(f.fares),...Object.values(f.schedules)])entry.checked=visit.date;
+ assert.equal(trip({},f,{today:visit.date,now:850}).options.some(o=>o.paired),false);
+ const winterTrip=trip({date:checked,goal:0},testFeed,{today:checked,now:0});
+ assert.equal(winterTrip.choice.usable,null);
+ assert.equal(winterTrip.choice.total,111);
+ assert.equal(trip({date:checked,goal:120},testFeed,{today:checked,now:0}).choice,null);
+});
+
+test("seasonal findings follow changed prices and disappear for incomplete or conflicting timetables",async()=>{
+ const {priceGuide}=await import("../scripts/mackinac-ferry-prices.mjs");
+ const f=structuredClone(fixture);
+ const replay=()=>engine.season(f,clock.today,visit);
+ assert.deepEqual([replay().days,replay().classicDays,replay().bands.length],[107,107,1]);
+ assert.match(priceGuide(f,clock.today),/107 of 107 days/);
+ f.fares["classic-stignace"].data.adult=45;
+ assert.equal(replay().classicDays,0);
+ assert.doesNotMatch(priceGuide(f,clock.today),/107 of 107 days/);
+ const row=f.schedules["arnold-mackinaw"].data[0];
+ row.conflict=true;
+ assert.equal(replay(),null);
+ row.conflict=false;
+ row.end="2026-09-05";
+ assert.equal(replay(),null);
+ assert.doesNotMatch(priceGuide(f,clock.today),/ferry-study/);
+ assert.equal(engine.season(fixture,clock.today,{...visit,kids:1}),null);
+ assert.equal(engine.season(fixture,clock.today,{...visit,trip:"overnight"}),null);
 });

@@ -74,6 +74,36 @@ function winterGuide(row,today){
   </section>`;
 }
 
+// Recompute from the same evidence and trip logic used by the browser.
+// Suppress the whole comparison when even one service is missing a day.
+function bridgeGuide(feed,today){
+  const trip={origin:"lower",trip:"day",priority:"price",parking:"standard",crossings:2,payment:"cash",
+    arrive:"09:00",by:"17:00",extra:30,goal:240,adults:2};
+  const study=planner.season(feed,today,trip);
+  if(!study)return "";
+  const dateOfTrip=study.example;
+  const {options}=planner.compare({...trip,date:dateOfTrip},feed,{today,now:0,replay:true});
+  const classic=options.find(o=>o.id==="classic"),fast=options.find(o=>o.key==="arnold-mackinaw");
+  if(!classic?.fits||!fast?.fits||classic.usable==null||fast.usable==null)return "";
+  const long=planner.season(feed,today,{...trip,goal:360});
+  const solo=planner.season(feed,today,{...trip,adults:1});
+  if(!long||!solo)return "";
+  const option=o=>`<div><dt>${o.route.name} · ${o.title}</dt><dd>${money(o.total)}${o.fees==null?"+":""} · ${Math.floor(o.usable/60)}h ${o.usable%60}m</dd></div>`;
+  const past=study.end<today;
+  const checked=options.flatMap(o=>[o.fareCheck,o.timeCheck]).sort()[0];
+  return {checked,html:`<section class="ferry-season ferry-study">
+    <h3>Is it worth crossing the bridge for a cheaper ferry?</h3>
+    <p><strong>${past?"Past season only. ":""}${date(study.start)} to ${date(study.end)}</strong> · We compared all ${study.days} dates with the same arrival and return limits.</p>
+    <p>For two adults wanting four hours on the island, Arnold Classic from St. Ignace had the lowest listed cost on <strong>${study.classicDays} of ${study.days} days</strong> after tolls. Asking for six hours changes that to ${long.classicDays} days. For one adult wanting four hours, Classic came first on ${solo.classicDays} days.</p>
+    <h4>Two adults on ${date(dateOfTrip)}</h4>
+    <dl>${option(classic)}${option(fast)}</dl>
+    <p class="ferry-caption">Arrive in Mackinaw City at 9 AM Eastern, allow 30 extra minutes to reach St. Ignace, and leave the island by 5 PM. Includes round-trip tickets, day parking and ${money(classic.toll)} in two-way cash tolls for a standard car when crossing. A plus sign means extra booking fees. Fuel is excluded.</p>
+    <p class="ferry-caption">We used regular direct boats, allowed 45 minutes before Arnold departures or 60 for Shepler’s, and reserved 30 minutes to line up for the return. These are scheduled estimates. ${past?"Check new season dates separately.":""}</p>
+    <small>Fares and schedules checked ${date(checked)} · <a href="/mackinac-bridge-tolls/">Bridge toll details</a> · <a href="#ferry-compare">Compare your dates</a></small>
+  </section>`};
+}
+
+
 export function priceGuide(feed,today=planner.eastern().today){
   const rows=priceRows(feed,today);
   if(!rows.length)return "";
@@ -81,7 +111,8 @@ export function priceGuide(feed,today=planner.eastern().today){
   const summer=summerGuide(rows.filter(x=>x.id!=="winter"),today);
   const cold=winterGuide(winter,today);
   const winterFirst=winter && today>=winter.r.start && today<=winter.r.end;
-  const oldest=rows.map(x=>x.checked).sort()[0];
-  return `<div data-ferry-snapshot="${oldest}">${winterFirst?cold+summer:summer+cold}</div>`;
+  const study=bridgeGuide(feed,today);
+  const oldest=[...rows.map(x=>x.checked),study?.checked].filter(Boolean).sort()[0];
+  return `<div data-ferry-snapshot="${oldest}">${winterFirst?cold+summer:summer+cold}${study?.html||""}</div>`;
 }
 
