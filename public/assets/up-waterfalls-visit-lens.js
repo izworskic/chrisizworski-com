@@ -100,6 +100,12 @@ function gather(){
  // Visitors specifically searching those names may inspect them with the explicit limitations intact.
  const searched=(document.getElementById('q')?.value||'').trim().toLowerCase();
  const explicitOnly=new Set(['scott-falls','houghton-douglass-falls']);
+ // A map listing is not always a timed stop. Keep these guides findable by name.
+ for(const c of active){
+  const kind=c.dataset.kwKind,m=when.getMonth()+1;
+  if(['hold','check','hike'].includes(kind)||(kind==='walk'&&(m>=11||m<=4))||
+    (kind==='thaw'&&(m<6||m>10)))explicitOnly.add(c.dataset.id);
+ }
  // Keep the searchable winter guide, but don't suggest a normal drive out of season.
  if(when.getMonth()>=10||when.getMonth()<=3)explicitOnly.add('bond-falls');
  const qualifying=active.map(c=>{
