@@ -283,6 +283,12 @@ function openReport(id,task){
     });
   }
 }
+const spotKey=`<div class="br-key" role="group" aria-label="Ice chart key">
+  <b>Each circle marks one offshore spot.</b>
+  <span><i class="br-dot clear" aria-hidden="true"></i>No ice shown</span>
+  <span><i class="br-dot ice" aria-hidden="true"></i>Ice shown</span>
+  <span><i class="br-dot gap" aria-hidden="true"></i>No reading</span>
+</div>`;
 function cover(view){
   const c=view.chart;
   if(!c)return data.ice===undefined?'Checking the USNIC chart…':'No current chart for these samples. Open water cannot be assumed.';
@@ -291,15 +297,14 @@ function cover(view){
   if(mixed)notes.push('The amount of ice varied from one spot to another.');
   if(gaps.length)notes.push('The chart had no reading for some spots in '+gaps.join(' and ')+'.');
   const sectors=view.sectors.map(s=>`<div><b>${esc(s.name)}</b>
-    <span class="br-points" aria-hidden="true">${s.cells.map(cell=>'<i class="'+(cell===null?'gap':cell==='ice-free water'?'clear':'ice')+'"></i>').join('')}</span>
+    <span class="br-points" aria-hidden="true">${s.cells.map(cell=>'<i class="br-dot '+(cell===null?'gap':cell==='ice-free water'?'clear':'ice')+'"></i>').join('')}</span>
     ${s.matched&&s.cover?s.cover==='ice-free water'?'No ice shown':esc(s.cover):'Unknown'}<small>Chart covered ${s.matched} of ${s.total} spots</small></div>`).join('');
   const clear=c.rangeLabel==='ice-free water';
   const spots=c.samplesMatched+' offshore '+(c.samplesMatched===1?'spot':'spots');
   if(clear)notes.push('Ice may still be present near shore or at your launch.');
   return `<strong>${clear?'The chart showed no ice at '+spots+'.':esc(c.rangeLabel)}</strong>
     <small>U.S. National Ice Center · ${stamp(c.validAt)}<br>Chart covered ${c.samplesMatched} of ${c.samplesExpected} offshore spots.</small>
-    <div class="br-sectors">${sectors}</div>
-    ${sectors?'<small class="br-key">Each dot is one spot on the chart. Solid = ice or trace · Hollow = no ice shown · Dashed = no reading</small>':''}
+    ${sectors?spotKey+'<div class="br-sectors">'+sectors+'</div>':''}
     ${notes.length?'<p>'+esc(notes.join(' '))+'</p>':''}`;
 }
 function inland(view){
