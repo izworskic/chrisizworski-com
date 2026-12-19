@@ -1,3 +1,8 @@
+### 2026-12-19 | Shared decision regression protection (PE-004)
+
+- Source baseline `e08e65af54f70ede9e6c711487565e8ef55a3232`. [Offline replay and open discrepancies](PLATFORM_INTELLIGENCE.md#baseline-and-known-gaps) cover selected central tools. Local checks only at handoff, no release or deployment claimed. The introducing PR and Git history carry subsequent status. GSC and AdSense availability unchecked, direction NOT MEASURED. No visitor change.
+- Next action — distinguish failed and malformed alert responses from a verified empty list in FieldState and replay the dependent clients before any shared rollout.
+
 ### 2026-12-17 | Keweenaw map searches and trail notices (G-134 follow-up)
 
 - The statewide repair shipped in #2411. This follow-up asks whether riders can locate a numbered trail and check which restrictions and club dates matter before towing. Map searches lead the available private evidence. Do not infer the undisclosed queries.

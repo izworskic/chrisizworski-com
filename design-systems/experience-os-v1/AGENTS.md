@@ -2,6 +2,8 @@
 
 Apply [decision value](../../docs/DECISION_VALUE.md) to every tool, site and guide. Show how combining evidence changes the visitor’s choice, when to withhold it and the next useful action. A static guide can express this through a comparison or conditional itinerary.
 
+Apply [platform intelligence](../../docs/PLATFORM_INTELLIGENCE.md) before choosing a new engine or changing a decision. Carry one identical visitor scenario from the existing answer through the proposed answer, loss of evidence, recovery and rollback. Verify the first useful action on phone and desktop. For a static guide, record why a calculation adds no value when applicable.
+
 This package is **research and quality governance, not a public-page template**.
 
 ## Experience OS 2.1 — governing creative authority (effective on merge)
