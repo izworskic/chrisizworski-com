@@ -112,11 +112,24 @@ test('Powell opt-in, expiry, closure with ample water, provider loss and recover
 });
 
 test('a reported zero is distinguishable from a failed float request', async t=>{
-  t.mock.method(globalThis,'fetch',async url=>url.includes('/alerts/') ? Response.json({features:[]}) : gauge('04174500','00060','0'));
-  const result=await request({domain:'river',id:'huron-mi'});
-  assert.equal(result.code,502);
+  let flow = '0';
+  t.mock.method(globalThis,'fetch',async url=>url.includes('/alerts/') ? Response.json({features:[]}) : gauge('04174500','00060',flow));
+  const q={domain:'river',id:'huron-mi'};
+  const legacy=await request({...q,v:'2.1'});
+  assert.equal(legacy.code,502);
+  assert.equal(legacy.body.cfs,undefined);
+  const result=await request({...q,v:'2.2'});
+  assert.equal(result.code,200);
+  assert.equal(result.headers['Cache-Control'],'no-store');
+  assert.equal(result.body.surgePct,null);
   assert.equal(result.body.cfs,0);
   assert.equal(result.body.status,'UNAVAILABLE');
   assert.equal(result.body.alertStatus,'none');
   assert.equal(result.body.floatMins,undefined);
+  flow = '0.03';
+  assert.equal((await request({...q,v:'2.2'})).body.cfs,0.03);
+  flow = ' ';
+  const gap = await request({...q,v:'2.2'});
+  assert.equal(gap.code,502);
+  assert.equal(gap.body.cfs,undefined);
 });

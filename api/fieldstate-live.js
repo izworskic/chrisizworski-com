@@ -75,9 +75,13 @@ module.exports = async function handler(req, res) {
       payload = await wildfire.fetchLiveWildfireSmoke({ parkId, lat, lon, label });
     }
     if (domain !== 'tidepool' && domain !== 'shellfish' && payload.status === 'UNAVAILABLE') {
-      // Existing clients expect an error if a float estimate cannot be computed.
-      const reading = domain === 'river' && payload.cfs === 0 ? payload : {};
-      return res.status(502).json({ engine: 'fieldstate-v2', domain, ...reading, error: payload.headline });
+      // V2.2 can show a valid zero without a trip estimate. Older clients
+      // require the error path or they will try to render a missing trip.
+      if (domain === 'river' && q.v === '2.2' && payload.cfs === 0) {
+        return res.status(200).json({ engine: 'fieldstate-v2', domain,
+          checkedAt: new Date().toISOString(), ...payload });
+      }
+      return res.status(502).json({ engine: 'fieldstate-v2', domain, error: payload.headline });
     }
     // A stale cache hit must not prolong an alert check or a gauge's useful life.
     if (payload.alertStatus || domain === 'reservoir') {

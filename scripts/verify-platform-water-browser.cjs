@@ -26,7 +26,7 @@ async function check(browser,width) {
         calls.push(u.search);
         const id = u.searchParams.get('id');
         if (id === 'huron-mi') {
-          if (mode === 'zero') return route.fulfill({status:502,json:{error:'No estimate',riverId:id,cfs:0,observedAt}});
+          if (mode === 'zero') return route.fulfill({json:{status:'UNAVAILABLE',riverId:id,cfs:0,observedAt}});
           if (mode === 'offline') return route.abort();
           const r = RIVERS.find(x=>x.id===id);
           const json = evaluateRiverFloat(r,{cfs:220, cfs6hAgo:mode==='short'?null:160,observedAt,nowMs:now,alerts:[],dateStr:'2026-12-19'});
@@ -102,6 +102,7 @@ async function check(browser,width) {
     mode='zero';
     await page.goto(origin+'/river-tubing-float-conditions/?river=huron-mi');
     await get('#rfRetry').waitFor();
+    assert.match(calls.at(-1),/craft=tube&v=2.2/);
     assert.match(await text('#rfStatus'),/zero flow/);
     mode='short';
     await get('#rfRetry').click();

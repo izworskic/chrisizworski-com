@@ -83,7 +83,7 @@
     var trends = { RAPID_SURGE: 'rapid rise', RISING: 'rising', DROPPING: 'dropping', STEADY: 'steady' };
     var facts = $('rfFacts');
     facts.innerHTML = '';
-    facts.appendChild(row(expired ? 'Last reported flow' : 'Flow right now', Math.round(d.cfs).toLocaleString() + ' cfs' + (d.gageFt != null ? ' (' + d.gageFt + ' ft stage)' : '')));
+    facts.appendChild(row(expired ? 'Last reported flow' : 'Flow right now', (d.cfs > 0 && d.cfs < 1 ? 'Under 1' : Math.round(d.cfs).toLocaleString()) + ' cfs' + (d.gageFt != null ? ' (' + d.gageFt + ' ft stage)' : '')));
     facts.appendChild(row('6-hour change', Number.isFinite(d.surgePct)
       ? (d.surgePct > 0 ? '+' : '') + d.surgePct + '% (' + (trends[d.surgeFlag] || 'trend unknown') + ')'
       : 'Unavailable — no comparable reading'));
@@ -118,11 +118,11 @@
     lastData = null;
     result.hidden = true;
     status('Checking live USGS river flow…');
-    fetch('/api/fieldstate-live?domain=river&id=' + encodeURIComponent(id) + '&craft=tube&v=2.1', { cache: 'no-store' })
+    fetch('/api/fieldstate-live?domain=river&id=' + encodeURIComponent(id) + '&craft=tube&v=2.2', { cache: 'no-store' })
       .then(function (r) {
         return r.json().then(function (b) {
-          if (b && b.riverId === id && b.cfs === 0 && Date.parse(b.observedAt) <= Date.now()) return b;
-          if (!r.ok || b.error || b.riverId !== id || b.cfs === 0) throw new Error('Unavailable');
+          if (!r.ok || b.error || b.riverId !== id) throw new Error('Unavailable');
+          if (b.cfs === 0 && !(Date.parse(b.observedAt) <= Date.now())) throw new Error('Unverified time');
           return b;
         });
       })
@@ -130,7 +130,8 @@
         if (my !== seq) return;
         if (d.cfs === 0) {
           status('USGS reported zero flow at ' + new Date(d.observedAt).toLocaleString() +
-            '. No float estimate. ' + (d.alertStatus === 'active' ? 'Flood alert reported. ' : ''));
+            '. No float estimate. ' + (d.alertStatus === 'active' ? 'Flood alert reported. ' :
+              d.alertStatus === 'none' ? 'No matching flood alerts at the last check. ' : 'Flood alerts unavailable. '));
           var link = document.createElement('a');
           link.href = 'https://www.weather.gov/';
           link.textContent = 'Check current warnings';
