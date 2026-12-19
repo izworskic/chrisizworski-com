@@ -539,6 +539,12 @@ body.hm-page{--hm-display:"Playfair Display",Georgia,serif;--hm-body:"Instrument
 <link rel="stylesheet" href="/assets/garden-tools/garden-path.css?v=20261215">
 <noscript><style>.garden-desk [data-garden-month][hidden]{display:block}</style></noscript>
 <link rel="stylesheet" href="/assets/garden-tools/tomato-plan.css?v=20261216">
+<style>
+#garden-season .sp-beds{display:inline-flex;flex-direction:column;gap:3px;margin-top:16px;padding:12px 17px;border-radius:6px;background:#fbebbf;color:#153f30;text-decoration:none;font:700 1.1rem/1.2 var(--hm-body);max-width:100%}
+#garden-season .sp-beds span{font:500 .92rem/1.35 var(--hm-body)}
+#garden-season .sp-beds:hover,#garden-season .sp-beds:focus-visible{background:white;text-decoration:underline;outline:3px solid #f1b65a;outline-offset:3px}
+@media(max-width:640px){#garden-season .sp-title{width:100%}#garden-season .sp-beds{margin-top:12px;padding:10px 12px}#garden-season .sp-cover::before{background:linear-gradient(95deg,#0b2d20f5,#0b2d20bf 72%,#0b2d2044)}}
+</style>
 </head>
 <body class="hm-page" data-analytics-page="michigan-gardening">
 <a class="hm-skip" href="#garden-questions">Skip to gardening tools</a>
@@ -602,6 +608,7 @@ body.hm-page{--hm-display:"Playfair Display",Georgia,serif;--hm-body:"Instrument
    <p id="sp-season">Freighter View Farms</p>
    <h1>Michigan Gardening Tools</h1>
    <p class="pn-lede" id="sp-prompt">From seed packet to harvest basket</p>
+   <a class="sp-beds" href="/living-garden/" data-track-tool="living-garden" data-placement="michigan-gardening">The Living Garden →<span>Plan a bed from the first sowing to the crop that follows.</span></a>
   </div>
  </div>
  <section class="sp-book" id="sp-book" aria-label="My garden season" hidden>
