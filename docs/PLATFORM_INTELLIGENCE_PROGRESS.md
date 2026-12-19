@@ -1,0 +1,38 @@
+# Platform intelligence work log
+
+Updated December 19, 2026. [Engineering procedure](PLATFORM_INTELLIGENCE.md) · PE-004.
+
+## Resume here
+
+The owner authorized building shared river calculations and a Lake Powell operator pilot. Preserve each tool's working path and record proof before widening use. Approval for #2443 applied to that release. Check GitHub for the latest PR heads, review threads, checks and actual merge state before doing anything else. This log describes engineering work, not a deployment record.
+
+| Work | Owner and working branch under izworskic | Starting revision |
+| --- | --- | --- |
+| Versioned observations and operator records | national-outdoor-core · feat/observation-and-access-evidence-v1 | 5288dc22e8fcd8039cbca3280d61caa836ee0e2d |
+| National Rivers | national-rivers · fix/river-sample-windows-v1 | 88fb7e3c39818e2645f84ff32259a66407b31128 |
+| FieldState, ramps and this log | chrisizworski-com · feat/platform-evidence-powell-v1 | e086f225641c1342e515aacb2baeac05e17653b1 |
+| Existing scheduled sweep | portfolio-sentinel · monitor/river-and-powell-evidence-v1 | 11e750794038039545ea22022d8672ccc98d5d5a |
+
+### Completed before this phase
+
+- #2434 established the offline dependency map and replay suite. #2440 removed the nine original exceptions. #2443 added gauge retry and corrected the distinction between modeled depth and operator access. See [incident record](INCIDENTS.md). Do not reintroduce an exception.
+- At the above baselines, the national adapter treated one sample as steady, a one-hour rise from 160 to 220 as a six-hour increase of 38%, blank discharge as zero and a future sample as current. The browser hid the future value. The FieldState adapter withheld those trends. Reproduce with synthetic inputs at USGS station 04174500. Preserve real zero and distinguish it from missing flow and from suitability for a trip.
+- The [NPS table](https://www.nps.gov/glca/learn/changing-lake-levels.htm) separates houseboat, small motorized and non-motorized restrictions. On the December 18 page the Stateline auxiliary ramp differed for powered and unpowered visitors. The lake tool grouped kayaks and personal watercraft by draft. Keep vessel class separate from draft. Do not turn a depth calculation into access permission.
+
+### Execution order
+
+1. Publish an additive, versioned package interface with no new online service. Keep existing exports and unmodified consumers on their prior paths.
+2. Compare both river implementations using the same station, times and units. Verify malformed, missing, future, conflicting, true zero, incomplete history and recovery. Preserve the distinct freshness and activity rules in each tool.
+3. Check the exact ramp and vessel class against dated NPS information. Test unknown, stale, wrong ramp, restriction and closure overrides. Limit use to Lake Powell.
+4. Record failure and recovery in existing verification and monitoring. Test 390 px and desktop, keyboard, cache behavior, source outages, reversal and ordinary unaffected tools. Check CI and obtain release approval. Verify actual responses after deployment.
+5. Continue only from the first missing receipt below. Keep PR state in GitHub and refresh this file as evidence changes. Do not rely on a previous chat or temporary development directory.
+
+## Remaining portfolio sequence
+
+- Extend only when a second consumer has compatible evidence. Candidate river consumers include Trout Report, paddling and runoff. For access, compare ski operator reports and official trail closures before sharing policies. A trail ID alone cannot prove which segment is closed.
+- Then address geographic matching, time-window intersection, seasonal context, changes since the last visit and fallback destinations. For each, identify the owner's existing decision, a second use, evidence quality, a single reversible pilot and an independent test of the visitor's answer. Keep private locations and estimates local.
+- A possible first combined task is finding a different launch with verified access, enough water and sufficient travel time before sunset. Never recommend an alternative on incomplete evidence.
+
+## Receipts
+
+Checkpoint 1. Baseline and ownership recorded. No new consumer released.
