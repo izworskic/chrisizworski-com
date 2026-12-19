@@ -108,14 +108,14 @@ function showSite(view,r){
   if(sample){
     const state=sample.cover==='ice-free water'?'no ice shown':sample.cover?esc(sample.cover):sample.at?'no reading for this point':
       data.ice===undefined?'checking the chart…':'no recent point reading';
-    context=`USNIC at that point · ${esc(sample.sector)} · ${state}${sample.at?' · '+stamp(sample.at):''}`;
+    context=`Offshore chart · ${esc(sample.sector)} · ${state}${sample.at?' · '+stamp(sample.at):''}`;
   }
   const link=site.id==='linwood-beach'?`<a href="${esc(site.source)}">Marina reports</a>`:
     '<a href="https://www.michigan.gov/dnr/about/newsroom/closures">DNR closures</a>';
   const followup=r?.lastWarm?' Has anyone checked since '+shortDay(r.lastWarm.date)+'?':' When was it last checked?';
   const html=`<span class="br-tag">At the access · ${esc(site.name)}</span>
     ${primary}
-    ${sample?`<p class="br-distance"><b>${sample.distance.toFixed(1)} mi</b> to the closest point we sample.</p>`:''}
+    ${sample?`<p class="br-distance"><b>${sample.distance.toFixed(1)} mi</b> from this launch to the nearest spot we check on the ice chart.</p>`:''}
     <small>${context}</small>
     ${sample&&comparison?.kind==='ice'?'<p class="br-near-change">'+esc(sampleChange(comparison,sample.index))+'</p>':''}
     <p>${esc(site.ask)}${esc(followup)}</p>
@@ -288,15 +288,18 @@ function cover(view){
   if(!c)return data.ice===undefined?'Checking the USNIC chart…':'No current chart for these samples. Open water cannot be assumed.';
   const {mixed,gaps}=view.summary||{gaps:[]};
   const notes=[];
-  if(mixed)notes.push('The chart shows different amounts of ice across the sampled points.');
-  if(gaps.length)notes.push('Missing chart points in '+gaps.join(' and ')+'.');
+  if(mixed)notes.push('The amount of ice varied from one spot to another.');
+  if(gaps.length)notes.push('The chart had no reading for some spots in '+gaps.join(' and ')+'.');
   const sectors=view.sectors.map(s=>`<div><b>${esc(s.name)}</b>
     <span class="br-points" aria-hidden="true">${s.cells.map(cell=>'<i class="'+(cell===null?'gap':cell==='ice-free water'?'clear':'ice')+'"></i>').join('')}</span>
-    ${s.matched&&s.cover?esc(s.cover):'Unknown'}<small>${s.matched} of ${s.total} samples</small></div>`).join('');
-  return `<strong>${c.rangeLabel==='ice-free water'?'No ice shown at matched points':esc(c.rangeLabel)}</strong>
-    <small>${c.samplesMatched} of ${c.samplesExpected} points · USNIC file · ${stamp(c.validAt)}</small>
+    ${s.matched&&s.cover?s.cover==='ice-free water'?'No ice shown':esc(s.cover):'Unknown'}<small>Chart covered ${s.matched} of ${s.total} spots</small></div>`).join('');
+  const clear=c.rangeLabel==='ice-free water';
+  const spots=c.samplesMatched+' offshore '+(c.samplesMatched===1?'spot':'spots');
+  if(clear)notes.push('Ice may still be present near shore or at your launch.');
+  return `<strong>${clear?'The chart showed no ice at '+spots+'.':esc(c.rangeLabel)}</strong>
+    <small>U.S. National Ice Center · ${stamp(c.validAt)}<br>Chart covered ${c.samplesMatched} of ${c.samplesExpected} offshore spots.</small>
     <div class="br-sectors">${sectors}</div>
-    ${sectors?'<small class="br-key">Solid = ice or trace · Hollow = ice-free · Dashed = unknown</small>':''}
+    ${sectors?'<small class="br-key">Each dot is one spot on the chart. Solid = ice or trace · Hollow = no ice shown · Dashed = no reading</small>':''}
     ${notes.length?'<p>'+esc(notes.join(' '))+'</p>':''}`;
 }
 function inland(view){
@@ -425,7 +428,7 @@ function paintChange(c){
     <small>U.S. National Ice Center · ${c.used} of ${c.total} points compared.${missing?' Gaps stay unknown.':''}</small>`;
   details.querySelector('.br-points-table').innerHTML=chartLocator(c)+
     '<div class="br-table-pair">'+c.sectors.map(s=>pointTable(s,c)).join('')+'</div>'+
-    '<small>Each number marks the same point on both dates. Percentages show surface cover. A dash marks a missing or conflicting reading. Overlapping ranges give no clear direction. Matching readings cannot tell you if ice moved.</small>'+
+    '<small>We check the same offshore spots each day. Each number marks one spot on both charts. Percentages show how much of the water surface was covered by ice there. A dash marks a missing or conflicting reading. Overlapping ranges give no clear direction. Matching readings cannot tell you if ice moved.</small>'+
     '<a href="https://usicecenter.gov/Products/GreatLakesData">View the source charts</a>';
 }
 function paint(){
@@ -507,7 +510,7 @@ function compare(){
     const view=bayReadings(id,{ice:packet});
     const f=view?.forecast,c=view?.chart;
     return `<div><a href="${page(id)}">${b.name} →</a>
-      <span>${!b.lake?'Inland · No ice chart':packet===undefined?'Checking…':c?esc(c.rangeLabel)+' · '+c.samplesMatched+'/'+c.samplesExpected+' samples · '+stamp(c.validAt):'Cover unknown'}
+      <span>${!b.lake?'Inland · No ice chart':packet===undefined?'Checking…':c?esc(c.rangeLabel)+' · '+c.samplesMatched+'/'+c.samplesExpected+' spots · '+stamp(c.validAt):'Cover unknown'}
         ${b.lake&&data.satellite!==undefined?'<small>GOES-19 · '+coverage(satelliteView(id,data.satellite))+'</small>':''}</span>
       <span>${packet===undefined?'Checking…':f?.count?f.thaw+'/'+f.count+' h above 32°F':'Air forecast unknown'}
         ${f?`<small>${f.peak?'Peak '+windText(f.peak)+' · '+clock(f.peak.t):'Peak wind unknown'}</small>

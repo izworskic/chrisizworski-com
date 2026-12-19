@@ -145,6 +145,23 @@
       Number.isInteger(r.samplesExpected) && r.samplesMatched > 0 && r.samplesMatched <= r.samplesExpected &&
       iceSourceRecent(r.validAt) && Date.now()-Date.parse(r.validAt)<48*3600000 && Date.parse(r.validAt) <= Date.now());
   }
+  // These are fixed locations on one chart, never a survey of the whole water.
+  function offshoreReading(c) {
+    var n=c.samplesMatched, missing=c.samplesExpected-n;
+    var spots=n+' offshore '+(n===1?'spot':'spots');
+    var clear=c.rangeLabel==='ice-free water';
+    var title=clear?'The chart showed no ice at '+(missing?spots:'the '+spots+' we checked')+'.':
+      c.rangeLabel.includes(' to ')?'Ice cover varied across '+spots+'.':
+      'The chart showed '+c.rangeLabel+' at '+spots+'.';
+    var gaps=Array.isArray(c.sectors)?c.sectors.filter(function(s){
+      return s&&s.matched<s.total&&typeof s.name==='string';
+    }).map(function(s){return s.name;}):[];
+    var gap=missing?missing+' more '+(missing===1?'spot':'spots')+' had no reading'+
+      (gaps.length?' ('+gaps.join(' and ')+')':'')+'.':'';
+    var detail=gap||(clear?'Ice may still be present near shore.':'');
+    if(c.rangeLabel.includes(' to ')) detail=(c.rangeLabel+'. '+detail).trim();
+    return {title:title,detail:detail};
+  }
   function usableLakeWide(nowData) {
     var l = nowData && nowData.observed ? nowData.observed.lakeWide : null;
     return l && l.current && !l.stale && iceSourceRecent(l.observedAt) ? l : null;
@@ -334,8 +351,9 @@
     }
 
     if (usableRegional(sag)) {
-      addNowCell(grid, 'Observed · Saginaw Bay', sag.rangeLabel,
-        'USNIC file · '+dateText(sag.validAt)+' · '+sag.samplesMatched+' of '+sag.samplesExpected+' points matched.');
+      var reading=offshoreReading(sag);
+      addNowCell(grid, 'Saginaw Bay', reading.title,
+        (reading.detail?reading.detail+' ':'')+'U.S. National Ice Center · '+dateText(sag.validAt));
     } else if (staleRegional(sag)) {
       addNowCell(grid, 'Observed · Saginaw Bay', 'Stale / withheld', 'The regional chart is older than the live threshold.');
     } else {
@@ -471,7 +489,10 @@
         var fastest = fastestCold(cold);
         if (fastest) parts.push('The strongest 72-hour cold accumulation among the six tracked stations is ' + fastest.name + ' at ' + signed(fastest.change72h) + ' F-degree-days; that describes thermal forcing, not measured ice growth.');
         var sag = regional(nowData, 'saginaw-bay');
-        if (usableRegional(sag)) parts.push('The Saginaw Bay chart shows ' + sag.rangeLabel + ' at the matched points.');
+        if (usableRegional(sag)) {
+          var report=offshoreReading(sag);
+          parts.push(('Saginaw Bay · '+report.title+' '+report.detail).trim());
+        }
         var fc = nowData && nowData.forecast && nowData.forecast.region === 'saginaw-bay' && nowData.forecast.next72h;
         if (fc) parts.push('For Saginaw Bay, the published 72-hour forecast shows ' + fc.forcing + ' with ' + fc.freezeHours + ' forecast hours at or below 32°F and a maximum forecast wind near ' + fc.maxWindMph + ' mph.');
       }
@@ -522,8 +543,10 @@
     var fc = nowData?.forecast?.region === water ? nowData.forecast.next72h : null;
     if(water!==region.slug && waters[water]) region={...region,short:waters[water].name};
     if (usableRegional(ro)) {
-      headline.textContent = region.short + ': observed regional concentration ' + ro.rangeLabel + '.';
-      addNowCell(grid, 'Observed ice', ro.rangeLabel, 'USNIC daily analysis · ' + ro.samplesMatched + '/' + ro.samplesExpected + ' water samples matched · confidence ' + ro.confidence + '.');
+      var reading=offshoreReading(ro);
+      headline.textContent = region.short+' · '+reading.title;
+      addNowCell(grid, 'Offshore ice cover', ro.rangeLabel, 'The chart covered '+ro.samplesMatched+' of '+
+        ro.samplesExpected+' spots. Conditions at your launch can differ. Chart confidence · '+ro.confidence+'.');
       stamp.textContent = 'Regional analysis valid ' + dateText(ro.validAt);
     } else if (region.lake && staleRegional(ro)) {
       headline.textContent = region.short + ': the regional ice analysis is stale, so it is withheld.';
@@ -883,20 +906,13 @@
     } else if (chartData === undefined) {
       add('Checking the regional chart…', 'The water report is available below.');
     } else if (usableRegional(chart)) {
-      var headline=chart.rangeLabel==='ice-free water'?'No ice shown at matched points':
-        chart.rangeLabel.includes(' to ')?'Mixed surface cover · '+chart.rangeLabel:'Surface cover · '+chart.rangeLabel;
-      var gaps=Array.isArray(chart.sectors)?chart.sectors.filter(function(s){
-        return s&&s.matched<s.total&&typeof s.name==='string';
-      }).map(function(s){return s.name;}):[];
-      var partial=chart.samplesMatched<chart.samplesExpected;
-      add(headline,'USNIC file · ' + stamp(chart.validAt) + ' · '+chart.samplesMatched+' of '+chart.samplesExpected+
-        ' points matched'+(partial?(gaps.length?'. Gaps in '+gaps.join(' and ')+'.':'. Other points unknown.'):''));
-
+      var report=offshoreReading(chart);
+      add(report.title,(report.detail?report.detail+'\n':'')+'U.S. National Ice Center · '+stamp(chart.validAt));
       chartSeen = true;
     } else {
       var expired = chart && Date.parse(chart.validAt) <= now - 48*3600000;
-      add('Local ice cover unknown', expired ? 'The last USNIC chart is too old to use.'
-        : 'No current USNIC chart reading for this water.');
+      add('Local ice cover unknown', expired ? 'The last ice chart is too old to use.'
+        : 'No recent chart reading is available here.');
     }
     var cold = coldMap(coldData,now)[region.slug];
     var hasAir = weatherRecent(obs,now) && obs.region.slug === region.slug && obs.celsius && Number.isFinite(obs.tempF);
@@ -1008,12 +1024,12 @@
         if(!usableRegional(c))return [r.short,'Unknown','No recent chart'];
         var date=new Date(c.validAt).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'America/Detroit'});
         var state=c.rangeLabel==='ice-free water'?'No ice shown':c.rangeLabel.includes(' to ')?'Mixed cover':c.rangeLabel;
-        return [r.short,state,c.samplesMatched+'/'+c.samplesExpected+' · '+date];
+        return [r.short,state,c.samplesMatched+' of '+c.samplesExpected+' · '+date];
       });
       var key=JSON.stringify(chartRows);
       if(rows.dataset.state===key)return;
       rows.dataset.state=key;
-      document.getElementById('scan-note').textContent='U.S. National Ice Center · Counts show how many points had a reading. Unmatched points are unknown.';
+      document.getElementById('scan-note').textContent='Counts show how many offshore spots the U.S. National Ice Center chart covered. Ice near shore can differ.';
       rows.replaceChildren();
       chartRows.forEach(function(values,index){
         var row=document.createElement('button');

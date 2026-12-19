@@ -89,7 +89,8 @@ async function checkWaters(browser,log) {
   assert.equal(await page.locator('button[data-water]').count(),9);
   assert.ok(await page.locator('#water-picker').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight));
   await pick('saginaw-bay').click();
-  await reading.getByText(/7 of 8 points/).waitFor({timeout:5000});
+  await reading.getByText(/7 offshore spots/).waitFor({timeout:5000});
+  assert.match(await reading.innerText(),/1 more spot had no reading/);
   assert.match(await reading.innerText(),/Dec 14.*5:08 PM EST/);
   assert.match(await reading.innerText(),/Checking station/);
   assert.match(await pick('saginaw-bay').innerText(),/Chart · Dec 14/);
@@ -223,7 +224,7 @@ async function checkDelayedChart(browser,log) {
  assert.deepEqual(await events(),['ice_water_pick','ice_chart_pick','ice_water_check']);
  await page.evaluate(()=>window.scrollTo(0,1400));
  release();
- await reading.getByText(/points matched/).waitFor();
+ await reading.getByText(/5 offshore spots/).waitFor();
  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
  assert.equal((await events()).includes('ice_chart_seen'),false,'a late chart below or above the screen is not seen');
  await reading.scrollIntoViewIfNeeded();
@@ -234,7 +235,7 @@ async function checkDelayedChart(browser,log) {
  for(const slug of ['grand-traverse-bay','lake-st-clair','little-bay-de-noc','houghton-lake']){
   await pick(slug).click();
   assert.equal(await reading.getAttribute('data-dated'),'no',slug);
-  assert.doesNotMatch(await reading.innerText(),/points matched|23°F/);
+  assert.doesNotMatch(await reading.innerText(),/offshore spots|23°F/);
  }
  assert.equal((await events()).filter(n=>n==='ice_water_check').length,1);
  await pick('saginaw-bay').click();
@@ -242,7 +243,7 @@ async function checkDelayedChart(browser,log) {
  assert.ok(await page.locator('.water-limit').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight+1));
  await page.screenshot({path:path.join(out,'water-compact-320.png')});
  await page.goto(hub+'?ice-region=saginaw-bay');
- await reading.getByText(/points matched/).waitFor();
+ await reading.getByText(/5 offshore spots/).waitFor();
  assert.equal(await pick('saginaw-bay').getAttribute('aria-pressed'),'true');
  assert.deepEqual(await events(),[],'a link is neither a pick nor a saved revisit');
  assert.deepEqual(errors,[]);
@@ -271,7 +272,10 @@ async function checkLocalReport(browser,log){
        pointClasses:[null,clear,clear,clear],sectors:[
          {name:'Tawas City side',matched:1,total:2,cover:clear},
          {name:'Toward Tawas Point',matched:2,total:2,cover:clear}]};
-     return route.fulfill(asJSON({ok:true,generatedAt:now,iceSeason:true,observed:{regions:{'tawas-bay':chart}}}));
+     const bay={...region('saginaw-bay'),validAt:chart.validAt,rangeLabel:clear,
+       samplesExpected:8,samplesMatched:8,sampleSet:WATERS['saginaw-bay'].sampleSet,
+       pointClasses:Array(8).fill(clear),sectors:['Inner bay','Outer bay'].map(name=>({name,matched:4,total:4,cover:clear}))};
+     return route.fulfill(asJSON({ok:true,generatedAt:now,iceSeason:true,observed:{regions:{'tawas-bay':chart,'saginaw-bay':bay}}}));
    }
    if(u.pathname==='/api/ice'&&slug){
      if(slug==='tawas-bay'){started();await pending}
@@ -286,8 +290,12 @@ async function checkLocalReport(browser,log){
  const pick=slug=>page.locator('button[data-water="'+slug+'"]').click();
  await pick('tawas-bay');
  await requestStarted;
- await page.locator('#water-reading').getByText(/No ice shown/).waitFor();
- assert.match(await page.locator('#water-reading').innerText(),/Gaps in Tawas City side/);
+ await page.locator('#water-reading').getByText(/The chart showed no ice at 3 offshore spots/).waitFor();
+ const report=await page.locator('#water-reading').innerText();
+ assert.match(report,/1 more spot had no reading \(Tawas City side\)/);
+ assert.doesNotMatch(report,/matched|all 4|ice-free/i);
+ assert.match(await page.locator('#br-answers').innerText(),/Chart covered 3 of 4 offshore spots/);
+ assert.match(await page.locator('#br-answers').innerText(),/near shore or at your launch/);
  assert.equal(await page.locator('.br-points .gap').count(),1);
  const site=page.locator('#br-site'),time=page.locator('#br-time');
  await site.selectOption('A-35-013');
@@ -323,6 +331,15 @@ async function checkLocalReport(browser,log){
  assert.equal(await page.locator('#scan-rows button').count(),4);
  assert.ok(await page.locator('#bay-report').isHidden());
  assert.ok(await page.locator('#water-detail').isHidden());
+ assert.match(await page.locator('#scan-note').innerText(),/offshore spots/);
+ await pick('saginaw-bay');
+ const reading=page.locator('#water-reading');
+ await reading.getByText(/The chart showed no ice at the 8 offshore spots we checked/).waitFor();
+ assert.match(await reading.innerText(),/Ice may still be present near shore/);
+ assert.doesNotMatch(await reading.innerText(),/matched|had no reading|Tawas City side/);
+ assert.match(await reading.innerText(),/U.S. National Ice Center.*Dec 14/);
+ await page.locator('#br-site').selectOption('linwood-beach');
+ assert.match(await page.locator('#br-local').innerText(),/5.1 mi from this launch to the nearest spot/);
  assert.deepEqual(errors,[]);
  await page.close();
  log.push({localReport:true,partialSector:true,delayedPriorWaterDiscarded:true});
@@ -382,7 +399,7 @@ async function checkDailyChanges(browser,log){
    await p.goto('http://127.0.0.1:8126/michigan-ice/');
    assert.deepEqual(queries,[]);
    await pick('saginaw-bay');
-   await p.locator('#br-answers').getByText(/8 of 8 points/).waitFor();
+   await p.locator('#br-answers').getByText(/8 of 8 offshore spots/).waitFor();
    await pick('burt-lake');
    release();
    await p.locator('#br-change').getByText(/4°F warmer/).waitFor();

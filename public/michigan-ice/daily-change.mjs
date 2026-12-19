@@ -71,7 +71,7 @@ export function dailyChange(id,view,packet,now=Date.now()){
   const {higher,lower,same}=counts;
   const changes=[higher&&count(higher,'point')+' higher',lower&&count(lower,'point')+' lower'].filter(Boolean);
   const clear=points.every(p=>!p||p.from==='0%'&&p.to==='0%');
-  const title=clear?'No ice shown at '+count(used,'point')+' on either chart':
+  const title=clear?'Neither chart showed ice at the '+count(used,'offshore spot')+' we compared.':
     changes.length?'Ice cover · '+changes.join(', '):
     same===used?'Same chart reading at '+count(used,'point'):'Ranges overlap. Direction is unclear.';
   const compact=changes.length?[higher&&higher+' higher',lower&&lower+' lower'].filter(Boolean).join(' · '):

@@ -129,7 +129,7 @@
   "notes": [
    [
     "Which arm has chart data?",
-    "Look for the matched count in each arm. A missing sample leaves that part of the bay unknown."
+    "Check how many offshore spots had a reading in each arm. A blank means the chart could not tell us what was there."
    ],
    [
     "Where is Grand Traverse Light?",
