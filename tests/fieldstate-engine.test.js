@@ -61,7 +61,7 @@ test('Reservoir ramp physics v2.0 computes draft clearance, submerged concrete r
 
 test('River float physics v2.0 computes simultaneous 3-craft matrix, scales speed, flags dam surges, and applies NWS Flood override', () => {
   const guad = river.RIVERS.find((r) => r.id === 'guadalupe-tx');
-  const prime = river.evaluateRiverFloat(guad, { cfs: 250, cfs6hAgo: 245, waterTempF: 70, craft: 'tube', dateStr: '2026-07-15' });
+  const prime = river.evaluateRiverFloat(guad, { observedAt: new Date().toISOString(), alerts: [], cfs: 250, cfs6hAgo: 245, waterTempF: 70, craft: 'tube', dateStr: '2026-07-15' });
   assert.equal(prime.status, 'GO');
   assert.equal(prime.surgeFlag, 'STEADY');
   assert.equal(prime.floatHours, 3);

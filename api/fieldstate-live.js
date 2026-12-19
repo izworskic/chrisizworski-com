@@ -27,27 +27,46 @@ module.exports = async function handler(req, res) {
   try {
     let payload;
     if (domain === 'reservoir') {
-      const id = String(q.id || 'lake-powell');
+      const id = String(q.id ?? 'lake-powell');
+      if (!reservoir.RESERVOIRS.some(r => r.id === id)) return res.status(400).json({ error: 'Unknown reservoir' });
       const draft = String(q.draft || 'bass');
       payload = await reservoir.fetchLiveReservoir(id, draft);
     } else if (domain === 'river') {
-      const id = String(q.id || 'guadalupe-tx');
+      const id = String(q.id ?? '');
+      if (!river.RIVERS.some(r => r.id === id)) return res.status(400).json({ error: 'Choose a listed river' });
       const craft = String(q.craft || 'tube');
       const customMiles = q.miles ? Number(q.miles) : null;
       const launchHourLocal = q.launch ? Number(q.launch) : 11;
       payload = await river.fetchLiveRiver(id, { craft, customMiles, launchHourLocal });
     } else if (domain === 'tidepool' || domain === 'shellfish' || domain === 'beach-driving') {
       const id = String(q.id || '');
+      if (domain === 'beach-driving' && !coastal.BEACH_DRIVING_SPOTS.some(s => s.id === id)) {
+        return res.status(400).json({ error: 'Choose a listed beach' });
+      }
       payload = await coastal.fetchLiveCoastal(domain, id);
     } else if (domain === 'wildfire') {
-      const parkId = String(q.id || 'yosemite-ca');
-      const lat = q.lat !== undefined ? Number(q.lat) : null;
-      const lon = q.lon !== undefined ? Number(q.lon) : null;
+      const parkId = String(q.id ?? 'yosemite-ca');
+      if (q.zip != null || !wildfire.PARK_HUBS.some(p => p.id === parkId)) {
+        return res.status(400).json({ error: 'Choose a listed park or resolve the location first' });
+      }
+      const lat = q.lat == null ? null : String(q.lat).trim() ? Number(q.lat) : NaN;
+      const lon = q.lon == null ? null : String(q.lon).trim() ? Number(q.lon) : NaN;
       const label = q.label ? String(q.label).slice(0, 80) : null;
       if ((lat !== null || lon !== null) && (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 72 || Math.abs(lon) > 180)) {
         return res.status(400).json({ error: 'Invalid lat/lon coordinates' });
       }
       payload = await wildfire.fetchLiveWildfireSmoke({ parkId, lat, lon, label });
+    }
+    if (domain !== 'tidepool' && domain !== 'shellfish' && payload.status === 'UNAVAILABLE') {
+      return res.status(502).json({ engine: 'fieldstate-v2', domain, error: payload.headline });
+    }
+    // A stale cache hit must not prolong an alert check or a gauge's useful life.
+    if (payload.alertStatus || domain === 'reservoir') {
+      let seconds = payload.alertStatus === 'unavailable' ? 60 : 600;
+      if (payload.dataAgeMinutes != null && !payload.isStale) {
+        seconds = Math.min(seconds, Math.max(0, Math.floor((Date.parse(payload.observedAt) + 4 * 3600000 - Date.now()) / 1000)));
+      }
+      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=' + seconds + ', must-revalidate');
     }
     return res.status(200).json({
       engine: 'fieldstate-v2',

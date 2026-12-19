@@ -23,20 +23,20 @@ function alerts({ ok, features }) {
   return fetchNwsAlerts(44, -84, ['flood'], async () => response({ features }, ok));
 }
 check('alerts@1', 'empty success', { ok: true, features: [] }, alerts, []);
-check('alerts@1', 'failed request', { ok: false }, alerts, null, { known: [] });
-check('alerts@1', 'malformed success', { ok: true }, alerts, null, { known: [] });
+check('alerts@1', 'failed request', { ok: false }, alerts, null);
+check('alerts@1', 'malformed success', { ok: true }, alerts, null);
 check('alerts@1', 'warning after outage', { ok: true, features: [{ properties: { event: 'Flood Warning' } }] },
   async input => (await alerts(input)).map(a => a.event), ['Flood Warning']);
 for (const [name, stamp, age] of [['missing', null, null], ['unqualified', '2026-12-19 15:00', null],
   ['offset', '2026-12-19T10:00:00-05:00', 60]]) {
   check('age@1', name, stamp, t => computeAgeMinutes(t, now), age);
 }
-check('age@1', 'future observation', ago(-30), t => computeAgeMinutes(t, now), null, { known: 0 });
+check('age@1', 'future observation', ago(-30), t => computeAgeMinutes(t, now), null);
 check('daylight@1', 'daylight order', { lat: 32.85, lon: -117.27, dateStr: '2026-06-21', timeZone: 'America/Los_Angeles' },
   input => { const d = solar.computeDaylight(input); return d.civilDawnH < d.sunriseH && d.sunriseH < d.sunsetH && d.sunsetH < d.civilDuskH; }, true);
 
 async function flow({ id, points }) {
-  const series = { variable: { variableCode: [{ value: '00060' }] }, values: [{ value: points }] };
+  const series = { sourceInfo: { siteCode: [{ value: '04174500' }] }, variable: { variableCode: [{ value: '00060' }] }, values: [{ value: points }] };
   const result = await river.fetchLiveRiver(id, {}, async url => {
     if (url.includes('/alerts/')) return response({ features: [] });
     if (!url.includes('/nwis/iv/')) throw Error('Unexpected source');
@@ -61,12 +61,12 @@ for (const minutes of [15, 30, 60]) {
   const input = { id: 'huron-mi', points };
   const observed = ['huron-mi', ago(0), 220];
   check('flow@1', minutes + ' minute samples', input, flow, [...observed, 38],
-    { candidate: referenceFlow, ...(minutes === 15 ? {} : { known: [...observed, 120] }) });
+    { candidate: referenceFlow });
   if (minutes === 15) {
     check('flow@1', 'missing six-hour anchor', { ...input, points: points.slice(-5) },
-      flow, [...observed, null], { known: [...observed, 5], candidate: referenceFlow });
+      flow, [...observed, null], { candidate: referenceFlow });
     check('flow@1', 'wrong reach', { ...input, id: 'missing-reach' },
-      async data => (await flow(data))[0], null, { known: 'guadalupe-tx' });
+      async data => (await flow(data))[0], null);
   }
 }
 
@@ -76,8 +76,7 @@ function ramps(minutes) {
   return [r.reservoirId, r.status, r.isStale, r.ramps.length, r.ramps.filter(x => x.verdict === 'OPEN').length];
 }
 check('ramps@1', 'current', 5, ramps, ['lake-powell', 'GO', false, 5, 5]);
-check('ramps@1', 'stale rows', 300, ramps, ['lake-powell', 'CAUTION', true, 5, 0],
-  { known: ['lake-powell', 'CAUTION', true, 5, 5] });
+check('ramps@1', 'stale rows', 300, ramps, ['lake-powell', 'CAUTION', true, 5, 0]);
 
 const hourly = values => values.map((v, i) => ({ t: '2026-06-21 ' + (10 + i) + ':00', v: String(v) }));
 check('tides@1', 'observed anomaly', { hourly: hourly([5.5, 0.2, -1.4, 0.1, 4.5]),
@@ -100,7 +99,7 @@ const trip = miles => compareTrip({ miles, mpg: 28, gas: 3.25, tolls: 36, people
 check('road@1', 'round trip tolls', 337, road, 11423);
 check('trip@1', 'total tolls', 337, trip, 11423);
 check('cost-comparison@1', 'round fuel once in cents', 300, miles => [road(miles), trip(miles)],
-  [10564, 10564], { known: [10565, 10564] });
+  [10564, 10564]);
 
 check('parks@1', 'two release dates', '2027-07-15', date => {
   const r = parks.computeReleaseDates(parkData.parks.find(p => p.id === 'rocky-mountain'), date);
