@@ -119,11 +119,13 @@
     result.hidden = true;
     status('Checking live USGS river flow…');
     fetch('/api/fieldstate-live?domain=river&id=' + encodeURIComponent(id) + '&craft=tube&v=2.1', { cache: 'no-store' })
-      .then(function (r) { return r.json().then(function (b) { if (!r.ok || b.error) {
-        if (b && b.riverId === id && b.cfs === 0 && Number.isFinite(Date.parse(b.observedAt))) return b;
-        throw new Error('Unavailable');
-      }
-      return b; }); })
+      .then(function (r) {
+        return r.json().then(function (b) {
+          if (b && b.riverId === id && b.cfs === 0 && Date.parse(b.observedAt) <= Date.now()) return b;
+          if (!r.ok || b.error || b.riverId !== id || b.cfs === 0) throw new Error('Unavailable');
+          return b;
+        });
+      })
       .then(function (d) {
         if (my !== seq) return;
         if (d.cfs === 0) {

@@ -30,7 +30,24 @@ module.exports = async function handler(req, res) {
       const id = String(q.id ?? 'lake-powell');
       if (!reservoir.RESERVOIRS.some(r => r.id === id)) return res.status(400).json({ error: 'Unknown reservoir' });
       const draft = String(q.draft || 'bass');
-      payload = await reservoir.fetchLiveReservoir(id, draft);
+      if (id === 'lake-powell' && q.access === 'v1') {
+        const { fetchPowell } = require('../lib/fieldstate/powell-access');
+        const [depth, operator] = await Promise.all([
+          reservoir.fetchLiveReservoir(id, draft).catch(() => null), fetchPowell()
+        ]);
+        if (!depth || depth.status === 'UNAVAILABLE') {
+          return res.status(502).json({ engine: 'fieldstate-v2', domain, reservoirId: id,
+            error: 'Lake level unavailable', operator,
+            ramps: reservoir.RESERVOIRS.find(r => r.id === id).ramps.map(({ facility, name }) => ({ facility, name })) });
+        }
+        // The legacy ramp codes and counts describe depth only. Access varies
+        // by vessel and the visitor chooses that class locally.
+        payload = { ...depth, depthStatus: depth.status, depthHeadline: depth.headline,
+          status: depth.status === 'NO-GO' ? 'NO-GO' : 'CAUTION',
+          headline: 'Check NPS access for your vessel and the estimated depth separately.', operator };
+      } else {
+        payload = await reservoir.fetchLiveReservoir(id, draft);
+      }
     } else if (domain === 'river') {
       const id = String(q.id ?? '');
       if (!river.RIVERS.some(r => r.id === id)) return res.status(400).json({ error: 'Choose a listed river' });
@@ -65,6 +82,11 @@ module.exports = async function handler(req, res) {
     // A stale cache hit must not prolong an alert check or a gauge's useful life.
     if (payload.alertStatus || domain === 'reservoir') {
       let seconds = payload.alertStatus === 'unavailable' ? 60 : 600;
+      if (payload.operator) {
+        const ttl = Math.floor((Date.parse(payload.operator.validUntil) - Date.now()) / 1000);
+        seconds = Math.min(seconds, ['reported', 'partial'].includes(payload.operator.state)
+          && Number.isFinite(ttl) ? Math.max(0, ttl) : 60);
+      }
       if (payload.dataAgeMinutes != null && !payload.isStale) {
         seconds = Math.min(seconds, Math.max(0, Math.floor((Date.parse(payload.observedAt) + 4 * 3600000 - Date.now()) / 1000)));
       }

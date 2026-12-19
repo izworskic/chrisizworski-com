@@ -78,6 +78,24 @@ function ramps(minutes) {
 check('ramps@1', 'current', 5, ramps, ['lake-powell', 'GO', false, 5, 5]);
 check('ramps@1', 'stale rows', 300, ramps, ['lake-powell', 'CAUTION', true, 5, 0]);
 
+const { parsePowell } = require('../../lib/fieldstate/powell-access');
+const { powellDecision } = require('../../public/assets/boat-ramp-app');
+const { table } = require('./powell.cjs');
+check('operator@1', 'vessel scope', table(), data => parsePowell(data, now).facilities['stateline-aux'],
+  { motor: 'available', paddle: 'closed', houseboat: 'conditional' });
+check('operator@1', 'expiry ignores retrieval', { ...table(), sourcePublishedDate: '2026-12-16', updated: ago(0) },
+  data => parsePowell(data, now).state, 'expired');
+for (const [vessel, status, matched] of [['paddle', 'closed', false], ['motor', 'available', true],
+  ['houseboat', 'conditional', false], ['', 'unknown', false]]) {
+  check('ramps@1', 'depth plus ' + (vessel || 'no vessel'), table(), data => {
+    const lake = reservoir.RESERVOIRS.find(r => r.id === 'lake-powell');
+    const d = reservoir.evaluateReservoirRamps(lake,{elevationFt:3600, observedAt:ago(5), nowMs:now});
+    const decision = powellDecision({ ...d, operator: parsePowell(data,now) },vessel,now);
+    const aux = decision.rows.find(r => r.ramp.facility === 'stateline-aux');
+    return [aux.ramp.verdict, aux.access, aux.matches, decision.rows.some(r => r.matches)];
+  }, ['OPEN',status,matched,matched]);
+}
+
 const hourly = values => values.map((v, i) => ({ t: '2026-06-21 ' + (10 + i) + ':00', v: String(v) }));
 check('tides@1', 'observed anomaly', { hourly: hourly([5.5, 0.2, -1.4, 0.1, 4.5]),
   hilo: [{ t: '2026-06-21 12:00', v: '-1.4', type: 'L' }], observedFt: 5.9, observedTime: '2026-06-21 10:00' },
