@@ -17,7 +17,7 @@ ICE_ROOT_DATE_MODIFIED = "2026-12-18" # Local contact and report date comparison
 # only corrects stamps FORWARD, so an overstated date would never be walked back.
 ICE_SUBPAGE_DATE_MODIFIED = "2026-10-24"
 ICE_HISTORY_DATE_MODIFIED = "2026-11-25"  # Only the history page changes this date.
-ICE_HUB_DATE_MODIFIED = "2026-12-18"  # Dated report checks and chart coverage.
+ICE_HUB_DATE_MODIFIED = "2026-12-19"  # Water profiles, wind and imagery shortcuts.
 ICE_HUB_SEARCH_PREVIEW = {
     "url": "https://chrisizworski.com/assets/visual-discovery/michigan-ice-social.jpg",
     "type": "image/jpeg",
@@ -403,11 +403,19 @@ def build_index():
 
     def water_badge(slug, water):
         labels = {"thunder-bay": "Alpena", "tawas-bay": "Tawas Point"}
-        return labels.get(slug, "Regional chart" if water["lake"] else "Weather only")
+        return labels.get(slug, "Regional chart" if water["lake"] else "Air &amp; radar")
+
+    # Simplified north-up water silhouettes for recognition only. See WATERS.md.
+    silhouettes = json.loads(pathlib.Path(__file__).with_name("water-icons.json").read_text())
+    def icon(path):
+        return ('<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" '
+                'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
+                f'<path d="{path}"/></svg>')
 
     water_picker = "".join(
         f'<a href="{w["url"]}#bay-report" data-water="{slug}" data-seasonal-action="open-water" '
         f'data-seasonal-persona="water-specific-angler" data-seasonal-placement="water-picker">'
+        f'<svg aria-hidden="true" viewBox="0 0 52 34" width="52" height="34"><path d="{silhouettes[slug]}"/></svg>'
         f'<span>{w["name"].split(" · ")[0]}</span><small>{water_badge(slug, w)}</small></a>'
         for slug, w in WATERS.items())
     comparison_rows = "".join(
@@ -429,23 +437,32 @@ def build_index():
 
     body = (
         header(BASE + "/", "Nov–Mar") +
-        '<h1 class="page-title">Michigan ice conditions today</h1>'
         '<section class="seasonal-water-picker" id="water-picker" data-seasonal-module="ice-water-picker" '
         'aria-labelledby="water-picker-title" data-no-ads>'
         '<div class="water-prompt"><h2 id="water-picker-title">Choose your water</h2>'
         '<button type="button" id="water-reset" hidden>Overview</button><a href="https://chrisizworski.com/chris-izworski/" rel="author">By Chris Izworski</a></div>'
         '<div class="water-options">' + water_picker + '</div>'
         '<section id="water-scan" hidden aria-labelledby="scan-title">'
-        '<div><h3 id="scan-title">What does the ice chart show?</h3>'
+        '<div><h3 id="scan-title">Ice cover at chart points</h3>'
         '<p id="scan-note"></p></div><div id="scan-rows"></div></section>'
         '<div class="water-detail" id="water-detail" hidden>'
         '<div role="status" aria-live="polite" aria-atomic="true" id="water-reading"></div>'
-        '<div class="water-actions"><a id="water-full">Full report →</a>'
-        '<a href="#br-check" id="water-check" hidden>Check launch &amp; date</a><button id="water-map" type="button" hidden aria-label="Show on map">Map</button>'
-        '<button id="water-save" type="button">Save here</button></div>'
+        '<a id="water-full">Full report →</a>'
+        '<div id="water-wind" hidden></div>'
+        '<div class="water-actions">'
+        '<a href="#br-check" id="water-check" hidden aria-label="Launch and report date">'
+        + icon("M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z") + 'Launch</a>'
+        '<button type="button" id="water-radar" hidden aria-controls="br-radar">'
+        + icon("M12 12 21 3M12 2a10 10 0 1 0 10 10M12 6a6 6 0 1 0 6 6M13 12a1 1 0 1 1-2 0 1 1 0 1 1 2 0Z") + 'Radar</button>'
+        '<button type="button" id="water-sky" hidden aria-controls="br-sky">'
+        + icon("m9 10 5 5 3-3-5-5ZM5 7l4-4 3 3-4 4ZM14 16l4-4 3 3-4 4ZM10 20a6 6 0 0 1-6-6M3 18a3 3 0 0 0 3 3M10 14l-2 2M15 9l4-4") + 'Satellite</button>'
+        '<button id="water-map" type="button" hidden aria-label="Show on map">'
+        + icon("m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17M15 5v17") + 'Map</button>'
+        '<button id="water-save" type="button">'
+        + icon("M5 21V3h14v18l-7-5Z") + '<span>Save</span></button></div>'
         '<div id="water-feedback" role="status"></div></div>'
-        '<p class="water-limit"><strong>No ice is safe ice.</strong> Charts show surface cover. '
-        'Ice thickness and strength are unknown.</p></section>'
+        '<p class="water-limit">' + icon("M12 3 1.5 21h21ZM12 10v4M12 17h.01") +
+        '<span><strong>No ice is safe ice.</strong> Charts show surface cover. Thickness and strength are unknown.</span></p></section>'
          + BAY_REPORT + access_directory() + FISHING_TRIP +
         '<p class="lede" id="ice-current-answer"><strong>Michigan\'s ice-tracking season runs November through '
         'March.</strong> During that window, this report updates accumulated freezing degree days, nearby weather, '

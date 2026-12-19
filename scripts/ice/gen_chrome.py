@@ -168,6 +168,7 @@ def head(title, desc, canonical, ld_json, *, search_preview=None, extra_css=""):
 def header(current, stage="Off season"):
     tag = ("Archive photo · Tawas Bay · Jan 2024" if current == BASE + "/" else
            "Accumulated cold, satellite ice cover, and 54 years of context")
+    heading = ('<h1 class="page-title">Michigan ice conditions today</h1>' if current == BASE + "/" else "")
     navhtml = "".join(
         f'<a href="{h}"{" aria-current=\"page\"" if h == current else ""}>{t}</a>'
         for h, t in NAV)
@@ -177,7 +178,7 @@ def header(current, stage="Off season"):
         '<span class="brand">Michigan Ice Report</span>'
         f'<span class="tag">{tag}</span>'
         f'<span class="stage" id="season-stage">{stage}</span>'
-        '</div>'
+        f'{heading}</div>'
         f'<nav class="nav">{navhtml}</nav>'
         '</header>'
     )

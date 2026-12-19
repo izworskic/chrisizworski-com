@@ -987,8 +987,9 @@
       mapLink.hidden = !(selected && selected.lake && list && list.querySelector('option[value="'+selected.slug+'"]'));
     }
     function saveLabel() {
-      save.textContent = saved === selected ? 'Forget water' : saved ? 'Replace saved' : 'Save here';
-      save.setAttribute('aria-label',save.textContent + ' · ' + selected.short + ' on this device');
+      save.querySelector('span').textContent = saved === selected ? 'Saved' : 'Save';
+      var action = saved === selected ? 'Saved · remove' : saved ? 'Save instead of '+saved.short : 'Save';
+      save.setAttribute('aria-label',action + ' · ' + selected.short + ' on this device');
       save.setAttribute('aria-pressed',String(selected === saved));
     }
     // Preview only the waters already in the shared response. A point
@@ -1012,10 +1013,16 @@
       var key=JSON.stringify(chartRows);
       if(rows.dataset.state===key)return;
       rows.dataset.state=key;
-      document.getElementById('scan-note').textContent='USNIC · Points with a reading / points checked. Choose a water to see gaps and compare a local report.';
+      document.getElementById('scan-note').textContent='U.S. National Ice Center · Counts show how many points had a reading. Unmatched points are unknown.';
       rows.replaceChildren();
-      chartRows.forEach(function(values){
-        var row=document.createElement('div');
+      chartRows.forEach(function(values,index){
+        var row=document.createElement('button');
+        row.type='button';
+        row.addEventListener('click',function(){
+          var button=buttons.find(function(b){return b.dataset.water===group[index].slug;});
+          button.focus({preventScroll:true});
+          button.click();
+        });
         values.forEach(function(text,i){
           var cell=document.createElement(['b','span','small'][i]);
           cell.textContent=text;row.append(cell);
@@ -1026,7 +1033,11 @@
     function render() {
       overview();
       var check=document.getElementById('water-check');
-      if(check)check.hidden=!selected||!inIceSeason(new Date())||!document.getElementById('br-check');
+      var inactive=!selected||!inIceSeason(new Date())||!document.getElementById('br-check');
+      check.hidden=inactive;
+      document.getElementById('water-radar').hidden=inactive;
+      document.getElementById('water-sky').hidden=inactive;
+      if(inactive)document.getElementById('water-wind').hidden=true;
       if (charts !== undefined) buttons.forEach(function (btn) {
         var region = bySlug(btn.dataset.water);
         if (!region.lake) return;
@@ -1117,7 +1128,7 @@
       selectBay(null,null);
       var url=new URL(location.href);
       url.searchParams.delete('ice-region');
-      if(['#bay-report','#br-check'].includes(url.hash))url.hash='';
+      if(['#bay-report','#br-check','#br-radar','#br-sky'].includes(url.hash))url.hash='';
       history.replaceState(history.state,'',url);
       render();
       active?.focus({preventScroll:true});

@@ -91,3 +91,38 @@ export function radarTiming(scene,date,report){
   if(before)return 'The latest listed radar pass predates your report.';
   return report?'The pass overlaps your report minute.':'The radar pass was on the same date. Add a time to compare.';
 }
+
+// One statewide query. Use the same checks for the server and a reader
+// explicitly opening radar during a catalog outage.
+const search=provider+'/stac/v1/search?collections=sentinel-1-rtc&bbox=-87.2,42.28,-82.4,46.0&limit=100';
+
+export function catalog(features,now){
+  const scenes=new Map();
+  for(const f of features){
+    const p=f?.properties;
+    if(f?.type!=='Feature'||f.collection!=='sentinel-1-rtc'||f.geometry?.type!=='Polygon'||
+      f.geometry.coordinates?.length!==1||!f.assets?.vv||p?.['sar:instrument_mode']!=='IW'||
+      !Array.isArray(p['sar:polarizations'])||!p['sar:polarizations'].includes('VV'))continue;
+    const start=p.start_datetime,end=p.end_datetime;
+    if(typeof start!=='string'||typeof end!=='string'||!start.endsWith('Z')||!end.endsWith('Z'))continue;
+    const row={id:f.id,start:Date.parse(start),end:Date.parse(end),
+      track:p['sat:relative_orbit'],direction:p['sat:orbit_state'],ring:f.geometry.coordinates[0]};
+    if(validScene(row,now)&&p.platform==='sentinel-1'+row.id[2].toLowerCase())scenes.set(f.id,row);
+  }
+  return {checked:now,scenes:[...scenes.values()]};
+}
+
+export async function searchRadar(now=Date.now()){
+  const res=await fetch(search,{
+    signal:AbortSignal.timeout(8000),redirect:'error',credentials:'omit',referrerPolicy:'no-referrer',
+    headers:{Accept:'application/geo+json, application/json'}
+  });
+  if(!res.ok)throw Error('STAC status '+res.status);
+  if(Number(res.headers.get('content-length'))>1500000)throw Error('Unexpected catalog size');
+  const body=await res.text();
+  if(body.length>1500000)throw Error('Unexpected catalog size');
+  const data=JSON.parse(body);
+  if(data?.type!=='FeatureCollection'||!Array.isArray(data.features)||data.features.length>100)
+    throw Error('Unexpected catalog');
+  return catalog(data.features,now);
+}

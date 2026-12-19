@@ -5,7 +5,7 @@ import {stamp,label,day} from '../assets/winter-trip-core.mjs';
 import {sitesFor,siteFor,closestSample,currentNote,reportMoment,compareMinute} from './shore-check.mjs';
 import {satelliteView,satelliteTiming,satellitePanel,bindImages,paintSatellite,coverage} from './satellite.mjs';
 import {radarPanel,radarViewer} from './radar.mjs';
-import {passesFor,radarTiming} from './radar-core.mjs';
+import {passesFor,radarTiming,searchRadar} from './radar-core.mjs';
 import {NOTES} from './shore-notes.mjs';
 const root=document.getElementById('bay-report');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -22,6 +22,15 @@ let radarRequest,paintRadar;
 function readRadar(){
   radarRequest??=wire('/api/ice-radar').finally(()=>{radarRequest=null});
   return radarRequest;
+}
+// A reader opening radar can recover a failed site lookup directly. Never
+// request this catalog for a closed panel or forward the selected location.
+let backupRequest,backupPacket;
+function backupRadar(){
+  if(backupPacket&&Date.now()-backupPacket.checked<20*60000)return Promise.resolve(backupPacket);
+  backupRequest??=searchRadar().then(packet=>backupPacket=packet)
+    .catch(()=>({unavailable:true})).finally(()=>{backupRequest=null});
+  return backupRequest;
 }
 let satelliteRequest;
 function readSatellite(){
@@ -50,7 +59,7 @@ function checkPanel(b){
   const dates=weatherWeek(null,slug,Date.now()).reverse();
   return `<section id="br-check" aria-labelledby="br-check-title" tabindex="-1">
     <div class="br-site">
-      <label for="br-site">Which access point?</label>
+      <label for="br-site">${esc(b.name)} access point</label>
       <select id="br-site"><option value="">Choose a location</option>
         ${sitesFor(slug).map(site=>`<option value="${site.id}">${esc(site.name)}</option>`).join('')}
       </select>
@@ -226,13 +235,27 @@ function openReport(id,task){
   const active=bayReadings(id,{});
   paint();
   if(!active)return;
+  let triedBackup=false;
+  async function recoverRadar(){
+    if(ticket!==version||!radar.open||radar.hidden||triedBackup||data.radar===undefined||
+      (data.radar&&!data.radar.unavailable))return;
+    triedBackup=true;
+    data.radar=undefined;
+    paintRadar(undefined);
+    const packet=await backupRadar();
+    if(ticket!==version)return;
+    data.radar=packet;
+    paint();
+  }
+  radar.addEventListener('toggle',recoverRadar);
   const requests={radar:readRadar(),ice:task||wire(chartUrl(id)),weather:wire(historyUrl(id)),wind:b.buoy?wire(windUrl(id)):Promise.resolve(null)};
   if(b.lake)requests.satellite=readSatellite();
   for(const [key,request] of Object.entries(requests)){
     request.then(result=>{
       if(ticket!==version)return;
       data[key]=result;
-      paint();
+      if(key==='radar'&&radar.open&&(!result||result.unavailable))recoverRadar();
+      else paint();
       if(key==='weather'){
         const row=bayReadings(id,data)?.week.at(-1);
         const daily=row?.state?{...row,station:climateName(b)}:null;
@@ -325,6 +348,20 @@ function paint(){
   const radar=root.querySelector('#br-radar');
   radar.hidden=!view;
   if(view)paintRadar(data.radar);
+  const wind=document.querySelector('#water-wind');
+  if(wind){
+    const w=view?.wind;
+    wind.hidden=!view;
+    const label=w?'Wind · '+windText(w)+(w.gust!==null?' · Gusts '+w.gust+' mph':''):
+      (data.weather===undefined||(BAYS[slug].buoy&&data.wind===undefined)?'Checking wind…':'No recent wind reading');
+    const source=w?(w.offWater?'On land · ':'')+w.source+' · '+stamp(w.at):'';
+    if(wind.textContent!==label+source){
+      const value=document.createElement('b'),note=document.createElement('span');
+      value.textContent=label;
+      note.textContent=source;
+      wind.replaceChildren(value,note);
+    }
+  }
   const key=JSON.stringify([view,Object.keys(data),scan?.current.start,passesFor(slug,data.radar)[0]?.id]);
   if(key===signature){
     if(view)showSite(view,sinceReport(view,root.querySelector('#br-date').value||null,Date.now(),true));
@@ -405,14 +442,20 @@ root.addEventListener('change',e=>{
   track('compare_change');
   compare();
 });
+function openImages(id){
+  const panel=document.getElementById(id);
+  if(!panel||root.hidden||panel.hidden)return;
+  panel.open=true;
+  if(panel.dataset.earlier)panel.querySelector('.radar-dates button')?.click();
+  panel.querySelector('summary').focus({preventScroll:true});
+  panel.scrollIntoView({block:'start'});
+}
+document.getElementById('water-radar')?.addEventListener('click',()=>openImages('br-radar'));
+document.getElementById('water-sky')?.addEventListener('click',()=>openImages('br-sky'));
 root.addEventListener('click',e=>{
   if(e.target.closest('[data-open-radar]')){
     e.preventDefault();
-    const panel=root.querySelector('#br-radar');
-    panel.open=true;
-    if(panel.dataset.earlier)panel.querySelector('.radar-dates button')?.click();
-    panel.querySelector('summary').focus({preventScroll:true});
-    panel.scrollIntoView({block:'start'});
+    openImages('br-radar');
     return;
   }
   const button=e.target.closest('button');

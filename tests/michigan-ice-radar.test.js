@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import handler,{catalog} from '../api/ice-radar.js';
-import {frameFor,passesFor,validScene,radarUrl,imageMask,radarTiming,width,height} from '../public/michigan-ice/radar-core.mjs';
+import handler from '../api/ice-radar.js';
+import {catalog,frameFor,passesFor,validScene,radarUrl,imageMask,radarTiming,width,height} from '../public/michigan-ice/radar-core.mjs';
 import {WATERS} from '../public/michigan-ice/waters.mjs';
 
 const scenes=JSON.parse(readFileSync(new URL('./fixtures/michigan-ice-radar.json',import.meta.url)));
@@ -83,12 +83,19 @@ test('report timing uses the full acquisition interval and a Michigan date or mi
   assert.equal(radarTiming(null,'2026-12-17'),'');
   assert.equal(radarTiming(latest,'2026-12-17',{error:true}),'');
 });
-test('edge uses one fixed search, never forwards visitor parameters and fails independently',async t=>{
+test('server uses one fixed search, never forwards visitor parameters and fails independently',async t=>{
   const clock=t.mock.method(Date,'now',()=>now);
   const fetch=t.mock.method(globalThis,'fetch',async()=>Response.json({type:'FeatureCollection',features:[feature]}));
-  const get=()=>handler(new Request('https://test.invalid/api/ice-radar?report=private'));
-  assert.equal((await handler({method:'POST'})).status,405);
-  const res=await get();
+  const get=async(method='GET')=>{
+    const headers=new Headers();
+    return handler({method,url:'/api/ice-radar?report=private'},{
+      setHeader:(key,value)=>headers.set(key,value),
+      status:status=>({json:data=>Response.json(data,{status,headers})})
+    });
+  };
+  assert.equal((await get('POST')).status,405);
+  const [res,concurrent]=await Promise.all([get(),get()]);
+  assert.deepEqual(await concurrent.json(),{checked:now,scenes:[latest]});
   assert.deepEqual(await res.json(),{checked:now,scenes:[latest]});
   assert.equal(fetch.mock.callCount(),1);
   assert.match(fetch.mock.calls[0].arguments[0],/^https:\/\/planetarycomputer\.microsoft\.com\/api\/stac\/v1\/search\?collections=sentinel-1-rtc&bbox=[\d.,-]+&limit=100$/);
