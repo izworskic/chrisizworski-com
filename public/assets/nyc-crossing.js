@@ -30,6 +30,13 @@
 
   const escapeHtml=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+  function isTrafficEstimate(route){
+    return route.baselineKind==='MAPBOX_TYPICAL_TRAFFIC';
+  }
+  function measuredSegment(route){
+    const label=scopeLabel(route.etaScope);
+    return isTrafficEstimate(route) ? label+' estimate' : label;
+  }
   function scopeLabel(scope){
     return ({
       CROSSING_ONLY:'crossing',
@@ -127,10 +134,11 @@
     const carCard=(r,heading)=>{
       const allowed=r.eligibility?.state==='ELIGIBLE';
       const time=r.etaState==='LIVE'&&Number.isFinite(r.etaMinutes)
-        ? escapeHtml(r.etaMinutes)+' min · '+escapeHtml(scopeLabel(r.etaScope))
+        ? escapeHtml(r.etaMinutes)+' min · '+escapeHtml(measuredSegment(r))
         : 'Live measurement unavailable';
       const source=r.etaState==='LIVE'
         ? escapeHtml(r.trafficSourceName||'Live traffic source')+
+          (r.approach?' · '+escapeHtml(r.approach):'')+
           (r.direction?' · '+escapeHtml(r.direction):'')+
           (r.reportedAt?' · '+escapeHtml(r.reportedAt):'')
         : escapeHtml(r.trafficPending||'No verified current segment time');
@@ -237,8 +245,8 @@
         : '<span class="status off">Unavailable</span>';
       const speed=r.speedMph!=null?' · '+r.speedMph+' mph':'';
       const detail=r.etaMinutes!=null
-        ? '<div class="detail">'+escapeHtml(r.direction||'Current direction')+' · '+scopeLabel(r.etaScope)+speed+delayText(r)+'</div>'+
-          '<div class="detail">'+escapeHtml(r.trafficSourceName||'Official traffic source')+(r.reportedAt?' · '+escapeHtml(r.reportedAt):'')+'</div>'
+        ? '<div class="detail">'+escapeHtml(r.direction||'Current direction')+' · '+measuredSegment(r)+speed+delayText(r)+'</div>'+
+          '<div class="detail">'+escapeHtml(r.trafficSourceName||'Official traffic source')+(r.approach?' · '+escapeHtml(r.approach):'')+(r.reportedAt?' · '+escapeHtml(r.reportedAt):'')+'</div>'
         : '<div class="detail">'+escapeHtml(r.trafficPending||'No fresh official reading connected')+'</div>';
       return '<tr role="row"><td role="cell" headers="crossing-name"><div class="route-name">'+r.name+'</div><div class="detail">'+r.corridor+' · '+escapeHtml(r.cost.tollPeriodLabel)+'</div></td>'+
         '<td role="cell" headers="crossing-time"><span class="mobile-label" aria-hidden="true">Live crossing / corridor time</span>'+eta+detail+disruptionHtml(r,data.ny511)+'</td>'+
