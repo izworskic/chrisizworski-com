@@ -36,7 +36,7 @@ function backupRadar(){
 }
 let chartRequest,comparison;
 function readChartPair(){
-  chartRequest??=wire('/api/ice-change').finally(()=>{chartRequest=null});
+  chartRequest??=wire('/api/ice-change',18000).finally(()=>{chartRequest=null});
   return chartRequest;
 }
 let satelliteRequest;

@@ -150,9 +150,10 @@ test('fixed coordinates exclude holes, boundaries, conflicts and malformed files
 });
 test('one anonymous request pair per concurrent batch, exact previous date including New Year, fail closed on archive drift',async t=>{
   const when=Date.parse('2026-01-01T22:00Z');
-  const calls=[];
-  const request=async url=>{
+  const calls=[],signals=[];
+  const request=async (url,{signal})=>{
     calls.push(url);
+    signals.push(signal);
     return new Response(zip(doc(url.includes('Current')?'260101':'251231')));
   };
   assert.equal(await collect(Date.parse('2026-04-01T18:00Z'),request),null);
@@ -164,6 +165,8 @@ test('one anonymous request pair per concurrent batch, exact previous date inclu
   const [a,b]=await Promise.all([run(),run()]);
   assert.equal(a.value.before.date,'2025-12-31');
   assert.deepEqual(a,b);
+  assert.ok(signals[0] instanceof AbortSignal);
+  assert.equal(signals[0],signals[1]);
   assert.deepEqual(calls,['https://usicecenter.gov/File/DownloadCurrent?pId=45',
     'https://usicecenter.gov/File/DownloadArchive?prd=4512312025']);
   await assert.rejects(collect(when,async()=>new Response(zip(doc('260101')))));
