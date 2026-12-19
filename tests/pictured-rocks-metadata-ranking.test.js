@@ -7,7 +7,7 @@ const planner = fs.readFileSync('public/labs/pictured-rocks-planner/index.html',
 const benchmark = JSON.parse(fs.readFileSync('benchmarks/pictured-rocks-metadata-ranking.json', 'utf8'));
 
 const canonical = 'https://picturedrocks.chrisizworski.com/';
-const title = 'Pictured Rocks Trip Planner 2026: Map, Itinerary & Weather';
+const title = 'Pictured Rocks Trip Planner 2027: Map, Itinerary & Weather';
 
 test('metadata loss function totals 100 and has a <=5 target', () => {
   const weights = Object.values(benchmark.lossFunction.weights);

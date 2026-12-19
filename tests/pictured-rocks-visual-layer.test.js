@@ -8,7 +8,7 @@ const core=fs.readFileSync('public/assets/pictured-rocks-planner-v3.js','utf8');
 const html=fs.readFileSync('public/labs/pictured-rocks-planner/index.html','utf8');
 
 test('v3 runtime loads the visual layer without replacing planner logic',()=>{
-  assert.match(core,/pictured-rocks-visual-layer\.js\?v=20260926-1/);
+  assert.match(core,/pictured-rocks-visual-layer\.js\?v=20261218-1/);
   assert.match(core,/routeWithLiveConstraints/);
   assert.match(core,/highlightMap/);
   assert.match(loader,/pictured-rocks-visual-layer-core\.js/);

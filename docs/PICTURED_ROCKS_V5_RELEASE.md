@@ -1,3 +1,21 @@
+# Pictured Rocks cruise calendar · December 18, 2026
+
+The [operator calendar](https://picturedrocks.com/fares-schedule/) lists 18 inclusive ranges from May 8 through October 24, 2027. Its 170 days contain 1,416 departure times. The fare table lists $60 for age 13+, $23 for ages 4–12 and $1 for younger children. The schedule recommends 30–45 minutes for arrival. Use 45 minutes as the planning target and 15 minutes for boarding. The [operator FAQ](https://picturedrocks.com/faqs/) establishes Eastern time and explains that trips can change. The schedule page describes a cruise of just over two hours. Do not infer a precise return, a route variant, a ticket, or a cancellation from the clock.
+
+## Refreshing the published calendar
+
+Run `node scripts/check-pictured-rocks-schedule.cjs` before spring and after an operator change. The command compares the published periods, times, fares, dock address and arrival instructions. It can also read a locally saved operator page by path. It makes no bookings and never changes the planner. A blocked request, a changed layout or a mismatch requires checking the source directly. A passing result does not verify seats or operations. Keep the public review date honest.
+
+The picker, itinerary and booking panel all read the same reviewed table in `public/assets/pictured-rocks-v5.js`. Update the table, its date, the static answers, cache versions, structured modification date, sitemap and boundary fixtures together. The clock uses America/Detroit. Earlier same-day times drop out. A different date clears the old selection. No season is extrapolated beyond the published window. Retain the historical October 2026 tests. Check `node --test tests/pictured-rocks*.test.js` with no network dependency.
+
+A future scheduled cruise can be planned during winter. A user-reported cancellation keeps the party and walking preferences but removes the cruise from the timeline, booking panel and map selection. The related waterfall link sends only the chosen day to the existing Munising planner. Parking and the walk to the dock still require separate time. Never equate a return to town with dock arrival. Keep #2426 separate.
+
+The current title keeps the same query and description and advances the planning year to 2027. The noindex lab and public canonical ownership stay in place. Comparable visitor outcomes are unmeasured.
+
+---
+
+## Historical October release
+
 # Pictured Rocks Planner V5 — October 13, 2026
 
 ## Product

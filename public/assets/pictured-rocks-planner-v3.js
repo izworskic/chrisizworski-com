@@ -34,17 +34,41 @@ function currentAccessBlocks(){
   if(liveState&&Array.isArray(liveState.accessNotices)){
     liveState.accessNotices.forEach(n=>{if(n.id==='sand-point-active')ids.add('sandPoint');});
   }
-  if(liveState&&liveState.season&&liveState.season.id==='winter'){ids.add('cruise');ids.add('kayak');}
+  // A winter reading today is not evidence about a published summer cruise.
+  // If the calendar script did not load, do not invent a boat time.
+  const calendar=window.PicturedRocksV5;
+  const visit=$('#tripDate').value;
+  const now=new Date();
+  const dated=calendar?.cruiseTruth(visit,calendar.todayDetroit(now),calendar.nowDetroit(now));
+  if(!dated?.slots.length||$('#v5Canceled')?.checked)ids.add('cruise');
+  if(liveState?.season?.id==='winter')ids.add('kayak');
   return ids;
 }
 function routeWithLiveConstraints(plan){
   const blocked=currentAccessBlocks();
-  const removed=plan.ids.filter(id=>blocked.has(id));
-  const ids=plan.ids.filter(id=>!blocked.has(id));
-  let liveHard='';
-  if(removed.includes('sandPoint')) liveHard='Current access update: Sand Point is removed from this route while the scheduled road closure is active.';
-  if(removed.some(id=>id==='cruise'||id==='kayak')) liveHard='Seasonal operating mode: the water-tour stops are removed from this route. Verify winter road and trail access before departure.';
-  return {...plan,ids,liveHard};
+  const unavailable=plan.ids.includes('cruise')&&blocked.has('cruise');
+  const canceled=$('#v5Canceled')?.checked;
+  const land=unavailable||canceled;
+  const base=land?engine.plan({...plan.answers,water:'land'}):plan;
+  const ids=base.ids.filter(id=>!blocked.has(id));
+  const notices=[];
+  if(land)notices.push(canceled?'You marked the cruise canceled.':'No published sailing fits the selected date. Check the date or use this land alternative.');
+  if(base.ids.includes('sandPoint')&&blocked.has('sandPoint'))notices.push('Current access update: Sand Point is removed from this route while the scheduled road closure is active.');
+  if(base.ids.includes('kayak')&&blocked.has('kayak'))notices.push('Check seasonal guide availability before adding a kayak tour.');
+  if(land){
+    return {...base,ids,liveHard:notices.join(' '),title:'A land alternative for your trip',
+      summary:'Keep your starting point and walking preferences. Verify access for each stop before heading out.',
+      skip:'Leave the cruise off this itinerary.',fallback:'Shorten the day if access, weather or daylight changes.'};
+  }
+  if(ids.includes('cruise')){
+    // For a two-day Chapel plan, anchor the boat to the date the visitor chose.
+    // The original heuristic put the cruise on the following date.
+    const order=['cruise',...ids.filter(id=>id!=='cruise'&&id!=='chapel')];
+    if(ids.includes('chapel'))order.push('chapel');
+    return {...base,ids:order,liveHard:notices.join(' '),title:'Start with the Munising sailing',
+      summary:'Choose a departure first. Keep shore stops flexible until you know the actual return time.'};
+  }
+  return {...base,ids,liveHard:notices.join(' ')};
 }
 function render(a,{scroll=true}={}){
   const raw=engine.plan(a),p=routeWithLiveConstraints(raw);
@@ -57,7 +81,12 @@ function render(a,{scroll=true}={}){
   const hard=[p.hard,p.liveHard].filter(Boolean).join(' ');
   hs.hidden=!hard;hs.textContent=hard;
   const steps=sequence(p.ids,p.start,a.time==='two');
-  $('#timeline').innerHTML=steps.map(s=>`<article class="stop${s.isDayStart&&a.time==='two'?' day-start':''}"><div class="stop-time">${a.time==='two'?`Day ${s.day} · ${s.time}`:s.time}</div><div><h3>${esc(s.title)}</h3><p>${esc(s.why)}</p><div class="meta">${esc(s.effort)} · allow about ${Math.round(s.mins/15)*15} min</div></div></article>`).join('');
+  if(p.ids.includes('cruise')){
+    for(const step of steps){
+      if(step.day===1){ step.flexible=step.id!=='cruise'; step.time=step.flexible?'Optional after return':'Choose a sailing'; }
+    }
+  }
+  $('#timeline').innerHTML=steps.map(s=>`<article class="stop${s.isDayStart&&a.time==='two'?' day-start':''}"${s.flexible?' data-flexible':''}><div class="stop-time">${a.time==='two'?`Day ${s.day} · ${s.time}`:s.time}</div><div><h3>${esc(s.title)}</h3><p>${esc(s.why)}</p><div class="meta">${esc(s.effort)} · allow about ${Math.round(s.mins/15)*15} min</div></div></article>`).join('');
   result.hidden=false;
   highlightMap(p.ids);
   const selectedStory=$('#mapStory');
@@ -103,7 +132,7 @@ function updateModeStatus(data){
   const landGood=read.tone==='good';
   const season=data.season&&data.season.id;
   const statuses={
-    cruise:season==='winter'?'Seasonally out of the plan':'Marine forecast + schedule decide',
+    cruise:'Choose a visit date for published times',
     kayak:season==='winter'?'Seasonally out of the plan':'Guide + marine forecast decide',
     hike:landGood?'Strong land option today':'Weather-aware land option',
     drive:'Most resilient to changing conditions'
@@ -268,13 +297,21 @@ function highlightMap(ids){
   const pts=ids.map(pointFor).filter(Boolean).map(p=>[p.lat,p.lon]);
   if(pts.length)map.fitBounds(pts,{padding:[38,38],maxZoom:11});
 }
+document.addEventListener('pictured-rocks:replan',()=>render(chosen(),{scroll:false}));
 form.addEventListener('submit',e=>{e.preventDefault();render(chosen());});
 $('#resetBtn').addEventListener('click',()=>{form.reset();result.hidden=true;highlightMap([]);try{localStorage.removeItem('pictured-rocks-plan-v3');}catch(e){}});
 $('#printBtn').addEventListener('click',()=>window.print());
 $$('[data-preset]').forEach(btn=>btn.addEventListener('click',()=>{const p=btn.dataset.preset;if(p==='one-day')form.elements.time.value='day';if(p==='dog'){form.elements.time.value='day';form.elements.party.value='dog';form.elements.water.value='land';}if(p==='land'){form.elements.time.value='day';form.elements.water.value='land';}if(p==='two')form.elements.time.value='two';render(chosen());}));
 $$('[data-trip-shape]').forEach(btn=>btn.addEventListener('click',()=>{
   const mode=btn.dataset.tripShape;
-  if(mode==='cruise'){form.elements.time.value='day';form.elements.water.value='cruise';form.elements.priority.value='cliffs';}
+  if(mode==='cruise'){
+    form.elements.time.value='day';form.elements.water.value='cruise';form.elements.priority.value='cliffs';
+    if(!$('#tourDeparture').value||$('#tourDeparture').disabled){
+      if(!result.hidden)render(chosen(),{scroll:false});
+      $('#cruise-date').scrollIntoView({block:'center'});$('#tripDate').focus({preventScroll:true});
+      return;
+    }
+  }
   if(mode==='kayak'){form.elements.time.value='day';form.elements.water.value='kayak';form.elements.walk.value='moderate';form.elements.priority.value='cliffs';}
   if(mode==='hike'){form.elements.time.value='day';form.elements.water.value='land';form.elements.walk.value='long';form.elements.priority.value='hike';}
   if(mode==='drive'){form.elements.time.value='half';form.elements.water.value='land';form.elements.walk.value='easy';form.elements.priority.value='family';}
@@ -284,7 +321,7 @@ $('#refreshLive').addEventListener('click',()=>loadLive());
 try{const saved=JSON.parse(localStorage.getItem('pictured-rocks-plan-v3')||localStorage.getItem('pictured-rocks-plan-v2')||'null');if(saved){Object.entries(saved).forEach(([k,v])=>{if(form.elements[k])form.elements[k].value=v;});}}catch(e){}
 window.addEventListener('load',()=>{initMap();loadLive();});
 const visualLayer=document.createElement('script');
-visualLayer.src='/assets/pictured-rocks-visual-layer.js?v=20260926-1';
+visualLayer.src='/assets/pictured-rocks-visual-layer.js?v=20261218-1';
 visualLayer.defer=true;
 document.body.appendChild(visualLayer);
 })();

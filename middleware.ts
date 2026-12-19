@@ -27,7 +27,7 @@ const PICTURED_ROCKS_SITE_URL = 'https://picturedrocks.chrisizworski.com/';
 const PICTURED_ROCKS_SITE_NAME = 'Pictured Rocks Trip Planner';
 const PICTURED_ROCKS_AUTHOR_URL = 'https://chrisizworski.com/chris-izworski/';
 const PICTURED_ROCKS_INDEXABLE_ROBOTS = '<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1">';
-const PICTURED_ROCKS_TITLE = 'Pictured Rocks Trip Planner 2026: Map, Itinerary & Weather';
+const PICTURED_ROCKS_TITLE = 'Pictured Rocks Trip Planner 2027: Map, Itinerary & Weather';
 const PICTURED_ROCKS_DESCRIPTION = 'Plan Pictured Rocks National Lakeshore with an interactive map, current weather and access, best stops, boat vs. hike choices, and 1- or 2-day itineraries.';
 const PICTURED_ROCKS_H1 = 'Pictured Rocks National Lakeshore Trip Planner';
 const PICTURED_ROCKS_SOCIAL_IMAGE = 'https://www.nps.gov/common/uploads/structured_data/683601AF-F157-7262-38F31A30A2EA6224.jpg?maxHeight=800&maxWidth=1200&quality=90';
@@ -89,7 +89,7 @@ const PICTURED_ROCKS_SEARCH_SCHEMA = `<script type="application/ld+json">${JSON.
       description: PICTURED_ROCKS_DESCRIPTION,
       keywords: 'Pictured Rocks trip planner, Pictured Rocks map, Pictured Rocks itinerary, Pictured Rocks weather, Pictured Rocks hiking, Pictured Rocks boat cruise',
       inLanguage: 'en-US',
-      dateModified: '2026-10-13',
+      dateModified: '2026-12-18',
       isPartOf: { '@id': 'https://picturedrocks.chrisizworski.com/#website' },
       author: { '@id': 'https://chrisizworski.com/#person' },
       mainEntity: { '@id': 'https://picturedrocks.chrisizworski.com/#app' },
