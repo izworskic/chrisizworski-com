@@ -8,10 +8,10 @@ const core=fs.readFileSync('public/assets/pictured-rocks-planner-v3.js','utf8');
 const html=fs.readFileSync('public/labs/pictured-rocks-planner/index.html','utf8');
 
 test('v3 runtime loads the visual layer without replacing planner logic',()=>{
-  assert.match(core,/pictured-rocks-visual-layer\.js\?v=20261218-1/);
+  assert.match(core,/pictured-rocks-visual-layer\.js\?v=20261219-1/);
   assert.match(core,/routeWithLiveConstraints/);
   assert.match(core,/highlightMap/);
-  assert.match(loader,/pictured-rocks-visual-layer-core\.js/);
+  assert.match(loader,/pictured-rocks-visual-layer-core\.js\?v=20261219-1/);
 });
 
 test('visual layer contains six decision-linked destination controls',()=>{
@@ -23,8 +23,21 @@ test('visual layer contains six decision-linked destination controls',()=>{
   assert.match(visual,/requestSubmit/);
 });
 
-test('visuals use real NPS image hosts with visible NPS attribution',()=>{
-  assert.ok((visual.match(/https:\/\/www\.nps\.gov\//g)||[]).length>=10);
+test('the west map and trip cards use the local NPS photograph of Miners Castle',()=>{
+  const photo=require('../data/circle-tour-visual-story.json').days['6'].photo;
+  assert.match(photo.alt,/Miners Castle/);
+  assert.equal(photo.by,'National Park Service');
+  assert.equal(photo.license,'Public domain');
+  assert.ok(visual.includes("minersCastle:'"+photo.src+"'"));
+  assert.match(visual,/west:\{src:IMAGES\.minersCastle/);
+  assert.match(visual,/id="mapZoneImage" src="\$\{IMAGES\.minersCastle\}"/);
+  assert.match(visual,/cliffs\.onload=[\s\S]+img\.src=cliffs\.src/);
+});
+
+test('other destination photographs use NPS hosts with visible attribution',()=>{
+  for(const id of ['cliffs','chapel','minersFalls','sable','hurricane']){
+    assert.ok(visual.includes(id+":'https://www.nps.gov/common/uploads/"),id);
+  }
   assert.match(visual,/NPS photo/);
   assert.doesNotMatch(visual,/image_gen|generated image|AI image/i);
 });

@@ -33,7 +33,7 @@ test('hard gate: selected place fit stays synchronized with planner answers',()=
 });
 
 test('mobile clients receive fresh interaction assets',()=>{
-  assert.match(html,/pictured-rocks-planner-v3\.js\?v=20261218-1/);
+  assert.match(html,/pictured-rocks-planner-v3\.js\?v=20261219-1/);
   assert.match(html,/pictured-rocks-planner-v3\.css\?v=20260927-9/);
 });
 
