@@ -340,9 +340,8 @@
       },'tp-check'));
     });
     resume();
-    form.hidden=false;
-    const shortcut=doc.querySelector('.tp-skip');
-    if(shortcut) shortcut.hidden=false;
+    form.querySelector('.tp-content').hidden=false;
+    form.querySelector('.tp-guide').hidden=true;
     w.addEventListener('pageshow',e=>{if(e.persisted)resume();});
   }
   return {varieties,compare,read,upsert,validPlan,add,journalRows,label,mount};
