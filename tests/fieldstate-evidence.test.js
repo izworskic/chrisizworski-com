@@ -137,6 +137,29 @@ test('compare elapsed time on the selected gauge even if records arrive out of o
   await assert.rejects(run([point(-1, 240)]), /No live discharge/);
 });
 
+test('water levels describe ramp depth without claiming access or a weather watch', () => {
+  const lake = reservoir.RESERVOIRS.find(r => r.id === 'lake-powell');
+  const read = elevationFt => reservoir.evaluateReservoirRamps(lake, { elevationFt, observedAt: stamp(5), nowMs: now });
+  const mixed = read(3541.7);
+  assert.equal(mixed.status, 'CAUTION');
+  assert.match(mixed.headline, /2 of 5 tracked ramps meet the depth estimate/);
+  assert.equal(mixed.ramps.filter(r => r.badge === 'Meets depth').length, 2);
+  assert.equal(mixed.closedCount, 3);
+  assert.match(read(3523).headline, /Limited depth margin/);
+  assert.match(read(3705).headline, /High water/);
+  for (const site of reservoir.RESERVOIRS) {
+    for (const ramp of site.ramps) {
+      assert.doesNotMatch(ramp.note, /\b(opens?|closed|closes|usable|launchable)\b/i);
+    }
+  }
+  for (const ft of [3510, 3523, 3541.7, 3600, 3705]) {
+    const result = read(ft);
+    for (const text of [result.headline, ...result.ramps.map(r => r.badge)]) {
+      assert.doesNotMatch(text, /\b(open|closed|launchable|usable|flood watch)\b/i);
+    }
+  }
+});
+
 test('unverified or stale gauges cannot make an individual launch or craft recommendation', () => {
   const lake = reservoir.RESERVOIRS.find(r => r.id === 'lake-powell');
   const ramps = observedAt => reservoir.evaluateReservoirRamps(lake, { observedAt, elevationFt: 3600, nowMs: now });

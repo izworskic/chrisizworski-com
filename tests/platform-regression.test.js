@@ -96,6 +96,7 @@ test('FieldState keeps its river response, fails visibly on a gauge outage and r
     assert.equal(res.body.engine, 'fieldstate-v2');
     assert.equal(res.body.domain, 'river');
     if (down) {
+      assert.equal(res.headers['cache-control'], 'no-store');
       assert.ok(res.body.error);
       assert.equal(res.body.cfs, undefined);
     } else {

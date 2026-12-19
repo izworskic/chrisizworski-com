@@ -8,6 +8,7 @@
   var KEY = 'riverFloat.lastRiver.v1';
   var lastData = null;
   var seq = 0;
+  var retry = $('rfRetry');
 
   function $(id) { return document.getElementById(id); }
   function text(id, v) { var el = $(id); if (el) el.textContent = v; }
@@ -87,7 +88,7 @@
       ? (d.surgePct > 0 ? '+' : '') + d.surgePct + '% (' + (trends[d.surgeFlag] || 'trend unknown') + ')'
       : 'Unavailable — no comparable reading'));
     facts.appendChild(row('Tube / Kayak / Wading', craftWord(cm.tube) + ' / ' + craftWord(cm.kayak) + ' / ' + craftWord(cm.wade)));
-    facts.appendChild(row('Water temperature', d.waterTempF != null ? d.waterTempF + '°F' + (d.coldShock ? ' (cold-water risk)' : '') : 'No sensor on this gauge'));
+    facts.appendChild(row('Water temperature', d.waterTempF != null ? d.waterTempF + '°F' + (d.coldShock ? ' (cold-water risk)' : '') : 'No reading available'));
     if (!expired) facts.appendChild(row('Estimated ' + miles + '-mile tube float', hrs + 'h ' + mins + 'm (~' + speed.toFixed(1) + ' mph)'));
     if (!expired) facts.appendChild(row('If you put in at ' + fmtClock(putIn), sunsetNote));
 
@@ -113,6 +114,7 @@
 
   function load(id) {
     var my = ++seq;
+    if (retry) retry.hidden = true;
     lastData = null;
     result.hidden = true;
     status('Checking live USGS river flow…');
@@ -124,13 +126,20 @@
         render(d);
         try { localStorage.setItem(KEY, id); } catch (e) {}
       })
-      .catch(function (err) {
+      .catch(function () {
         if (my !== seq) return;
         result.hidden = true;
-        status('USGS stream gauge did not respond (' + (err && err.message ? err.message : 'unavailable') + '). Try again in a moment.');
+        lastData = null;
+        status('River flow unavailable. Flood alerts could not be verified here. ');
+        var link = document.createElement('a');
+        link.href = 'https://www.weather.gov/';
+        link.textContent = 'Check weather.gov';
+        statusEl.appendChild(link);
+        if (retry) retry.hidden = false;
       });
   }
 
+  if (retry) retry.addEventListener('click', function () { load(sel.value); });
   sel.addEventListener('change', function () {
     try { history.replaceState(null, '', '?river=' + encodeURIComponent(sel.value)); } catch (e) {}
     load(sel.value);

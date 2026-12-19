@@ -9,7 +9,7 @@ const ALLOWED_DOMAINS = new Set(['reservoir', 'river', 'tidepool', 'shellfish', 
 
 module.exports = async function handler(req, res) {
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-  res.setHeader('Cache-Control', 'public, s-maxage=600, stale-while-revalidate=1800');
+  res.setHeader('Cache-Control', 'no-store');
 
   if (req.method && req.method !== 'GET') {
     return res.status(405).json({ error: 'Method not allowed' });
@@ -67,6 +67,8 @@ module.exports = async function handler(req, res) {
         seconds = Math.min(seconds, Math.max(0, Math.floor((Date.parse(payload.observedAt) + 4 * 3600000 - Date.now()) / 1000)));
       }
       res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=' + seconds + ', must-revalidate');
+    } else {
+      res.setHeader('Cache-Control', 'public, s-maxage=600, stale-while-revalidate=1800');
     }
     return res.status(200).json({
       engine: 'fieldstate-v2',
