@@ -321,6 +321,81 @@ async function checkLocalReport(browser,log){
  log.push({localReport:true,partialSector:true,delayedPriorWaterDiscarded:true});
 }
 
+async function checkRadar(browser,log){
+ const scenes=require('../tests/fixtures/michigan-ice-radar.json');
+ const checked=Date.parse('2026-12-19T11:00Z');
+ const page=await browser.newPage({viewport:{width:390,height:844},timezoneId:'America/Los_Angeles'});
+ page.setDefaultTimeout(6000);
+ await page.clock.setFixedTime(new Date(checked));
+ const image=await page.evaluate(()=>{
+   const c=document.createElement('canvas');
+   c.width=720;c.height=540;
+   c.getContext('2d').fillRect(0,0,c.width,c.height);
+   return c.toDataURL().split(',')[1];
+ });
+ const errors=[],items=[];
+ let unavailable=false,failed=false;
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.route('**/*',route=>{
+   const url=new URL(route.request().url());
+   if(url.hostname==='planetarycomputer.microsoft.com'){
+     items.push(url.searchParams.get('item'));
+     if(failed)return route.abort();
+     return route.fulfill({contentType:'image/png',headers:{'access-control-allow-origin':'*'},body:Buffer.from(image,'base64')});
+   }
+   if(url.hostname!=='127.0.0.1')return route.abort();
+   if(url.pathname==='/api/ice-radar')return route.fulfill(asJSON(unavailable?{unavailable:true}:{checked,scenes}));
+   if(url.pathname.startsWith('/api/'))return route.abort();
+   return route.continue();
+ });
+ const url='http://127.0.0.1:8126/michigan-ice/?ice-region=saginaw-bay';
+ await page.goto(url);
+ await page.locator('#radar-summary').filter({hasText:/7 of 8/}).waitFor();
+ assert.equal(items.length,0,'radar images are loaded only on demand');
+ await page.locator('#br-radar summary').focus();
+ await page.keyboard.press('Enter');
+ const frame=page.locator('.radar-frame img');
+ await frame.waitFor();
+ assert.match(await page.locator('.radar-coverage').innerText(),/Inner bay · 4 of 4.*Outer bay · 3 of 4/);
+ assert.equal(await page.locator('.radar-miss').count(),1);
+ await page.getByRole('button',{name:/Wider coverage/}).click();
+ await frame.waitFor();
+ assert.equal(await page.locator('.radar-dot').count(),8);
+ await page.getByRole('button',{name:/Same track/}).click();
+ await frame.waitFor();
+ assert.match(await page.locator('.radar-status').innerText(),/Dec 5.*Archive/);
+ assert.deepEqual(items,scenes.map(s=>s.id));
+ await page.locator('[data-bay=refresh]').click();
+ await frame.waitFor();
+ assert.match(await page.locator('.radar-status').innerText(),/Dec 5/);
+ await page.locator('#br-date').selectOption('2026-12-17');
+ for(const [at,answer] of [['18:31',/after your report/],['18:32',/overlaps/],['18:33',/predates/]]){
+   await page.locator('#br-time').fill(at);
+   assert.match(await page.locator('#br-since').innerText(),answer);
+ }
+ await page.locator('[data-open-radar]').click();
+ await frame.waitFor();
+ assert.match(await page.locator('.radar-status').innerText(),/Dec 17/);
+ await page.locator('button[data-water="houghton-lake"]').click();
+ await page.locator('#br-radar summary').click();
+ await frame.waitFor();
+ assert.match(await page.locator('.radar-coverage').innerText(),/Houghton Lake · 1 of 1/);
+ assert.doesNotMatch(await page.locator('#br-radar').innerText(),/%|GOES-19/);
+ failed=true;
+ await page.getByRole('button',{name:/Same track/}).click();
+ await page.locator('.radar-status').filter({hasText:/No verified image/}).waitFor();
+ assert.equal(await frame.count(),0);
+ unavailable=true;
+ await page.locator('[data-bay=refresh]').click();
+ await page.locator('#radar-summary').filter({hasText:/unavailable/}).waitFor();
+ assert.equal(await page.locator('.radar-dot').count(),0);
+ assert.ok(await page.locator('#br-site option').count()>1);
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+ assert.deepEqual(errors,[]);
+ await page.close();
+ log.push('Radar pass selection, report timing, inland coverage, refresh and outages passed');
+}
+
 async function checkSatellite(browser,log){
  const {WATERS}=await import('../public/michigan-ice/waters.mjs');
  const id='saginaw-bay',start=Date.parse('2026-02-04T18:00:20Z');
@@ -385,6 +460,7 @@ async function run(){
  const browser=await chromium.launch({headless:true});
  const log=[];
  try{
+  await checkRadar(browser,log);
   await checkSatellite(browser,log);
   await checkWaters(browser,log);
   await checkDelayedChart(browser,log);
