@@ -565,6 +565,17 @@ try{
       await trip.locator('#mu-style').selectOption('pair');
       assert.equal(await trip.locator('#mu-save').isVisible(),false);
       await trip.locator('#mu-total').selectOption('240');
+      // Follow the chosen spring across years until either comparison date is edited.
+      await trip.locator('#mu-day').fill('2028-04-22');
+      assert.equal(await trip.locator('#spring-a').inputValue(),'2028-04-22');
+      assert.equal(await trip.locator('#spring-b').inputValue(),'2028-06-10');
+      assert.match(await trip.locator('#spring-bars a').last().getAttribute('href'),/day=2028-06-10/);
+      await trip.locator('#mu-day').fill('2029-06-09');
+      assert.equal(await trip.locator('#spring-b').inputValue(),'2029-04-21');
+      await trip.locator('#spring-b').fill('2029-05-05');
+      await trip.locator('#mu-day').fill('2030-05-18');
+      assert.equal(await trip.locator('#spring-a').inputValue(),'2029-06-09');
+      assert.equal(await trip.locator('#spring-b').inputValue(),'2029-05-05');
       await trip.locator('#mu-day').fill('2027-07-10');
       await trip.locator('#mu-save').click();
       await trip.locator('#upfall-day-sheet').waitFor();

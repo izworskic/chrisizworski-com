@@ -46,13 +46,18 @@
   window.addEventListener('hashchange',()=>{if(location.hash==='#spring-water')requestAnimationFrame(openComparison);});
   const code=el('river'),dates=[el('a'),el('b')],now=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Detroit'}).format(new Date());
   const input=document.getElementById('mu-day')||document.getElementById('visit-date');
-  const year=half(input?.value)>=0?Number(input.value.slice(0,4)):Number(now.slice(0,4))+(now.slice(5)>'06-30'?1:0);
-  function saturday(month,day){
+  function saturday(year,month,day){
     const t=Date.UTC(year,month-1,day);
     return new Date(t+(6-new Date(t).getUTCDay())*86400000).toISOString().slice(0,10);
   }
-  dates[0].value=half(input?.value)>=0?input.value:saturday(4,16);
-  dates[1].value=half(dates[0].value)===4?saturday(4,16):saturday(6,8);
+  function setDefaults(day){
+    const spring=half(day)>=0;
+    const year=spring?Number(day.slice(0,4)):Number(now.slice(0,4))+(now.slice(5)>'06-30'?1:0);
+    const april=saturday(year,4,16);
+    dates[0].value=spring?day:april;
+    dates[1].value=half(day)===4?april:saturday(year,6,8);
+  }
+  setDefaults(input?.value);
   function show(){
     const river=rivers[code.value],r=compare(code.value,dates[0].value,dates[1].value);
     el('bars').hidden=!r||!!r.short;
@@ -90,11 +95,10 @@
   }
   // Follow the travel date until the reader starts their own comparison.
   let customized=false;
-  for(const date of dates)date.addEventListener('input',()=>{customized=true;});
+  for(const date of dates)for(const type of ['input','change'])date.addEventListener(type,()=>{customized=true;});
   input?.addEventListener('change',()=>{
     if(!customized&&half(input.value)>=0){
-      dates[0].value=input.value;
-      if(half(dates[0].value)===half(dates[1].value))dates[1].value=half(dates[0].value)===4?saturday(4,16):saturday(6,8);
+      setDefaults(input.value);
       show();
     }
   });
