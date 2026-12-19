@@ -9,3 +9,11 @@ On [Lake Powell](https://chrisizworski.com/boat-ramp-water-level-usability/?lake
 The follow-up keeps the existing sources and decision thresholds. Failed requests must hide prior readings, avoid caching failure responses and allow a manual retry at the selected location. Missing readings cannot establish a missing sensor. Ramp depth cannot establish access, and an above-pool estimate cannot establish a flood watch. Legacy OPEN and CLOSED codes describe the modeled depth only.
 
 Regression checks cover mixed-depth, low-margin, dry, high-water and stale results. Browser checks at 390 and 1280 px cover both HTML and JSON errors, keyboard retry, active warnings on recovery and missing alerts. After release, verify both links again, including the selected boat class and access wording. If recovery controls regress, revert only this follow-up through a reviewed PR. Retain the nine original fixes.
+
+## 2026-12-19: Sunshine Skyway marine forecast units
+
+Impact: At 12:57 p.m. Eastern, the [bridge](https://chrisizworski.com/sunshine-skyway-bridge/) API reported a peak of 17 mph for 17 kt (20 mph rounded) and a spurious 2°F. Start time unknown; production recovery pending. Wind informs vehicle guidance, never the official closure decision.
+Cause: When hourly JSON returned 404, the [tabular adapter](https://github.com/izworskic/chrisizworski-com/commit/3884e489e2bcecc7912e03c275d1a52e00bd3f9e) passed knots to an mph parser and matched the weather options menu as a temperature row.
+Fix: Convert speeds and gusts before calculating peaks. Match the actual temperature label and distinguish zero wind from missing data. [Regression tests](../tests/sunshine-skyway-nws.test.js) replay the row shapes.
+Missed by: The table fixture used mph and included temperature; the separate marine text fixture converted knots already.
+Follow-up: After release compare the API and first four rendered hours with the [NWS table](https://forecast.weather.gov/MapClick.php?FcstType=digital&lat=27.61&lon=-82.65&unit=0), including missing values.
