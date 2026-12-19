@@ -297,6 +297,7 @@ async function checkLocalReport(browser,log){
  assert.match(await page.locator('#br-answers').innerText(),/Chart covered 3 of 4 offshore spots/);
  assert.match(await page.locator('#br-answers').innerText(),/near shore or at your launch/);
  assert.equal(await page.locator('.br-points .gap').count(),1);
+ assert.equal(await page.locator('.br-points .clear').count(),3);
  const site=page.locator('#br-site'),time=page.locator('#br-time');
  await site.selectOption('A-35-013');
  assert.match(await page.locator('#br-local').innerText(),/East Tawas/i);
@@ -314,6 +315,7 @@ async function checkLocalReport(browser,log){
  await page.locator('#water-check').click();
  const prompt=page.locator('#br-since');
  await prompt.getByText(/35°F/).waitFor();
+ assert.equal(await page.locator('#br-answers .br-key').count(),0,'inland weather has no chart key');
  assert.match(await prompt.innerText(),/1 missing/);
  assert.doesNotMatch(await prompt.innerText(),/50°F|chart file/);
  assert.equal(await page.locator('.br-phone').getAttribute('href'),'tel:+19892755151');
@@ -396,6 +398,21 @@ async function checkDailyChanges(browser,log){
      return route.continue();
    });
    const pick=id=>p.locator('button[data-water="'+id+'"]').click();
+   const checkKey=async id=>{
+     const key=p.getByRole('group',{name:'Ice chart key'});
+     await key.waitFor();
+     for(const [symbol,label] of [['clear','No ice shown'],['ice','Ice shown'],['gap','No reading']]){
+       assert.equal(await key.locator('span:has(.br-dot.'+symbol+')').innerText(),label);
+     }
+     const sectors=p.locator('#br-answers .br-sectors');
+     assert.ok(await key.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+     const box=await key.boundingBox();
+     assert.ok(box.y+box.height<=(await sectors.boundingBox()).y,'key precedes the readings');
+     const expected=ref[packet.latest.date][id].map(code=>code===null?'gap':code==='00'?'clear':'ice');
+     const dots=sectors.locator('.br-dot');
+     assert.equal(await dots.count(),expected.length);
+     assert.ok(await dots.evaluateAll((els,states)=>els.every((el,i)=>el.classList.contains(states[i])),expected));
+   };
    await p.goto('http://127.0.0.1:8126/michigan-ice/');
    assert.deepEqual(queries,[]);
    await pick('saginaw-bay');
@@ -407,10 +424,15 @@ async function checkDailyChanges(browser,log){
    assert.equal(queries.length,1);
    await pick('saginaw-bay');
    const jump=p.locator('#water-change');
-   await jump.focus();await p.keyboard.press('Enter');
+   // The link stays hidden until the second chart request resolves.
+   await jump.waitFor({state:'visible'});
+   await jump.focus();
+   assert.ok(await jump.evaluate(el=>document.activeElement===el));
+   await p.keyboard.press('Enter');
    const panel=p.locator('#br-change');
    await panel.locator('details[open]').waitFor();
    assert.equal(await panel.locator('svg circle').count(),8);
+   await checkKey('saginaw-bay');
    assert.equal(await panel.locator('td.br-higher').count(),2);
    assert.equal(await panel.locator('td.br-lower').count(),1);
    assert.match(await panel.innerText(),/Outer bay/);
@@ -421,6 +443,7 @@ async function checkDailyChanges(browser,log){
    for(const id of Object.keys(regions).slice(1)){
      await pick(id);await jump.click();
      await panel.locator('details[open]').waitFor();
+     await checkKey(id);
      assert.equal(await panel.locator('svg circle').count(),regions[id].samplesExpected);
      assert.equal(await panel.locator('.br-pin-unknown').count(),regions[id].samplesExpected-regions[id].samplesMatched);
      assert.ok(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
