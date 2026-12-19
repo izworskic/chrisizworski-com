@@ -3,18 +3,25 @@
 import {BAYS,bayReadings,weatherWeek,sinceReport} from './bay-readings.mjs';
 import {stamp,label,day} from '../assets/winter-trip-core.mjs';
 import {sitesFor,siteFor,closestSample,currentNote,reportMoment,compareMinute} from './shore-check.mjs';
+import {satelliteView,satelliteTiming,satellitePanel,bindImages,paintSatellite,coverage} from './satellite.mjs';
 import {NOTES} from './shore-notes.mjs';
 const root=document.getElementById('bay-report');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=(t,opts)=>new Date(t).toLocaleString('en-US',{timeZone:'America/Detroit',...opts});
 const clock=t=>fmt(t,{hour:'numeric',hour12:true,weekday:'short'});
 const shortDay=d=>fmt(d+'T12:00:00Z',{month:'short',day:'numeric'});
-const wire=async url=>{
+const wire=async (url,timeout=14000)=>{
   try{
-    const reply=await fetch(url,{signal:AbortSignal.timeout(14000)});
+    const reply=await fetch(url,{signal:AbortSignal.timeout(timeout)});
     return reply.ok?await reply.json():null;
   } catch { return null; }
 };
+let satelliteRequest;
+function readSatellite(){
+  // All mapped waters share one fetch, even when a visitor switches bays.
+  satelliteRequest??=wire('/api/ice-satellite',18000).finally(()=>{satelliteRequest=null});
+  return satelliteRequest;
+}
 const chartUrl=id=>'/api/ice-now?region='+id;
 const historyUrl=id=>'/api/ice?view=bay&region='+id;
 const windUrl=id=>'/api/buoy/'+BAYS[id].buoy;
@@ -123,6 +130,7 @@ function recheckReport(view){
     ask='Has anyone checked that spot since the warm weather on '+shortDay(r.lastWarm.date)+'?';
   }else if(r.missing)lead='Recorded highs stayed at or below 32°F. The record has gaps.';
   else lead=r.observed===1?'The daily high was at or below 32°F.':'All '+r.observed+' daily highs stayed at or below 32°F.';
+  const sky=satelliteTiming(satelliteView(slug,data.satellite),date,moment);
   const exact=compareMinute(Date.parse(view.chart?.validAt),moment);
   const timing=exact?{
     later:'The chart file is newer than your report.',earlier:'The chart file predates your report.',
@@ -143,12 +151,15 @@ function recheckReport(view){
   target.innerHTML=`<p><strong>${esc(lead)}</strong></p>
     ${r.start?'<small>'+esc(climateName(BAYS[slug]))+' · '+range+gaps+' · ET</small>':''}
     ${recent}
-    ${timing?'<p>'+timing+'</p>':''}
+    ${sky?'<p><strong>'+sky+'</strong></p>':''}
+    ${timing?'<p>'+timing+(timing.includes('newer than')?' Its imagery may be older.':'')+'</p>':''}
     <p>${next}</p><small>Air temperatures cannot tell you whether ice formed, held or broke up.</small>`;
   root.querySelector('#br-ask').textContent=ask;
 }
 
 function openReport(id,task){
+  const opened=slug===id&&root.querySelector('#br-sky')?.open;
+  const priorImage=opened?root.querySelector('[data-sky-date][aria-pressed="true"]')?.dataset.skyDate:null;
   const priorDate=slug===id?root.querySelector('#br-date')?.value:null;
   const priorTime=priorDate?root.querySelector('#br-time')?.value:'';
   const priorSite=slug===id?root.querySelector('#br-site')?.value:null;
@@ -165,6 +176,7 @@ function openReport(id,task){
     <h2 id="bay-name">${b.name}</h2></div><button type="button" data-bay="refresh">Refresh</button></div>
     <p class="br-limit"><strong>Ice thickness and strength are unknown.</strong> Confirm conditions locally. ${b.lake?'No chart can clear a route onto the ice.':'No Great Lakes ice chart covers this inland lake.'}</p>
     <div id="br-answers" aria-live="polite"></div>
+    ${satellitePanel(id)}
     ${checkPanel(b)}
     <div class="br-actions">${mapLink(b)}
     <a href="#winter-trip">Plan a fishing day</a>
@@ -181,6 +193,13 @@ function openReport(id,task){
     <a href="https://www.michigan.gov/dnr/things-to-do/fishing/weekly">DNR fishing reports</a>
     <a href="https://www.michigan.gov/dnr/education/safety-info/ice-safety">DNR ice guidance</a>
     <a href="${page(id)}">Link to this water</a></details>`;
+  const panel=root.querySelector('#br-sky');
+  bindImages(panel,id);
+  if(opened){
+    const prior=Array.from(panel.querySelectorAll('[data-sky-date]')).find(btn=>btn.dataset.skyDate===priorImage);
+    if(prior)prior.click();
+    panel.open=true;
+  }
   const select=root.querySelector('#br-date');
   if(priorDate&&Array.from(select.options).some(o=>o.value===priorDate)){
     select.value=priorDate;
@@ -191,7 +210,9 @@ function openReport(id,task){
   const active=bayReadings(id,{});
   paint();
   if(!active)return;
-  for(const [key,request] of Object.entries({ice:task||wire(chartUrl(id)),weather:wire(historyUrl(id)),wind:b.buoy?wire(windUrl(id)):Promise.resolve(null)})){
+  const requests={ice:task||wire(chartUrl(id)),weather:wire(historyUrl(id)),wind:b.buoy?wire(windUrl(id)):Promise.resolve(null)};
+  if(b.lake)requests.satellite=readSatellite();
+  for(const [key,request] of Object.entries(requests)){
     request.then(result=>{
       if(ticket!==version)return;
       data[key]=result;
@@ -284,7 +305,8 @@ function detail(rows){
 function paint(){
   if(!slug)return;
   const view=bayReadings(slug,data);
-  const key=JSON.stringify([view,Object.keys(data)]);
+  const scan=satelliteView(slug,data.satellite);
+  const key=JSON.stringify([view,Object.keys(data),scan?.current.start]);
   if(key===signature){
     if(view)showSite(view,sinceReport(view,root.querySelector('#br-date').value||null,Date.now(),true));
     return;
@@ -292,6 +314,9 @@ function paint(){
   signature=key;
   const answers=root.querySelector('#br-answers'),days=root.querySelector('#br-days');
   root.querySelector('#br-check').hidden=!view;
+  const panel=root.querySelector('#br-sky');
+  panel.hidden=!view;
+  if(view)paintSatellite(panel,BAYS[slug],scan,data.satellite===undefined,view.wind);
   if(!view){
     answers.textContent='Outside the November–March reporting season. Check local sources for conditions.';
     days.replaceChildren();root.querySelector('#br-forecast').replaceChildren();root.querySelector('.br-actions').hidden=true;root.querySelector('#br-other').hidden=true;return;
@@ -311,6 +336,15 @@ function paint(){
 // Keep the controls mounted while responses arrive to retain keyboard focus.
 function compare(){
   const box=root.querySelector('#br-other');
+  if(!BAYS[slug].lake&&peers.some(id=>BAYS[id].lake)&&!Object.hasOwn(data,'satellite')){
+    const ticket=version;
+    data.satellite=undefined;
+    readSatellite().then(result=>{
+      if(ticket!==version)return;
+      data.satellite=result;
+      if(more)compare();
+    });
+  }
   if(!box.querySelector('select')){
     box.innerHTML='<p>Compare surface cover, hours above freezing and peak wind over the next 24 hours. All times Eastern.</p>'+
       peers.map((id,i)=>`<label>Water ${i+2}<select data-peer="${i}">${Object.entries(BAYS)
@@ -325,7 +359,8 @@ function compare(){
     const view=bayReadings(id,{ice:packet});
     const f=view?.forecast,c=view?.chart;
     return `<div><a href="${page(id)}">${b.name} →</a>
-      <span>${!b.lake?'Inland · No ice chart':packet===undefined?'Checking…':c?esc(c.rangeLabel)+' · '+c.samplesMatched+'/'+c.samplesExpected+' samples · '+stamp(c.validAt):'Cover unknown'}</span>
+      <span>${!b.lake?'Inland · No ice chart':packet===undefined?'Checking…':c?esc(c.rangeLabel)+' · '+c.samplesMatched+'/'+c.samplesExpected+' samples · '+stamp(c.validAt):'Cover unknown'}
+        ${b.lake&&data.satellite!==undefined?'<small>GOES-19 · '+coverage(satelliteView(id,data.satellite))+'</small>':''}</span>
       <span>${packet===undefined?'Checking…':f?.count?f.thaw+'/'+f.count+' h above 32°F':'Air forecast unknown'}
         ${f?`<small>${f.peak?'Peak '+windText(f.peak)+' · '+clock(f.peak.t):'Peak wind unknown'}</small>
           <small>NWS issued ${stamp(f.issued)}</small>`:''}</span></div>`;
@@ -359,6 +394,7 @@ root.addEventListener('click',e=>{
     chosen=button.dataset.day;detail(bayReadings(slug,data).week);return;
   }
   const what=button.dataset.bay;
+  if(!what)return;
   track(what);
   if(what==='refresh'){openReport(slug);root.querySelector('[data-bay=refresh]').focus({preventScroll:true});return}
   if(what==='map'){

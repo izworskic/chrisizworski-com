@@ -129,6 +129,9 @@
     "api/waterfowl-freeze-line.js": {
       "maxDuration": 40
     },
+    "api/ice-satellite.js": {
+      "maxDuration": 20
+    },
     "api/ice.js": {
       "maxDuration": 30
     },
