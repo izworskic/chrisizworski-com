@@ -101,7 +101,11 @@ test('Coastal hydro engine v2.0 computes King-Tide class, shellfish dropScore, b
     { t: '2026-06-21 14:00', v: '4.5' },
   ];
   const hilo = [{ t: '2026-06-21 12:00', v: '-1.4', type: 'L' }];
-  const tp = coastal.analyzeTidepoolSpot(laJolla, { hourly, hilo, observedFt: 5.9, observedTime: '2026-06-21 10:00', waterTempF: 68 });
+  const fullDay = Array.from({length:24},(_,h)=>hourly[h-10] ||
+    {t:'2026-06-21 '+String(h).padStart(2,'0')+':00',v:'4.5'});
+  const tp = coastal.analyzeTidepoolSpot(laJolla, { hourly:fullDay,hilo,station:laJolla.station,
+    nowMs:Date.parse('2026-06-21T17:00Z'),level:{v:5.9,t:'2026-06-21 10:00'} });
+  assert.equal(tp.nextWindow.minPredFt, -1.4);
   assert.equal(tp.anomalyFt, 0.4);
   assert.equal(tp.tideClass, 'KING / SPRING TIDE');
   assert.ok(tp.nextWindow && tp.nextWindow.startT);
