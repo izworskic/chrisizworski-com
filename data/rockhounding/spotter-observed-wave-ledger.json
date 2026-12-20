@@ -2,182 +2,12 @@
   "schemaVersion": "rockhounding-glos-spotter-observed-ledger-v1",
   "stationId": "SPOT-1361",
   "source": "GLOS_SEAGULL_OBS_140",
-  "generatedAtUTC": "2026-12-19T22:12:21.751Z",
+  "generatedAtUTC": "2026-12-20T06:23:02.185Z",
   "retentionDays": 120,
   "thresholdM": 1,
   "originalObservationsOnly": true,
   "sourceObservationNotBeachSurf": true,
   "records": [
-    {
-      "time": "2026-08-21T22:16:01Z",
-      "waveHeightM": 0.24,
-      "waveFromDeg": 257.25,
-      "meanPeriodS": 2.14,
-      "source": "GLOS_SPOT_1361_OBSERVED_OPEN_LAKE",
-      "phase": "OBSERVATION",
-      "lat": 46.695671,
-      "lon": -86.003799
-    },
-    {
-      "time": "2026-08-21T22:46:01Z",
-      "waveHeightM": 0.2,
-      "waveFromDeg": 260.46,
-      "meanPeriodS": 2.02,
-      "source": "GLOS_SPOT_1361_OBSERVED_OPEN_LAKE",
-      "phase": "OBSERVATION",
-      "lat": 46.695671,
-      "lon": -86.003799
-    },
-    {
-      "time": "2026-08-21T23:16:01Z",
-      "waveHeightM": 0.15,
-      "waveFromDeg": 273.8,
-      "meanPeriodS": 2.02,
-      "source": "GLOS_SPOT_1361_OBSERVED_OPEN_LAKE",
-      "phase": "OBSERVATION",
-      "lat": 46.695671,
-      "lon": -86.003799
-    },
-    {
-      "time": "2026-08-21T23:46:01Z",
-      "waveHeightM": 0.14,
-      "waveFromDeg": 285.7,
-      "meanPeriodS": 2.1,
-      "source": "GLOS_SPOT_1361_OBSERVED_OPEN_LAKE",
-      "phase": "OBSERVATION",
-      "lat": 46.695671,
-      "lon": -86.003799
-    },
-    {
-      "time": "2026-08-22T00:16:01Z",
-      "waveHeightM": 0.13,
-      "waveFromDeg": 265.7,
-      "meanPeriodS": 1.98,
-      "source": "GLOS_SPOT_1361_OBSERVED_OPEN_LAKE",
-      "phase": "OBSERVATION",
-      "lat": 46.695671,
-      "lon": -86.003799
-    },
-    {
-      "time": "2026-08-22T00:46:01Z",
-      "waveHeightM": 0.14,
-      "waveFromDeg": 231.88,
-      "meanPeriodS": 1.9,
-      "source": "GLOS_SPOT_1361_OBSERVED_OPEN_LAKE",
-      "phase": "OBSERVATION",
-      "lat": 46.695671,
-      "lon": -86.003799
-    },
-    {
-      "time": "2026-08-22T01:16:01Z",
-      "waveHeightM": 0.14,
-      "waveFromDeg": 290.92,
-      "meanPeriodS": 2.02,
-      "source": "GLOS_SPOT_1361_OBSERVED_OPEN_LAKE",
-      "phase": "OBSERVATION",
-      "lat": 46.695671,
-      "lon": -86.003799
-    },
-    {
-      "time": "2026-08-22T01:46:01Z",
-      "waveHeightM": 0.14,
-      "waveFromDeg": 311.19,
-      "meanPeriodS": 2.22,
-      "source": "GLOS_SPOT_1361_OBSERVED_OPEN_LAKE",
-      "phase": "OBSERVATION",
-      "lat": 46.695671,
-      "lon": -86.003799
-    },
-    {
-      "time": "2026-08-22T02:16:01Z",
-      "waveHeightM": 0.15,
-      "waveFromDeg": 290.41,
-      "meanPeriodS": 2.24,
-      "source": "GLOS_SPOT_1361_OBSERVED_OPEN_LAKE",
-      "phase": "OBSERVATION",
-      "lat": 46.695671,
-      "lon": -86.003799
-    },
-    {
-      "time": "2026-08-22T02:46:01Z",
-      "waveHeightM": 0.16,
-      "waveFromDeg": 255.96,
-      "meanPeriodS": 2.18,
-      "source": "GLOS_SPOT_1361_OBSERVED_OPEN_LAKE",
-      "phase": "OBSERVATION",
-      "lat": 46.695671,
-      "lon": -86.003799
-    },
-    {
-      "time": "2026-08-22T03:16:01Z",
-      "waveHeightM": 0.19,
-      "waveFromDeg": 336.66,
-      "meanPeriodS": 2.02,
-      "source": "GLOS_SPOT_1361_OBSERVED_OPEN_LAKE",
-      "phase": "OBSERVATION",
-      "lat": 46.695671,
-      "lon": -86.003799
-    },
-    {
-      "time": "2026-08-22T03:46:01Z",
-      "waveHeightM": 0.23,
-      "waveFromDeg": 350.84,
-      "meanPeriodS": 2.08,
-      "source": "GLOS_SPOT_1361_OBSERVED_OPEN_LAKE",
-      "phase": "OBSERVATION",
-      "lat": 46.695671,
-      "lon": -86.003799
-    },
-    {
-      "time": "2026-08-22T04:16:01Z",
-      "waveHeightM": 0.23,
-      "waveFromDeg": 344.15,
-      "meanPeriodS": 2.32,
-      "source": "GLOS_SPOT_1361_OBSERVED_OPEN_LAKE",
-      "phase": "OBSERVATION",
-      "lat": 46.695671,
-      "lon": -86.003799
-    },
-    {
-      "time": "2026-08-22T04:46:01Z",
-      "waveHeightM": 0.24,
-      "waveFromDeg": 330.62,
-      "meanPeriodS": 2.18,
-      "source": "GLOS_SPOT_1361_OBSERVED_OPEN_LAKE",
-      "phase": "OBSERVATION",
-      "lat": 46.695671,
-      "lon": -86.003799
-    },
-    {
-      "time": "2026-08-22T05:16:01Z",
-      "waveHeightM": 0.27,
-      "waveFromDeg": 317.94,
-      "meanPeriodS": 2.16,
-      "source": "GLOS_SPOT_1361_OBSERVED_OPEN_LAKE",
-      "phase": "OBSERVATION",
-      "lat": 46.695671,
-      "lon": -86.003799
-    },
-    {
-      "time": "2026-08-22T05:46:01Z",
-      "waveHeightM": 0.29,
-      "waveFromDeg": 323.49,
-      "meanPeriodS": 2.14,
-      "source": "GLOS_SPOT_1361_OBSERVED_OPEN_LAKE",
-      "phase": "OBSERVATION",
-      "lat": 46.695671,
-      "lon": -86.003799
-    },
-    {
-      "time": "2026-08-22T06:16:01Z",
-      "waveHeightM": 0.28,
-      "waveFromDeg": 319.8,
-      "meanPeriodS": 2.22,
-      "source": "GLOS_SPOT_1361_OBSERVED_OPEN_LAKE",
-      "phase": "OBSERVATION",
-      "lat": 46.695671,
-      "lon": -86.003799
-    },
     {
       "time": "2026-08-22T06:46:01Z",
       "waveHeightM": 0.28,
@@ -57065,13 +56895,13 @@
   "canInferHarborWaveHeight": false,
   "lastSourceSampleAtUTC": "2026-12-18T23:46:01Z",
   "diagnostics": {
-    "incoming": 148,
+    "incoming": 131,
     "added": 0,
-    "expired": 9,
-    "retained": 5705,
-    "firstAt": "2026-08-21T22:16:01Z",
+    "expired": 17,
+    "retained": 5688,
+    "firstAt": "2026-08-22T06:46:01Z",
     "lastAt": "2026-12-18T23:46:01Z",
-    "distinctUtcDays": 120,
-    "lastObservationAgeHours": 22.44
+    "distinctUtcDays": 119,
+    "lastObservationAgeHours": 30.62
   }
 }
