@@ -181,7 +181,14 @@ test("production POST offers one fixed aggregate profile behind the existing col
     assert.equal(calls.length,0);
     const res=await invoke("advertising-v1");
     assert.equal(res.code,200);
-    assert.equal(calls.length,13);
+    // Two extra channel reports only while the first fully tracked day
+    // falls inside (but does not start) the current 28-day window.
+    const {current28,prior28}=res.body.windows;
+    const sampling=current28.startDate < "2026-12-17" && current28.endDate >= "2026-12-17";
+    assert.equal(calls.length,sampling?15:13);
+    assert.equal(calls.filter(c=>c.url.searchParams.get("dimensions")==="URL_CHANNEL_NAME").length,sampling?6:4);
+    assert.equal(Boolean(current28.channelSample),sampling);
+    assert.equal(prior28.channelSample,undefined);
     for (const {url,opts} of calls) {
       assert.equal(url.origin,"https://adsense.googleapis.com");
       assert.equal(opts.redirect,"error");
@@ -200,7 +207,6 @@ test("production POST offers one fixed aggregate profile behind the existing col
       } else assert.deepEqual(url.searchParams.getAll("filters"),filters);
       assert.equal(url.searchParams.get("currencyCode"),"USD");
     }
-    const {current28,prior28}=res.body.windows;
     assert.deepEqual(current28.reports.pages.rows.map(r=>r.key),["/soo-locks/"]);
     assert.equal(prior28.reports.pages.status,"outside_retention");
     assert.equal(current28.reports.formats.rows[0].ACTIVE_VIEW_TIME,"2500");
