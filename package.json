@@ -108,7 +108,7 @@
     "verify:nyc-python": "python3 -m unittest scripts/test_nyc_departure_intelligence.py -v && python3 scripts/nyc_departure_intelligence.py audit-tolls"
   },
   "dependencies": {
-    "@izworskic/national-outdoor-core": "github:izworskic/national-outdoor-core#e905adefd085424f827d545f84694fbddd7c0c74",
+    "@izworskic/national-outdoor-core": "github:izworskic/national-outdoor-core#457ade6dd2d6212bc11aa5ee7023cfc0c3647e0c",
     "@mapbox/vector-tile": "^2.0.4",
     "@vercel/functions": "3.9.8",
     "@vercel/oidc": "3.8.8",
