@@ -13,7 +13,9 @@ function client(script, pages, options = {}) {
 function field(domain, engine, app, page, needs) {
   return client('public/assets/' + app + '-app.js', [page], {
     domain, needs,
-    files: [...(['river', 'reservoir'].includes(domain) ? ['lib/fieldstate/gauge-series.js'] : []),
+    files: [...(domain === 'tidepool' ? ['lib/fieldstate/tidepool.js','public/assets/daylight-core.js',
+      'public/assets/ferry-planning-core.js','package.json','package-lock.json'] : []),
+      ...(['river', 'reservoir'].includes(domain) ? ['lib/fieldstate/gauge-series.js'] : []),
       'lib/fieldstate/' + engine + '.js', 'lib/fieldstate/index.js',
       'api/fieldstate-live.js', 'public/assets/' + app + '-app.js']
   });

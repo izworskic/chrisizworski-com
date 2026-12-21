@@ -27,14 +27,12 @@ function tideInput() {
       datum:'MLLW',interval:'h',predictions,checkedMs:at(16),expiresMs:at(23) } };
 }
 
-function originalTide(input) {
+function actualTide(input) {
   const spot = coastal.TIDEPOOL_SPOTS.find(s=>s.id===input.spotId);
-  const localTime = require('../../public/assets/daylight-core').localMinutes(input.nowMs,spot.timeZone);
-  const observedTime = input.date + ' ' + [Math.floor(localTime/60),localTime%60]
-    .map(v=>String(v).padStart(2,'0')).join(':');
   return coastal.analyzeTidepoolSpot(spot, {hourly:input.forecast.predictions,
-    observedFt:3, observedTime}).nextWindow;
+    station:input.forecast.station, nowMs:input.nowMs, level:{v:3,t:input.date+' 10:00'}});
 }
+function originalTide(input) { return actualTide(input).nextWindow; }
 
 function register(check) {
   check('windows@1','two disjoint visits cannot add up',null,()=>fitWindows({
@@ -57,12 +55,15 @@ function register(check) {
     const result = tideVisit(input);
     return result.status === 'fits' ? 'window' : result.status;
   };
-  const current = input => originalTide(input) ? 'window' : 'no-fit';
+  const current = input => {
+    const result = actualTide(input);
+    return result.nextWindow ? 'window' : result.days[0].state==='unknown' ? 'unknown' : 'no-fit';
+  };
   check('tide-visit@1','consecutive daytime low samples',tideInput(),current,'window',{candidate});
   check('tide-visit@1','all daylight windows elapsed',{...tideInput(),nowMs:at(21)},current,'no-fit',
-    {known:'window',candidate});
+    {candidate});
   const gap = tideInput();
   gap.forecast.predictions.splice(12,1);
-  check('tide-visit@1','missing middle prediction',gap,current,'unknown',{known:'window',candidate});
+  check('tide-visit@1','missing middle prediction',gap,current,'unknown',{candidate});
 }
 module.exports = { ferryInput, tideInput, originalTide, register };

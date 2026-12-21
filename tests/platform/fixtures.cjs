@@ -97,8 +97,10 @@ for (const [vessel, status, matched] of [['paddle', 'closed', false], ['motor', 
 }
 
 const hourly = values => values.map((v, i) => ({ t: '2026-06-21 ' + (10 + i) + ':00', v: String(v) }));
-check('tides@1', 'observed anomaly', { hourly: hourly([5.5, 0.2, -1.4, 0.1, 4.5]),
-  hilo: [{ t: '2026-06-21 12:00', v: '-1.4', type: 'L' }], observedFt: 5.9, observedTime: '2026-06-21 10:00' },
+check('tides@1', 'observed anomaly', { station:'9410230',nowMs:Date.parse('2026-06-21T17:00Z'),
+  hourly: Array.from({length:24},(_,h)=>({t:'2026-06-21 '+String(h).padStart(2,'0')+':00',
+    v:String([5.5, 0.2, -1.4, 0.1, 4.5][h-10] ?? 4.5)})),
+  hilo: [{ t: '2026-06-21 12:00', v: '-1.4', type: 'L' }], level:{v:5.9,t:'2026-06-21 10:00'} },
   data => coastal.analyzeTidepoolSpot(coastal.TIDEPOOL_SPOTS.find(s => s.id === 'la-jolla-cove'), data).nextWindow.minAdjFt, -1);
 check('shellfish@1', 'slack water', { hourly: hourly([1, 1.05, 1]),
   hilo: [{ t: '2026-06-21 11:00', v: '1.05', type: 'H' }], observedFt: 1, observedTime: '2026-06-21 11:00' },

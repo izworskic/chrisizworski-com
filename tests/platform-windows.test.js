@@ -87,7 +87,7 @@ test('withhold disputed, missing, stale and unsupported ferry trips, preserve va
 
 test('forecast sample bounds, real zero and full return time limit the latest start', () => {
   const t=tideInput();
-  assert.equal(originalTide(t).minAdjFt,0);
+  assert.equal(originalTide(t).minPredFt,0);
   assert.deepEqual(tideVisit(t).windows,[{
     startMs:at('18:00'), endMs:at('20:00'),latestStartMs:at('18:00'),starts:['predictions'],ends:['predictions']
   }]);

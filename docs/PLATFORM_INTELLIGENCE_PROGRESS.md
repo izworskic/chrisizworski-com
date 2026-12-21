@@ -1,10 +1,23 @@
 # Platform intelligence work log
 
-Updated December 19, 2026. [Engineering procedure](PLATFORM_INTELLIGENCE.md) · PE-004.
+Updated December 20, 2026. [Engineering procedure](PLATFORM_INTELLIGENCE.md) · PE-004.
 
 ## Resume here
 
-### Active work · Can a visit still fit?
+### December 20 · Tidepool repair under review
+
+[Core #58](https://github.com/izworskic/national-outdoor-core/pull/58) merged as `2e3499161aa2fc4faf1f7f8225505c90db748e73` with the pinned revision in main. [Site #2455](https://github.com/izworskic/chrisizworski-com/pull/2455) merged as `b9b85b704c992bdc3ac1407a7492defe9a8f2342`. Neither enabled a visitor calculation. [#2457](https://github.com/izworskic/chrisizworski-com/pull/2457) repaired the separate dated reporting test. Keep Trout with its own session.
+
+**Decision.** Does a sustained low still fall in daylight today or tomorrow? La Jolla and Bar Harbor on December 20 returned 49 NOAA hourly predictions each including the final midnight. At simulated local 09:00 the next low spanned 11:00 to 15:00. At 15:00 both moved to December 21, with the eastern example clipped to sunset. Reproduce with the [CO-OPS API](https://api.tidesandcurrents.noaa.gov/api/prod/), stations 9410230 and 8413320, local time, English units, MLLW, hourly predictions, begin_date=20261220, range=48. These checks do not establish physical access. A posted low or a gauge reading alone cannot establish time remaining.
+
+- [Tidepool repair branch](https://github.com/izworskic/chrisizworski-com/tree/fix/tidepool-daylight-evidence) uses coops-stations, the existing daylight calculator and the pinned windows/v1 module. Only the selected tidepool opts in. Two consecutive low hours bound a stretch on a complete, unambiguous local day. A missing hour holds that day. Missing readings never become zero. The 18-minute latest observation limit comes from NOAA. Compare measured and predicted heights only at the same instant. No extrapolation, inferred turnaround time or crossing instruction. [NPS guidance for Bar Island](https://www.nps.gov/articles/000/bar-island-fast-facts.htm) remains distinct from gauge height.
+- Run `node tests/platform/replay.cjs --strict` (50 passing at this checkpoint), `node scripts/verify-platform-windows.cjs`, `node --test tests/tidepool-evidence.test.js tests/fieldstate*.test.js tests/platform*.test.js` and `node scripts/verify-tidepool-browser.cjs` with Playwright and CHROME_BIN. Check gaps, a later day, host zone, station identity, zero, expiry, retry and disabled mode. The two observed holds below now pass on the repair branch with their original expectations. The trip-duration comparison remains offline.
+- The updated page requests v=2.3. An old tab must refresh because the retired script prints missing readings as zero and labels the forecast end as a crossing deadline. No other first-party client or dedicated Sentinel probe was found. Keep the four bounded NOAA requests on cache miss, no polling, visitors' saved spot local. Disable by setting TIDEPOOL_WINDOWS=off to show the station fallback. Revert the entire site repair together to restore the previous deployment. That rollback restores the original timing limitations. Leave the core pin in place.
+- Resume by checking the PR, owner approval and release status. After deployment verify both station responses at /api/fieldstate-live?domain=tidepool&id=la-jolla-cove&v=2.3 and the equivalent acadia-bar-island URL, the page, expiry and other coastal paths. No live rollout is implied. Continue offline Pukaskwa and ski comparisons separately. Require explicit entry evidence for a park and dated lift hours for ski time.
+
+### December 19 baseline · Can a visit still fit?
+
+The branch and hold descriptions in this section describe the original comparison before the December 20 repairs.
 
 Owner direction on December 19. Continue the shared infrastructure and other portfolio uses. **Defer Michigan Trout Report** while the river-specific work proceeds in the other session. Check its latest branches, merged changes and outstanding work before revisiting it. The December 19 read-only comparison at [Trout #48](https://github.com/izworskic/michigan-trout-report/pull/48) found three distinctions to preserve. The planner evaluates unrounded percentages (2.8% stays below 3%), requires uninterrupted quarter-hour samples and withholds trends older than two hours. Do not substitute the generic endpoint comparison or round before applying a threshold. Leave ongoing feed repairs, visitor designs and releases with their owners.
 

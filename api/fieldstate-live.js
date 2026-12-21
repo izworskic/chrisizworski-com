@@ -57,10 +57,32 @@ module.exports = async function handler(req, res) {
       payload = await river.fetchLiveRiver(id, { craft, customMiles, launchHourLocal });
     } else if (domain === 'tidepool' || domain === 'shellfish' || domain === 'beach-driving') {
       const id = String(q.id || '');
+      if (domain === 'tidepool' && !coastal.TIDEPOOL_SPOTS.some(s => s.id === id)) {
+        return res.status(400).json({ error:'Choose a listed tidepool' });
+      }
       if (domain === 'beach-driving' && !coastal.BEACH_DRIVING_SPOTS.some(s => s.id === id)) {
         return res.status(400).json({ error: 'Choose a listed beach' });
       }
+      if (domain === 'tidepool' && process.env.TIDEPOOL_WINDOWS === 'off') {
+        return res.status(503).json({ error:'Check official NOAA predictions directly' });
+      }
+      if (domain === 'tidepool' && q.v !== '2.3') {
+        // The retired script interprets missing measurements as zero and
+        // treats the final prediction as a crossing deadline.
+        return res.status(409).json({ error:'Refresh the tidepool page for current predictions' });
+      }
       payload = await coastal.fetchLiveCoastal(domain, id);
+      if (domain === 'tidepool') {
+        if (payload.status === 'UNAVAILABLE' && !payload.calendar.length && !payload.hasHourly) {
+          return res.status(502).json({ error:'Hourly predictions incomplete for both days' });
+        }
+        // The legacy offset comparison is for regression checks only.
+        if (payload.nextWindow) delete payload.nextWindow.minAdjFt;
+        const ttl = Math.max(0, Math.floor((payload.expiresMs-Date.now())/1000));
+        const seconds = Math.min(ttl, payload.days.some(d=>d.state==='unknown') || payload.observedFt==null ? 60 : 600);
+        res.setHeader('Cache-Control', 'public, max-age=0, s-maxage='+seconds+', must-revalidate');
+        return res.status(200).json({engine:'fieldstate-v2',domain,checkedAt:new Date().toISOString(),...payload});
+      }
     } else if (domain === 'wildfire') {
       const parkId = String(q.id ?? 'yosemite-ca');
       if (q.zip != null || !wildfire.PARK_HUBS.some(p => p.id === parkId)) {
