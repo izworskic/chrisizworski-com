@@ -6,6 +6,23 @@ const {impact}=require('./platform/contracts.cjs');
 const {at,bulletin,cell,report}=require('./platform/lift-cases.cjs');
 const now=at('19:30');
 
+test('December 21 introduction allows the named shift but cannot override exceptions',async()=>{
+  const checked=Date.parse('2026-12-21T11:44:30Z');
+  const html=bulletin.replace('12/20/26','12/21/26');
+  const intro='We are open for skiing and riding!';
+  const read=(prefix,body=html)=>report(body.replace('The Green',prefix+'\n\nThe Green'),checked);
+  for(const prefix of ['More terrain is open today!',intro]){
+    const official=await read(prefix);
+    assert.equal(evaluate(official,checked,{arrival:'14:30'}).available,120);
+    assert.equal(evaluate(official,checked,{arrival:'14:31'}).available,119);
+  }
+  for(const prefix of ['Wind hold. '+intro,intro+' Delayed opening.',intro+' Tomorrow:',intro+' '+intro])
+    assert.equal(evaluate(await read(prefix),checked).status,'unknown');
+  for(const body of [bulletin,html.replace('open-icon','closed-icon'),html.replace('p.m.','p.m. Now on hold.'),
+    html.replace('p.m.','p.m. 10 a.m. to 2 p.m.')])
+    assert.equal(evaluate(await read(intro,body),checked).status,'unknown');
+});
+
 test('a matching day, chairs and table are mandatory even with a dated count',async()=>{
   for(const html of [
     bulletin.replace('12/20','12/19'),bulletin.replace('12/20','12/21'),
