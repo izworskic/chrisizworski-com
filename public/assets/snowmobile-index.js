@@ -3,14 +3,17 @@
 const comparison=window.SnowmobileComparison;
 let BUNDLE=null,ORIGIN=null,DRIVES={},requestId=0;
 const CLUB_CHECKS=new Map();
-let clubRun=0,WATCH=null;
+let clubRun=0,WATCH=null,loading=false;
+function syncMap(){
+  try{window.SnowmobileAtlas?.update(BUNDLE,CLUB_CHECKS,detailUrl,loading);}catch(error){console.warn('Trail summary unavailable',error);}
+}
 const $=id=>document.getElementById(id);
 function track(name,params={}){try{window.gtag?.('event',name,params)}catch{}}
 function context(){return {active:!!BUNDLE?.season?.active,fresh:comparison.bundleFresh(BUNDLE),closuresVerified:BUNDLE?.statewide?.closuresVerified===true};}
 function maxHours(){return Number($('compare-max-drive')?.value||3);}
 function detailUrl(region){return comparison.detailUrl(region.key,ORIGIN?.id,maxHours());}
 function driveLine(region){
-  if(!ORIGIN)return'Enter a starting place to compare road times.';
+  if(!ORIGIN)return '';
   const d=DRIVES[region.key];
   if(!d)return'Road time: waiting for comparison';
   if(d.pending)return'Road time: checking…';
@@ -25,8 +28,20 @@ function reportLine(region){
 function renderComparison(){
   if(!BUNDLE)return;
   const ctx=context(),rows=comparison.compare(BUNDLE.regions||[],ctx,DRIVES,maxHours(),$('compare-sort')?.value||'evidence');
-  $('region-list').innerHTML=rows.map(({region,decision})=>regionCard(region,ctx.active,decision)).join('');
+  const list=$('region-list');
+  const saved=new Map([...list.querySelectorAll('article')].map(article=>[article.dataset.region,
+    [...article.querySelectorAll('details')].map(details=>details.open)]));
+  const focus=document.activeElement?.closest('article[data-region]');
+  const controls='a,button,summary';
+  const index=focus?[...focus.querySelectorAll(controls)].indexOf(document.activeElement):-1;
+  list.innerHTML=rows.map(({region,decision})=>regionCard(region,ctx.active,decision)).join('');
   updateClubReceipts();
+  for(const article of list.querySelectorAll('article')){
+    const flags=saved.get(article.dataset.region);
+    if(flags)article.querySelectorAll('details').forEach((el,i)=>{el.open=Boolean(flags[i]);});
+    if(index>=0&&focus.dataset.region===article.dataset.region)
+      article.querySelectorAll(controls)[index]?.focus({preventScroll:true});
+  }
   const candidates=rows.filter(x=>x.decision.tripCandidate);
   const pending=Object.values(DRIVES).some(d=>d.pending);
   const summary=$('trip-summary');
@@ -87,7 +102,7 @@ function setupComparison(){
   });
   $('region-list').addEventListener('click',e=>{const link=e.target.closest('[data-region-open]');if(link)track('snowmobile_region_open',{region:link.dataset.regionOpen,placement:'statewide-comparison'});const source=e.target.closest('[data-source-name]');if(source)track('snowmobile_source_verify',{source:source.dataset.sourceName,placement:'statewide-comparison'});});
   $('club-refresh')?.addEventListener('click',loadClubReceipts);
-  setInterval(()=>{if(BUNDLE&&!comparison.bundleFresh(BUNDLE))renderComparison();else{updateClubReceipts();for(const r of BUNDLE?.regions||[]){const slot=document.querySelector('[data-outlook-region="'+r.key+'"]');if(slot)slot.innerHTML=threeDayForecast(r);}}},60000);
+  setInterval(()=>{if(BUNDLE&&!comparison.bundleFresh(BUNDLE)){renderComparison();$('season-banner').textContent=comparison.seasonBanner(BUNDLE);}else{updateClubReceipts();for(const r of BUNDLE?.regions||[]){const slot=document.querySelector('[data-outlook-region="'+r.key+'"]');if(slot)slot.innerHTML=threeDayForecast(r);}}},60000);
 }
 
 const esc=(s)=>String(s==null?'':s).replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -132,11 +147,11 @@ function bestLine(region,active){
   return `Best weather window: ${esc(b.name||'next favorable period')}${suffix}`;
 }
 function verdictLine(region,active){
-  if(region.error)return `Live data is unavailable for this region right now (${esc(region.error)}).`;
+  if(region.error)return `Live data is unavailable for this region right now.`;
   const r=region.route;
   if(!active||r?.band==='OFF_SEASON')return'Off-season: no ride-quality recommendation is generated outside Dec. 1–Mar. 31.';
-  if(r?.routeState==='ROUTE_BROKEN')return'A required trail segment matches an official DNR closure. Do not treat the rest of the region as a usable through-route.';
-  if(!r||!Number.isFinite(r.score))return'CONDITION UNKNOWN. Legal trail status, snow and weather are context only; a current local trail-surface report is missing or too old to justify a long-drive recommendation.';
+  if(r?.routeState==='ROUTE_BROKEN'||r?.band==='CLOSED'||region.restrictions?.matchedSegments>0)return 'DNR restrictions affect parts of '+(region.restrictions?.trails?.join(', ')||'the mapped network')+'. Check whether your route crosses them.';
+  if(!r||!Number.isFinite(r.score))return'The local surface report is missing or too old to justify the drive.';
   const critical=r.critical?` Limiting factor: ${esc(r.critical.trailNetwork||'a required segment')} — ${esc((r.critical.reasons||[])[0]||'lowest-scoring segment')}.`:'';
   if(r.score>=72)return`Conditions are strong enough to investigate as a trip target, with ${r.confidence}% evidence confidence.${critical}`;
   if(r.score>=58)return`Borderline for a long drive. Current evidence supports riding, but not an easy weekend recommendation.${critical}`;
@@ -196,7 +211,7 @@ function updateClubReceipts(){
         (r.grooming?' · last groomed '+esc(dateLabel(r.lastGroomedAt)):' · no current dated grooming verified')+
         (r.condition?' · club reports '+esc(r.condition)+' locally':'')+'</p>').join(''):'<p>No current report receipt. Use the regional source links below.</p>';
   }
-  WATCH?.update(BUNDLE,CLUB_CHECKS);
+  syncMap();WATCH?.update(BUNDLE,CLUB_CHECKS);
   const status=$('club-coverage');
   if(status){
     status.textContent=complete+failed<regions.length?'Checking club sources in seven riding regions ('+(complete+failed)+' checked)…':
@@ -231,7 +246,7 @@ function regionCard(region,active,decision){
   let label='UNKNOWN';
   if(region.error||!fresh)label='DATA UNAVAILABLE';
   else if(!active||r.band==='OFF_SEASON')label='OFF SEASON';
-  else if(r.routeState==='ROUTE_BROKEN')label='CLOSED / ROUTE BROKEN';
+  else if(decision?.state==='CLOSED')label='Segment restrictions';
   else if(['UNAVAILABLE','UNVERIFIED'].includes(decision?.state))label=decision.state==='UNAVAILABLE'?'DATA UNAVAILABLE':'CLOSURE CHECK INCOMPLETE';
   else if(Number.isFinite(r.score))label=`${r.band} · ${r.score}/100`;
   const conf=fresh&&r.confidence!=null?`${r.confidence}% confidence`:'confidence unavailable';
@@ -243,6 +258,7 @@ function regionCard(region,active,decision){
       <p class="rc-decision"><strong>${esc(decision?.label||'Verify local conditions')}</strong></p>
       <p class="rc-drive">${esc(driveLine(region))}</p>
       <p class="rc-verdict">${!fresh||decision?.state==='UNAVAILABLE'?'Current evidence is unavailable or too old. No riding recommendation.':decision?.state==='UNVERIFIED'?'Official closure verification is incomplete. Check the official source before a trip.':verdictLine(region,active)}</p>
+      <details class="rc-planning"><summary>Three-day forecast, club reports and staging</summary>
       <p class="rc-meta"><strong>${esc(fresh?bestLine(region,active):'Best time: current evidence unavailable')}</strong></p>
       <p class="rc-meta">${esc(fresh?snowLine(region):'Observed snowfall: current evidence unavailable')} · ${esc(fresh?thawLine(region):'Recent thaw/rain: unverified')}</p>
       <div class="sled-outlook-slot" data-outlook-region="${esc(region.key)}">${threeDayForecast(region)}</div>
@@ -254,22 +270,20 @@ function regionCard(region,active,decision){
       <p class="rc-meta">Grooming: ${esc(fresh?(region.grooming?.label||'unverified'):'unverified')}</p>
       <p class="rc-meta">${esc(conf)} · ${esc(evidence)}${age?` · supporting evidence ${esc(age)}`:''}</p>
       <details class="rc-planning"><summary>Local reports and staging</summary><p>${esc(region.planning?.note||'Road time ends at the hub; trailhead travel is additional.')}</p>${(region.planning?.reports||[]).map(source=>`<p><a href="${esc(source.url)}" target="_blank" rel="noopener" data-source-name="${esc(source.name)}">${esc(source.name)}</a><br>${esc(source.scope)}</p>`).join('')}<p>Read the report date before relying on its condition. These links are manual checks, not automated evidence for every trail.</p></details>
-      <p class="rc-meta">${esc(region.segmentCount||0)} designated trail segments</p>
+      <p class="rc-meta">${esc(region.segmentCount||0)} designated trail segments</p></details>
     </div>
-    <div class="sled-region-actions"><a class="rc-cta" href="${esc(detailUrl(region))}" data-region-open="${esc(region.key)}">Check ${esc(region.shortLabel||region.label)} before driving →</a>
+    <div class="sled-region-actions"><a class="rc-cta" href="${esc(detailUrl(region))}" data-region-open="${esc(region.key)}">Open ${esc(region.shortLabel||region.label)} →</a>
     ${WATCH?'<button class="secondary-btn sled-watch-save" type="button" data-sled-watch-region="'+esc(region.key)+'" aria-pressed="false">Save this riding region</button>':''}</div>
   </article>`;
 }
 function dotClassFor(region){if(!comparison.bundleFresh(BUNDLE))return 'unknown';const d=comparison.evaluate(region,context());return ['UNAVAILABLE','UNVERIFIED','UNKNOWN'].includes(d.state)?'unknown':bandClass(region.route&&region.route.band);}
-function sortRegions(regions,active){
-  if(!active)return regions;
-  return [...regions].sort((a,b)=>{
-    const as=Number.isFinite(a.route?.score)?a.route.score:-1,bs=Number.isFinite(b.route?.score)?b.route.score:-1;
-    if(bs!==as)return bs-as;
-    return (b.route?.confidence||0)-(a.route?.confidence||0);
-  });
-}
 async function boot(){
+  if(loading)return;
+  loading=true;
+  const retry=$('ride-retry');
+  if(retry)retry.disabled=true;
+  ++clubRun;
+  syncMap();
   const statusEl=document.getElementById('load-status');
   const listEl=document.getElementById('region-list');
   const bannerEl=document.getElementById('season-banner');
@@ -278,8 +292,9 @@ async function boot(){
   const sourceEl=document.getElementById('source-list');
   const generatedEl=document.getElementById('generated-at');
   try{
-    const r=await fetch('/api/snowmobile',{signal:AbortSignal.timeout(25000)});if(!r.ok)throw new Error(`API returned ${r.status}`);
+    const r=await fetch('/api/snowmobile',globalThis.AbortSignal?.timeout?{signal:AbortSignal.timeout(25000)}:undefined);if(!r.ok)throw new Error(`API returned ${r.status}`);
     const data=await r.json();if(data.error)throw new Error(data.error);
+    if(!Array.isArray(data.regions)||!data.regions.length||data.regions.some(r=>!r?.key))throw Error('No region data');
     BUNDLE=data;
     if(statusEl)statusEl.remove();
     const active=!!data.season?.active;
@@ -289,38 +304,36 @@ async function boot(){
     }
     if(scopeEl&&data.statewide)scopeEl.textContent=data.statewide.outOfScopeNote||'';
     if(totalEl&&data.statewide)totalEl.textContent=`${Number(data.statewide.totalSegments||0).toLocaleString()} designated trail segments across ${data.statewide.regionCount} regions`;
-    const regions=sortRegions(data.regions||[],active);
+
     renderComparison();
     if(sourceEl)sourceEl.innerHTML=(data.sources||[]).map(s=>`<li><strong>${esc(s.name)}</strong> — ${esc(s.authority||'')}</li>`).join('');
     if(generatedEl)generatedEl.textContent=`Statewide bundle generated ${new Date(data.generatedAt).toLocaleString()}. ${data.operational?.modelBoundary||''}`;
-    drawMap(regions,active);
+
     loadClubReceipts();
     $('compare-submit').disabled=false;
     $('compare-location').disabled=false;
   }catch(error){
+    BUNDLE=null;
+    $('compare-submit').disabled=true;
+    $('compare-location').disabled=true;
+    if(bannerEl)bannerEl.textContent='Current region checks unavailable. Choose a regional map or local report.';
+    if(totalEl)totalEl.textContent='';
+    if(generatedEl)generatedEl.textContent='';
     if($('trip-summary'))$('trip-summary').textContent='Live conditions did not load. Explore the regional pages and local sources below; no riding recommendation.';
     if(statusEl)statusEl.textContent=`Live data is unavailable right now (${error.message}). Please refresh in a moment.`;
     WATCH?.update(null,null);
     if($('club-coverage'))$('club-coverage').textContent='Statewide comparison unavailable. Check club sources on the regional pages.';
     if(listEl)listEl.innerHTML='<div class="panel"><strong>No trip recommendation.</strong><p class="small">The statewide evidence bundle did not load, so conditions were not guessed.</p></div>';
-  }
-}
-function drawMap(regions,active){
-  const el=document.getElementById('state-map');if(!el||typeof L==='undefined')return;
-  const map=L.map(el,{scrollWheelZoom:false}).setView([44.9,-85.6],6);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:12,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
-  for(const region of regions){
-    if(!region.hubLat||!region.hubLon)continue;
-    const cls=dotClassFor(region);
-    const color={good:'#1f6b46',fair:'#93641d',marginal:'#a45b20',closed:'#5f2c2a','off-season':'#9aa6a0',unknown:'#9aa6a0'}[cls]||'#9aa6a0';
-    const marker=L.circleMarker([region.hubLat,region.hubLon],{radius:11,color,fillColor:color,fillOpacity:.85,weight:2}).addTo(map);
-    const fresh=comparison.bundleFresh(BUNDLE);const scoreTxt=fresh?comparison.evaluate(region,context()).label:'Current evidence unavailable';
-    marker.bindPopup(`<strong>${esc(region.label)}</strong><br>${esc(scoreTxt)}<br>${esc(fresh?snowLine(region):'Observed snowfall: current evidence unavailable')}<br><a href="/snowmobile/regions/${esc(region.key)}.html">Check region →</a>`);
+  }finally{
+    loading=false;
+    if(retry)retry.disabled=false;
+    syncMap();
   }
 }
 document.addEventListener('DOMContentLoaded',()=>{
   let storage=null;try{storage=window.localStorage;}catch{}
   try{WATCH=window.SnowmobileWatchlist?.mount({document,storage,comparison,search:window.SnowmobileCitySearch})||null;}catch{}
-  setupComparison();boot();
+  $('ride-retry')?.addEventListener('click',()=>{boot();window.SnowmobileAtlas?.loadDepth();});
+  try{setupComparison();}finally{boot();}
 });
 })();

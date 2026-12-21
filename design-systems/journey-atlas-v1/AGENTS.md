@@ -1,5 +1,7 @@
 # JOURNEY_ATLAS_V1 — reusable build instructions
 
+Apply [decision value](../../docs/DECISION_VALUE.md) to every tool, site and guide. Show how combining evidence changes the visitor’s choice, when to withhold it and the next useful action. A static guide can express this through a comparison or conditional itinerary.
+
 **Invocation:** "Use JOURNEY_ATLAS_V1 for [destination, route or region]."
 
 1. Read this package's README, docs/DECISION_CONTRACT.md and docs/QA_SCORECARD.md. Also use the established FIELD_GUIDE_V1 photo, map, licensing and accessibility standard.

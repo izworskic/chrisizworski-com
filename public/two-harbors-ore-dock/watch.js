@@ -68,26 +68,47 @@ startMap();
 // Reuse the approved lake-wide feed, shared freshness rules and shared vessel glyphs.
 const E=window.TwoHarborsEvidence, icons=window.SeawayVesselIcons, stamp=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
 const vesselList=by('ais-vessels'),vesselDetail=by('ais-detail'),refresh=by('ais-refresh');
-let payload=null,failed=false,blocked=false,busy=false,selectedShip=null,shipLayer=null,ships=[];
+let payload=null,failed=false,blocked=false,busy=false,selectedShip=null,shipLayer=null,ships=[],priorFixes=new Map(),latestFixes=new Map();
+function attributedRows(p,now){
+ const credits=new Map(p.attribution.filter(a=>a&&typeof a.source==='string'&&typeof a.credit==='string'&&a.credit.trim()).map(a=>[a.source,a.credit]));
+ const checked=window.GreatLakesAisEvidence.utcMs(p.checkedAt);
+ return E.classify(p.vessels,now).filter(v=>credits.has(v.source)&&window.GreatLakesAisEvidence.utcMs(v.seen)<=checked).map(v=>({...v,credit:credits.get(v.source)}));
+}
+function remember(p,now){
+ const incoming=attributedRows(p,now),next=new Map(),prior=new Map();
+ for(const v of incoming.filter(v=>v.local)){
+  const id=String(v.mmsi),old=latestFixes.get(id),oldTime=window.GreatLakesAisEvidence.utcMs(old?.seen),newTime=window.GreatLakesAisEvidence.utcMs(v.seen);
+  if(old&&old.source===v.source&&old.credit===v.credit&&newTime>oldTime&&now-oldTime<=15*60000)prior.set(id,old);
+  else if(old&&newTime===oldTime&&old.source===v.source&&old.credit===v.credit&&old.lat===v.lat&&old.lon===v.lon&&old.dock===v.dock&&old.side===v.side&&old.speedKnots===v.speedKnots){const p=priorFixes.get(id);if(p&&now-window.GreatLakesAisEvidence.utcMs(p.seen)<=15*60000)prior.set(id,p);}
+  next.set(id,v);
+ }
+ latestFixes=next;priorFixes=prior;
+}
+function clearFixes(){latestFixes.clear();priorFixes.clear();}
+function changeFor(v,now){return !failed&&!blocked?E.dockComparison(priorFixes.get(String(v.mmsi)),v,now):null;}
+function changeText(c){return (c.state==='same-face'?'Two low-speed reports beside the same dock face':'Earlier dock-side report; latest report moving elsewhere near Agate Bay')+' · '+c.minutes.toFixed(1)+' min apart · '+c.miles.toFixed(2)+' nautical miles between fixes · '+stamp.format(new Date(c.from))+' to '+stamp.format(new Date(c.to))+'.';}
 const label=v=>v.name||'Vessel '+v.mmsi;
 function describe(v){return (v.local?'Near Agate Bay':v.distanceNm.toFixed(1)+' nautical miles from entrance')+' · '+(Number.isFinite(v.speedKnots)?v.speedKnots.toFixed(1)+' kn':'Speed not reported')+' · '+(Number.isFinite(v.lengthMeters)?Math.round(v.lengthMeters*3.28084)+' ft':'Length unknown')+' · Reported '+stamp.format(new Date(v.seen));}
 function selectShip(id,pan){selectedShip=id;drawVessels(false);const v=ships.find(x=>String(x.mmsi)===id);if(v&&map&&pan)map.panTo([v.lat,v.lon],{animate:false});}
 function drawVessels(rebuild=true){
  const active=document.activeElement,focusedMarker=active?.dataset?.shipMarker,focused=active?.dataset?.ship||focusedMarker;
- if(rebuild){const now=Date.now(),age=now-Date.parse(payload?.checkedAt);ships=E&&payload&&Number.isFinite(age)&&age>=-60000&&age<=30*60000?E.classify(payload.vessels,now):[];}
+ if(rebuild){const now=Date.now(),age=now-Date.parse(payload?.checkedAt);ships=E&&payload&&Number.isFinite(age)&&age>=0&&age<=30*60000?attributedRows(payload,now):[];if(!ships.length&&(!payload||!Number.isFinite(age)||age<0||age>30*60000))clearFixes();}
  if(!ships.some(v=>String(v.mmsi)===selectedShip))selectedShip=null;
  const local=ships.filter(v=>v.local),approach=ships.filter(v=>v.approach),visible=[...local,...approach.filter(v=>!v.local)];
  by('ais-status').textContent=blocked?'AIS display authorization unavailable.':failed?'Refresh failed; only unexpired last reports are shown.':payload?'Feed checked '+stamp.format(new Date(payload.checkedAt))+' · '+local.length+' recent harbor-area report'+(local.length===1?'':'s')+'. Local coverage is not established by a successful lake-wide response.':'AIS reports unavailable.';
  by('ais-answer').textContent=blocked||!payload||failed&&!ships.length?'Current AIS evidence unavailable. Dock occupancy is unknown, not empty.':local.length?local.length+' recent vessel report'+(local.length===1?'':'s')+' near Agate Bay. Exact berth occupancy is unknown.':approach.length?label(approach[0])+' reports Two Harbors as destination and a course toward the entrance. Arrival is not confirmed.':'No qualifying harbor or approach report. Dock occupancy is unknown, not empty.';
  by('ais-credit').textContent=payload?'Source: '+payload.attribution.map(a=>String(a.credit||a.source)).join(' · '):'';
  const docks=by('dock-evidence');docks.replaceChildren();for(const id of ['dock1','dock2']){const near=ships.filter(v=>v.dock===id);docks.append(node('p',(id==='dock1'?'Dock 1: ':'Dock 2: ')+(near.length?near.map(label).join(', ')+' — low-speed report beside mapped dock structure ('+near.map(v=>v.side).join(', ')+'); berth and loading unconfirmed.':'Occupancy unknown; no qualifying dock-side report.')));}
+ const changes=by('dock-changes');changes.replaceChildren();const now=Date.now();
+ for(const v of local){const c=changeFor(v,now);if(!c)continue;const b=node('button',label(v));b.type='button';b.addEventListener('click',()=>selectShip(String(v.mmsi),true));const li=node('li');li.append(b,node('p',changeText(c)),node('small',v.credit));changes.append(li);}
+ by('dock-change-note').textContent=failed||blocked||!payload?'Current comparison unavailable.':changes.children.length?'Distinct recent reports compared. Check a camera for actual activity.':'No qualifying pair yet; refresh for another distinct position.';
  vesselList.replaceChildren();for(const v of visible){const b=node('button',label(v));b.type='button';b.dataset.ship=String(v.mmsi);b.setAttribute('aria-pressed',String(selectedShip===String(v.mmsi)));b.addEventListener('click',()=>selectShip(String(v.mmsi),true));const li=node('li');li.append(b,node('small',describe(v)));vesselList.append(li);}
  if(!visible.length)vesselList.append(node('li','No qualifying current report; the harbor may still have traffic.'));
- vesselDetail.replaceChildren();const v=ships.find(x=>String(x.mmsi)===selectedShip);if(v)vesselDetail.append(node('h3',label(v)),node('p',describe(v)),node('p','Crew-entered destination: '+(v.destination||'Not reported')+'. A position cannot confirm loading.'));
+ vesselDetail.replaceChildren();const v=ships.find(x=>String(x.mmsi)===selectedShip);if(v){vesselDetail.append(node('h3',label(v)),node('p',describe(v)),node('p','Crew-entered destination: '+(v.destination||'Not reported')+'. A position cannot confirm loading.'));const method=E.loadingMethod(v.dock,v.side),change=changeFor(v,Date.now());if(method)vesselDetail.append(node('p','Nearby dock face: '+method+' (2022 technical filing; not observed loading).'));if(change)vesselDetail.append(node('p',changeText(change)));}
  if(map&&icons){if(!shipLayer)shipLayer=L.layerGroup().addTo(map);shipLayer.clearLayers();for(const x of visible){const g=icons.icon(x,{zoom:map.getZoom(),selected:String(x.mmsi)===selectedShip});const marker=L.marker([x.lat,x.lon],{icon:L.divIcon({className:'live-vessel-marker ship-map-marker soo-ais-symbol type-'+g.kind+' size-'+g.band+(String(x.mmsi)===selectedShip?' is-selected':''),html:'<span class="ship-glyph" aria-hidden="true">'+g.html+'</span>',iconSize:g.size,iconAnchor:g.size.map(n=>n/2)}),title:label(x)}).addTo(shipLayer);marker.getElement().dataset.shipMarker=String(x.mmsi);marker.bindTooltip(node('span',label(x)));marker.on('click',()=>selectShip(String(x.mmsi),false));}}
  if(focused&&active&&!active.isConnected){const replacement=focusedMarker&&[...host.querySelectorAll('[data-ship-marker]')].find(b=>b.dataset.shipMarker===focusedMarker),listButton=[...vesselList.querySelectorAll('button')].find(b=>b.dataset.ship===focused);(replacement||listButton||refresh).focus({preventScroll:true});}
 }
-async function loadShips(){if(busy||!E)return;busy=true;refresh.disabled=true;try{const r=await fetch('/api/freighter-ais?shipWatch=1',{signal:AbortSignal.timeout(12000),cache:'no-store'});const p=await r.json();if(r.status===403){blocked=true;failed=false;payload=null;return;}if(!r.ok||!p.ok||p.displayPolicy!=='authorized-ship-watch-v1'||!Array.isArray(p.vessels)||!Array.isArray(p.attribution)||!Number.isFinite(Date.parse(p.checkedAt)))throw Error('Invalid feed');payload=p;failed=false;blocked=false;}catch{failed=true;}finally{busy=false;refresh.disabled=false;drawVessels();}}
+async function loadShips(){if(busy||!E)return;busy=true;refresh.disabled=true;try{const r=await fetch('/api/freighter-ais?shipWatch=1',{signal:AbortSignal.timeout(12000),cache:'no-store'});const p=await r.json();if(r.status===403){blocked=true;failed=false;payload=null;clearFixes();return;}if(!r.ok||!p.ok||p.displayPolicy!=='authorized-ship-watch-v1'||!Array.isArray(p.vessels)||!Array.isArray(p.attribution)||!Number.isFinite(Date.parse(p.checkedAt)))throw Error('Invalid feed');const now=Date.now(),age=now-window.GreatLakesAisEvidence.utcMs(p.checkedAt);if(!Number.isFinite(age)||age<0||age>30*60000){payload=null;clearFixes();failed=true;blocked=false;return;}remember(p,now);payload=p;failed=false;blocked=false;}catch{failed=true;clearFixes();}finally{busy=false;refresh.disabled=false;drawVessels();}}
 refresh.addEventListener('click',loadShips);refresh.disabled=!E;loadShips();setInterval(()=>{if(!document.hidden&&!blocked)loadShips();},60000);setInterval(()=>{if(!document.hidden&&payload)drawVessels();},15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){drawVessels();if(!blocked)loadShips();}});
 
 })();

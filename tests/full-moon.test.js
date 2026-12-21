@@ -153,3 +153,38 @@ test('no Vercel function, cron or workflow runs the history download', () => {
   if (fs.existsSync(wf)) fs.readdirSync(wf).forEach((f) => assert.ok(!/moon-clear-odds/.test(fs.readFileSync(path.join(wf, f), 'utf8')), f));
   assert.ok(!fs.existsSync(path.join(root, 'api/full-moon.js')));
 });
+
+test('Regional sky cover is time limited, local and independent of NOAA Kp', () => {
+  const t=Date.parse('2026-12-15T21:00Z'), iso=h=>new Date(t+M.HOUR*h).toISOString();
+  const grid={updated_at:iso(-2),periods:[0,null,5,101].map((percent,h)=>({start_time:iso(h),end_time:iso(h+1),percent}))};
+  const data={fetched_at:iso(0),ovation:{regions:[{id:'bay-city',sky_cover:grid}]}};
+  const cover=M.regionalCover(data,'bay-city',t);
+  assert.deepEqual(cover.series,{[t]:0,[t+M.HOUR*2]:5});
+  const night={hours:[0,1,2].map(h=>({ms:t+h*M.HOUR,alt:10}))};
+  assert.equal(M.verdict(night,cover.series).best.to,t+M.HOUR,'No continuous window across a gap');
+  assert.equal(M.regionalCover(data,'detroit',t),null);
+  assert.equal(M.regionalCover(data,'bay-city',t+21*60000),null);
+  grid.updated_at=iso(-13);
+  assert.equal(M.regionalCover(data,'bay-city',t),null);
+});
+
+test('before sunrise a long December night still belongs to yesterday evening',()=>{
+  const t=Date.parse('2026-12-23T12:15Z');
+  for(const [,lat,lon] of Object.values(require('../public/assets/michigan-night.js').places)){
+    const evening=M.night(t-7*M.HOUR,lat,lon),dawn=M.night(t,lat,lon);
+    assert.ok(dawn.sunset<t && dawn.sunrise>t);
+    assert.ok(Math.abs(evening.sunset-dawn.sunset)<60000);
+    const following=M.night(dawn.sunrise+60000,lat,lon);
+    assert.ok(following.sunset>dawn.sunrise);
+  }
+});
+test('no suggested hour starts in the past or extends beyond moonset or sunrise',()=>{
+  const start=Date.UTC(2026,11,23,12);
+  for(const limit of ['moonset','sunrise']){
+    const n={hours:[{ms:start,alt:6}],[limit]:start+1800000};
+    const v=M.verdict(M.remaining(n,start+600000),{[start]:10});
+    assert.equal(v.best.from,start+600000);
+    assert.equal(v.best.to,n[limit]);
+    assert.equal(M.verdict(M.remaining(n,n[limit]+1),{[start]:10}).state,'not-up');
+  }
+});

@@ -69,11 +69,44 @@
     holder.querySelectorAll('.rsw-key.ship,.rsw-key.forecast,.rsw-key.stopped').forEach(k => { k.innerHTML = SHIP_SVG; k.classList.add('has-glyph'); });
   }
 
+  const jump = board.querySelector('[data-map-jump]');
+  const notice = holder.querySelector('[data-map-alert]');
+  const markers = new Map();
+  let requested = '';
+  function reveal() {
+    if (!requested || !map || !shipLayer) return;
+    const marker = markers.get(requested);
+    requested = '';
+    if (!marker) return;
+    // Centre the requested ship so narrow screens also fit the full popup.
+    map.setView(marker.getLatLng(), 11, { animate: false });
+    marker.openPopup();
+  }
+  if (jump) jump.addEventListener('click', () => {
+    requested = jump.dataset.mapJump;
+    if (map && !requested && spotMarkers[board.dataset.view]) {
+      map.setView(spotMarkers[board.dataset.view].getLatLng(), 11, { animate: false });
+    }
+    if (!map) start();
+    else reveal();
+  });
+
   function build() {
     map = L.map(canvas, { scrollWheelZoom: false, dragging: !L.Browser.mobile, tap: false, zoomSnap: 0.5, attributionControl: true });
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 17, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
     }).addTo(map);
+    if (notice) {
+      const failed = new Set();
+      tiles.on('tileerror', e => { failed.add(e.tile); });
+      tiles.on('tileunload', e => { failed.delete(e.tile); });
+      tiles.on('load', () => {
+        notice.hidden = failed.size === 0;
+        const base = tiles.getContainer().querySelector('img.leaflet-tile-loaded');
+        holder.classList.toggle('map-missing', !notice.hidden && !base);
+      });
+      notice.querySelector('button').addEventListener('click', () => tiles.redraw());
+    }
     // The model's channel line is an approximate centreline for the arithmetic, not a chart, so it is not drawn.
     const pts = [];
     // Labels go right on a north-south river (St. Clair). On an east-west reach (Detroit) the
@@ -88,7 +121,13 @@
       const m = L.circleMarker([v.lat, v.lon], { radius: 9, color: '#0f2a3a', weight: 2, fillColor: '#e0b970', fillOpacity: 1 })
         .addTo(map)
         .bindTooltip(towns[id] || v.name, { permanent: true, direction: dir, offset: dir === 'top' ? [0, -10] : [10, 0], className: 'rsw-spot-label' });
-      m.on('click', () => selectSpot(id));
+      m.on('click', () => {
+        selectSpot(id);
+        if (jump) {
+          board.querySelector('[data-rsw-view="' + id + '"]').focus({ preventScroll: true });
+          board.querySelector('.rsw-tabs').scrollIntoView({ block: 'start' });
+        }
+      });
       spotMarkers[id] = m;
     }
     for (const c of cams) {
@@ -113,33 +152,40 @@
 
   function draw(data) {
     if (!shipLayer) return;
+    const reports = notice?.querySelector('[data-map-list]');
+    if (reports) reports.replaceChildren();
+    markers.clear();
     shipLayer.clearLayers();
-    if (data.error) { summary.textContent = 'Ship reports are unavailable right now, so the map shows only the viewing spots.'; return; }
+    if (data.error) { summary.textContent = 'Ship reports are unavailable right now. You can still use the viewing spots listed below.'; return; }
     const now = Date.now();
     const maxAge = data.maxReportAgeMin ? data.maxReportAgeMin * 60000 : Infinity;
     const view = board.dataset.view;
     const next = {};
-    for (const r of data.rows || []) if (r.viewpoint === view && !next[r.mmsi]) next[r.mmsi] = r;
+    for (const r of data.rows || []) if (r.viewpoint === view && r.latest >= now && now - r.reportSeen <= maxAge && !next[r.mmsi]) next[r.mmsi] = r;
     let moving = 0, stopped = 0, inBox = 0;
+    const fallback = [];
     const bounds = map.getBounds();
     for (const v of data.vessels || []) {
       if (!COMMERCIAL(v.shipType) || (Number.isFinite(v.lengthMeters) && v.lengthMeters < 50)) continue;
       const seen = Date.parse(v.seen);
-      if (!Number.isFinite(seen) || now - seen > maxAge || !Number.isFinite(v.lat) || !Number.isFinite(v.lon)) continue;
+      if (!Number.isFinite(seen) || seen > now || now - seen > maxAge || !Number.isFinite(v.lat) || !Number.isFinite(v.lon)) continue;
       const isMoving = !!(v.motion && v.motion.approachEligible);
       const course = v.motion && Number.isFinite(v.motion.courseOverGround) ? v.motion.courseOverGround : v.course;
       const f = next[String(v.mmsi)];
       const mins = Math.max(0, Math.round((now - seen) / 60000));
       const lines = ['<strong>' + esc(v.name || 'Unnamed vessel') + '</strong>',
-        (isMoving ? (Number.isFinite(v.speedKnots) ? v.speedKnots.toFixed(1) + ' kn' : 'Moving') : 'Stopped, anchored or barely moving') +
+        (isMoving ? (Number.isFinite(v.speedKnots) ? v.speedKnots.toFixed(1) + ' kn' : 'Moving') : 'No reliable movement estimate') +
           (Number.isFinite(v.lengthMeters) ? ' · ' + Math.round(v.lengthMeters * 3.28084) + ' ft' : ''),
         'Reported ' + (mins < 1 ? 'just now' : mins + ' min ago') + ' (' + clock(seen) + ')'];
       if (f) lines.push('Window at ' + esc(towns[view] || view) + ': <strong>' + esc(clock(f.earliest)) + '–' + esc(clock(f.latest)) + '</strong>');
-      L.marker([v.lat, v.lon], { icon: shipIcon(isMoving, !!f, course), zIndexOffset: f ? 900 : isMoving ? 600 : 300, title: (v.name || 'Unnamed vessel') + (f ? ', forecast at ' + (towns[view] || view) : ''), keyboard: true })
+      if (reports) fallback.push({ priority: f ? f.earliest : Infinity, html: '<li>' + lines.join('<br>') + '</li>' });
+      const marker = L.marker([v.lat, v.lon], { icon: shipIcon(isMoving, !!f, course), zIndexOffset: f ? 900 : isMoving ? 600 : 300, title: (v.name || 'Unnamed vessel') + (f ? ', forecast at ' + (towns[view] || view) : ''), keyboard: true })
         .addTo(shipLayer).bindPopup(lines.join('<br>'));
+      if (jump && f) markers.set(String(v.mmsi), marker);
       if (isMoving) moving++; else stopped++;
       if (bounds.contains([v.lat, v.lon])) inBox++;
     }
+    if (reports) reports.innerHTML = fallback.sort((a, b) => a.priority - b.priority).map(row => row.html).join('');
     // Once per page view: if the next highlighted ship is off the map, widen the view to include it.
     if (!framedShips && Object.keys(next).length) {
       // Only the soonest one: a ship six hours away should not pull a city map out to the lake.
@@ -148,15 +194,23 @@
       if (want.some(p => !bounds.contains(p))) { map.fitBounds(bounds.extend(L.latLngBounds(want)).pad(0.05)); }
       framedShips = true;
     }
+    reveal();
     const forecast = Object.keys(next).length;
+    if (notice) {
+      summary.textContent = moving + stopped ? (moving + stopped) + ' recent commercial ship reports in the region. ' +
+        (forecast ? forecast + ' with estimated times at ' + towns[view] + '.' : 'No times available at ' + towns[view] + '.')
+        : 'No recent commercial ship reports received. Coverage varies.';
+      return;
+    }
     summary.textContent = (moving + stopped === 0
       ? 'No commercial ship has reported on the river recently.'
-      : moving + ' moving and ' + stopped + ' stopped commercial ' + (moving + stopped === 1 ? 'ship' : 'ships') + ' on the river from reports checked at ' + clock(data.checkedAt) +
+      : moving + ' moving and ' + stopped + ' other commercial ' + (moving + stopped === 1 ? 'ship' : 'ships') + ' on the river from reports checked at ' + clock(data.checkedAt) +
         (inBox < moving + stopped ? '; zoom out to see the rest' : '') + '.') +
       (forecast ? ' ' + forecast + ' highlighted with a window at ' + (towns[view] || view) + '.' : '');
   }
 
-  board.addEventListener('rsw:data', e => { if (map) draw(e.detail); });
+  // On the town board paint emits rsw:view after the data and active filters agree.
+  board.addEventListener('rsw:data', e => { if (map && !jump) draw(e.detail); });
   board.addEventListener('rsw:view', e => { if (map) { highlight(e.detail.view); if (board.rswData) draw(board.rswData); } });
 
   function start() {

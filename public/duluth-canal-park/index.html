@@ -86,7 +86,7 @@
       "mainEntity": {
         "@id": "https://chrisizworski.com/duluth-canal-park/#app"
       },
-      "dateModified": "2026-12-11",
+      "dateModified": "2026-12-15",
       "inLanguage": "en-US",
       "publisher": {
         "@id": "https://chrisizworski.com/#person"
@@ -157,88 +157,235 @@ html{scroll-behavior:smooth}body{margin:0;font-family:Georgia,'Times New Roman',
 .monitor-controls{padding:10px 12px;background:#0d3545;border-radius:5px 5px 0 0}.monitor-controls .button{border-color:rgba(255,255,255,.5);background:transparent;color:#fff;padding:7px 10px}.monitor-controls .button:first-child{background:#fff;color:#0d3545}
 .map-shell{border:1px solid #d7dcdd;border-radius:5px;overflow:hidden;background:#fff;margin:0}.map-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 13px;background:#153f4f;color:#dce9ed;font:12px/1.45 Arial,sans-serif}.map-toolbar span{min-width:0}#duluthVesselMap{height:540px;background:#dce8e9}.map-legend{display:flex;gap:8px 16px;flex-wrap:wrap;padding:8px 12px;background:#f4f7f7;border-top:1px solid #dde5e5;font:11px/1.4 Arial,sans-serif;color:#617076}.legend-item{display:inline-flex;gap:6px;align-items:center}.legend-swatch{display:inline-block;width:11px;height:11px;border-radius:50%;border:1px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.12)}.legend-next{background:var(--rust)}.legend-candidate{background:var(--lake2)}.legend-local{background:#567d8b}.legend-stopped{background:#8a6a42}.legend-motion-unknown{background:#68797f}.legend-camera{width:15px;border-radius:3px;background:var(--purple)}.legend-watch{background:var(--green)}.duluth-vessel-details-pane{position:absolute;inset:0;z-index:700;pointer-events:none}.duluth-vessel-details-pane .duluth-vessel-popup{position:absolute!important;inset:12px 10px auto 48px!important;transform:none!important;margin:0!important;pointer-events:auto}.duluth-vessel-details-pane .leaflet-popup-content-wrapper{border-radius:8px}.duluth-vessel-details-pane .leaflet-popup-content{width:auto!important;margin:14px 34px 14px 14px;max-height:310px;overflow:auto}.duluth-vessel-details-pane .leaflet-popup-tip-container{display:none}.duluth-vessel-details-pane .leaflet-popup-close-button{width:32px!important;height:32px!important;line-height:32px!important}.duluth-vessel-popup .leaflet-popup-content{overflow-wrap:anywhere}.duluth-vessel-popup .leaflet-popup-content p{margin:8px 0}.duluth-vessel-popup .leaflet-popup-close-button{min-width:24px;min-height:24px}.map-caption{padding:8px 12px;background:#f8f5ee;color:#758087;font:11px/1.5 Arial,sans-serif}.source-credits{font:11px/1.5 Arial,sans-serif;color:#7b8589;padding:0 3px;margin-top:7px}
 .camera-monitor{border-top:1px solid #d7dcdd;background:#fff}.camera-monitor-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:15px 16px 12px}.camera-kicker{font:700 10px/1.3 Arial,sans-serif;letter-spacing:1px;color:var(--rust);text-transform:uppercase}.camera-monitor h3{margin:3px 0 4px;font-size:19px;color:#1b5368}.camera-monitor p{font-size:12px;color:#647178;margin:0}.camera-tabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.camera-tab{border:1px solid #bac8cc;background:#fff;color:#245b70;border-radius:999px;padding:6px 9px;font:700 11px Arial,sans-serif;cursor:pointer}.camera-tab.is-active{background:#173f50;color:#fff;border-color:#173f50}.camera-player{position:relative;aspect-ratio:16/9;background:#102d38;max-height:455px}.camera-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.camera-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;color:#e9f1f3;padding:24px}.camera-placeholder strong{font-size:20px}.camera-placeholder span{font:12px/1.4 Arial,sans-serif;color:#bfd0d5}.camera-monitor-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:10px 14px}.camera-monitor-actions a{font:700 12px Arial,sans-serif}.camera-caveat{padding:0 14px 13px!important;color:#778186!important}.monitor-note{background:#eef5f6;border:1px solid #d5e3e5;border-radius:4px;padding:11px 13px;margin-top:10px;font:12px/1.5 Arial,sans-serif;color:#53656c}
-.ship-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}.ship-card{background:#fff;border:1px solid #d9dfe0;border-radius:4px;padding:15px 16px}.ship-card-top{margin-bottom:4px}.ship-label{font:700 10px Arial,sans-serif;letter-spacing:.8px;text-transform:uppercase;color:#8c633e}.ship-card h3{margin:0 0 5px;font-size:18px;color:#1b5368}.ship-window{font-size:15px;font-weight:bold;color:#293d46}.ship-meta{font:12px/1.5 Arial,sans-serif;color:#707b80;margin:6px 0}.ship-why{font-size:13px;margin:8px 0}.map-jump{border:0;background:transparent;color:#1b6179;text-decoration:underline;text-underline-offset:3px;padding:0;font:700 12px Arial,sans-serif;cursor:pointer}.empty-state{border:1px dashed #bcc6c9;border-radius:4px;padding:15px;background:#fff;color:#59666c}.empty-state p{margin:5px 0 0;font-size:13px}
+.empty-state{padding:12px 0;font:15px/1.5 Arial,sans-serif}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:17px 0}.place-card,.explain-card{background:#fff;border:1px solid #dedad2;border-radius:4px;padding:16px}.place-card h3,.explain-card h3{margin:0 0 6px;font-size:16px;color:#245b70}.place-card p,.explain-card p{font-size:13px;margin:0;color:#526066}.visual{margin:24px 0;border:1px solid #ddd8cf;background:#fff;border-radius:5px;overflow:hidden}.visual img{display:block;width:100%;max-height:455px;object-fit:cover;object-position:center}.visual figcaption{font:11px/1.5 Arial,sans-serif;color:#778186;padding:8px 11px;background:#f7f5ef}.source-list{display:grid;gap:9px;margin:14px 0}.source-item{background:#fff;border:1px solid #ddd9d1;border-radius:4px;padding:13px 14px}.source-item strong{display:block;color:#23586d;font-size:14px}.source-item span{display:block;font-size:12px;color:#6f797d;margin-top:3px}.faq h3{font-size:16px;color:#23586d;margin:22px 0 5px}.faq p{font-size:14px;margin:0}.footer{text-align:center;border-top:1px solid #e3ded6;padding:24px 18px 40px;color:#8a9295;font:12px/1.6 Arial,sans-serif}.footer a{color:#5f737a}
 @media(max-width:700px){.wrap{padding:24px 15px 46px}h1{font-size:30px}.lede{font-size:15px}.watch-card{padding:17px 15px}.watch-card h2{font-size:23px}.arrival-action{grid-template-columns:1fr}.arrival-label{grid-row:auto}.arrival-detail{grid-column:auto}.monitor-intro{display:block}.monitor-intro p{margin-top:7px}.monitor-summary,.ship-grid,.three{grid-template-columns:1fr}.monitor-card{min-height:0}#duluthVesselMap{height:430px}.map-toolbar{align-items:flex-start;flex-wrap:wrap}.hero-actions .button,.watch-actions .button{flex:1 1 145px}.monitor-controls .button{flex:1 1 115px}.camera-monitor-head{display:block}.camera-tabs{justify-content:flex-start;margin-top:10px}.camera-player{max-height:none}.visual img{max-height:360px}}
 
-/* Shipping growth: preserve the first AIS answer and make the longer-horizon schedule a clear separate action. */
-.published-arrivals{border:1px solid #a7c8d2;background:#f1f8f9;padding:16px 19px;margin:-9px 0 22px;border-radius:5px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(230px,1fr);gap:9px 22px;align-items:center}
-.published-arrivals__eyebrow{font:700 11px Arial,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#23586d;margin:0 0 5px}
-.published-arrivals h2{font:normal 21px/1.2 Georgia,serif;color:#173f50;margin:0 0 8px}
-.published-arrivals p{font:14px/1.55 Arial,sans-serif;margin:0;color:#364f5a}
-.published-arrivals__links{display:grid;gap:8px}
-.published-arrivals__links a{border:1px solid #8bb3c0;border-radius:4px;background:#fff;padding:10px 12px;text-align:center;color:#154f66;font:700 13px/1.4 Arial,sans-serif;text-decoration:none}
-.published-arrivals__links a:hover,.published-arrivals__links a:focus-visible{background:#e3f0f4;text-decoration:underline;outline-offset:2px}
-.published-arrivals .published-arrivals__note{grid-column:1 / -1;font-size:12px;color:#536b74;border-top:1px solid #cddfe2;padding-top:7px}
-.shipping-season-followup{margin:10px 0 0;border-left:3px solid #3c7889;padding:10px 14px;background:#f1f8f9;color:#344f5c;font:14px/1.55 Arial,sans-serif}
-@media(max-width:700px){.published-arrivals{grid-template-columns:1fr;margin:0 0 21px;padding:14px}.published-arrivals__links a{min-height:44px}.published-arrivals h2{font-size:19px}}
-
-/* The two harbor horizons answer different visitor questions without inventing a timetable. */
-.harbor-horizons{display:grid;grid-template-columns:minmax(0,1.24fr) minmax(280px,.86fr);align-items:stretch;margin:16px 0 12px;overflow:hidden;border:1px solid #d6ddd9;border-radius:10px;background:#fff;box-shadow:0 12px 32px rgba(22,53,62,.09)}
-.harbor-horizons>.watch-card{min-width:0;margin:0;padding:23px 23px 21px;border:0;border-top:5px solid var(--lake2);border-radius:0;box-shadow:none}
-.harbor-horizons>.watch-card.quiet{border-top-color:#8a969b}
-.harbor-horizons>.watch-card .watch-kicker{color:#98502b}
-.harbor-horizons>.published-arrivals{min-width:0;margin:0;padding:24px 20px 20px;display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:15px;border:0;border-left:1px solid #d8d6cc;border-radius:0;background:#f6f3eb}
-.harbor-horizons .published-arrivals__eyebrow{color:#74542e}
-.harbor-horizons .published-arrivals__links{display:grid;grid-template-columns:1fr;gap:9px}
-.harbor-horizons .published-arrivals__links a{min-height:44px;display:flex;align-items:center;justify-content:center}
-.harbor-horizons .published-arrivals__links a:first-child{color:#fff;background:#164f64;border-color:#164f64}
-.harbor-horizons .published-arrivals__links a:first-child:hover,.harbor-horizons .published-arrivals__links a:first-child:focus-visible{background:#0c394c;color:#fff}
-.harbor-horizons .published-arrivals__note{grid-column:auto;border-color:#dbd5ca;color:#58636a}
-.harbor-horizons+.hero-actions{margin:8px 0 19px}
-.harbor-noscript{border-left:3px solid #a86d38;padding:10px 12px;background:#fff6eb;font:13px/1.55 Arial,sans-serif;color:#3b4449}
-@media(max-width:700px){.harbor-horizons{grid-template-columns:minmax(0,1fr);margin-top:12px}.harbor-horizons>.watch-card{padding:18px 16px 17px}.harbor-horizons>.published-arrivals{padding:17px 16px;border-left:0;border-top:1px solid #d8d6cc}.harbor-horizons+.hero-actions{margin:10px 0 17px}.harbor-horizons .published-arrivals__links a{min-height:46px}}
-@media(prefers-reduced-motion:reduce){.harbor-horizons *{scroll-behavior:auto}}
+/* Canal Park timetable. Keep the port forecast and observed positions distinct. */
+:root{--navy:#0d3346;--mist:#eaf3f3;--frost:#d1dfe0;--teal:#076273;--sand:#ffc887}
+body{background:#f8f8f4;color:var(--navy)}
+.wrap{max-width:1120px;padding-top:19px}
+.site-header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 max(20px,calc((100% - 1080px)/2));background:var(--navy);border:0}
+.site-header a{display:flex;align-items:center;color:white;min-height:48px;font-size:19px;letter-spacing:0}
+.nav{padding:0;background:none;border:0}
+.nav a{font:14px Arial,sans-serif;color:#e1edef}
+.live-strip{padding:0;background:transparent;color:#395560;justify-content:start;font-size:13px}
+#harborDay{font-weight:bold;color:#8a471d;letter-spacing:1px;text-transform:uppercase;margin-right:auto}
+.live-dot.on{background:#00816c}
+h1{font-size:clamp(28px,4vw,45px);letter-spacing:-.035em;margin:5px 0 0}
+.watch-shortcuts,.forecast-links,.board-head,.trip-options,.ship-filters,.ship-line,.ship-row summary{display:flex;align-items:center}
+.watch-shortcuts{gap:clamp(9px,3vw,34px);flex-wrap:wrap;margin:0 0 7px}
+.watch-shortcuts a,.forecast-links a,.camera-monitor-actions>*{display:flex;align-items:center;min-height:44px;font:700 14px/1.3 Arial,sans-serif;color:var(--teal);text-decoration:underline;text-underline-offset:4px}
+button,summary{cursor:pointer}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #c66420;outline-offset:2px}
+.button,.camera-tab{min-height:44px;border-radius:6px;font-size:14px}
+.harbor-horizons{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);grid-template-rows:auto 1fr;background:white;border-radius:13px;box-shadow:0 4px 18px #10364512;border:1px solid var(--frost);overflow:hidden}
+.harbor-horizons>.watch-card{min-width:0;margin:0;padding:23px 25px;border:0;border-radius:0;box-shadow:none;background:linear-gradient(120deg,#093145,#10546a);color:white}
+.watch-card h2{color:white;overflow-wrap:anywhere;font-size:clamp(23px,2.5vw,32px);letter-spacing:-.02em;margin-bottom:9px}
+.watch-card p,.published-arrivals p,.trip-plan,.board-guide p,#board-status,#lift-bridge p{font:15px/1.45 Arial,sans-serif;margin:7px 0}
+.watch-kicker,.watch-card .arrival-label{color:var(--sand);letter-spacing:1.5px;font:700 11px/1.4 Arial,sans-serif}
+.watch-card .watch-note,.watch-card .watch-why,.watch-card .arrival-detail{font:14px/1.45 Arial,sans-serif;color:#d9e8ec}
+.watch-card .stale-warning{color:#ffdeba!important}
+.watch-card .arrival-action{display:flex;align-items:start;flex-direction:column;background:none;padding:0 0 0 13px;border:0;border-left:3px solid var(--sand);border-radius:0;margin:13px 0}
+.watch-card .arrival-time{color:#fff;font:700 clamp(18px,1.8vw,23px)/1.4 Arial,sans-serif;font-variant-numeric:tabular-nums}
+.watch-heading{margin:0}
+.watch-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:13px 0 0}
+.watch-actions .button{color:var(--navy);background:var(--sand);border:0}
+.watch-actions .secondary{background:#ffffff0d;color:white;border:1px solid #a7ced5}
+.watch-actions button:focus-visible{outline-color:white}
+.watch-actions .secondary:hover{background:#ffffff24}
+.nearby-preview{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;border-left:3px solid var(--sand);padding-left:11px;margin:12px 0;font:14px/1.4 Arial,sans-serif;overflow-wrap:anywhere}
+.nearby-preview strong{font-size:16px}
+.watch-card details{font:14px/1.5 Arial,sans-serif;margin-top:10px}
+.watch-card summary{font-weight:bold;padding:5px 0}
+.ship-feedback:not(:empty){font:14px/1.5 Arial,sans-serif;margin:8px 0}
+.harbor-horizons>.published-arrivals{padding:17px 25px 11px;background:#edf4f3;min-width:0}
+.published-arrivals h2,#ship-board h2{font-size:22px;line-height:1.15;margin:0;letter-spacing:-.02em}
+.published-arrivals p{color:#3f565e;margin-bottom:0}
+.forecast-links{gap:5px 18px;flex-wrap:wrap}
+.forecast-links a:first-child{color:#8b451b}
+.camera-monitor{min-width:0;grid-column:2;grid-row:1 / 3;border:0;display:flex;flex-direction:column}
+.camera-monitor-head{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:10px 16px}
+.camera-heading{order:2}
+.camera-heading h3{font-size:17px}
+.camera-tabs{margin:0;gap:4px}
+.camera-tab{font:700 14px Arial,sans-serif;border:0;padding:0 15px;min-height:44px;background:var(--mist)}
+.camera-player{order:-1;width:100%;flex-shrink:0}
+.camera-placeholder{background:linear-gradient(0deg,#041c2d9e,transparent 48%),url('/assets/visual-discovery/duluth-canal-park-source.webp') center/cover}
+.camera-placeholder .button{background:#092b40f5;border:1px solid #fff9;border-radius:32px;min-height:52px;padding:0 20px;font-size:16px;box-shadow:0 3px 12px #041c2d44}
+.camera-placeholder .button::before{content:"";width:0;height:0;border:8px solid transparent;border-left:12px solid var(--sand);margin-right:4px}
+.camera-placeholder span{position:absolute;bottom:8px;left:12px;font-size:12px;color:#fff;background:#082c3ed9;border-radius:3px;padding:3px 7px}
+.camera-monitor p{color:#425b66;font:14px/1.4 Arial,sans-serif}
+.camera-monitor-actions{padding:0 16px;gap:18px}
+.camera-monitor-actions .map-jump{margin:0;background:none;padding:0;border:0;font:700 13px Arial,sans-serif}
+.camera-monitor .camera-caveat{color:#435963!important;font-size:13px}
+.camera-monitor .camera-network-panel{margin-top:auto}
+#ship-board{margin:22px 0 0}
+.board-head{justify-content:space-between;gap:6px}
+#ship-board h2{font-size:clamp(22px,2.4vw,29px);font-weight:normal}
+.ship-filters,.trip-options{gap:4px;padding:4px;background:#e1eaeb;border-radius:9px;margin:10px 0}
+.ship-filters button,.trip-options button{flex:1;border:0;border-radius:6px;background:none;font:700 15px Arial,sans-serif;color:var(--navy);min-height:44px;padding:4px}
+.ship-filters button[aria-pressed=true],.trip-options button[aria-pressed=true]{background:var(--navy);color:white}
+.ship-filters button:hover,.trip-options button:hover{box-shadow:inset 0 0 0 2px #559da5}
+#board-status{color:#415a67;margin:12px 0}
+.ship-row{background:white;border:1px solid var(--frost);border-left:4px solid #6d8790;border-radius:7px;margin-bottom:7px;overflow-wrap:anywhere}
+.ship-row.timed{border-left-color:#c46c21}
+.ship-row summary{gap:10px;padding:12px 14px;list-style:none}
+.ship-row summary::-webkit-details-marker{display:none}
+.ship-row summary:after{content:'+';font:24px Arial;color:var(--teal)}
+.ship-row[open] summary:after{content:'−'}
+.ship-row summary:hover{background:#eff7f6}
+.ship-line{flex:1;gap:6px 15px;justify-content:space-between}
+.ship-line strong{font:700 16px/1.4 Arial,sans-serif}
+.ship-line span{font:14px/1.4 Arial,sans-serif;color:#375b69}
+.ship-line b{font:700 15px/1.4 Arial,sans-serif;color:var(--teal);font-variant-numeric:tabular-nums}
+.ship-detail{padding:0 15px 15px;font:15px/1.5 Arial,sans-serif}
+.ship-detail p{margin:6px 0}
+.ship-tools{display:flex;gap:7px;flex-wrap:wrap}
+.trip-plan{margin:14px 0}
+.trip-options{max-width:460px}
+.visit-travel,.visit-deadline,.visit-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.visit-travel{font-weight:700;justify-content:space-between;max-width:460px}
+.trip-plan input,.trip-plan select,.visit-deadline button{max-width:100%;min-width:0;min-height:44px;border:1px solid #77939b;border-radius:6px;background:#fff;color:#103949;padding:6px 8px;font:16px Arial,sans-serif}
+.visit-travel input{width:80px}
+.visit-deadline{margin:6px 0 12px}
+.visit-deadline button{font-size:14px;cursor:pointer}
+.visit-result{border-left:4px solid #cb8c42;background:#edf4f3;color:#113949;padding:11px 13px;line-height:1.5}
+.visit-result strong{display:block;font-size:16px}
+.visit-actions:not(:empty){margin-top:10px}
+.visit-actions button{white-space:normal;overflow-wrap:anywhere;min-height:44px}
+.trip-plan :focus-visible{outline:3px solid #d08422;outline-offset:2px}
+.board-guide,.map-guide,#lift-bridge{border-bottom:1px solid #cdd9da;padding:4px 2px}
+.board-guide summary,.map-guide summary,#lift-bridge summary{padding:12px 0;font:700 15px/1.4 Arial,sans-serif;color:var(--teal)}
+#lift-bridge summary{font:700 20px/1.25 Georgia,serif;color:var(--navy)}
+#lift-bridge p,.board-guide p{max-width:72ch}
+.hero-actions{margin-top:16px}
+.map-caption,.source-credits,.visual figcaption,.source-item span,.footer,.footer a{color:#495e66;font-size:13px}
+.harbor-noscript,.shipping-season-followup{padding:12px;background:#edf4f3}
+.section{scroll-margin:10px}
+@media(max-width:900px){
+  .harbor-horizons>.watch-card,.harbor-horizons>.published-arrivals{padding:16px}
+  .watch-actions .button,.forecast-links a{font-size:13px}
+  .ship-line{flex-direction:column;align-items:start;gap:4px}
+}
+@media(max-width:700px){.harbor-horizons{grid-template-columns:minmax(0,1fr);grid-template-rows:auto}
+  .site-header{padding:0 12px}
+  .site-header a{font-size:16px;min-height:44px}
+  .nav{gap:10px}
+  .nav a{font-size:12px}
+  .wrap{padding:14px 12px 42px}
+  .live-strip,#harborDay{font-size:11px;letter-spacing:.3px}
+  .watch-shortcuts{justify-content:space-between;gap:0 9px;margin:0 0 4px}
+  .watch-shortcuts a{font-size:13px}
+  .watch-card p,.published-arrivals p{font-size:14px}
+  .harbor-horizons>.published-arrivals{padding:13px 16px 5px}
+  .published-arrivals h2{font-size:19px}
+  .camera-monitor{grid-column:auto;grid-row:auto}
+  .camera-monitor-head{padding:9px 12px 0}
+  .camera-monitor-actions{padding:0 12px}
+  .camera-heading h3{font-size:16px}
+  .camera-monitor p{font-size:13px}
+  .ship-filters{gap:2px}
+  .ship-filters button,.trip-options button,.board-head button,.hero-actions .button{font-size:13px;min-height:44px;padding:5px}
+  .board-head button{flex-shrink:0}
+  .hero-actions{gap:5px}
+  .hero-actions a{flex:1;text-align:center}
+}
+@media(max-width:365px){.nav a:first-child{display:none}.watch-shortcuts a{font-size:12px}.ship-filters button{padding:3px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.harbor-horizons *{scroll-behavior:auto}}
 </style>
 </head>
 <body data-analytics-page="duluth-canal-park">
-<header class="site-header"><a href="/">Chris Izworski</a></header>
-<nav class="nav" aria-label="Site navigation"><a href="/tools/">Tools</a><a href="/soo-locks/">Soo Locks</a><a href="/great-lakes-freighter-tracking/">Great Lakes ships</a><a href="/great-lakes-buoys/">Great Lakes buoys</a></nav>
-<div class="live-strip"><span id="liveDot" class="live-dot"></span><span>Duluth boat watcher monitor</span><strong id="updated">Checking fresh vessel reports…</strong></div>
+<header class="site-header"><a href="/">Chris Izworski</a>
+  <nav class="nav" aria-label="Site navigation"><a href="/tools/">Tools</a><a href="/soo-locks/">Soo Locks</a><a href="/great-lakes-freighter-tracking/">Great Lakes ships</a></nav>
+</header>
 <main class="wrap">
-  <div class="breadcrumb"><a href="/">Home</a> › <a href="/tools/">Tools</a> › Duluth Canal Park</div>
+  <div class="live-strip"><span id="harborDay">Canal Park · MN</span><span class="live-dot" id="liveDot"></span><strong id="updated">Checking ship reports…</strong></div>
   <h1>Duluth ship schedule &amp; Canal Park live watch</h1>
-  <p class="lede"><strong>Watch a freighter enter Duluth from Lake Superior.</strong> The Aerial Lift Bridge rises above the narrow ship canal while the vessel passes between the piers. For today’s ship schedule, check the next AIS-supported passage below, whether a ship is arriving or departing, then use the published harbor forecast for later traffic.</p>
+  <nav class="watch-shortcuts" aria-label="Plan your Duluth watch">
+    <a href="#ship-board">Ships</a>
+    <a href="#cameraMonitor" data-track-tool="duluth-live-canal-camera" data-placement="duluth-shortcuts">Canal Cam</a>
+    <a href="#live-map">Map</a>
+    <a href="#lift-bridge">Lift bridge</a>
+    <a href="/great-lakes-freighter-tracking/#my-ships" data-track-tool="great-lakes-freighter-tracking" data-placement="duluth-shortcuts">My ships</a>
+  </nav>
 
   <div class="harbor-horizons" aria-label="Duluth ship schedule choices">
-    <section id="watchPick" class="watch-card" aria-live="polite">
-    <div class="watch-kicker">CHECKING THE NEXT SHIP</div>
-    <h2>Looking for the next freighter at the bridge…</h2>
-    <p>Recent ship positions and course help us find a likely passage through the Duluth Ship Canal. A planning window appears when the evidence is strong enough; otherwise, check the harbor forecast beside this watch.</p>
+    <section id="watchPick" class="watch-card" aria-label="Which ship will pass the Aerial Lift Bridge next?" aria-live="polite">
+      <div class="watch-kicker">CHECKING THE NEXT SHIP</div>
+      <h2>Looking for the next freighter at the bridge…</h2>
+      <p>Recent ship positions and course help us find a likely passage through the Duluth Ship Canal. Check the harbor forecast below while we look.</p>
+    </section>
+
+    <section class="published-arrivals" aria-labelledby="published-arrivals-title" id="published-arrivals">
+      <h2 id="published-arrivals-title">Duluth arrivals and departures later today</h2>
+      <p>Harbor Lookout lists expected port calls. Some ships use Superior Entry and skip Canal Park.</p>
+      <div class="forecast-links">
+        <a href="https://harborlookout.com/" target="_blank" rel="noopener noreferrer" data-track-tool="duluth-harborlookout-forecast" data-placement="duluth-published-arrivals">Full harbor forecast ↗</a>
+        <a href="#cameraMonitor" data-track-tool="duluth-live-canal-camera" data-placement="duluth-published-arrivals">Open Canal Cam</a>
+      </div>
+    </section>
+      <div id="cameraMonitor" tabindex="-1" class="camera-monitor" aria-live="polite">
+        <div class="camera-monitor-head">
+          <div class="camera-heading"><h3 id="cameraTitle">Canal Cam — Maritime Visitor Center</h3><p id="cameraContext">From the Maritime Visitor Center roof, look along the ship canal toward the bridge and Lake Superior. Feed operator: Duluth Harbor Cam.</p></div>
+          <div class="camera-tabs" aria-label="Choose a live camera">
+            <button class="camera-tab is-active" type="button" data-camera-id="canal" aria-pressed="true">Canal Cam</button>
+            <button class="camera-tab" type="button" data-camera-id="lodge" aria-pressed="false">Ship Cam</button>
+          </div>
+        </div>
+        <div id="cameraPlayer" class="camera-player"><div class="camera-placeholder"><strong>Canal Cam</strong><span>Live video stays unloaded until you ask for it.</span><button class="button" type="button" onclick="document.querySelector('[data-camera-id=\"canal\"]').click()">Load live camera</button></div></div>
+        <div class="camera-monitor-actions"><a id="cameraDirect" href="https://www.youtube.com/live/HPS48TMmNag" target="_blank" rel="noopener">YouTube ↗</a><button id="cameraOnMap" class="map-jump" type="button">Camera on map</button></div>
+        <p class="camera-caveat">If the view is offline, try the other angle or <a href="https://www.duluthharborcam.com/p/canal-park-cams.html" target="_blank" rel="noopener">Duluth Harbor Cam ↗</a>.</p>
+      </div>
+  </div>
+  <noscript><p class="harbor-noscript">Live vessel reports need JavaScript. The published harbor forecast above and the <a href="https://www.duluthharborcam.com/p/canal-park-cams.html">Duluth Harbor Cam feeds</a> remain available.</p>
+    <style>#watchPick,#ship-board,.live-strip,.camera-tabs,.camera-player,#cameraOnMap,.monitor-section,.watch-shortcuts{display:none}</style>
+  </noscript>
+
+  <section id="ship-board" aria-labelledby="anticipated-title">
+    <div class="board-head">
+      <h2 id="anticipated-title">Anticipated ships</h2>
+      <button id="refreshVessels" class="button secondary" type="button">Refresh ships</button>
+    </div>
+    <div class="ship-filters" role="group" aria-label="Choose ships">
+      <button type="button" data-show="all" aria-pressed="true">All</button>
+      <button type="button" data-show="arrival" aria-pressed="false">Arrivals</button>
+      <button type="button" data-show="departure" aria-pressed="false">Departures</button>
+      <button type="button" data-show="nearby" aria-pressed="false">Nearby</button>
+    </div>
+    <p id="board-status" role="status">Checking arrival and departure windows in Central time…</p>
+    <div id="anticipatedShips"></div>
+    <details class="board-guide"><summary>Why might a scheduled ship be missing?</summary>
+      <p>No supported next passage does not mean no ships are scheduled today. A ship may slow for port operations, change berths, or enter through Superior instead. A published time does not guarantee an Aerial Lift Bridge opening.</p>
+      <p class="section-intro">These are the ships worth watching for a possible canal passage, based on recent positions, course and route evidence. Select a vessel to find it on the map, even when it is still well out on Lake Superior. Other Twin Ports ships may be moving without heading for this entrance.</p>
+    </details>
   </section>
 
-  <section class="published-arrivals" aria-labelledby="published-arrivals-title" id="published-arrivals">
-    <div>
-      <p class="published-arrivals__eyebrow">02 / Published harbor forecast</p>
-      <h2 id="published-arrivals-title">Duluth arrivals and departures later today</h2>
-      <p>Planning an afternoon beside the canal? Harbor Lookout lists expected ship arrivals and departures, including traffic beyond this live watch. <strong>No supported next passage does not mean no ships are scheduled today.</strong> Check the published forecast first, then use the Canal Cam as the expected time draws near.</p>
-    </div>
-    <div class="published-arrivals__links">
-      <a href="https://harborlookout.com/" target="_blank" rel="noopener noreferrer" data-track-tool="duluth-harborlookout-forecast" data-placement="duluth-published-arrivals">Published Duluth arrivals and departures &#8599;</a>
-      <a href="#cameraMonitor" data-track-tool="duluth-live-canal-camera" data-placement="duluth-published-arrivals">Confirm with the Canal Cam &#8595;</a>
-    </div>
-    <p class="published-arrivals__note">This is a working harbor, not a fixed timetable. A ship may slow for port operations, change berths, or enter through Superior instead. A published time does not guarantee an Aerial Lift Bridge opening.</p>
-  </section>
-  </div>
+  <details id="lift-bridge">
+    <summary>When does Duluth’s Aerial Lift Bridge go up?</summary>
+    <p><strong>From March 16 through December 31, the bridge opens on signal for commercial vessels of 300 gross tons or more.</strong> A freighter can pass between the half-hour lifts. Check the <a href="#cameraMonitor" data-track-tool="duluth-live-canal-camera" data-placement="bridge-answer">Canal Cam</a> to see the span when it’s in view.</p>
+    <p>For smaller vessels, openings are generally on request on the hour and half hour from 7 a.m. to 9 p.m. Central, March 16 through December 31. During that season the bridge opens on signal overnight.</p>
+    <p><strong>January 1 through March 15</strong> brings a winter rule. Opening on signal requires at least 12 hours’ notice. Exceptions apply. See <a href="https://www.law.cornell.edu/cfr/text/33/117.661">the federal bridge rule</a>.</p>
+    <p>This page estimates ship passages. It cannot confirm the next lift or how long road traffic will wait.</p>
+  </details>
   <div class="hero-actions">
-    <button id="refreshVessels" class="button" type="button">Refresh ships</button>
     <a class="button secondary" href="#live-map">Boat watcher monitor</a>
     <a class="button secondary" href="#cameraMonitor">Live cameras</a>
     <a class="button secondary" href="#where-watch">Where to watch</a>
   </div>
-
-  <noscript><p class="harbor-noscript">Live vessel reports need JavaScript. The published harbor forecast above and the <a href="https://www.duluthharborcam.com/p/canal-park-cams.html">Duluth Harbor Cam feeds</a> remain available.</p></noscript>
 
   <section id="live-map" class="section monitor-section" aria-labelledby="map-title">
     <div class="monitor-intro">
       <h2 id="map-title">Duluth boat watcher monitor</h2>
       <p>Follow a ship from open Lake Superior toward the canal. The map separates likely bridge passages from other recently reported vessels and marks the cameras and public viewing areas. A ship dot alone does not mean it will pass the lift bridge.</p>
     </div>
+    <details class="map-guide"><summary>How to use the map, cameras and shore views</summary>
     <div class="monitor-summary" aria-live="polite">
       <article id="monitorNext" class="monitor-card"><div class="monitor-kicker">NEXT WATCH</div><strong class="monitor-title">Checking live AIS…</strong></article>
       <article id="monitorVisual" class="monitor-card"><div class="monitor-kicker">VISUAL CHECK</div><strong class="monitor-title">2 mapped live cameras</strong></article>
       <article id="monitorInPerson" class="monitor-card"><div class="monitor-kicker">IN PERSON</div><strong class="monitor-title">3 mapped watch spots</strong></article>
     </div>
+    </details>
     <div class="monitor-controls" aria-label="Boat watcher map controls">
       <button id="focusNext" class="button" type="button">Next watch</button>
       <button id="focusCameras" class="button" type="button">Cameras</button>
@@ -259,31 +406,14 @@ html{scroll-behavior:smooth}body{margin:0;font-family:Georgia,'Times New Roman',
       </div>
       <div class="map-caption">Loading selected ship, candidate, camera and viewing-location layers…</div>
 
-      <div id="cameraMonitor" class="camera-monitor" aria-live="polite">
-        <div class="camera-monitor-head">
-          <div><div class="camera-kicker">VISUAL CROSS-CHECK</div><h3 id="cameraTitle">Canal Cam — Maritime Visitor Center</h3><p id="cameraContext">From the Maritime Visitor Center roof, look along the ship canal toward the bridge and Lake Superior. Feed operator: Duluth Harbor Cam.</p></div>
-          <div class="camera-tabs" aria-label="Choose a live camera">
-            <button class="camera-tab is-active" type="button" data-camera-id="canal" aria-pressed="true">Canal Cam</button>
-            <button class="camera-tab" type="button" data-camera-id="lodge" aria-pressed="false">Ship Cam</button>
-          </div>
-        </div>
-        <div id="cameraPlayer" class="camera-player"><div class="camera-placeholder"><strong>Canal Cam</strong><span>Live video stays unloaded until you ask for it.</span><button class="button" type="button" onclick="document.querySelector('[data-camera-id=\"canal\"]').click()">Load live camera</button></div></div>
-        <div class="camera-monitor-actions"><a id="cameraDirect" href="https://www.youtube.com/live/HPS48TMmNag" target="_blank" rel="noopener">Open feed on YouTube →</a><button id="cameraOnMap" class="map-jump" type="button">Show camera on map</button></div>
-        <p class="camera-caveat">The cameras let you see the waterfront, not read a guaranteed ship schedule. Their operators may pan away, and streams sometimes go offline. Check the ship map for reported movement and the harbor forecast for later traffic.</p>
-      </div>
     </div>
     <div id="sourceCredits" class="source-credits"></div>
     <div class="monitor-note"><strong>Schedule cross-check:</strong> Want to know who may come through later? <a href="https://harborlookout.com/" target="_blank" rel="noopener">Harbor Lookout</a> publishes expected Duluth arrivals and departures. Return to this map and the Canal Cam when a vessel gets closer; this live watch only highlights passages supported by recent AIS.</div>
   </section>
 
-  <section class="section" aria-labelledby="anticipated-title">
-    <h2 id="anticipated-title">Anticipated ships</h2>
-    <p class="section-intro">These are the ships worth watching for a possible canal passage, based on recent positions, course and route evidence. Select a vessel to find it on the map, even when it is still well out on Lake Superior. Other Twin Ports ships may be moving without heading for this entrance.</p>
-    <div id="anticipatedShips" class="ship-grid"><div class="empty-state">Building the current candidate set…</div></div>
-  </section>
-
   <section id="where-watch" class="section" aria-labelledby="where-title">
     <h2 id="where-title">Where to watch at Canal Park</h2>
+    <p class="lede"><strong>Watch a freighter enter Duluth from Lake Superior.</strong> Check the harbor forecast for later arrivals and departures.</p>
     <p class="section-intro">Each side of the canal tells a different part of the story. Choose a close look at the passing hull, a wider view of the bridge, or a Lakewalk stroll while you watch for approaching traffic. The green 1–3 markers match these places; choose <strong>Show on monitor</strong> to find one.</p>
     <div class="three">
       <article class="place-card"><h3>North side / Visitor Center</h3><p>Start here for a first ship watch. On the public canal side beside the Lake Superior Maritime Visitor Center, you can see the bridge, the piers and the towering hull of a vessel passing through. The free museum adds ship models, a pilot-house exhibit and the story of this working port.</p></article>
@@ -299,7 +429,7 @@ html{scroll-behavior:smooth}body{margin:0;font-family:Georgia,'Times New Roman',
 
   <section class="section" aria-labelledby="harbor-story-title">
     <h2 id="harbor-story-title">What to look for when the bridge rises</h2>
-    <p class="section-intro">There is more to a Duluth ship passage than the vessel itself. Take a moment to read the place around it.</p>
+    <p class="section-intro">The Aerial Lift Bridge rises above the narrow ship canal while the vessel passes between the piers. Watch how the ship lines up with the canal before it reaches the bridge.</p>
     <p><strong>Look across the canal.</strong> The channel was cut through Minnesota Point in 1871, opening a connection between Lake Superior and Duluth Harbor. That new route also separated Park Point from the city, setting the stage for the bridge you see today.</p>
     <p><strong>Watch the bridge do its work.</strong> The first bridge carried people across in a suspended ferry car in 1905. It was converted to the vertical lift bridge in 1929–30 so road traffic could cross while the span could still rise out of the way for ships. The moving roadway is part of the show, not just a backdrop.</p>
     <p><strong>Notice the working port.</strong> Duluth-Superior handles iron ore, grain, coal, limestone and other cargo. As a freighter passes the piers, compare its long hull with the bridge opening, and listen for a ship's horn if one sounds. You are watching cargo transportation at one of the Great Lakes' great gateways.</p>
@@ -311,7 +441,7 @@ html{scroll-behavior:smooth}body{margin:0;font-family:Georgia,'Times New Roman',
     <div class="three">
       <article class="explain-card"><h3>1. Evidence first</h3><p>Ships broadcast position and movement reports called AIS. We look for reports no more than 30 minutes old and set aside vessels whose information is too old or unclear to help you plan a canal visit.</p></article>
       <article class="explain-card"><h3>2. Build valid candidates</h3><p>Next we look at the ship’s direction and reported destination. Is it actually heading toward the Duluth Ship Canal, or simply somewhere in the Twin Ports? Only a supported course becomes a possible bridge passage.</p></article>
-      <article class="explain-card"><h3>3. Pick the useful next watch</h3><p>If several ships qualify, we show the most useful near-term watch and a broad passage window. Distance and speed help set that window, but it can change as a ship slows, turns or waits for its berth.</p></article>
+      <article class="explain-card"><h3>3. Pick the useful next watch</h3><p>Compare the estimated times below the featured ship. The earliest midpoint comes first, and windows can overlap. Distance and speed help set that window, but it can change as a ship slows, turns or waits for its berth.</p></article>
     </div>
     <p class="section-intro"><strong>Why a window instead of an exact arrival time?</strong> A freighter does not move like a train on a timetable. Weather, harbor traffic, dock assignments and the choice between the Duluth Ship Canal and Superior Entry can change its course. Treat the displayed window as a good time to begin looking, not a promised bridge opening.</p>
   </section>
@@ -368,6 +498,9 @@ html{scroll-behavior:smooth}body{margin:0;font-family:Georgia,'Times New Roman',
 <script src="/assets/ais-movement.js" defer></script>
 <script src="/assets/soo-changing-conditions.js?v=20261125-shared1" defer></script>
 <script src="/assets/duluth-changing-conditions.js?v=20261125a" defer></script>
-<script src="/assets/duluth-canal.js?v=20261125-changes2" defer></script>
+<script src="/assets/ciz-memory.js" defer></script>
+<script src="/assets/soo-watchlist-engine.js" defer></script>
+<script src="/assets/duluth-visit.js?v=20261217" defer></script>
+<script src="/assets/duluth-canal.js?v=20261217-visit" defer></script>
 </body>
 </html>

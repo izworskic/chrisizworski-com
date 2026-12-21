@@ -63,6 +63,9 @@ async function walk(dir) {
     scanned += 1;
     const originalHtml = await readFile(fullPath, 'utf8');
     const pathname = '/' + path.relative(ROOT, fullPath).split(path.sep).join('/');
+    // A third-party club iframe is not a visit to the full tool. Only its
+    // voluntary handoff reaches the normally tagged regional page.
+    if (pathname === '/embed/keweenaw/index.html') continue;
     const integratedHtml = tripJourneyLinks(replaceAisEmbeds(originalHtml), pathname);
     const html = sitePolicyLinks(integratedHtml);
     const needsGa4 = !html.includes(MEASUREMENT_ID);

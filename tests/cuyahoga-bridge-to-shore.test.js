@@ -48,7 +48,7 @@ test('enhancement extends existing map and bridge selection without changing the
  assert.match(page,/id="river-focus"/);
  assert.match(page,/\/assets\/cuyahoga-bend-demo\.js/);
  assert.match(page,/\/assets\/cuyahoga-bend-demo\.css/);
- assert.match(page,/name="robots" content="noindex,follow"/);
+ assert.match(page,/name="robots" content="index,follow,max-image-preview:large"/);
  assert.match(app,/MutationObserver/);
  assert.match(app,/data-park/);
  assert.match(app,/button\.click\(\)/);

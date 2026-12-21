@@ -24,6 +24,7 @@
   const next=el("arrival-next"), save=el("arrival-save"), water=el("arrival-water"), nextContext=el("arrival-next-context"), saveStatus=el("arrival-save-status"), riverContext=el("river-visit-context");
   let observedSave=null;
   const safeLink = url => {
+    if (typeof url !== 'string' || !/^https:\/\//i.test(url.trim())) return null;
     try {
       const target = new URL(url, window.location.origin);
       return target.protocol === 'https:' ? target.href : null;
@@ -60,17 +61,28 @@
     const d = card.dataset;
     if (category(card) === 'closed' || category(card) === 'unverified' || category(card) === 'specialist') return null;
     if (d.arrivalVerified !== 'verified' || !safeLink(d.parkingSource)) return null;
+    if (window.UPWaterfallVisitLens?.review?.(d.id)?.roadHold) return null;
     // Visitor entry coordinates must come from an agency or the managing land trust.
     // A tourism listing or waterfall point never meets this driving gate.
-    const parkingHost = new URL(d.parkingSource).hostname.toLowerCase();
+    const proof = new URL(safeLink(d.parkingSource));
+    if (proof.username || proof.password || proof.port) return null;
+    const trip=window.UPTripAccess;
+    const managed=['miners-falls','chapel-falls','laughing-whitefish-falls'].includes(d.id);
+    if(managed){
+      if(!trip?.matches(d))return null;
+      return trip.destination(d.id,el('visit-date')?.value)||null;
+    }
+    const parkingHost = proof.hostname.toLowerCase();
     if (!['michigan.gov', 'www.michigan.gov', 'keweenawlandtrust.org', 'www.keweenawlandtrust.org'].includes(parkingHost)) return null;
     const lat = Number(d.parkingLat), lng = Number(d.parkingLng);
     if (!(lat > 44 && lat < 49 && lng > -93 && lng < -82)) return null;
+    if (lat === Number(d.lat) && lng === Number(d.lng)) return null;
     // The Land Trust calls Golf Course Road seasonal and unplowed in winter.
     if (['upper-hungarian-falls', 'middle-hungarian-falls', 'lower-hungarian-falls'].includes(d.id)) {
       const month = currentMonth();
-      if (month !== null && (month >= 11 || month <= 4)) return null;
+      if (month === null || month >= 11 || month <= 4) return null;
     }
+    if (d.id === 'nonesuch-falls' && (!currentMonth() || currentMonth() === 12 || currentMonth() <= 5)) return null;
     return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(lat + ',' + lng) + '&travelmode=driving';
   };
   const text = (node, value) => { node.textContent = value; };
@@ -126,7 +138,8 @@
       seasonal: 'Vehicle or trail access changes with the season. Confirm before driving.',
       documented: 'A public approach is documented. Today\'s gate and trail condition are not verified.'
     };
-    text(verdict, captions[type]);
+    const review = window.UPWaterfallVisitLens?.review?.(d.id);
+    text(verdict, review?.roadHold ? review.notice[0] : captions[type]);
     if (type === 'unverified') {
       text(parking, 'No verified public parking-to-falls approach is available from these sources.');
       text(walk, 'The research guide explains the remaining access and ownership questions. Do not improvise a route.');
@@ -142,6 +155,8 @@
         notices.unshift('Golf Course Road is seasonal and unplowed in winter. The parking route is not offered for these months.');
       }
     }
+    const trip=window.UPTripAccess;
+    if(trip?.has(d.id))notices.unshift(trip.policy(d.id,el('visit-date')?.value).note);
     if (!notices.length) notices.push('Conditions can change. Read the cited park or land-manager notice before leaving home.');
     watch.replaceChildren();
     [...new Set(notices)].slice(0, 3).forEach(note => {
@@ -150,7 +165,7 @@
       watch.appendChild(item);
     });
     links.replaceChildren();
-    if (d.url?.startsWith('/') && !d.url.startsWith('//')) links.appendChild(link('Read the waterfall guide', d.url, 'arrival-action'));
+    if (d.url?.startsWith('/') && !d.url.startsWith('//')) links.appendChild(link('Read the waterfall guide', d.url+(trip?.has(d.id)&&currentMonth()?'?day='+el('visit-date').value+'#visitor-parking':''), 'arrival-action'));
     const source = safeLink(d.arrivalSource);
     if (source) links.appendChild(link('Check arrival source', source, 'arrival-action arrival-action-outline'));
     const parkingSource = safeLink(d.parkingSource);
@@ -215,5 +230,8 @@
     return card ? parkingDirections(card) : null;
   }});
   // An explicitly marked example provides a useful first answer, not an assumed trip.
-  select('wagner-falls');
+  const arrivalId = new URLSearchParams(window.location.search).get('arrival');
+  if (arrivalId && byId.has(arrivalId)) select(arrivalId, {userChosen:true});
+  else select('wagner-falls');
+  document.dispatchEvent(new Event('upfall:review-updated'));
 })();

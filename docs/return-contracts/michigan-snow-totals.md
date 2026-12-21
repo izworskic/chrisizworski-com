@@ -14,7 +14,7 @@ Written 2026-11-30 with the `return-visit-design` skill for growth queue item G-
 | One action on return | Tap a saved town to open its answer; the existing town answer links on to the snow-depth estimate and the original NWS reports |
 | Channels | On-page only, on the visitor's device. No push, no email, no account |
 | Cost | No Vercel function, build step, storage service or dependency added. Browser code only |
-| Baseline | Returning share for this page: NOT MEASURED (per-page GA4 is not readable by agents yet; growth queue G-001) |
+| Baseline | Returning share for this page: NOT MEASURED (the [private archive](../../AGENTS.md#private-growth-data-for-agents) has page views, which cannot establish returning share) |
 | Success test | Returning visitors as a share of this page's users rises across comparable 28-day winter windows after release, read from GA4 by the owner or the monthly review; Vercel Web Analytics custom events `Snow Towns Return Line` and `Snow Towns Switch` show the features are used |
 | Ethics check | 1. The line comes from dated NWS observations, with the last-check time shown: yes. 2. The owner would want this for his own trips north: yes. 3. Stop in one step ("Forget" or "Clear my towns"), no account, no tracking ID: yes. 4. Not a safety call; the line reports observed snowfall only and never says roads or trails are passable: yes |
 

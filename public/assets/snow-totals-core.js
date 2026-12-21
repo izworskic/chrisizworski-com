@@ -10,7 +10,7 @@
   var HOUR = 3600e3;
   var WINDOWS = ['24h', '48h', '72h', '168h'];
   var WINDOW_HOURS = { '24h': 24, '48h': 48, '72h': 72, '168h': 168 };
-  var WINDOW_LABEL = { '24h': 'the last 24 hours', '48h': 'since midnight yesterday', '72h': 'the last 72 hours', '168h': 'the last 7 days' };
+  var WINDOW_LABEL = { yesterday: 'yesterday’s reports', '24h': 'the last 24 hours', '48h': 'since midnight yesterday', '72h': 'the last 72 hours', '168h': 'the last 7 days' };
 
   // Nine regions covering all 83 counties, named the way Michigan people talk
   // about the state. The snow-belt regions share their county lists with the
@@ -38,7 +38,9 @@
   var COUNTY_REGION = {};
   REGIONS.forEach(function (r) { r.counties.forEach(function (c) { COUNTY_REGION[normCounty(c)] = r.id; }); });
   function regionOf(county) { return COUNTY_REGION[normCounty(county)] || null; }
-  function regionById(id) { for (var i = 0; i < REGIONS.length; i++) if (REGIONS[i].id === id) return REGIONS[i]; return null; }
+  function regionById(id) {
+    if (id === 'upper-peninsula') return {id:id, label:'the Upper Peninsula', trails:[]};
+    for (var i = 0; i < REGIONS.length; i++) if (REGIONS[i].id === id) return REGIONS[i]; return null; }
 
   // IEM passes the NWS source field through with inconsistent casing.
   var SOURCES = {
@@ -81,11 +83,15 @@
   // "Since yesterday" starts at midnight yesterday, Eastern time, not 48 hours back:
   // at 10 a.m. Tuesday it covers Monday and Tuesday morning, never Sunday.
   function windowStart(win, nowMs) {
-    if (win === '48h') return detroitMidnight(detroitDate(detroitMidnight(detroitDate(nowMs)) - HOUR));
+    if (win === '48h' || win === 'yesterday') return detroitMidnight(detroitDate(detroitMidnight(detroitDate(nowMs)) - HOUR));
     return nowMs - (WINDOW_HOURS[win] || 24) * HOUR;
   }
   function inWindow(reports, win, nowMs) {
     var start = typeof win === 'number' ? nowMs - win * HOUR : windowStart(win, nowMs);
+    if (win === 'yesterday') {
+      var end = detroitMidnight(detroitDate(nowMs));
+      return reports.filter(function (r) { var t = Date.parse(r.reportedAt); return t >= start && t < end; });
+    }
     return reports.filter(function (r) { var t = Date.parse(r.reportedAt); return t >= start && t <= nowMs + HOUR; });
   }
   function rowsFor(reports, win, nowMs) { return largestPerPlace(inWindow(reports, win, nowMs)); }
@@ -194,6 +200,86 @@
   function when(iso) {
     return new Date(iso).toLocaleString('en-US', { timeZone: 'America/Detroit', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
   }
+  // The U.P. combines the three existing, non-overlapping county groups.
+  function matchesRegion(region, id) {
+    if (region === 'upper-peninsula') return ['keweenaw','central-western-up','eastern-up'].indexOf(id) >= 0;
+    return !region || region === id;
+  }
+
+  // Public reference points from /api/lake-effect?list=1. Link to a named
+  // regional comparison only. Proximity cannot place a town inside a band.
+  var SNOWBELTS = [
+    ['mi-keweenaw','Keweenaw Peninsula',47.12,-88.57],
+    ['mi-marquette','Marquette snowbelt',46.54,-87.4],
+    ['mi-paradise','Eastern U.P.',46.63,-85.04],
+    ['mi-gaylord','Gaylord / Boyne country',45.03,-84.67],
+    ['mi-traverse','Traverse City / Kalkaska',44.77,-85.62],
+    ['mi-grand-rapids','West Michigan snowbelt',42.96,-85.67],
+    ['mi-benton-harbor','Southwest Michigan',42.12,-86.45]
+  ];
+  function forecastTown(result, places) {
+    var p = result && result.place;
+    if (!p || !/^(town|nearby)$/.test(result.kind) || p.kind !== 'p' || !p.name ||
+        !Number.isFinite(p.lat) || !Number.isFinite(p.lon) || p.lat < 41 || p.lat > 49 || p.lon < -91 || p.lon > -82) return null;
+    // The older report lookup can return the last of two exact matches.
+    // Never choose a point forecast silently for a shared municipal name.
+    if (!Array.isArray(places) || places.filter(function (r) {
+      return r[3] === 'p' && normName(r[0]) === normName(p.name);
+    }).length !== 1) return null;
+    var nearest = null, limit = 35;
+    SNOWBELTS.forEach(function (belt) {
+      var miles = milesBetween(p.lat, p.lon, belt[2], belt[3]);
+      if (miles <= limit) { nearest = { id: belt[0], name: belt[1] }; limit = miles; }
+    });
+    return { name: p.name, lat: p.lat.toFixed(2), lon: p.lon.toFixed(2), belt: nearest };
+  }
+
+  // ACIS daily snow depth cannot be inferred from a storm report or forecast.
+  // Only today's dated depth can fill the local summary. Yesterday is on the map.
+  function stationDepth(packet, place, now) {
+    var date = detroitDate(now), checked = Date.parse(packet && packet.checked);
+    if (!place || !Number.isFinite(place.lat) || !Number.isFinite(place.lon) ||
+        !Number.isFinite(checked) || checked > now + 300000 || now - checked >= 3 * HOUR ||
+        !Array.isArray(packet.dates) || packet.dates[1] !== date || !Array.isArray(packet.rows)) return null;
+    var valid = packet.rows.filter(function (r) {
+      if (!r || typeof r.name !== 'string' || !r.name.trim() ||
+          !Number.isFinite(r.lat) || !Number.isFinite(r.lon) || !Array.isArray(r.days) || !Array.isArray(r.days[1])) return false;
+      var depth = r.days[1][0];
+      return depth === 'T' || (Number.isFinite(depth) && depth >= 0 && depth <= 300);
+    });
+    var found = nearest(place.lat, place.lon, valid, 1, 25)[0];
+    if (!found) return {date: date, reading: null};
+    return {date: date, reading: found.row.days[1][0], name: found.row.name, miles: found.miles};
+  }
+
+  // This is a view of the same NWS timeline, never a new snowfall model.
+  function forecastSummary(d, town, now) {
+    var updated = Date.parse(d && d.forecastUpdated), loc = d && d.location;
+    if (!town || !loc || !Number.isFinite(updated) || updated > now || now - updated >= 12 * HOUR ||
+        !Number.isFinite(loc.latitude) || !Number.isFinite(loc.longitude) ||
+        Math.abs(loc.latitude - town.lat) > .015 || Math.abs(loc.longitude - town.lon) > .015 ||
+        !Array.isArray(d.hours) || !d.hours.length || typeof d.headline !== 'string' || !d.headline.trim()) return null;
+    var first = Date.parse(d.hours[0] && d.hours[0].t);
+    if (!Number.isFinite(first) || first > now + HOUR || first + 2 * HOUR <= now) return null;
+    var end = Math.min(updated + 12 * HOUR, first + 2 * HOUR);
+    var storm = d.storm, peak = null;
+    if (storm) {
+      var from = Date.parse(storm.start), to = Date.parse(storm.end);
+      if (!(from < to && to > now) || !Number.isFinite(storm.totalIn) || storm.totalIn < 0) return null;
+      end = Math.min(end, to);
+      var h = storm.heaviest;
+      if (h && Date.parse(h.from) >= from && Date.parse(h.from) < Date.parse(h.to) &&
+          Date.parse(h.to) <= to && Date.parse(h.to) > now && h.inches > 0) {
+        var sameDay = detroitDate(Date.parse(h.from)) === detroitDate(Date.parse(h.to));
+        var until = sameDay ? new Date(h.to).toLocaleTimeString('en-US', {timeZone:'America/Detroit', hour:'numeric', minute:'2-digit'}) : when(h.to);
+        peak = when(h.from) + ' – ' + until + ' ET';
+        end = Math.min(end, Date.parse(h.to));
+      }
+    } else if (storm !== null) return null;
+    return { headline: d.headline, peak: peak, updated: when(d.forecastUpdated) + ' ET', expires: end,
+      status: storm ? 'storm' : 'no_window', partial: d.degraded === true };
+  }
+
   function shareUrl(base, state) {
     var u = new URL(base);
     u.search = '';
@@ -212,7 +298,7 @@
     var region = p.get('region');
     return {
       town: (p.get('town') || '').slice(0, 60),
-      window: WINDOWS.indexOf(win) >= 0 ? win : null,
+      window: win === 'yesterday' || WINDOWS.indexOf(win) >= 0 ? win : null,
       region: regionById(region) ? region : null
     };
   }
@@ -353,6 +439,7 @@
   }
 
   return {
+    matchesRegion: matchesRegion, forecastSummary: forecastSummary, forecastTown: forecastTown, stationDepth: stationDepth,
     stationContext: stationContext,
     HOUR: HOUR, WINDOWS: WINDOWS, WINDOW_HOURS: WINDOW_HOURS, WINDOW_LABEL: WINDOW_LABEL, REGIONS: REGIONS,
     regionOf: regionOf, regionById: regionById, normCounty: normCounty, sourceLabel: sourceLabel, countyLabel: countyLabel,

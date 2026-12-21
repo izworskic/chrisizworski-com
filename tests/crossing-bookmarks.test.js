@@ -34,7 +34,7 @@ test('Shared saved crossings widget is wired cleanly across all 11 crossing page
     ['public/chesapeake-bay-bridge-tunnel/index.html', 'chesapeake-bay-bridge-tunnel', '<title>CBBT Status &amp; Wind Restrictions Today | Chris Izworski</title>'],
     ['public/sunshine-skyway-bridge/index.html', 'sunshine-skyway-bridge', '<title>Sunshine Skyway Bridge Status Today: Open, Traffic &amp; Cam</title>'],
     ['public/mackinac-bridge-tolls/index.html', 'mackinac-bridge-tolls', '<title>Mackinac Bridge Toll Calculator: How to Pay | Chris Izworski</title>'],
-    ['public/nyc-crossing/index.html', 'nyc-crossing', '<title>NYC Bridge &amp; Tunnel Toll Calculator 2026 | Chris Izworski</title>'],
+    ['public/nyc-crossing/index.html', 'nyc-crossing', '<title>NYC Tolls &amp; Congestion Pricing Calculator | Chris Izworski</title>'],
     ['public/ny-thruway-tolls/index.html', 'ny-thruway-tolls', '<title>NY Thruway &amp; Mario Cuomo Bridge Toll Calculator 2026</title>'],
     ['public/mass-pike-tolls/index.html', 'mass-pike-tolls', '<title>Mass Pike (I-90) &amp; Boston Tunnel Toll Calculator 2026</title>'],
     ['public/delaware-i95-tolls/index.html', 'delaware-i95-tolls', '<title>Delaware I-95, Route 1 &amp; Memorial Bridge Tolls 2026</title>'],

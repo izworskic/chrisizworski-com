@@ -22,10 +22,11 @@ async function page(url) {
 
 export function liveState(html) {
   if (!html) return 'unknown';
+  if (/"playabilityStatus":\{"status":"LOGIN_REQUIRED"/.test(html)) return 'unknown';
   const ended = /"endTimestamp":"/.test(html);
   if (/"isLiveNow":true/.test(html) || (/"isLive":true/.test(html) && !ended)) return 'live';
   if (/"isLiveNow":false/.test(html) || ended) return 'not-live';
-  if (/"playabilityStatus":\{"status":"(ERROR|UNPLAYABLE|LOGIN_REQUIRED)"/.test(html)) return 'not-live';
+  if (/"playabilityStatus":\{"status":"(ERROR|UNPLAYABLE)"/.test(html)) return 'not-live';
   return 'unknown';
 }
 
@@ -44,18 +45,21 @@ async function main() {
     for (const c of cams) {
       let state = 'unknown';
       try { state = liveState(await page('https://www.youtube.com/watch?v=' + c.youtube)); } catch (_) { state = 'unknown'; }
-      results.push({ page: slug, id: c.id, youtube: c.youtube, state });
+      results.push({ page: slug, id: c.id, youtube: c.youtube, state, channel: c.channelStreamsUrl || cfg.channelStreamsUrl });
       await sleep(4000);
     }
   }
-  let streams = [];
-  if (results.some(r => r.state === 'not-live')) {
-    try { streams = currentStreams(await page(cfg.channelStreamsUrl)); } catch (_) { streams = []; }
+  const streams = [];
+  const channels = new Set(results.filter(r => r.state === 'not-live').map(r => r.channel));
+  for (const channel of channels) {
+    try {
+      for (const s of currentStreams(await page(channel))) streams.push({ ...s, channel });
+    } catch (_) { /* The issue still links to this operator's channel. */ }
   }
   const report = { checkedAt: new Date().toISOString(), results, streams };
   if (process.argv.includes('--json')) console.log(JSON.stringify(report, null, 2));
   else {
-    for (const r of results) console.log(`${r.state.padEnd(9)} ${r.page} ${r.id} ${r.youtube}`);
+    for (const r of results) console.log(`${r.state.padEnd(9)} ${r.page} ${r.id} ${r.youtube} ${r.channel}`);
     if (streams.length) { console.log('\nOperator streams now listed:'); for (const s of streams) console.log(`  ${s.id}  ${s.title}`); }
   }
   process.exitCode = results.some(r => r.state === 'not-live') ? 1 : 0;

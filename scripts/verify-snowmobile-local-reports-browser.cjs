@@ -165,6 +165,7 @@ const fixture={region:'eastern-up',checkedAt:'2026-11-13T21:00:00Z',reports,tota
     return mode==='missing'?route.fulfill({status:503,json:{error:'fixture'}}):route.fulfill({status:200,json:{
      region:fieldKey,checkedAt:mode==='stale'?'2026-12-03T13:00:00Z':fieldNow,
      reports:[{kind:'direct-club',name:'Keweenaw Snowmobile Club',url:'https://www.keweenawsnowmobileclub.com/trail-conditions/',state:'RECENT',reportedAt:'2026-12-03',
+      bridgeClosure:{date:'2026-12-03'},numberedTemporaryNotice:{date:'2026-12-01',trailIds:['122']},
       numberedGrooming:{date:'2026-12-03',trailIds:['17']},numberedSeasonNotice:{date:'2026-11-25',trailIds:['120','132W']}}]
     }});
    });
@@ -177,8 +178,13 @@ const fixture={region:'eastern-up',checkedAt:'2026-11-13T21:00:00Z',reports,tota
    await field.goto(fieldUrl,{waitUntil:'domcontentloaded'});
    await field.waitForFunction(()=>document.querySelector('#keweenawGrooming').textContent.includes('17 as groomed'));
    await field.waitForFunction(()=>document.querySelector('#closureVerify').textContent.includes('1 record matched'));
+   const more=field.locator('#keweenawFieldCheck summary');
+   await more.click();
+   assert.ok(await field.locator('#keweenawGrooming').isVisible());
    assert.match(await field.locator('#keweenawGrooming').innerText(),/Dec 3, 2026.*Trail 17.*Listed trails only/);
    assert.match(await field.locator('#keweenawNotice').innerText(),/Nov 25, 2026.*120, 132W.*Verify separately with DNR/);
+   await more.click();
+   assert.match(await field.locator('#keweenawNotice').innerText(),/Dec 3, 2026.*Lift Bridge.*Dec 1, 2026.*Trail 122/);
    const geometry=await field.evaluate(()=>{
     const h=document.getElementById('keweenaw-field-title').getBoundingClientRect();
     const m=document.getElementById('map').getBoundingClientRect();
@@ -186,7 +192,7 @@ const fixture={region:'eastern-up',checkedAt:'2026-11-13T21:00:00Z',reports,tota
     return {heading:h.top,map:m.top,height:brief.height,viewport:innerHeight,width:innerWidth,scroll:document.documentElement.scrollWidth};
    });
    assert.ok(geometry.heading<geometry.viewport&&geometry.heading<geometry.map,name+' field check must precede map on first screen');
-   assert.ok(geometry.height<=440&&geometry.map<=geometry.viewport+395,name+' compact check must keep the next map easily reachable: '+JSON.stringify(geometry));
+   assert.ok(geometry.height<=440&&geometry.map<=geometry.viewport-180,name+' compact check must keep the next map easily reachable: '+JSON.stringify(geometry));
    assert.ok(geometry.scroll<=geometry.width+3,name+' field check must not add horizontal overflow');
    assert.deepEqual([fieldClubCalls,fieldRegionCalls],[1,1],'field check adds no source request');
    const mapLink=field.getByRole('link',{name:'Jump to trail map'});
@@ -200,10 +206,12 @@ const fixture={region:'eastern-up',checkedAt:'2026-11-13T21:00:00Z',reports,tota
    assert.deepEqual(actions,[{action:'map'},{action:'staging'}],'only fixed action value is reported');
    mode='stale';await field.reload({waitUntil:'domcontentloaded'});
    await field.waitForFunction(()=>document.querySelector('#localClubStatus').textContent.includes('expired'));
+   await more.click();
    assert.doesNotMatch(await field.locator('#keweenawGrooming').innerText(),/groomed that day/);
-   assert.doesNotMatch(await field.locator('#keweenawNotice').innerText(),/132W/);
+   assert.doesNotMatch(await field.locator('#keweenawNotice').innerText(),/132W|122|reported closed/);
    mode='missing';await field.reload({waitUntil:'domcontentloaded'});
    await field.waitForFunction(()=>document.querySelector('#keweenawNotice').textContent.includes('does not mean trails are open'));
+   await more.click();
    assert.match(await field.locator('#keweenawGrooming').innerText(),/No current numbered club grooming observation verified/);
    assert.match(await field.locator('#closureVerify').innerText(),/not checked|unavailable|not confirmed/i);
    assert.deepEqual(fieldErrors,[]);

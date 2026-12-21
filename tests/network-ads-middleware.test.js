@@ -21,6 +21,29 @@ test('proxied HTML gains one network integration and drops stale byte headers', 
     assert.equal(response.headers.get('etag'), null);
   }
 });
+test('Platte Crane serves its sitemap canonical directly and preserves the origin path and query', async t => {
+  const path = '/national-tools/platte-crane-live';
+  const canonical = 'https://chrisizworski.com' + path;
+  assert.ok(fs.readFileSync('public/sitemap.xml', 'utf8').includes('<loc>' + canonical + '</loc>'));
+  const calls = [];
+  t.mock.method(globalThis, 'fetch', async req => {
+    calls.push(req.url);
+    return new Response('<html><head><link rel="canonical" href="' + canonical + '"></head></html>', {
+      headers: {'content-type':'text/html'}
+    });
+  });
+  for (const suffix of ['', '/', '?view=map']) {
+    const response = await middleware(new Request(canonical + suffix));
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('location'), null);
+    const html = await response.text();
+    assert.ok(html.includes('rel="canonical" href="' + canonical + '"'));
+    assert.equal((html.match(/network-ads-v1\.js/g) || []).length, 1);
+  }
+  const origin = 'https://platte-crane-migration-nebraska.vercel.app' + path + '/';
+  assert.deepEqual(calls, [origin, origin, origin + '?view=map']);
+  assert.equal(await middleware(new Request(canonical + '-other')), undefined);
+});
 test('Next flight and JSON responses are not rewritten as documents', async t => {
   for (const type of ['text/x-component', 'application/json']) {
     t.mock.method(globalThis, 'fetch', async () => new Response('original', {headers:{'content-type':type}}));

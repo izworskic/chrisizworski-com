@@ -8,7 +8,18 @@ const read = (rel) => readFileSync(path.join(root, rel), 'utf8');
 const home = read('public/index.html');
 const front = require('../public/assets/home-front.js');
 
-const seasonTrack = home.match(/<div class="hf-shelf__track" data-shelf-track data-season-track>([\s\S]*?)<\/div>\s*<script>/)[1];
+test('the first cover has no default bitmap or credit before a story is chosen', () => {
+  const feature = home.match(/<a [^>]*class="hf-feature"[^>]*>([\s\S]*?)<\/a>/)[1];
+  const fallback = feature.match(/<noscript>([\s\S]*?)<\/noscript>/)[1];
+  assert.match(fallback, /<img [^>]*duluth-canal-park-discover\.jpg/);
+  assert.match(fallback, /USACE archive/);
+  assert.doesNotMatch(feature.replace(/<noscript>[\s\S]*?<\/noscript>/g, ''), /<img\b|hf-credit/);
+  assert.doesNotMatch(home, /<link [^>]*rel="preload"[^>]*duluth-canal-park-discover/);
+  const ship = home.match(/<a [^>]*data-ship-story[^>]*>([\s\S]*?)<\/a>/)[1];
+  assert.equal(ship.match(/<img src="([^"]+)"/)[1], fallback.match(/<img src="([^"]+)"/)[1]);
+});
+
+const seasonTrack = home.match(/<div class="hf-shelf__track" data-shelf-track data-season-track>([\s\S]*?)<\/div>\s*<details class="winter-path"/)[1];
 const seasonCards = [...seasonTrack.matchAll(/<a class="hf-card[^"]*" href="([^"]+)" data-season="([^"]+)"(?: data-season-rule="([^"]+)")?[^>]*>([\s\S]*?)<\/a>/g)]
   .map((m) => ({ href: m[1], window: m[2], rule: m[3] || null, body: m[4] }));
 
@@ -121,14 +132,25 @@ test('live cards hide when their data shows nothing happening', () => {
   assert.equal(R.aurora({ fetched_at: old, ovation: { regions: [region('active')] } }, now), null);
 
   assert.equal(R.soo({ ok: true, checkedAt: recent, vessels: [{ name: 'A', motion: { state: 'low-reported-speed' } }] }, now), null);
-  assert.ok(R.soo({ ok: true, checkedAt: recent, vessels: [{ name: 'A', motion: { state: 'moving' } }] }, now));
+  const fix = { mmsi: '123456789', name: 'A', speedKnots: 5, motion: { state: 'moving' } };
+  assert.equal(R.soo({ ok: true, checkedAt: recent, vessels: [fix] }, now), null);
+  assert.ok(R.soo({ ok: true, checkedAt: new Date(now).toISOString(), vessels: [{ ...fix, seen: new Date(now - 60000).toISOString() }] }, now));
 
   assert.equal(R.snow({ ok: true, generatedAt: recent, windows: { '72h': { reportCount: 0, largest: null } } }, now), null);
   assert.ok(R.snow({ ok: true, generatedAt: recent, windows: { '72h': { reportCount: 3, largest: { place: 'Houghton', inches: 6 } } } }, now));
 
   assert.equal(R.water({ stations: [{ observation_source: 'snapshot', water_t: 20, obs_time: recent, lake: 'Erie' }] }, now), null);
   assert.equal(R.water({ stations: [{ observation_source: 'latest', water_t: 8, obs_time: old, lake: 'Huron' }] }, now), null);
-  assert.ok(R.water({ stations: [{ observation_source: 'latest', water_t: 8, obs_time: recent, lake: 'Huron' }] }, now));
+  const water = station => R.water({ stations: [{ observation_source: 'latest', water_t: 8, obs_time: recent, lake: 'Huron', ...station }] }, now);
+  assert.equal(water({}).value, '46°F at one station');
+  const algonac = water({ id: 'AGCM4', name: '9014070 - Algonac, MI', lake: 'Erie' });
+  assert.equal(algonac.value, '46°F at Algonac, MI');
+  assert.equal(algonac.detail, 'NOAA station AGCM4');
+  assert.equal(water({ name: 'Holland Buoy, MI' }).value, '46°F at Holland Buoy, MI');
+  for (const station of require('../data/buoy-stations.json')) {
+    const report = water(station);
+    assert.ok(report.station && report.value.endsWith(' at ' + report.station), station.id);
+  }
   // A missing reading must not become 32°F: isFinite(null) is true in JavaScript.
   assert.equal(R.water({ stations: [{ observation_source: 'latest', water_t: null, obs_time: recent, lake: 'Huron' }] }, now), null);
   assert.equal(R.mackinac({ official: { available: false }, current_wind: { stale: false, wind_mph: null, observed_at: recent } }, now), null);
@@ -179,4 +201,67 @@ test('the homepage masthead scrolls away instead of staying pinned', () => {
   const almanac = home.indexOf('/assets/home-almanac.css');
   const frontCss = home.indexOf('/assets/home-front.css');
   assert.ok(almanac > -1 && frontCss > almanac, 'home-front.css loads after home-almanac.css so the override wins');
+});
+
+test('calendar uses Michigan days across midnight, daylight saving and New Year', () => {
+  const day = (iso, n) => front.planningDate(new Date(iso), n).toISOString().slice(0, 10);
+  assert.equal(day('2026-12-16T04:59:00Z', 0), '2026-12-15');
+  assert.equal(day('2026-12-16T05:00:00Z', 0), '2026-12-16');
+  assert.equal(day('2026-12-16T04:59:00Z', 30), '2027-01-14');
+  assert.equal(day('2026-12-16T04:59:00Z', 90), '2027-03-15');
+  assert.equal(day('2027-03-14T04:30:00Z', 1), '2027-03-14');
+  assert.equal(day('2027-11-07T04:30:00Z', 1), '2027-11-08');
+});
+
+test('each calendar day has three illustrated decisions plus distinct seasonal links', () => {
+  const picks = [...home.matchAll(/class="hf-story" href="([^"]+)" data-window="([^"]+)"[^>]*data-track-tool="[^"]+"[^>]*>\s*<span class="hf-photo"><img src="([^"]+)"/g)];
+  assert.ok(picks.length > 3);
+  for (const [, href, , img] of picks) {
+    assert.ok(existsSync(path.join(root, 'public', href, 'index.html')), href);
+    assert.ok(existsSync(path.join(root, 'public', img)), img);
+  }
+  const cards = seasonCards.map(c => ({
+    getAttribute: () => c.href,
+    dataset: { season: c.window, seasonRule: c.rule, priority: 1 }
+  }));
+  for (let tick = Date.UTC(2026, 0, 1); tick < Date.UTC(2029, 0, 1); tick += 86400000) {
+    const date = new Date(tick);
+    const md = (date.getUTCMonth() + 1) * 100 + date.getUTCDate();
+    const active = picks.filter(([, , w]) => front.inWindow(w, md));
+    assert.equal(active.length, 3, date.toISOString());
+    assert.equal(new Set(active.map(p => p[3])).size, 3, date.toISOString());
+    const lead = new Set(active.map(p => p[1]));
+    const rest = front.seasonChoices(cards, date, lead);
+    assert.ok(rest.length >= 4 && rest.length <= 8, date.toISOString());
+    assert.equal(new Set([...lead, ...rest.map(c => c.getAttribute('href'))]).size, 3 + rest.length, date.toISOString());
+    const walk = rest.some(c => c.dataset.seasonRule === 'labor-day');
+    assert.equal(walk, md >= 815 && md <= 900 + front.laborDay(date.getUTCFullYear()));
+  }
+});
+
+test('fresh requests cannot promote old observations, future timestamps or missing values', () => {
+  const now = Date.parse('2026-12-15T18:30:00Z');
+  const fresh = new Date(now).toISOString();
+  const old = new Date(now - 4 * 3600000).toISOString();
+  const future = new Date(now + 120000).toISOString();
+  const R = front.RULES;
+  const aurora = { fetched_at: fresh, ovation: { observation_time: old, regions: [{ level: 'active' }] } };
+  assert.equal(R.aurora(aurora, now), null);
+  aurora.ovation.observation_time = fresh;
+  aurora.source_freshness = { ovation_fresh: false };
+  assert.equal(R.aurora(aurora, now), null);
+  const vessel = { name: 'Test', mmsi: '123456789', speedKnots: 7, seen: old, motion: { state: 'moving', asOf: old } };
+  const soo = { checkedAt: fresh, ok: true, vessels: [vessel] };
+  assert.equal(R.soo(soo, now), null);
+  vessel.seen = vessel.motion.asOf = new Date(now - 29 * 60000).toISOString();
+  assert.equal(R.soo(soo, now), null);
+  vessel.seen = vessel.motion.asOf = new Date(now - 14 * 60000).toISOString();
+  assert.equal(R.soo(soo, now).until, now + 60000);
+  assert.equal(R.water({ stations: [{ observation_source: 'latest', water_t: 12, obs_time: future, lake: 'Huron' }] }, now), null);
+  const largest = { place: 'Test', inches: 8, reportedAt: new Date(now - 73 * 3600000).toISOString() };
+  const d = { ok: true, generatedAt: fresh, windows: { '72h': { reportCount: 1, largest } } };
+  assert.equal(R.snow(d, now), null);
+  largest.reportedAt = fresh;
+  largest.inches = null;
+  assert.equal(R.snow(d, now), null);
 });

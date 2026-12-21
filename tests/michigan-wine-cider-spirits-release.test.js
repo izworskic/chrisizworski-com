@@ -174,7 +174,12 @@ test('SEO metadata, JSON-LD graph, Petoskey repairs, and sitewide discovery link
   assert.match(frozenHtml, /href="\/michigan-wine-cider-spirits\/"/);
   assert.match(petoskeyHome, /href="\/michigan-wine-cider-spirits\/"/);
   assert.ok(sitemapWinter.includes(`<loc>https://chrisizworski.com/michigan-wine-cider-spirits/</loc><lastmod>${page.dateModified}</lastmod>`));
-  assert.match(sitemapPetoskey, /<lastmod>2026-10-28<\/lastmod>/);
+  // Pin the new static release across the whole sitemap, including venue pages.
+  const petoskeyEntries = [...sitemapPetoskey.matchAll(/<url>([\s\S]+?)<\/url>/g)];
+  assert.equal(petoskeyEntries.length, 33);
+  for (const [,entry] of petoskeyEntries) {
+    assert.match(entry, /<lastmod>2026-12-19<\/lastmod>/);
+  }
 
   const node = registry.tools.find(t => t.id === 'michigan-wine-cider-spirits');
   assert.ok(node, 'registry node exists');

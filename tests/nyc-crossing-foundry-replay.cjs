@@ -74,16 +74,16 @@ async function main(){
    early?'Trip setup and two-crossing decision precede the full toll ledger.':'Long-form toll reference still precedes the crossing decision.'));
  const pair=nodes.pairResult?.innerHTML||'';
  const cardOkay=pair.includes('Option A')&&pair.includes('Option B')&&pair.includes('Queens–Midtown Tunnel')&&
-    pair.includes('Ed Koch Queensboro Bridge')&&pair.includes('$7.46 lower modeled road charges')&&
+    pair.includes('Ed Koch Queensboro Bridge')&&pair.includes('saves $7.46')&&
     pair.includes('Live measurement unavailable')&&pair.includes('NYC DOT Traffic Management Center');
  cases.push(caseResult('two-crossing-answer',cardOkay,cardOkay?
    'Two named crossings show modeled difference, source-qualified time and explicit unavailable state.':
    'No complete source-qualified two-crossing answer is available.'));
  const callsBefore=normal.requests;
  const middle=normal.change('pairB','lincoln')?nodes.pairResult.innerHTML:'';
- const reversed=middle.includes('Lincoln Tunnel')&&middle.includes('$6.33 lower modeled road charges');
+ const reversed=middle.includes('Lincoln Tunnel')&&middle.includes('saves $6.33');
  normal.change('pairB','queensboro');
- const restored=(nodes.pairResult?.innerHTML||'').includes('$7.46 lower modeled road charges')&&
+ const restored=(nodes.pairResult?.innerHTML||'').includes('saves $7.46')&&
    nodes.pairB?.value==='queensboro'&&nodes.pairA?.value==='queens-midtown';
  cases.push(caseResult('selection-round-trip',reversed&&restored&&normal.requests===callsBefore,
    reversed&&restored&&normal.requests===callsBefore?
@@ -96,7 +96,7 @@ async function main(){
  const restricted=await world(fixture(true));
  const restrictedMarkup=restricted.nodes.pairResult?.innerHTML||'';
  const restrictionOkay=restrictedMarkup.includes('PROHIBITED')&&
-    restrictedMarkup.includes('prevent a valid price comparison')&&!restrictedMarkup.includes('lower modeled road charges');
+    restrictedMarkup.includes('prevent a valid price comparison')&&!restrictedMarkup.includes('saves $')&&!restrictedMarkup.includes('lower modeled road charges');
  cases.push(caseResult('restricted-vehicle',restrictionOkay,restrictionOkay?
    'A prohibited crossing blocks the low-price conclusion and shows the vehicle warning.':
    'The candidate fails to treat prohibited vehicle eligibility as a comparison veto.'));

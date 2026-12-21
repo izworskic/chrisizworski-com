@@ -10,7 +10,8 @@
   var intro = root.querySelector('[data-season-intro]');
   var list = root.querySelector('[data-season-picks]');
   var status = root.querySelector('[data-season-status]');
-  var current = Number(new Intl.DateTimeFormat('en-US', { month: 'numeric', timeZone: 'America/Detroit' }).format(new Date()));
+  var localMonth = new Intl.DateTimeFormat('en-US', { month: 'numeric', timeZone: 'America/Detroit' });
+  var current = Number(localMonth.format(new Date()));
 
   function render(month) {
     var plan = data.months[String(month)];
@@ -61,5 +62,16 @@
   selector.addEventListener('change', function () {
     if (!render(Number(selector.value))) selector.value = root.getAttribute('data-selected-month');
   });
-  reset.addEventListener('click', function () { render(current); selector.focus(); });
+  // An open directory can cross midnight. Leave a planned trip on the chosen month.
+  root.addEventListener('season-clock', function () {
+    var selected = Number(root.getAttribute('data-selected-month'));
+    var wasCurrent = selected === current;
+    current = Number(localMonth.format(new Date()));
+    render(wasCurrent ? current : selected);
+  });
+  reset.addEventListener('click', function () {
+    current = Number(localMonth.format(new Date()));
+    render(current);
+    selector.focus();
+  });
 })();

@@ -87,6 +87,10 @@
   }
   function populate(stations) {
     const options=document.createDocumentFragment();
+    // Use the same choices, ordering and detail action if the map library failed.
+    const fallback=document.querySelector('#buoyMap .map-alternatives');
+    const buttons=document.createDocumentFragment();
+    const previous=fallback?.contains(document.activeElement) && document.activeElement.dataset.station;
     const first=document.createElement('option');
     first.value='';first.textContent='Select a buoy station';options.append(first);
     stations.slice().sort((a,b)=>String(a.lake).localeCompare(String(b.lake)) || String(a.name).localeCompare(String(b.name))).forEach(st=>{
@@ -94,7 +98,20 @@
       el.value=String(st.id);
       el.textContent='Lake '+st.lake+' · '+st.name+' ('+st.id+')';
       options.append(el);
+      if(fallback) {
+        const button=document.createElement('button');
+        button.type='button';
+        button.dataset.station=el.value;
+        button.textContent=el.textContent;
+        button.addEventListener('click',()=>selectStation(el.value,'map'));
+        buttons.append(button);
+      }
     });
+    if(fallback) {
+      const active=previous && Array.from(buttons.children).find(b=>b.dataset.station===previous);
+      fallback.replaceChildren(buttons);
+      if(active) active.focus({preventScroll:true});
+    }
     picker.replaceChildren(options);
     picker.disabled=stations.length===0;
     picker.value=state.stationId && byId(state.stationId) ? state.stationId : '';

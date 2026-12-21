@@ -1,0 +1,179 @@
+/* Michigan After Dark. The photograph is archival. Only the hourly bars
+   carry forecast data and every graphical value has a text equivalent. */
+.ns-desk,.ns-strip,.ns-links{--mint:#93f5d4;--ice:#c9daee;--line:#355266;--gold:#ffe19e;font:normal 15px/1.5 system-ui,sans-serif;color:#f4f9ff}
+.ns-desk *,.ns-strip *{box-sizing:border-box}
+.ns-desk [hidden],.ns-strip[hidden]{display:none!important}
+.ns-desk a,.ns-links a{color:var(--mint);text-underline-offset:4px}
+.ns-desk :is(button,a,summary,select):focus-visible,.ns-strip button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.ds-page .hm-masthead{background:#0c1726;border-bottom:1px solid #263848;color:white}
+.ds-page .hm-masthead__inner{width:min(1200px,calc(100% - 36px));margin:auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:13px 0}
+.ds-page .hm-masthead a{color:#dbe6f4;text-decoration:none}
+.ds-page .hm-brand-name{font:22px Georgia,serif;color:#adf4d5}
+.ds-page .hm-nav{display:flex;gap:17px;font:14px system-ui,sans-serif}
+.ds-page .hm-nav a:hover{text-decoration:underline}
+.ds-page .ds-breadcrumb{font-size:11px;color:#a5b8d1}
+.ns-desk{background:linear-gradient(115deg,#11263b,#0d1c2f 56%,#101e32);border:1px solid #2d475e;border-radius:18px;overflow:hidden;margin:6px 0 32px}
+.ns-intro{position:relative;background:linear-gradient(90deg,#0b192d 1%,#0b192de6 27%,#10203520 80%),url('/assets/visual-discovery/northern-lights-michigan-discover.jpg') no-repeat right 55% / cover;padding:30px 4% 29px}
+.ns-eyebrow,.ns-desk label,.ns-cap{font:700 12px/1.45 system-ui,sans-serif;color:var(--mint);letter-spacing:.1em;text-transform:uppercase}
+.ns-intro h1{font:normal clamp(35px,5vw,64px)/1.05 Georgia,serif;margin:10px 0 12px;color:white;letter-spacing:-.035em}
+.ns-intro p{max-width:520px;color:#e0edf9;font:17px/1.45 system-ui,sans-serif;margin:0;text-shadow:0 1px 5px #071220}
+.ns-credit{position:absolute;right:14px;bottom:10px;font:11px/1.5 system-ui,sans-serif;color:#fff;background:#071220c9;padding:2px 6px;border-radius:4px}
+#nightOptions{padding:0 4%}
+.ns-controls{display:flex;align-items:center;gap:16px;padding:18px 0;border-bottom:1px solid var(--line)}
+.ns-desk select{display:block;background:#f3fafb;color:#0c2239;border:0;border-radius:8px;min-height:44px;font:650 16px/1.3 system-ui,sans-serif;padding:8px 12px;min-width:0}
+#nightPlace{flex:1;max-width:360px}
+.ns-controls span{font-size:14px;margin-left:auto;color:var(--ice)}
+.ns-controls strong{color:var(--gold);font-weight:600}
+.ns-body{display:grid;grid-template-columns:minmax(225px,28%) minmax(0,1fr);gap:5%;padding:22px 0}
+.ns-choices{display:grid;align-content:start;gap:6px}
+.ns-choices button{padding:10px 16px;border-radius:9px;background:#162e45;border:1px solid #354f65;color:white;cursor:pointer;font:650 16px/1.4 system-ui,sans-serif;text-align:left}
+.ns-choices small{display:block;color:var(--ice);font:13px/1.5 system-ui,sans-serif}
+.ns-choices button:hover{border-color:var(--mint)}
+.ns-choices [aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:#0c2d34}
+.ns-choices [aria-pressed=true] small{color:#0f4148}
+.ns-story{min-width:0;align-self:center}
+#nightAnswer{color:white;font:normal clamp(28px,3vw,40px)/1.14 Georgia,serif;margin:0 0 12px;letter-spacing:-.02em}
+.ns-desk p{color:#d6e5f4;margin:6px 0 10px}
+#nightDetail,#nightVisit{font:650 15px/1.4 system-ui,sans-serif}
+.ns-strip{margin:18px 0 0;border-top:1px solid var(--line);padding-top:14px;min-width:0}
+.ns-cap{display:flex;align-items:center;justify-content:space-between;gap:6px;letter-spacing:.055em}
+.ns-cap span{color:var(--ice);font-weight:500;letter-spacing:0;text-transform:none}
+.ns-hours{position:relative;display:flex;gap:5px;overflow-x:auto;overscroll-behavior-inline:contain;padding:6px 4px 9px;scrollbar-color:#628199 transparent;scrollbar-width:thin}
+.ns-hours button{background:#0a192b;color:#d9ebf9;border:1px solid #375269;border-radius:7px;flex:1 0 53px;min-height:82px;padding:5px 2px;cursor:pointer;font:600 12px/1.3 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.ns-hours i{display:block;height:28px;width:13px;border-radius:3px;margin:6px auto;background:linear-gradient(to top,#94afcb var(--cloud),#213b52 var(--cloud))}
+.ns-hours [data-level="2"] i{background:linear-gradient(to top,#7ce4c0 var(--cloud),#214957 var(--cloud))}
+.ns-hours [data-level=unknown] i{background:repeating-linear-gradient(135deg,#1b2c42 0 4px,#53647a 4px 6px)}
+.ns-hours button:is([aria-pressed=true],:hover){color:var(--gold);background:#253549;border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.ns-strip output{display:block;color:#deebf9;line-height:1.5;font-size:14px;font-variant-numeric:tabular-nums}
+.ns-desk details{border-top:1px solid var(--line);padding:0 0 4px}
+.ns-desk details[open]{padding-bottom:14px}
+.ns-desk summary{font-weight:600;cursor:pointer;padding:12px 0;color:var(--ice)}
+#nightDrive summary{color:var(--gold);font-size:18px}
+.ns-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:18px 0}
+.ns-fields select{width:100%;margin-top:6px}
+#nightResult{line-height:1.75}
+#nightResult strong,#nightResult span{display:block}
+#nightResult strong{color:var(--gold);font:normal 25px Georgia,serif;margin-bottom:8px}
+.ns-foot{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:0 0 12px;font-size:13px;color:var(--ice)}
+.ns-foot button{background:none;border:1px solid var(--line);border-radius:6px;color:var(--mint);min-height:44px;cursor:pointer;padding:8px 13px;font:600 14px system-ui,sans-serif}
+.ns-tours,.ns-links{display:flex;align-items:center;flex-wrap:wrap;gap:0 22px}
+.ns-tours{padding:6px 4%;background:#182e45}
+.ns-tours a,.ns-links a{display:inline-flex;align-items:center;min-height:44px;font:650 14px/1.4 system-ui,sans-serif;text-decoration:none}
+.ns-tours a:hover,.ns-links a:hover{text-decoration:underline}
+#aurora-decision{background:linear-gradient(90deg,#0c2236 0%,#0c2236d9 40%,#0c223642 100%) top/100% 300px no-repeat,linear-gradient(180deg,transparent,#0c2236 300px) top/100% 100% no-repeat,url('/assets/visual-discovery/northern-lights-michigan-discover.jpg') center top/100% auto no-repeat,#0c2236;background-position:top,top,center -140px;border:1px solid #244357}
+#aurora-decision .local-answer p{color:#edf6ff;max-width:640px;margin-bottom:9px}
+#aurora-decision .decision-source{color:white;background:#0c2236c9;padding:3px 7px;border-radius:4px}
+#aurora-decision .region-picker{margin-bottom:12px}
+#aurora-decision .decision-factors{margin:10px 0}
+#aurora-decision .ns-strip{margin:10px 0 4px}
+#aurora-decision .sky-note{font-size:13px;margin:0 0 8px}
+#aurora-decision .ns-links a{color:#99f2d6}
+@media(max-width:760px){
+ .ns-intro{padding:18px 5% 34px;background-position:center,center;background-image:linear-gradient(90deg,#0b192dea,#0b192d4d),url('/assets/visual-discovery/northern-lights-michigan-discover.jpg')}
+ .ns-intro p{font-size:15px;max-width:340px}.ns-eyebrow{font-size:11px}
+ .ns-controls{gap:8px;flex-wrap:wrap;padding:12px 0}
+ .ns-controls span{width:100%;margin:0;font-size:13px}.ns-controls label{font-size:11px}
+ .ns-desk select{font-size:16px;padding:6px 8px}
+ #nightPlace{max-width:none}
+ .ns-body{display:flex;flex-direction:column;gap:16px;padding:12px 0 16px}
+ .ns-story{width:100%}
+ .ns-choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .ns-choices button{padding:7px 9px;font-size:14px;min-height:44px}
+ .ns-choices small{font-size:12px;letter-spacing:-.015em}
+ .ns-choices button:first-child{grid-column:1/-1;text-align:center}
+ .ns-fields{grid-template-columns:1fr;gap:10px}
+ .ns-strip{margin-top:14px}
+ .ns-cap{font-size:11px;letter-spacing:.025em}
+ .ns-links{gap:0 14px}.ns-links a{font-size:13px}
+ #aurora-decision{background-image:linear-gradient(90deg,#0c2236eb,#0c22364d),linear-gradient(180deg,transparent,#0c2236),url('/assets/visual-discovery/northern-lights-michigan-discover.jpg');background-size:100% 280px,100% 280px,auto 280px;background-position:top,top,center top}
+ #aurora-decision .decision-heading{margin-bottom:9px;gap:4px}
+ #aurora-decision .decision-eyebrow,#aurora-decision .decision-source{font-size:10px;letter-spacing:.04em}
+ #aurora-decision .decision-eyebrow{color:#caf6df}
+ #aurora-decision .local-answer h2{font-size:26px}
+ #aurora-decision .local-answer p{line-height:1.44}
+}
+@media(max-width:640px){
+ .ds-page .wf-story{padding:18px}
+ .ds-page .ds-shell{width:calc(100% - 24px)}.ds-page .hm-masthead__inner{padding:10px 0}.ds-page .hm-nav{font-size:13px}
+ .ds-page .ds-breadcrumb{font-size:10px;padding:10px 0 5px}
+ .site-header{padding:10px 14px}.site-header .nav{margin-top:6px;gap:4px 12px}.site-header .nav a{font-size:11px;letter-spacing:0;margin:0}
+ .body{padding-top:10px}.body .breadcrumb{margin-bottom:7px}.body .sub{font-size:15px;margin-bottom:12px}
+}
+@media(max-width:960px){
+ .ds-page .wf-story{grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+ .ds-page .wf-story>*{min-width:0}
+}
+
+/* Keep the first decision, its uncertainty and the next action together. */
+#nightDrive{margin:0;border-top:0;border-bottom:1px solid var(--line)}
+#nightDrive summary{padding:11px 0;font-size:16px;min-height:46px}
+#nightDrive summary::after{content:"Compare regions";float:right;color:var(--mint);font-size:13px;font-weight:600}
+#nightDrive[open] summary::after{content:"Close"}
+#nightDrive[open]{padding-bottom:15px}
+.ds-breadcrumb a,#dark-sky-town-guides a,.body p a,.body span a,.body li a{ text-decoration:underline;text-underline-offset:3px }
+.hm-footer__links a{display:inline-block;min-height:28px}
+.body .breadcrumb,.body .breadcrumb a{color:#59645e}
+#aurora-decision>.region-picker{margin-bottom:0}
+.area-tools{display:flex;gap:4px 16px;align-items:center;flex-wrap:wrap}
+.area-tools :is(a,button){font:650 14px/1.4 system-ui,sans-serif;display:flex;align-items:center;color:#a0f3db;padding:0;min-height:44px;text-decoration:underline;text-underline-offset:3px;background:none;border:none;cursor:pointer}
+.area-tools :focus-visible,#areaForecasts :focus-visible{outline:3px solid #ffe19e;outline-offset:2px}
+#nearStatus:not(:empty){font-size:14px;margin-bottom:10px;color:#fbe3ad}
+.body .local-answer #localDetail{margin-bottom:7px;line-height:1.45}
+#darkTonight{display:block;color:#ffe19e;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+#areaForecasts{margin-top:10px;border-top:1px solid #456370}
+#areaForecasts summary{cursor:pointer;font-size:15px;line-height:1.4;font-weight:650;color:#abf8df;padding:13px 0}
+#areaForecasts p,#areaForecasts h3{font-size:14px;color:#d6e8ee;margin:6px 0 10px}
+.area-picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:8px;margin-bottom:15px}
+.area-picks button{font:14px/1.5 system-ui;color:#fff;cursor:pointer;text-align:left;background:#102433;border:1px solid #546f7c;border-radius:10px;padding:12px}
+.area-picks button:is(:hover,[aria-pressed=true]){border-color:#ffe19e;background:#20364b}
+.area-picks b,.area-picks small{display:block}.area-picks span{color:#ffe19e}
+.area-picks small{font-size:13px;color:#c5dbe6}.area-picks [data-level="2"] small{color:#9cf5cf}
+.body #aurora-decision .ns-strip{margin-top:0}
+#summer-sky{margin-top:32px;background:#edf4ed;border:1px solid #d1dfd1;border-radius:14px;padding:20px;scroll-margin:15px}
+#summer-sky h2{margin-top:0}#summer-sky h3{margin-bottom:10px}
+#summer-sky label,#summer-sky output,#skyDate{font:600 16px/1.5 system-ui;color:#173e36}
+#skyDate{min-height:44px;max-width:100%;background:white;padding:8px;margin:0 10px;border:1px solid #526f65;border-radius:8px}
+#summer-sky output{display:block;margin:16px 0}#summer-sky p:last-child{margin-bottom:0}
+#nightStrip.night-strip .n-note,#nightStrip.night-strip .n-day{font-size:13px}
+@media(max-width:680px){
+ .body #aurora-decision{padding:15px 14px}
+ #aurora-decision .decision-heading{margin-bottom:9px}
+ .area-tools{justify-content:space-between;gap:3px}
+ .area-tools :is(a,button){font-size:13px}
+ #areaForecasts summary{font-size:14px}
+ #nightStrip.night-strip{grid-template-columns:1fr}
+ #skyDate{display:block;margin:8px 0 0}
+}
+@media(max-width:365px){#nightDrive summary::after{content:"Compare"}}
+.ds-faq-item p a{color:#95f1dc;text-decoration:underline;text-underline-offset:3px}
+#nightStrip .n-limit{font:600 13px/1.4 system-ui;color:#884412;margin-top:6px}
+#aurora-decision .sky-context:not([hidden]),#peninsulaPicks a{display:inline-flex;align-items:center;min-height:44px;color:#9cf5d6;font:600 14px/1.45 system-ui;text-underline-offset:3px}
+#peninsulaBrief{display:block;color:#d2e5f5;font:normal 14px/1.5 system-ui;margin-top:3px}
+#peninsulaPicks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:10px}
+#peninsulaPicks>div{background:#112e40;color:#e1f2f9;display:grid;align-content:start;padding:13px 15px;border-left:3px solid #89e9cd;font:14px/1.55 system-ui}
+#peninsulaPicks b{color:#fff;font-size:16px}
+#auroraHours,#areaForecasts,#nightDrive{scroll-margin-top:24px}
+#homeAccess,#nightAccess{border-left:3px solid #efcd82;background:#152e42;padding:9px 13px;font:14px/1.55 system-ui;margin:10px 0}
+#nightResult:not(:empty){background:#0a1b2e;padding:14px 16px;border-radius:8px}
+#nightResult span{margin-top:7px;line-height:1.5}
+.trip-links{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#copyNight{cursor:pointer;border-radius:6px;font:600 14px system-ui;color:#b1f0dc;background:#12394a;min-height:44px;border:1px solid #71bcae;padding:9px 14px}
+#copyState{font-size:14px;max-width:100%}
+#copyState input{box-sizing:border-box;width:min(100%,26rem);padding:10px;font-size:16px}
+#nightVisit:not([hidden]),#nightDetail{display:inline-flex;align-items:center;min-height:44px}
+.wf-story-narrative a[href],.ds-explainer-card li a[href]{color:#9cf5d6;text-decoration:underline;text-underline-offset:3px}
+
+/* The local guide, regional comparison and hourly chart arrive together.
+   No viewport lock: a longer forecast, zoom or an open panel can grow. */
+@media (scripting: enabled) {
+  #aurora-decision .local-answer:has(#darkTonight:empty) {min-height:12rem}
+  #aurora-decision:has(#areaForecasts[hidden]) .ns-links {margin-top:15rem}
+  #aurora-decision:has(#compareSky[hidden]) .sky-note {margin-bottom:3.5rem}
+}
+@media (scripting: enabled) and (max-width:680px) {
+  #aurora-decision .local-answer:has(#darkTonight:empty) {min-height:14rem}
+  #aurora-decision:has(#areaForecasts[hidden]) .ns-links {margin-top:17rem}
+  #aurora-decision:has(#compareSky[hidden]) .sky-note {margin-bottom:4.75rem}
+}
+/* Keep the entire NOAA graphic visible within the existing 400px cap. */
+.oval-wrap #ovalImg {width:min(100%,400px);aspect-ratio:1;object-fit:contain}

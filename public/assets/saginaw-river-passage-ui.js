@@ -6,6 +6,7 @@ try{const k=localStorage.getItem(key);if(parkIds.includes(k)){select.value=k;sav
 const spotButtons=[...document.querySelectorAll('[data-spot]')];
 for(const b of spotButtons)b.addEventListener('click',()=>{
   document.dispatchEvent(new CustomEvent('saginaw:focus-park',{detail:{id:b.dataset.spot}}));
+  if(watch.getBoundingClientRect().top<0)watch.scrollIntoView({block:'start'});
 });
 document.addEventListener('saginaw:park-focused',e=>{
   if(!parkIds.includes(e.detail?.id))return;
@@ -13,15 +14,101 @@ document.addEventListener('saginaw:park-focused',e=>{
   select.dispatchEvent(new Event('change'));
 });
 function updateSpot(){const id=select.value;by('passage-map-spot').dataset.livePark=id;for(const b of spotButtons)b.setAttribute('aria-pressed',String(b.dataset.spot===id));by('passage-spot-detail').textContent=notes[id];by('passage-spot-map').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(names[id]+', '+(id==='smith'?'Essexville':'Bay City')+', Michigan');}
-function render(){updateSpot();const box=by('passage-vessels'),focus=box.contains(document.activeElement)?document.activeElement.dataset.passageShip:null;box.replaceChildren();const q=engine&&state?engine.read(state,Date.now()):null;
+// Keep a fixed reference to the observation. The feed can refresh without a new position.
+const watch=by('park-window'), travel=by('watch-travel');
+const localDay=new Intl.DateTimeFormat('en-US',{weekday:'short',timeZone:'America/Detroit'});
+const zoneClock=new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/Detroit',timeZoneName:'short'});
+let featured=null,expiry,travelPark=select.value;
+function when(ms,now){
+  return (localDay.format(ms)===localDay.format(now)?'':localDay.format(ms)+' ')+zoneClock.format(ms);
+}
+function range(w,now){
+  return (w.start<=now?'Now':when(w.start,now))+' – '+when(w.end,now);
+}
+function plan(){
+  const msg=by('watch-plan'), now=Date.now();
+  if(!featured){msg.textContent='';return;}
+  if(now>=featured.expires){msg.textContent='Waiting for a new position.';return;}
+  if(!travel.value&&!travel.validity.badInput){msg.textContent='';return;}
+  const result=window.ShipPassageWindow.visit(featured,travel.valueAsNumber,now);
+  msg.textContent=result.kind==='invalid'?'Enter 0 to 180 whole minutes.':
+    result.kind==='miss'?'You’d miss this window. Check the river camera or another ship.':
+    result.kind==='partial'?(travel.valueAsNumber===0?'Watch now. The window has started.':'Only part of the window fits if you leave now. You could miss the ship.'):
+    result.kind==='fits'?(travel.valueAsNumber===0?'You’re here. Start watching by '+when(featured.start,now)+'.':
+      'Aim to leave by '+when(result.leave,now)+' to catch the start. Recheck before you go.'):'Check for a fresh ship report.';
+}
+travel.addEventListener('input',plan);
+function showWatch(rows,q,now){
+  clearTimeout(expiry);
+  const report=by('window-report'), park=names[select.value];
+  // A drive to a different park may take a different amount of time.
+  if(travelPark!==select.value){travel.value='';travelPark=select.value;}
+  watch.hidden=false;
+  by('window-directions').href=by('passage-spot-map').href;
+  const near=rows.find(r=>r.t.status==='near' && r.s.ageMinutes<5);
+  const timed=rows.filter(r=>r.w.kind==='window').sort((a,b)=>a.w.start-b.w.start||a.w.end-b.w.end);
+  const first=near||timed[0]||rows.find(r=>r.t.status==='ahead')||rows[0];
+  featured=first?.w.kind==='window'?first.w:null;
+  const bits=[];
+  if(featured){
+    const {s,t,w}=first;
+    const obstacles=[];
+    if(t.intervening.length) obstacles.push(t.intervening.length+' dock'+(t.intervening.length===1?'':'s'));
+    if(t.checkpoints.length) obstacles.push(t.checkpoints.length+' bridge'+(t.checkpoints.length===1?'':'s'));
+    bits.push(node('div',park+' · If the ship keeps moving','watch-kicker'),
+      node('strong',range(w,now),'watch-clock'),
+      node('div',s.name+' · '+s.direction+' at '+s.speed.toFixed(1)+' kn','watch-name'),
+      node('div',t.dist.toFixed(1)+' river mi away at '+when(w.seen,now)+' · '+(s.source==='aishub'?'AISHub':'AISStream'),'watch-fix'),
+      node('div',obstacles.length?obstacles.join(' and ')+' ahead. A stop or turn could delay or prevent a pass.':'The ship could slow, stop or turn before it reaches you.','watch-limit'));
+  }else{
+    const s=first?.s;
+    let note='No fresh approach to time. Coverage can be incomplete.';
+    if(!q||q.state!=='observed')note=geometryFailed?'River course unavailable. Check the map or camera.':
+      state?.blocked?'Live position display unavailable. Check the camera.':
+      state?.failed?'Couldn’t refresh the ship reports. Check the camera.':
+      'Waiting for fresh river reports. Check the camera in the meantime.';
+    else if(near)note=s.name+' reported near this park at '+when(Date.parse(s.seen),now)+'. Check the river now.';
+    else if(first){
+      const reason=first.w.kind;
+      note=s.name+' · '+(reason==='stopped'?'Little or no movement. Watch for a restart.':
+        reason==='stale'||reason==='elapsed'?'A new position is needed before we can show a time.':
+        reason==='changing'?'Recent movement disagrees with the report. Check the next position.':
+        first.t.status==='behind'?'Moving away from this park. Try another spot.':
+        reason==='distant'?'Still too far out for a useful window. Check back closer to the park.':
+        'Waiting for a clear approach at a steady speed.');
+    }else if(q.inbound.length)note='Still in the bay. A river destination alone can’t tell us when a ship will pass.';
+    bits.push(node('strong',park,'watch-name'),node('div',note,'watch-limit'));
+  }
+  const text=bits.map(n=>n.textContent).join('');
+  if(text!==report.textContent)report.replaceChildren(...bits);
+  watch.dataset.state=featured?'window':'waiting';
+  if(!featured && document.activeElement===travel)by('window-directions').focus({preventScroll:true});
+  by('window-trip').hidden=!featured;
+  plan();
+  const deadlines=timed.map(r=>r.w.expires);
+  if(featured && featured.start>now)deadlines.push(featured.start);
+  for(const r of rows){
+    const cutoff=Date.parse(r.s.seen)+300000;
+    if(cutoff>now)deadlines.push(cutoff);
+  }
+  if(deadlines.length)expiry=setTimeout(render,Math.max(1,Math.min(...deadlines)-now));
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render();});
+window.addEventListener('pageshow',render);
+function render(){updateSpot();const box=by('passage-vessels'),focus=box.contains(document.activeElement)?document.activeElement.dataset.passageShip:null;box.replaceChildren();const now=Date.now(),q=engine&&state?engine.read(state,now):null;
  for(const k of ['bay','lower','middle','upper'])by('passage-'+k).textContent=q?.counts?String(q.counts[k]):'—';
- if(!q||q.state!=='observed'){box.append(node('p','Check the river map or camera, or explore recorded passages while reports are unavailable.','passage-empty'));if(focus)select.focus({preventScroll:true});by('passage-answer').textContent=geometryFailed?'River geometry unavailable. Use the live map, source reports and park links.':'Current passage reports unavailable or still loading. This does not establish an empty river.';return;}
- const rows=q.ships.map(s=>({s,t:engine.target(s,select.value)}));const ahead=rows.filter(x=>x.t?.status==='ahead'),near=rows.filter(x=>x.t?.status==='near');
+ if(!q||q.state!=='observed'){showWatch([],q,now);box.append(node('p','Check the river map or camera, or explore recorded passages while reports are unavailable.','passage-empty'));if(focus)select.focus({preventScroll:true});by('passage-answer').textContent=geometryFailed?'River geometry unavailable. Use the live map, source reports and park links.':'Current passage reports unavailable or still loading. This does not establish an empty river.';return;}
+ const rows=q.ships.map(s=>{const t=engine.target(s,select.value);return {s,t,w:engine.passage(s,t,now)};});const ahead=rows.filter(x=>x.t?.status==='ahead'),near=rows.filter(x=>x.t?.status==='near');
  by('passage-answer').textContent=near.length?near.length+' commercial vessel report'+(near.length===1?' is':'s are')+' near the selected park reference.':ahead.length?ahead.length+' ship report'+(ahead.length===1?' points':'s point')+' toward your selected spot. A passage is not established.':q.ships.length?'Ships report on the river, but none has a recent course toward your selected park.':q.inbound.length?'Ships in the bay report river destinations. None is reported in the mapped river corridor.':'No qualifying commercial reports in the selected river corridor. Coverage may be incomplete.';
  const rank={near:0,ahead:1,unclear:2,behind:3};rows.sort((a,b)=>rank[a.t.status]-rank[b.t.status]||a.t.dist-b.t.dist);
- for(const {s,t} of rows){const card=node('article',undefined,'passage-card'),b=node('button','Locate ship on live map');b.type='button';b.dataset.passageShip=s.mmsi;b.addEventListener('click',()=>document.dispatchEvent(new CustomEvent('shipwatch:select',{detail:{mmsi:s.mmsi}})));
+ showWatch(rows,q,now);
+ for(const {s,t,w} of rows){const card=node('article',undefined,'passage-card'),b=node('button','Locate ship on live map');b.type='button';b.dataset.passageShip=s.mmsi;b.addEventListener('click',()=>document.dispatchEvent(new CustomEvent('shipwatch:select',{detail:{mmsi:s.mmsi}})));
  card.dataset.status=t.status;const label=t.status==='ahead'?'Selected park lies ahead on the reported course':t.status==='near'?'Reported near the selected park reference':t.status==='behind'?'Selected park is behind the reported course':'Current direction not established';
  card.append(node('p',label,'passage-status'),node('h3',s.name),node('p',t.dist.toFixed(1)+' river mi from your spot','passage-distance'),node('p','Reported river mile '+s.mile.toFixed(1)+' · '+fmt.format(new Date(s.seen))+' · '+s.source+' · destination '+(s.destination||'not reported')));
+ if(w.kind==='window'){
+   card.append(node('strong','If movement holds · '+range(w,now),'card-window'));
+   card.append(node('p',(s.direction==='upriver'?'Upriver':'Downriver')+' at '+s.speed.toFixed(1)+' kn'+(w.progress===null?' · single report.':' · '+w.progress.toFixed(1)+' kn along the river between reports.')+' A stop or turn can change this.'));
+ }
  if(t.checkpoints.length){const steps=node('div',undefined,'river-steps');for(const g of t.checkpoints)steps.append(node('span',g.name));card.append(node('p','Drawbridge references between report and park (not opening status):'),steps);}
  if(s.comparison){const d=s.comparison;card.append(node('p','Two distinct recent reports: river mile '+d.from.toFixed(2)+' → '+d.to.toFixed(2)+' over '+d.minutes.toFixed(1)+' min. Observed endpoints only; no continuous track or ETA.'));}
  if(t.intervening.length)card.append(node('p',t.intervening.length+' mapped dock reference'+(t.intervening.length===1?' lies':'s lie')+' before this spot. The ship could stop before reaching you.'));

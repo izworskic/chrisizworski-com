@@ -137,6 +137,7 @@ function showMissions(data,expired=false){
  history.replaceState(null,'',url.pathname+url.search+url.hash);
 }
 async function loadMission(id,expired=false){
+  window.RocketDay?.pending();
  const seq=++state.request,params=new URLSearchParams({region:'hawaii'});
  if(id&&UUID.test(id))params.set('launchId',id);
  $('mission-picker').disabled=true;set('feed-note','Looking for public Barking Sands launch announcements…');
@@ -149,8 +150,10 @@ async function loadMission(id,expired=false){
   if(!r.ok||!d?.ok||d.region?.id!=='hawaii')throw Error('PMRF national feed unavailable');
   admitRocketSchedule(d);
       showMissions(d,expired);
+      window.RocketDay?.show(d,d.selectedLaunch,expired);
  }catch{
   if(seq!==state.request)return;
+   window.RocketDay?.show(null,null);
   state.data=null;state.rocketPins?.update([],null);$('mission-picker').disabled=true;
   const sel=$('mission-picker');sel.replaceChildren();const op=document.createElement('option');op.textContent='Schedule unavailable';sel.appendChild(op);
   set('mission-name','Barking Sands calendar unavailable');set('mission-time','Not verified');

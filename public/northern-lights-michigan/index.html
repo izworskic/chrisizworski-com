@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Northern Lights Michigan Tonight: Verdict | Chris Izworski</title>
-<meta name="description" content="Northern lights Michigan tonight: See tonight&#39;s verdict, best viewing hours, where to watch in the Upper and Lower Peninsula, and live NOAA sky guidance.">
+<meta name="description" content="Northern lights Michigan tonight: Get a local verdict, best viewing hours and clouds for the Upper and Lower Peninsula. Check NOAA sky guidance.">
 <link rel="canonical" href="https://chrisizworski.com/northern-lights-michigan/">
 <meta name="robots" content="max-image-preview:large">
 <meta property="og:title" content="Northern Lights Michigan Tonight: Live NOAA Aurora Forecast">
@@ -60,7 +60,7 @@
       "author": {
         "@id": "https://chrisizworski.com/#person"
       },
-      "dateModified": "2026-12-11",
+      "dateModified": "2026-12-15",
       "inLanguage": "en-US",
       "publisher": {
         "@id": "https://chrisizworski.com/#person"
@@ -405,6 +405,11 @@ html{scroll-behavior:smooth;scroll-padding-top:20px}
 .hero-panel .verdict-card__reason,.hero-panel .verdict-card__asof{color:#daebf4}
 .hero-panel .decision-context .live-strip{position:static}
 @media(prefers-reduced-motion:reduce){.kp-step.current{animation:none}}
+.sw-card .sw-label,.stat-box .lbl,.loc-card .loc-meta,.footer{color:#58655f}
+.sw-card.alert .sw-val,.footer a{color:#216740}
+.kp-step.kp3{background:#746c21}.kp-step.kp4{background:#94591a}.kp-step.kp5{background:#9f4212}
+#national-aurora-handoff p a,.loc-desc a,.footer a,.visual-discovery-photo-credit a{text-decoration:underline}
+.seo-identity-credit .seo-author-credit{opacity:1!important}
 </style>
 <script defer src="/_vercel/insights/script.js"></script>
 <script>window.si=window.si||function(){(window.siq=window.siq||[]).push(arguments)};</script>
@@ -417,6 +422,11 @@ html{scroll-behavior:smooth;scroll-padding-top:20px}
 <meta property="og:site_name" content="Chris Izworski">
 <meta name="twitter:title" content="Northern Lights Michigan Tonight: Live | Chris Izworski">
 <meta name="twitter:description" content="Northern lights Michigan tonight: live NOAA aurora borealis signals, NWS cloud cover, moonlight and viewing windows. Visibility is never guaranteed. Preview photo is archival, not tonight's sky.">
+<script defer src="/assets/vendor/astronomy-engine-2.1.19.min.js"></script>
+<script defer src="/assets/moon-core.js?v=20261215-b"></script>
+<script defer src="/assets/michigan-night.js?v=20261215-c"></script>
+<script defer src="/assets/michigan-night-ui.js?v=20261215-c"></script>
+<link rel="stylesheet" href="/assets/michigan-night.css?v=20261215-c">
 </head>
 <body data-analytics-page="northern-lights-michigan">
 <a class="skip-link" href="#main">Skip to your regional forecast</a>
@@ -434,22 +444,58 @@ html{scroll-behavior:smooth;scroll-padding-top:20px}
 <h1 class="page-title">Northern Lights Michigan Tonight</h1>
 
 
-<p class="sub">Can you see the northern lights in Michigan tonight? Choose your region for the best hour to look north. A forecast cannot guarantee visibility.</p>
+<p class="sub">Can you see the northern lights in Michigan tonight? Choose your region to compare dark hours and clouds. A forecast cannot guarantee visibility.</p>
 
 <!-- Regional decision first; statewide context and guide remain below. -->
 <section class="hero-panel" id="aurora-decision" aria-labelledby="localHeadline">
   <div class="decision-heading">
-    <span class="decision-eyebrow">Tonight’s sky</span>
+    <span class="decision-eyebrow">Northern horizon · Michigan</span>
     <span class="decision-source">NOAA · NWS · USNO</span>
   </div>
   <div class="region-picker"><label for="regionSelect">Choose your region</label><select id="regionSelect"><option value="keweenaw">Keweenaw Peninsula</option><option value="marquette">Marquette</option><option value="munising">Munising</option><option value="sault-ste-marie">Sault Ste. Marie</option><option value="mackinaw-city" selected>Mackinaw City / Straits</option><option value="traverse-city">Traverse City</option><option value="bay-city">Bay City / Saginaw Bay</option><option value="detroit">Detroit / southern Michigan</option></select></div>
+  <div class="area-tools">
+    <button type="button" id="nearSky">Use my area</button>
+    <a href="#summer-sky">Plan a date</a>
+    <a href="#viewing-locations">Viewing map</a>
+  </div>
+  <div id="nearStatus" role="status"></div>
   <div class="local-answer" aria-live="polite" aria-atomic="true">
     <div class="tonight-label" id="localRegion">Tonight near the Straits of Mackinac</div>
     <h2 id="localHeadline">Checking your regional outlook</h2>
     <p id="localDetail">Start with a clear view north, away from shore lights. Your forecast checks whether the strongest hours overlap darkness here.</p>
+    <strong id="darkTonight"></strong>
+    <a hidden id="localField" class="sky-context"></a>
     <p class="since-last-check" id="sinceLastCheck" hidden></p>
   </div>
   <noscript><style>#aurora-decision .region-picker,#aurora-decision .local-answer,#aurora-decision .decision-factors,#regionalUpdate,#aurora-decision .hero-action-row button{display:none}</style><p class="sky-note">For tonight’s outlook, open <a href="https://www.spaceweather.gov/products/aurora-30-minute-forecast">NOAA’s short-term aurora map</a> and <a href="https://www.weather.gov/">your local weather forecast</a>. Look for an opening in the clouds toward the northern horizon.</p></noscript>
+  <details id="areaForecasts" hidden>
+    <summary>Upper Peninsula &amp; Lower Michigan tonight<span id="peninsulaBrief"></span></summary>
+    <div id="peninsulaPicks"></div>
+    <p>These are the best available windows among eight forecast points. Compare your arrival time before driving. Cloud cover can change along the lakeshore.</p>
+    <p>Choose a forecast point to see its hours. For Houghton, use Keweenaw as a regional reference. </p>
+<h3>Upper Peninsula</h3><div class="area-picks">
+      <button type="button" data-area="keweenaw"><b>Keweenaw Peninsula</b><span></span><small></small></button>
+      <button type="button" data-area="marquette"><b>Marquette</b><span></span><small></small></button>
+      <button type="button" data-area="munising"><b>Munising</b><span></span><small></small></button>
+      <button type="button" data-area="sault-ste-marie"><b>Sault Ste. Marie</b><span></span><small></small></button>
+    </div>
+<h3>Lower Peninsula</h3><div class="area-picks">
+      <button type="button" data-area="mackinaw-city"><b>Mackinaw City</b><span></span><small></small></button>
+      <button type="button" data-area="traverse-city"><b>Traverse City</b><span></span><small></small></button>
+      <button type="button" data-area="bay-city"><b>Bay City</b><span></span><small></small></button>
+      <button type="button" data-area="detroit"><b>Detroit</b><span></span><small></small></button>
+    </div>
+  </details>
+  <div class="ns-strip" id="auroraHours" hidden>
+      <div class="ns-cap"><strong>Cloud cover by hour</strong><span>ET · Tap an hour</span></div>
+      <div class="ns-hours" role="group" aria-label="Forecast cloud cover during darkness"></div>
+      <output aria-live="polite"></output>
+    </div>
+  <nav class="ns-links" aria-label="Plan the rest of the night">
+    <a id="allNight" href="/michigan-dark-sky-field-guide/">Compare tonight’s sky →</a>
+    <a id="moonNight" href="/full-moon/">Moonrise</a>
+    <a id="meteorNight" href="/national-tools/meteor-shower/">Meteors</a>
+  </nav>
   <p class="sky-note"><span id="regionalUpdate">Waiting for the latest forecast.</span> <a id="regionalSource" href="https://www.spaceweather.gov/products/aurora-30-minute-forecast" hidden>Open NOAA’s aurora map</a></p>
   <details class="sky-compare" id="compareSky" hidden>
     <summary>Would the sky look better somewhere else?</summary>
@@ -460,7 +506,7 @@ html{scroll-behavior:smooth;scroll-padding-top:20px}
   <div class="decision-factors" aria-live="polite">
     <div class="decision-factor"><span>Forecast signal time · ET</span><strong id="tonightBestTime">Checking...</strong></div>
     <div class="decision-factor"><span>NWS forecast clouds</span><strong id="selectedCloud">Checking...</strong></div>
-    <div class="decision-factor"><span>Moon near the Straits · USNO</span><strong id="selectedMoon">Checking...</strong></div>
+    <div class="decision-factor"><span id="localMoonLabel">Moon near the Straits · USNO</span><strong id="selectedMoon">Checking...</strong></div>
   </div>
   <a id="regionDeepLink" class="region-deep-guide" href="/northern-lights-michigan/mackinaw-city/">Mackinaw City local forecast &amp; viewing guide</a>
   <div class="hero-action-row">
@@ -473,6 +519,7 @@ html{scroll-behavior:smooth;scroll-padding-top:20px}
   <p class="return-status" id="returnStatus" role="status" hidden></p>
   <details class="decision-context">
     <summary>Statewide outlook and tonight's timing details</summary>
+    <p class="sky-note">The regional strip compares NWS cloud cover during darkness, with local moon positions from Astronomy Engine. We treat 75% or more forecast cloud cover as a reason to hold off on a drive. The statewide overview uses USNO moon data for the Straits. Archive photograph by Rich and Rose Primmer, U.S. Fish &amp; Wildlife Service.</p>
     <div class="live-strip" id="liveStrip">
   <span class="live-dot" id="liveDot" aria-hidden="true">&#9679;</span>
   <span class="live-label">Aurora forecast</span>
@@ -732,7 +779,7 @@ html{scroll-behavior:smooth;scroll-padding-top:20px}
     <div>
       <h4>Marquette area</h4>
       <div class="loc-meta">Presque Isle Park &middot; Sugarloaf Mountain</div>
-      <div class="loc-desc">Reasonably dark for a town of Marquette's size. Presque Isle Park has water horizons in three directions and is walkable from downtown.</div>
+      <div class="loc-desc">Presque Isle Park closes at 8 p.m. in winter and 11 p.m. in summer. <a href="/northern-lights-michigan/marquette/">Check the Marquette sky camera and park hours</a> before planning a visit.</div>
     </div>
     <div class="dark-rating bortle3">Bortle 3-4</div>
   </div>
@@ -754,14 +801,24 @@ html{scroll-behavior:smooth;scroll-padding-top:20px}
   </div>
 </div>
 
+<section id="summer-sky" aria-labelledby="summer-question">
+  <h2 class="sh" id="summer-question">Can you see the northern lights in Michigan in June, July or August?</h2>
+  <p>Yes. A summer storm can light up a clear northern horizon. Near the June solstice, twilight can last past 11 PM in the Upper Peninsula. By August you have more dark hours. Look north across open water or a field, away from town lights.</p>
+  <h3>What time does it get dark enough near me?</h3>
+  <p>Pick your evening for the <a href="#aurora-decision">region selected above</a>. Full darkness starts when the sun is 18° below the horizon. A strong display can show earlier.</p>
+  <label for="skyDate">Evening in Michigan</label>
+  <input type="date" id="skyDate" min="2000-01-01" max="2099-12-31">
+  <output id="skyEvening" for="skyDate">Choose your region above to calculate sunset and darkness.</output>
+  <p>Use these times to plan a trip. They describe sunlight only. Check the three-night forecast closer to your date, then check <a href="https://www.spaceweather.gov/products/aurora-30-minute-forecast">NOAA’s short-term aurora map</a> and local clouds before you leave.</p>
+</section>
 <h2 class="sh">Best Months and Times</h2>
 <div class="stat-row">
   <div class="stat-box"><div class="lbl">Best months</div><div class="val">Sep, Oct, Mar, Apr</div></div>
   <div class="stat-box"><div class="lbl">Best hours</div><div class="val">10 PM to 2 AM</div></div>
-  <div class="stat-box"><div class="lbl">Worst months</div><div class="val">May to Aug</div></div>
+  <div class="stat-box"><div class="lbl">Shortest nights</div><div class="val">June and July</div></div>
   <div class="stat-box"><div class="lbl">Moon tonight</div><div class="val" id="moonPhaseValue">Checking USNO...</div></div>
 </div>
-<p>The fall and spring equinox periods (March through April and September through October) produce statistically more aurora activity due to favorable Earth-Sun magnetic alignment. The Russell-McPherron effect roughly doubles the probability of significant geomagnetic activity during these windows. Midsummer is the hardest aurora-viewing season in Michigan, not because the aurora is less active but because the fully dark window is much shorter than it is in fall and winter.</p>
+<p>Aurora activity tends to increase near the March and September equinoxes. The usual late-evening hours are a starting point. Check the dark hours at your location first. <a href="https://www.spaceweather.gov/content/tips-viewing-aurora">NOAA viewing tips</a></p>
 
 <h2 class="sh">Aurora Photography Basics</h2>
 <div class="gear-list">
@@ -784,22 +841,22 @@ html{scroll-behavior:smooth;scroll-padding-top:20px}
     <article class="affiliate-item">
       <h3>Sturdy camera tripod</h3>
       <p>Keeps a camera or phone steady for the 5–20 second exposures described above.</p>
-      <a href="https://www.amazon.com/s?k=sturdy+camera+tripod+night+photography&amp;tag=websitetools06-20" target="_blank" rel="sponsored nofollow noopener" data-affiliate-context="aurora" data-affiliate-item="camera-tripod" aria-label="See camera tripod options on Amazon, paid link, opens in a new tab">See current options on Amazon <span aria-hidden="true">↗</span></a>
+      <a href="https://www.amazon.com/s?k=sturdy+camera+tripod+night+photography&amp;tag=websitetools06-20" target="_blank" rel="sponsored nofollow noopener" data-affiliate-context="aurora" data-affiliate-item="camera-tripod" aria-label="See current options on Amazon for camera tripod, paid link, opens in a new tab">See current options on Amazon <span aria-hidden="true">↗</span></a>
     </article>
     <article class="affiliate-item">
       <h3>Red-light headlamp</h3>
       <p>Helps with camera setup and walking while preserving more of your dark-adapted vision.</p>
-      <a href="https://www.amazon.com/s?k=red+light+headlamp+stargazing&amp;tag=websitetools06-20" target="_blank" rel="sponsored nofollow noopener" data-affiliate-context="aurora" data-affiliate-item="red-light-headlamp" aria-label="See red-light headlamp options on Amazon, paid link, opens in a new tab">See current options on Amazon <span aria-hidden="true">↗</span></a>
+      <a href="https://www.amazon.com/s?k=red+light+headlamp+stargazing&amp;tag=websitetools06-20" target="_blank" rel="sponsored nofollow noopener" data-affiliate-context="aurora" data-affiliate-item="red-light-headlamp" aria-label="See current options on Amazon for red-light headlamp, paid link, opens in a new tab">See current options on Amazon <span aria-hidden="true">↗</span></a>
     </article>
     <article class="affiliate-item">
       <h3>Rechargeable hand warmers</h3>
       <p>Make a long wait beside an exposed Michigan lakeshore more comfortable in cold weather.</p>
-      <a href="https://www.amazon.com/s?k=rechargeable+hand+warmers&amp;tag=websitetools06-20" target="_blank" rel="sponsored nofollow noopener" data-affiliate-context="aurora" data-affiliate-item="hand-warmers" aria-label="See rechargeable hand warmer options on Amazon, paid link, opens in a new tab">See current options on Amazon <span aria-hidden="true">↗</span></a>
+      <a href="https://www.amazon.com/s?k=rechargeable+hand+warmers&amp;tag=websitetools06-20" target="_blank" rel="sponsored nofollow noopener" data-affiliate-context="aurora" data-affiliate-item="hand-warmers" aria-label="See current options on Amazon for rechargeable hand warmer, paid link, opens in a new tab">See current options on Amazon <span aria-hidden="true">↗</span></a>
     </article>
     <article class="affiliate-item">
       <h3>High-capacity power bank</h3>
       <p>Provides backup power for a phone or rechargeable gear when cold weather shortens battery life.</p>
-      <a href="https://www.amazon.com/s?k=high+capacity+portable+power+bank&amp;tag=websitetools06-20" target="_blank" rel="sponsored nofollow noopener" data-affiliate-context="aurora" data-affiliate-item="power-bank" aria-label="See portable power bank options on Amazon, paid link, opens in a new tab">See current options on Amazon <span aria-hidden="true">↗</span></a>
+      <a href="https://www.amazon.com/s?k=high+capacity+portable+power+bank&amp;tag=websitetools06-20" target="_blank" rel="sponsored nofollow noopener" data-affiliate-context="aurora" data-affiliate-item="power-bank" aria-label="See current options on Amazon for portable power bank, paid link, opens in a new tab">See current options on Amazon <span aria-hidden="true">↗</span></a>
     </article>
   </div>
 </section>
@@ -810,6 +867,18 @@ html{scroll-behavior:smooth;scroll-padding-top:20px}
 <p>The Kp index measures the global geomagnetic disturbance in three-hour intervals. The Bz component of the solar wind magnetic field is a better near-term predictor: when Bz is strongly southward (large negative values, typically below minus 10 nanoteslas), aurora is much more likely in the next 30 to 60 minutes regardless of what the Kp forecast said earlier. Solar Cycle 25 reached solar maximum in late 2024 and is now declining toward the next minimum around 2030. 2026 is still well within the high-activity window.</p>
 
 <h2 class="sh">Common Questions</h2>
+<h3>Where in Michigan has the best chance tonight?</h3>
+<p>Open <a href="#areaForecasts" id="comparePeninsulas">the Upper and Lower Peninsula comparison</a> for local times and clouds. A stronger forecast over Lake Superior can be hidden by clouds. A clear northern horizon closer to home may be a better choice. For the central U.P., check <a href="/northern-lights-michigan/marquette/">Marquette’s forecast and sky camera</a> alongside <a href="/northern-lights-michigan/munising/">Munising’s shoreline forecast</a>.</p>
+<h3>What time can I see the northern lights in Michigan tonight?</h3>
+<p>Choose your region in the <a href="#aurora-decision">hourly outlook</a>. The strongest magnetic forecast can fall in daylight or behind clouds. Compare dark hours, then check <a href="https://www.spaceweather.gov/products/aurora-30-minute-forecast">NOAA’s short-term aurora map</a> close to your viewing time. A forecast cannot predict the exact minute the lights will appear.</p>
+<h3>Can I see the northern lights in the Upper Peninsula tonight?</h3>
+<p>Compare <a href="?region=marquette#aurora-decision">Marquette</a> and <a href="?region=munising#aurora-decision">Munising</a> along Lake Superior. Both use Kp 4 as a rough planning guide. If one shore is cloudy, check the other for a clear hour after dark. Near Houghton, start with the <a href="?region=keweenaw#aurora-decision">Keweenaw forecast</a>. Farther east, check <a href="?region=sault-ste-marie#aurora-decision">Sault Ste. Marie</a>.</p>
+<h3>Is it worth leaving Traverse City for Sleeping Bear Dunes?</h3>
+<p>Lake Michigan clouds can hide a view even when town is clear. <a href="/northern-lights-michigan/sleeping-bear-dunes/#shoreCompare">Compare Traverse City and Sleeping Bear after your drive</a> using separate NWS cloud forecasts. Check seasonal road and parking restrictions before leaving.</p>
+<h3>Is Mackinaw City or Traverse City better for northern lights?</h3>
+<p><a href="?region=mackinaw-city#aurora-decision">Mackinaw City</a> is farther north, but a clear stretch near <a href="?region=traverse-city#aurora-decision">Traverse City</a> can be the better choice when the Straits are cloudy. Compare both at the hour you can get there. Kp alone cannot tell you whether the horizon is clear.</p>
+<h3>Which direction should I look, and is it worth driving north?</h3>
+<p>Start low in the north, away from town lights. Use <a href="/michigan-dark-sky-field-guide/?target=aurora">Michigan After Dark</a> to compare the hours you could actually reach another region with the best remaining hour at home. A clearer sky later at home may save you the trip.</p>
 <p class="faq-q">How often can I see the aurora from Michigan?</p>
 <p>There is no dependable monthly count. Visibility changes with solar activity, latitude, cloud cover, darkness, moonlight, and local light pollution. The Upper Peninsula generally has more opportunities than southern Michigan, so use the live NOAA outlook and local sky conditions for each night.</p>
 
@@ -870,7 +939,7 @@ html{scroll-behavior:smooth;scroll-padding-top:20px}
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
-const LOCATIONS = [{"name": "Brockway Mountain", "lat": 47.488, "lng": -87.886, "bortle": 2, "region": "Keweenaw", "desc": "1,338-foot summit, 360-degree horizon, the single best aurora location in Michigan"}, {"name": "Eagle Harbor", "lat": 47.461, "lng": -88.158, "bortle": 2, "region": "Keweenaw", "desc": "Lakeshore harbor, unbroken north water horizon, historic lighthouse foreground"}, {"name": "Copper Harbor", "lat": 47.47, "lng": -87.892, "bortle": 2, "region": "Keweenaw", "desc": "Northernmost village in Michigan, dark skies, lakeshore access"}, {"name": "Lake Superior Provincial Park", "lat": 47.348, "lng": -84.622, "bortle": 1, "region": "Ontario", "desc": "Bortle 1 darkness, Old Woman Bay and Agawa Bay both face north"}, {"name": "Whitefish Point", "lat": 46.77, "lng": -84.954, "bortle": 2, "region": "Eastern UP", "desc": "North-facing peninsula, open lake horizon, Edmund Fitzgerald memorial site"}, {"name": "Pictured Rocks (Hurricane River)", "lat": 46.66, "lng": -86.182, "bortle": 2, "region": "Central UP", "desc": "International Dark Sky Park (2025), beach access on Lake Superior"}, {"name": "Headlands Dark Sky Park", "lat": 45.787, "lng": -84.76, "bortle": 3, "region": "Northern LP", "desc": "Certified dark sky park on the Straits of Mackinac, most accessible from southern Michigan"}, {"name": "Marquette (Presque Isle Park)", "lat": 46.58, "lng": -87.395, "bortle": 3, "region": "Central UP", "desc": "Walkable from downtown Marquette, water horizons in three directions"}, {"name": "Porcupine Mountains", "lat": 46.787, "lng": -89.738, "bortle": 2, "region": "Western UP", "desc": "Bortle 2 darkness, Presque Isle River mouth has best northern view"}, {"name": "Tahquamenon Falls (Rivermouth)", "lat": 46.512, "lng": -85.02, "bortle": 2, "region": "Eastern UP", "desc": "Quiet park unit on Lake Superior, less foot traffic than Upper Falls"}, {"name": "Sleeper State Park", "lat": 43.991, "lng": -82.892, "bortle": 4, "region": "Thumb LP", "desc": "Best aurora location for Lower Peninsula viewers, Saginaw Bay north horizon"}];
+const LOCATIONS = [{"name": "Brockway Mountain", "lat": 47.488, "lng": -87.886, "bortle": 2, "region": "Keweenaw", "desc": "1,338-foot summit, 360-degree horizon, the single best aurora location in Michigan"}, {"name": "Eagle Harbor", "lat": 47.461, "lng": -88.158, "bortle": 2, "region": "Keweenaw", "desc": "Lakeshore harbor, unbroken north water horizon, historic lighthouse foreground"}, {"name": "Copper Harbor", "lat": 47.47, "lng": -87.892, "bortle": 2, "region": "Keweenaw", "desc": "Northernmost village in Michigan, dark skies, lakeshore access"}, {"name": "Lake Superior Provincial Park", "lat": 47.348, "lng": -84.622, "bortle": 1, "region": "Ontario", "desc": "Bortle 1 darkness, Old Woman Bay and Agawa Bay both face north"}, {"name": "Whitefish Point", "lat": 46.77, "lng": -84.954, "bortle": 2, "region": "Eastern UP", "desc": "The bird observatory and its parking are for daylight visits. Verify separate nighttime access."}, {"name": "Pictured Rocks (Hurricane River)", "lat": 46.66, "lng": -86.182, "bortle": 2, "region": "Central UP", "desc": "International Dark Sky Park (2025), beach access on Lake Superior"}, {"name": "Headlands Dark Sky Park", "lat": 45.787, "lng": -84.76, "bortle": 3, "region": "Northern LP", "desc": "Certified dark sky park on the Straits of Mackinac, most accessible from southern Michigan"}, {"name": "Marquette (Presque Isle Park)", "lat": 46.58, "lng": -87.395, "bortle": 3, "region": "Central UP", "desc": "Park closes at 8 p.m. in winter and 11 p.m. in summer. Check access before leaving."}, {"name": "Porcupine Mountains", "lat": 46.787, "lng": -89.738, "bortle": 2, "region": "Western UP", "desc": "Bortle 2 darkness, Presque Isle River mouth has best northern view"}, {"name": "Tahquamenon Falls (Rivermouth)", "lat": 46.512, "lng": -85.02, "bortle": 2, "region": "Eastern UP", "desc": "Quiet park unit on Lake Superior, less foot traffic than Upper Falls"}, {"name": "Sleeper State Park", "lat": 43.991, "lng": -82.892, "bortle": 4, "region": "Thumb LP", "desc": "Best aurora location for Lower Peninsula viewers, Saginaw Bay north horizon"}];
 const KP_STATUS = ['Quiet','Quiet','Quiet','Unsettled','Active','G1 Storm','G2 Storm','G3 Storm','G4 Storm','G5 Storm'];
 const KP_COLORS = ['#5fc88f','#5fc88f','#7ac8a0','#a8a040','#c08030','#c06020','#a02020','#801818','#600808','#400404'];
 
@@ -921,6 +990,10 @@ function selectedRegion(data){
 function skyCoverAt(region, value){
   const timestamp = value instanceof Date ? value.getTime() : new Date(value).getTime();
   if (!Number.isFinite(timestamp)) return null;
+  if(region?.sky_cover?.updated_at){
+    const age=Date.now()-Date.parse(region.sky_cover.updated_at);
+    if(!Number.isFinite(age)||age>12*3600000||age< -60000)return null;
+  }
   const periods = region && region.sky_cover && region.sky_cover.periods || [];
   const match = periods.find(function(period){
     const start = new Date(period.start_time).getTime();
@@ -1084,6 +1157,8 @@ function initMap(){
 
 // === Geolocation handler ===
 function findMyViewing(){
+  const message = document.getElementById('nearStatus');
+  if(message)message.textContent=navigator.geolocation?'Finding your closest region…':'Location unavailable. Choose your region above.';
   const btn = document.getElementById('geoBtn');
   const result = document.getElementById('geoResult');
   const list = document.getElementById('geoResultList');
@@ -1109,7 +1184,9 @@ function findMyViewing(){
     result.classList.add('show');
     btn.textContent = 'Update location';
     btn.disabled = false;
-    const regions = latestAuroraData && latestAuroraData.ovation && latestAuroraData.ovation.regions || [];
+    const regions = window.MichiganNight ? Object.entries(window.MichiganNight.places).map(([id,[,latitude,longitude]])=>({id,latitude,longitude})) :
+      latestAuroraData?.ovation?.regions || [];
+    if(message)message.textContent=regions.length?'Using the nearest regional forecast point.':'Choose a region above.';
     if (regions.length) {
       const nearestRegion = regions.reduce(function(best, region){
         const distance = haversine(lat,lng,region.latitude,region.longitude);
@@ -1128,6 +1205,7 @@ function findMyViewing(){
       auroraMap.fitBounds([[lat,lng]].concat(LOCATIONS.map(l=>[l.lat,l.lng])).reduce((b,p)=>(b.push(p),b),[]), {padding:[40,40]});
     }
   }, err=>{
+    if(message)message.textContent='Location unavailable. Choose your region above.';
     btn.textContent = 'Location denied';
     btn.disabled = false;
     list.innerHTML = '<li><div>Location access denied. Enable in browser settings, or use the map above to estimate distance manually.</div></li>';
@@ -1286,17 +1364,18 @@ function computeTonightVerdict(data,nowValue){
       moon.date !== michiganDateKeyForVerdict(new Date(now)))
     return unavailableTonightVerdict('Current U.S. Naval Observatory moon context is unavailable.',asOf);
 
+  const engine = typeof window !== 'undefined' && window.MichiganNight;
   const clockNow = new Date(now);
-  const darkNow = sunAltitudeDeg(clockNow,DARK_REF.lat,DARK_REF.lng)<=-18;
-  const darkStart = darkNow ? clockNow : findSunCrossing(clockNow,24,-18,true,DARK_REF.lat,DARK_REF.lng);
+  const darkNow = !engine && sunAltitudeDeg(clockNow,DARK_REF.lat,DARK_REF.lng)<=-18;
+  const darkStart = engine ? null : darkNow ? clockNow : findSunCrossing(clockNow,24,-18,true,DARK_REF.lat,DARK_REF.lng);
   const darkEnd = darkStart ? findSunCrossing(darkStart,14,-18,false,DARK_REF.lat,DARK_REF.lng) : null;
-  if (!darkStart || !darkEnd)
+  if (!engine && (!darkStart || !darkEnd))
     return {verdict:'UNCERTAIN',bestWindow:'Astronomical darkness not established',
       drivers:[{label:'Darkness',text:'The existing solar calculation found no complete dark window.'}],
       locationNote:'Upper and Lower Peninsula: check local twilight before traveling',asOf:asOf,
       reason:'The existing darkness guidance does not cover this case.'};
 
-  const intervals = data.forecast.periods.map(function(period){
+  const intervals = engine ? [] : data.forecast.periods.map(function(period){
     const t = Date.parse(period.time_tag), kp = asFiniteNumber(period.kp);
     const start = Math.max(t,darkStart.getTime());
     const end = Math.min(t+3*3600000,darkEnd.getTime());
@@ -1305,15 +1384,28 @@ function computeTonightVerdict(data,nowValue){
     return Number.isFinite(period.start) && Number.isFinite(period.end) &&
       Number.isFinite(period.kp) && period.start<period.end;
   });
-  if (!intervals.length)
+  if (!engine && !intervals.length)
     return unavailableTonightVerdict('NOAA has no valid Kp interval overlapping tonight’s dark hours.',asOf);
 
   const regions = data.ovation && Array.isArray(data.ovation.regions) ? data.ovation.regions : [];
   const upIds = ['keweenaw','marquette','munising','sault-ste-marie'];
   const lpIds = ['mackinaw-city','traverse-city','bay-city','detroit'];
   const candidates = [];
+  let complete = regions.length===8;
   regions.forEach(function(region){
     if (!Number.isFinite(region.planning_kp) || !upIds.concat(lpIds).includes(region.id)) return;
+    if(engine){
+      const plan=engine.plan(region.id,now,data);
+      const rows=plan.rows.filter(row=>row.end-row.start>=10*engine.minute);
+      if(!rows.length)complete=false;
+      for(const row of rows){
+        if(row.kp!=null)intervals.push(row);
+        if(row.kp==null || row.cloud==null){complete=false;continue;}
+        const rating=engine.option(row,'aurora');
+        candidates.push({...row,region,level:rating.level,rank:rating.rank});
+      }
+      return;
+    }
     intervals.forEach(function(interval){
       const cover = skyCoverAt(region,new Date(interval.start));
       if (!Number.isFinite(cover)) return;
@@ -1329,10 +1421,12 @@ function computeTonightVerdict(data,nowValue){
   if (!Number.isFinite(minThreshold))
     return unavailableTonightVerdict('Michigan regional Kp planning thresholds are missing.',asOf);
   const eligible = candidates.filter(function(row){
-    return row.kp>=row.region.planning_kp && row.cloud<100;
+    return row.kp>=row.region.planning_kp && (engine ? row.level>0 : row.cloud<100);
   });
   const choose = eligible.length ? eligible : candidates;
   choose.sort(function(a,b){
+    if(engine && b.level!==a.level)return b.level-a.level;
+    if(engine && b.rank!==a.rank)return b.rank-a.rank;
     if (b.kp!==a.kp) return b.kp-a.kp;
     if (a.cloud!==b.cloud) return a.cloud-b.cloud;
     return a.start-b.start;
@@ -1358,8 +1452,10 @@ function computeTonightVerdict(data,nowValue){
   } else {
     location='Upper Peninsula may have an aurora signal, but local sky cover complicates the call; Lower Peninsula conditions also need checking.';
   }
-  let state='UNCERTAIN',reason='Available guidance gives no cloud-opacity cutoff for a confident viewing recommendation.';
-  if (peakKp<minThreshold) {
+  let state='UNCERTAIN',reason='Clouds or a weak signal limit the choice. There is no cloud-opacity cutoff that guarantees a clear northern horizon.';
+  if (engine && !complete && !eligible.length) {
+    reason='Some dark hours lack a current forecast. Recheck before making a trip.';
+  } else if (peakKp<minThreshold) {
     state='NO-GO';
     reason='No reliable aurora viewing hours are recommended from the current nighttime Kp outlook.';
   } else if (eligible.length) {
@@ -1369,12 +1465,12 @@ function computeTonightVerdict(data,nowValue){
     // regional OVATION active (existing rule), a clear 0% NWS sky, new moon,
     // darkness and a NOAA window inside the OVATION nowcast horizon.
     if (best.region.level==='active' && best.cloud===0 &&
-        String(moon.phase).toLowerCase()==='new moon' && darkNow &&
+        String(moon.phase).toLowerCase()==='new moon' && (engine ? best.start<=now+60000 : darkNow) &&
         best.start<=now+90*60000) {
       state='GO';
       reason='Strong short-term aurora signal and clear, moonless conditions at this reference point. Check the sky and NOAA nowcast before leaving.';
     }
-  } else if (candidates.length===regions.length*intervals.length &&
+  } else if ((engine ? complete : candidates.length===regions.length*intervals.length) &&
              candidates.every(function(row){return row.cloud===100;})) {
     state='NO-GO';
     reason='Every covered Michigan reference region has a fully overcast NWS sky for these hours; cloud cover blocks aurora.';
@@ -1414,9 +1510,10 @@ function renderDecisionData(data){
   document.getElementById('regionalSource').hidden = !!region;
   renderRegionalOutlook(data && data.ovation);
   renderMoon(data && data.moon);
-  const choice = renderTonightWindow(data && data.forecast && data.forecast.periods, region);
+  const localHour = window.MichiganAuroraHours?.(selectedRegionId,data);
+  const choice = renderTonightWindow(data && data.forecast && data.forecast.periods, region, localHour);
   renderComparison(data, region, choice);
-  renderNextNights(region && data.forecast?.periods, region);
+  if (!localHour) renderNextNights(region && data.forecast?.periods, region);
 }
 
 function renderComparison(data, home, choice) {
@@ -1679,21 +1776,34 @@ function renderLocalPlanningAnswer(region, choice) {
     : 'Low aurora signal tonight';
   const when = michiganClock(new Date(choice.row.time_tag))+' ET';
   const cloudKnown = Number.isFinite(choice.cloud) && choice.cloud>=0 && choice.cloud<=100;
-  const cloudLimited = !cloudKnown || choice.cloud===100;
-  const cloudNote = !cloudKnown ? ' The cloud forecast is unavailable for this hour.' : choice.cloud===100 ? ' NWS forecasts fully overcast skies for this hour.' : '';
-  const action = kp < threshold-1
+  const cloudLimited = !cloudKnown || choice.cloud>=75;
+  const cloudNote = !cloudKnown ? ' The cloud forecast is unavailable for this hour.' : choice.cloud===100 ? ' NWS forecasts fully overcast skies for this hour.' : choice.cloud>=75 ? ' Extensive clouds could hide the northern horizon.' : '';
+  let action = kp < threshold-1
     ? 'Keep tonight close to home. Even around '+when+', the strongest dark hours fall short of the usual signal here.'+cloudNote
     : cloudLimited ? 'The signal around '+when+' is worth checking, but a viewing window is not established.'+cloudNote+' Recheck local skies and NOAA before making a drive.'
     : kp >= threshold ? 'Around '+when+', check for a break in the clouds and look low over a dark northern horizon.'
     : 'If you are already near a dark shoreline, take a look around '+when+'. Check again before making a drive.';
-  detail.textContent = action+' NOAA forecasts Kp '+kp.toFixed(1)+' against a regional planning threshold of Kp '+threshold+'.';
+  if(choice.hour){
+    const span=window.MichiganNight.local(choice.hour.start)+' – '+window.MichiganNight.local(choice.hour.end)+' ET';
+    if(kp<threshold-1){
+      headline.textContent='Unlikely here tonight';
+      action='Try from home. The available dark hours fall short of the usual signal here.';
+    }else if(cloudLimited){
+      headline.textContent='Clouds may hide the lights';
+      action=span+' has a signal, but extensive cloud cover makes a drive hard to justify.';
+    }else{
+      headline.textContent=kp>=threshold?'Worth checking the northern sky':'A borderline night for the lights';
+      action=span+' · Look low over a dark northern horizon. '+(kp>=threshold?'Recheck the short-term oval before leaving.':'Try from home before making a drive.');
+    }
+  }
+  detail.textContent = action+(choice.hour?' NOAA Kp '+kp.toFixed(1)+' · Local guide '+threshold+'.':' NOAA forecasts Kp '+kp.toFixed(1)+' against a regional planning threshold of Kp '+threshold+'.');
   announceAuroraDecision({regionId: selectedRegionId, regionLabel: name,
     state: kp >= threshold ? 'monitor' : kp >= threshold-1 ? 'borderline' : 'low',
     headline: headline.textContent, kp: kp, threshold: threshold, bestTime: cloudLimited || kp < threshold-1 ? null : choice.row.time_tag});
 
 }
 
-function renderTonightWindow(periods, region) {
+function renderTonightWindow(periods, region, localHour) {
   const el = document.getElementById('tonightWindow');
   const now = new Date();
   if (!region) {
@@ -1709,9 +1819,9 @@ function renderTonightWindow(periods, region) {
   renderLocalPlanningAnswer(region, null);
   // Astronomical dark: the sun is 18 degrees below the horizon. Even around the
   // summer solstice the Straits briefly cross this threshold, but the window is short.
-  const alreadyDark = sunAltitudeDeg(now,lat,lng)<=-18;
-  const darkStart = alreadyDark ? now : findSunCrossing(now,24,-18,true,lat,lng);
-  const darkEnd = darkStart ? findSunCrossing(darkStart,14,-18,false,lat,lng) : null;
+  const alreadyDark = localHour ? localHour.span?.start<=+now+60000 : sunAltitudeDeg(now,lat,lng)<=-18;
+  const darkStart = localHour ? (localHour.span && new Date(localHour.span.start)) : alreadyDark ? now : findSunCrossing(now,24,-18,true,lat,lng);
+  const darkEnd = localHour ? (localHour.span && new Date(localHour.span.end)) : darkStart ? findSunCrossing(darkStart,14,-18,false,lat,lng) : null;
 
   if (!darkStart || !darkEnd) {
     el.innerHTML = 'The astronomical-darkness window near ' + name + ' could not be calculated for the next 24 hours. Check local twilight times before traveling, because summer darkness is brief even when the sun crosses 18 degrees below the horizon.';
@@ -1730,12 +1840,13 @@ function renderTonightWindow(periods, region) {
   }).map(function (row) {
     return Object.assign({}, row, {time_tag:new Date(Math.max(new Date(row.time_tag).getTime(),darkStart.getTime())).toISOString()});
   });
-  const choice = region && bestPlanningPeriod(inDark,region);
+  const choice = localHour ? localHour.row && {row:{kp:localHour.row.kp,time_tag:new Date(localHour.row.start).toISOString()},cloud:localHour.row.cloud,hour:localHour.row}
+    : region && bestPlanningPeriod(inDark,region);
   if (choice) {
     const best = choice.row;
     renderLocalPlanningAnswer(region, choice);
     const cloudText = Number.isFinite(choice.cloud) ? ' with about <strong>'+Math.round(choice.cloud)+'% forecast sky cover</strong>' : ' (the regional cloud feed is unavailable)';
-    text += ' The best planning window among the strongest forecast periods is around <strong>' +
+    text += ' The regional planning time is around <strong>' +
       michiganClock(new Date(best.time_tag)) + '</strong>: Kp <strong>' + best.kp.toFixed(1) +
       '</strong>' + cloudText + '. This combines forecasts; it is not a visibility probability or a reason to ignore current conditions.';
     document.getElementById('selectedCloud').textContent = Number.isFinite(choice.cloud)
@@ -1743,7 +1854,7 @@ function renderTonightWindow(periods, region) {
       : 'NWS data unavailable';
   } else {
     text += periods && periods.length
-      ? ' NOAA has no forecast rows inside tonight\u2019s dark window yet. Recheck after sunset.'
+      ? ' No usable overlap of darkness, Kp and local cloud data yet. Recheck before leaving.'
       : ' The Kp forecast is unavailable. Darkness and cloud information alone cannot establish an aurora viewing opportunity.';
     const startCloud = skyCoverAt(region,darkStart);
     document.getElementById('selectedCloud').textContent = Number.isFinite(startCloud)
@@ -1754,51 +1865,13 @@ function renderTonightWindow(periods, region) {
   return choice;
 }
 
-// Group the 3-day Kp grid into nights (8 PM to 6 AM Michigan time) so the answer to
-// "is this week worth it" is three verdicts instead of one number.
+// Text-only fallback if the shared observing-night code did not load.
 function renderNextNights(periods, region) {
   const el = document.getElementById('nightStrip');
   if (!periods || !periods.length) { el.innerHTML = ''; document.getElementById('nextBestWindow').textContent='Forecast unavailable'; return; }
-  const nights = new Map();
-  periods.forEach(function (row) {
-    const kp = asFiniteNumber(row.kp);
-    if (!Number.isFinite(kp)) return;
-    const when = new Date(row.time_tag);
-    const hour = Number(when.toLocaleString('en-US', { timeZone: 'America/Detroit', hour: 'numeric', hour12: false }))%24;
-    if (hour >= 6 && hour < 20) return;
-    // Hours after midnight belong to the night that started the previous evening.
-    const anchor = new Date(when.getTime() - (hour < 6 ? 12 * 3600000 : 0));
-    const key = anchor.toLocaleDateString('en-US', { timeZone: 'America/Detroit' });
-    const current = nights.get(key) || {rows:[],label:michiganDayLabel(anchor),anchor:anchor};
-    current.rows.push({kp:kp,time_tag:row.time_tag});
-    nights.set(key,current);
-  });
-  const rows = Array.from(nights.values()).sort(function (a,b){return a.anchor-b.anchor;}).slice(0,3).map(function(night){
-    const choice = bestPlanningPeriod(night.rows,region);
-    return {kp:choice.row.kp,at:new Date(choice.row.time_tag),cloud:choice.cloud,label:night.label};
-  });
-  if (!rows.length) { el.innerHTML = ''; document.getElementById('nextBestWindow').textContent = 'No nighttime forecast available'; return; }
-  const bestKp = Math.max.apply(null, rows.map(function (r) { return r.kp; }));
-  const comparable = rows.filter(function(row){return row.kp>=bestKp-0.5;});
-  const withClouds = comparable.filter(function(row){return Number.isFinite(row.cloud);});
-  const bestRow = (withClouds.length?withClouds:comparable).reduce(function(best,row){
-    if (!best) return row;
-    if (Number.isFinite(row.cloud) && (!Number.isFinite(best.cloud) || row.cloud<best.cloud)) return row;
-    if ((!Number.isFinite(row.cloud) || row.cloud===best.cloud) && row.kp>best.kp) return row;
-    return best;
-  },null);
-  const bestIndex = rows.indexOf(bestRow);
-  document.getElementById('nextBestWindow').textContent = (bestIndex===0?'Tonight':bestRow.label)+' · '+michiganClock(bestRow.at)+(Number.isFinite(bestRow.cloud)?' · '+Math.round(bestRow.cloud)+'% clouds':'');
-  el.innerHTML = rows.map(function (r, i) {
-    const threshold = region && Number.isFinite(region.planning_kp) ? region.planning_kp : 5;
-    const note = r.kp >= threshold ? 'Meets this region\u2019s Kp planning threshold'
-      : r.kp >= threshold-1 ? 'Within one Kp point of this region\u2019s threshold'
-      : 'Below this region\u2019s planning threshold';
-    const cloud = Number.isFinite(r.cloud) ? ' · '+Math.round(r.cloud)+'% clouds' : ' · clouds unavailable';
-    const best = i===bestIndex ? ' best' : '';
-    return '<div class="night' + best + '"><div class="n-day">' + (i === 0 ? 'Tonight' : r.label) +
-      '</div><div class="n-kp">Kp ' + r.kp.toFixed(1) + '</div><div class="n-note">' + note + cloud + '</div></div>';
-  }).join('');
+  // No shared astronomy module. Do not approximate summer darkness with fixed hours.
+  el.textContent='';
+  document.getElementById('nextBestWindow').textContent='Check local darkness and cloud cover before planning a trip.';
 }
 
 // === Init ===
@@ -1814,6 +1887,7 @@ window.addEventListener('DOMContentLoaded',()=>{
   });
   setSelectedRegion(selectedRegionId,'saved',false);
   document.getElementById('regionSelect').addEventListener('change',function(event){setSelectedRegion(event.target.value,'selector',true);});
+  document.getElementById('nearSky')?.addEventListener('click',findMyViewing);
   document.getElementById('findBtn').addEventListener('click', findMyViewing);
   document.getElementById('geoBtn').addEventListener('click', findMyViewing);
   document.getElementById('refreshBtn').addEventListener('click',function(){trackAuroraEvent('Aurora Manual Refresh',{region:selectedRegionId});loadAuroraData();});

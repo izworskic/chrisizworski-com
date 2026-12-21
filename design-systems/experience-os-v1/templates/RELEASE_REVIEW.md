@@ -2,7 +2,8 @@
 
 - Date / owning repo / canonical URL / PR / head SHA:
 - Design brief / external sources checked:
-- Change scope / baseline: 
+- Change scope / baseline:
+- Paired [decision outcomes](../../../docs/DECISION_VALUE.md), gains, losses, uncertain case, evidence type and next action:
 - Actual screenshot evidence (360, 390, 768, desktop, deep scroll):
 - Real browser tests (selection, reset, 3 scenarios):
 - Test commands and exit status (not intentions):

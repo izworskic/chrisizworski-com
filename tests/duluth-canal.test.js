@@ -142,12 +142,13 @@ test('JEV payload is a sealed closed set and cannot create vessel choices', () =
   assert.equal(MAX_INJECTION_DEPENDENCY, 0.45);
 });
 
-test('visitor page puts the boat watcher monitor immediately after the selected watch', () => {
+test('visitor page puts the camera and timetable between the selected watch and map', () => {
   const html = fs.readFileSync(path.join(__dirname, '../public/duluth-canal-park/index.html'), 'utf8');
   const watchIndex = html.indexOf('id="watchPick"');
   const monitorIndex = html.indexOf('id="live-map"');
   const anticipatedIndex = html.indexOf('id="anticipated-title"');
-  assert.ok(watchIndex >= 0 && monitorIndex > watchIndex && anticipatedIndex > monitorIndex);
+  const cameraIndex = html.indexOf('id="cameraMonitor"');
+  assert.ok(watchIndex >= 0 && cameraIndex > watchIndex && anticipatedIndex > cameraIndex && monitorIndex > anticipatedIndex);
   assert.match(html, /Duluth boat watcher monitor/);
   assert.match(html, /id="monitorNext"/);
   assert.match(html, /id="monitorVisual"/);
@@ -225,7 +226,7 @@ test('camera monitor keeps verified mapped cameras and lazy-loads video', () => 
   assert.match(js, /H6cm5Hf-yFY/);
   assert.match(js, /camera-map-marker/);
   assert.match(js, /youtube-nocookie\.com\/embed\/\$\{camera\.youtubeId\}/);
-  assert.match(js, /function selectCamera\(id, load = false\)/);
+  assert.match(js, /function selectCamera\(id, load = false, fromShip = false\)/);
   assert.match(js, /function focusCamera\(id, load = false\)/);
   assert.match(js, /focusAllCameras/);
   assert.match(js, /activeCameraId = camera\.id;\s*openCameraMonitor\(true\)/);
@@ -247,7 +248,7 @@ test('Harbor Lookout is a lower-page schedule cross-check rather than a primary 
 
 test('Duluth schedule intent and fixed-label related-tool handoffs remain measurable', () => {
   const html = fs.readFileSync(path.join(__dirname, '../public/duluth-canal-park/index.html'), 'utf8');
-  assert.match(html, /For today’s ship schedule, check the next AIS-supported passage below, whether a ship is arriving or departing/);
+  assert.match(html, /Watch a freighter enter Duluth from Lake Superior\.<\/strong> Check the harbor forecast for later arrivals and departures/);
   assert.match(html, /Duluth arrivals and departures later today/);
   assert.match(html, /No supported next passage does not mean no ships are scheduled today/);
   const related = html.slice(html.indexOf('id="more-title"'), html.indexOf('id="north-shore-aurora-title"'));
@@ -255,4 +256,31 @@ test('Duluth schedule intent and fixed-label related-tool handoffs remain measur
     assert.ok(related.includes('href="/' + href + '/" data-track-tool="' + id + '" data-placement="duluth-related-ships"'), id);
   }
   assert.match(html, /<script defer src="\/assets\/tool-engagement\.js"><\/script>/);
+});
+
+test('Canal Park screens inner bay, Superior Entry and passing traffic before issuing times', () => {
+  const reports = [
+    feature({ cog:315.3, sog:3.6 }, [-92.0765967,46.7366783]),
+    feature({ cog:316.4, sog:3.9 }, [-92.0776733,46.7374483]),
+    feature({ cog:326 }, [-92.01,46.705]),
+    feature({ cog:90 }, [-92.12,46.7783]),
+    feature({ cog:270, destination:'SUPERIOR WI' }, [-92.04,46.78]),
+    feature({ cog:235 }, [-91.98,46.78])
+  ];
+  for (const report of reports) {
+    const [vessel] = normalize(collection([report]), NOW).vessels;
+    assert.ok(vessel, 'report remains available on map');
+    assert.equal(buildCandidate(vessel, NOW), null);
+  }
+});
+
+test('report time anchors both ends even when the cached position is checked later', () => {
+  const [vessel] = normalize(collection([feature({ cog:270 }, [-92.03,46.78])]), NOW).vessels;
+  const first = buildCandidate(vessel, NOW);
+  const next = buildCandidate(vessel, NOW + 60000);
+  assert.equal(first.direction, 'arrival');
+  assert.deepEqual(first.window, next.window);
+  assert.equal(next.modeledMinutesToCanal, first.modeledMinutesToCanal - 1);
+  assert.equal(buildCandidate(vessel, Date.parse(first.window.midpoint)), null);
+  assert.equal(buildCandidate(vessel, Date.parse(vessel.seen) + 900001), null);
 });

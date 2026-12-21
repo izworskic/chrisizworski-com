@@ -407,3 +407,9 @@
     initMap();
   }
 })();
+
+// Optional trip comparison. The source guide and its original links also
+// function without scripts or if the trip planner cannot be loaded.
+if(typeof document!=='undefined' && document.querySelector('main .wf-hero')){
+  import('./winter-trip.js').catch(()=>{ /* retain the static guide */ });
+}

@@ -32,7 +32,9 @@ test('The ice-map animation is real dated NOAA geographic data, never a simulate
   assert.match(code,/Not a safe-ice assessment/);
   // Both entry points now share the single readiness publisher. Keep testing
   // the settled-null handoff as well as the hub/region wiring.
-  assert.equal((mainClient.match(/publishNowData\(res\[1\]\)/g)||[]).length,2);
+  assert.match(mainClient,/if \(regionEl\)[\s\S]+?renderRegion\(slug,[\s\S]+?publishNowData\(res\[1\]\)/);
+  assert.match(mainClient,/if \(isIndex\)[\s\S]+?chartTask = fetchNow\(\)[\s\S]+?chartTask\.then\(publishNowData\);\s+Promise\.all/);
+  assert.equal((mainClient.match(/\bpublishNowData\b/g)||[]).length,3,'one shared publisher and two callers');
   assert.match(mainClient,/function publishNowData\(data\)/);
   assert.match(mainClient,/window\.__michiganIceNow=data;window\.__michiganIceNowReady=true/);
   assert.match(mainClient,/dispatchEvent\(new CustomEvent\('michigan-ice-data',\{detail:data\}\)\)/);

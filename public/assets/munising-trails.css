@@ -1,0 +1,55 @@
+/* Folding field note inside the existing Winter Trails introduction. */
+.mp{margin-top:16px;color:#173f35;background:#fffdf6;border-radius:8px;overflow:hidden;scroll-margin-top:12px;font:400 15px/1.46 var(--wf-body,system-ui)}
+.mp summary{display:flex;align-items:center;list-style:none;gap:10px;color:#fffdf5;background:#143831;border:1px solid #8cafa0;border-radius:8px;padding:11px 13px;cursor:pointer}
+.mp summary::-webkit-details-marker{display:none}
+.mp summary:after{content:'+';margin-left:auto;font:26px/1 system-ui;color:#ffd094}
+.mp[open] summary{border-radius:8px 8px 0 0}
+.mp[open] summary:after{content:'−'}
+.mp summary svg{flex-shrink:0}
+.mp small{display:block;color:#884522;letter-spacing:.1em;font-size:11px;font-weight:750;line-height:1.4;text-transform:uppercase}
+.mp summary small{color:#ffce91}
+.mp summary strong,.mp h2,.mp h3,#mp-time{display:block;font:500 1.42rem/1.13 var(--wf-display,Georgia,serif);letter-spacing:-.02em;margin:3px 0 0}
+.mp form,#mp-static{padding:clamp(14px,2vw,21px);margin:0}
+.mp p{margin:7px 0}
+.mp .mp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mp label{display:block;min-width:0;font-size:13px;font-weight:700}
+.mp :is(input,select,button){min-height:44px;min-width:0;width:100%;box-sizing:border-box;border:1px solid #8ca299;border-radius:5px;padding:7px;background:white;color:#123831;font:600 16px/1.25 var(--wf-body,system-ui);margin-top:4px}
+.mp :is(select,button){cursor:pointer}
+.mp input::-webkit-date-and-time-value{text-align:left}
+.mp :focus-visible{outline:3px solid #b35019;outline-offset:1px}
+.mp summary:focus-visible{outline:3px solid #ffca76;outline-offset:-4px}
+.mp .mp-place{margin-top:18px}
+.mp h2{font-size:clamp(1.65rem,2vw,2rem)}
+#mp-rule{font-weight:650}
+#mp-links,.mp-actions{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center}
+.mp a{color:#195b46;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+#mp-links a{font-size:14px;display:inline-flex;align-items:center;min-height:44px}
+.mp .mp-caution{color:#664221;font-size:14px;margin:3px 0 9px}
+.mp .mp-actions{gap:4px 8px}
+.mp button{width:auto;padding:8px 12px;font-size:14px;background:#f7f7ef}
+.mp button:hover{background:#e2ece4}
+.mp button:disabled{opacity:.7;cursor:wait}
+.mp #mp-check,.mp #mp-other{color:white;background:#235641;border-color:#235641}
+.mp #mp-check:hover,.mp #mp-other:hover{background:#15382e}
+#mp-timeline{padding:16px 16px 18px;margin:17px 0 12px;background:#e3efe8;border-left:4px solid #2e694c}
+#mp-timeline.mp-late{background:#fae8d9;border-color:#a74d1d}
+#mp-time{font-size:1.55rem}
+#mp-margin{margin:5px 0 0}
+#mp-bars{position:relative;padding-top:4px}
+#mp-bars span{display:block;font-size:13px;font-weight:650;margin-top:7px;position:relative;width:fit-content;background:#e3efe8;padding-right:6px}
+.mp-late #mp-bars span{background:#fae8d9}
+#mp-bars i{display:block;height:5px;background:#245f4c;border-radius:3px;margin-top:3px}
+#mp-bars #mp-line1{background:#955221}
+#mp-bars #mp-deadline{position:absolute;top:9px;bottom:-5px;height:auto;border-left:2px dashed #644732;background:none;border-radius:0}
+.mp .mp-snow{border-top:1px solid #b7c6bd;margin-top:15px;padding-top:13px}
+.mp .mp-snow button{margin:10px 0 1px}
+#mp-advice{font-weight:650}
+@media(max-width:610px){
+  .mp{margin-top:10px}
+  .mp summary{gap:8px;padding:8px 10px}
+  .mp summary strong{font-size:1.19rem}
+  .mp summary svg{width:40px}
+}
+@media(max-width:359px){.mp .mp-grid{grid-template-columns:1fr}.mp summary svg{display:none}}
+
+@media(max-width:610px){.trl .wf-hero>.wf-intro{width:100%;min-width:0}.trl .wf-intro .wf-primary{max-width:100%;white-space:normal}}

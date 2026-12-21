@@ -114,6 +114,27 @@ let base;
     for (const width of [360, 390, 768, 1280, 1440]) {
       const { context, page, errors } = await open(browser, { width, time: NOV });
       await page.locator('.lw-row-btn').first().waitFor();
+      // The navigation calendar and next ship must both be visible before any scroll.
+      const dates = page.locator('#liveStrip summary');
+      assert.match(await dates.innerText(), /2027/);
+      assert.match(await dates.innerText(), /Closes Jan 15.*Reopens Mar 25/);
+      const heading = await page.locator('#soo-next-ship-heading').boundingBox();
+      assert.ok(heading.y + heading.height <= 760, 'next ship fits even on a short phone at ' + width);
+      const windowTime = await page.locator('#soo-next-ship .next-ship-window strong').boundingBox();
+      assert.ok(windowTime.y + windowTime.height <= 760, 'arrival time visible before scrolling at ' + width);
+      assert.doesNotMatch(await page.locator('#soo-next-ship').innerText(), /undefined|\bnull\b|NaN/);
+      await page.screenshot({ path: out + '/calendar-' + width + '.png' });
+      await dates.focus();
+      await page.keyboard.press('Enter');
+      const notes = page.locator('#liveStrip .season-copy');
+      assert.ok(await notes.isVisible());
+      assert.match(await notes.innerText(), /55 days until the usual closing date/);
+      assert.match(await notes.innerText(), /9 a.m. to 6 p.m./);
+      assert.equal(await notes.getByRole('link').count(), 3);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await page.screenshot({ path: out + '/calendar-open-' + width + '.png' });
+      await page.keyboard.press('Space');
+      assert.ok(await notes.isHidden());
       if (width === 390 || width === 1280) {
         await page.locator('#sooVesselMap').scrollIntoViewIfNeeded();
         await page.locator('#sooVesselMap .soo-ais-symbol').first().waitFor();
@@ -392,6 +413,8 @@ let base;
       await page.locator('.lw-row-btn').first().waitFor();
       await page.locator('[data-lw-memory-button]').click();
       await page.locator('[data-lw-memory-note]').filter({hasText:'choices have not been saved'}).waitFor();
+      await page.locator('#soo-next-ship .soo-save').click();
+      assert.match(await page.locator('#soo-next-ship .soo-save-note').innerText(), /only to this tab/);
       assert.match(await verdict(page),/EDWIN H. GOTT/);assert.deepEqual(errors,[]);await context.close();
     }
     // A new opt-in and a completed return check must both recover their memory
@@ -426,8 +449,35 @@ let base;
     // 7. Winter shutdown: the planner says so instead of lining up ships.
     {
       const { context, page } = await open(browser, { width: 390, time: Date.parse('2026-02-10T15:00:00Z') });
-      await page.getByText('The locks are closed for the winter shutdown').waitFor();
+      await page.getByText('Winter maintenance is normally underway').waitFor();
+      await page.locator('#soo-next-ship-heading').filter({hasText:'EDWIN H. GOTT last reported'}).waitFor();
+      assert.equal(await page.locator('#soo-next-ship .next-ship-window').count(),0);
+      assert.doesNotMatch(await page.locator('[data-lw-verdict]').innerText(),/outside them/);
+      await page.screenshot({ path: out + '/winter-390.png' });
+      await page.locator('#soo-next-ship a[href="#liveStrip"]').click();
+      assert.ok(await page.locator('#liveStrip .season-copy').isVisible());
       assert.match(await page.locator('[data-lw-verdict]').innerText(), /March 25, 2026/);
+      await context.close();
+    }
+    // Closing day is a possible watching day even for a visitor outside Eastern time.
+    {
+      const {context,page,errors}=await open(browser,{width:390,time:Date.parse('2027-01-15T15:00:00Z')});
+      await page.locator('#soo-next-ship .next-ship-window').waitFor();
+      assert.match(await page.locator('[data-lw-verdict]').innerText(), /last ship/);
+      assert.match(await page.locator('#sooSeasonDistance').textContent(), /Today is the usual closing date/);
+      assert.deepEqual(errors,[]);
+      await context.close();
+    }
+    {
+      const {context,page,errors}=await open(browser,{width:360,time:Date.parse('2027-03-25T03:55:00Z'),api:'fail'});
+      await page.locator('#soo-next-ship-heading').filter({hasText:'unavailable'}).waitFor();
+      assert.match(await page.locator('#sooSeasonDistance').textContent(), /^1 day until the usual reopening/);
+      assert.match(await page.locator('[data-lw-verdict]').innerText(), /March 25, 2027/);
+      await page.clock.setFixedTime(new Date('2027-03-25T04:01:00Z'));
+      await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+      assert.match(await page.locator('#sooSeasonDistance').textContent(), /Today is the usual reopening date/);
+      assert.match(await page.locator('[data-lw-verdict]').innerText(), /unavailable/);
+      assert.deepEqual(errors,[]);
       await context.close();
     }
     // 8. Summer: the hotline is back in the card and the off-season note is gone.
@@ -488,12 +538,79 @@ let base;
     // 9. No JavaScript: the static explanation, sources and posted hours remain; controls stay hidden.
     {
       const { context, page } = await open(browser, { width: 390, time: NOV, js: false });
+      await page.locator('#liveStrip summary').click();
+      const fallback=await page.locator('#liveStrip').innerText();
+      assert.match(fallback, /January 15 and reopen March 25/);
+      assert.match(fallback, /Canal Park/);
+      assert.equal(await page.locator('#liveStrip a:visible').count(),3);
       assert.match(await verdict(page), /Line up live ship windows with your visit/);
       assert.equal(await page.locator('[data-lw-controls]').isHidden(), true);
       assert.equal(await page.locator('#soo-lock-watch .lw-verdict a[href="#soo-schedule-answer"]').count(), 1);
       assert.equal(await page.locator('#soo-lock-watch a[href*="boatnerd"]').count(), 1, 'only the collapsed cross-check');
       assert.match(await page.locator('.lw-hours').textContent(), /November through April: 9 a\.m\. to 6 p\.m\./);
       await page.locator('#soo-lock-watch').screenshot({ path: `${out}/no-js-390.png` });
+      await context.close();
+    }
+    // The next approach and the best visit now can be different ships.
+    for (const width of [390, 1280]) {
+      let report = fixture(NOV);
+      const {context, page, errors} = await open(browser, {width, time:NOV, api:()=>report});
+      await page.locator('#lw-ship').waitFor();
+      await page.evaluate(() => { window.measured = []; window.gtag = (...args) => window.measured.push(args); });
+      const jump = page.locator('.soo-shortcuts');
+      assert.ok((await jump.boundingBox()).y < 350);
+      for (const hash of ['#soo-questions', '#st-marys-soo-camera-heading', '#live-vessel-activity']) {
+        await jump.locator('a[href="' + hash + '"]').click();
+        assert.ok(Math.abs((await page.locator(hash).boundingBox()).y) < 60, hash + ' reached');
+      }
+      await page.locator('#soo-map-message').waitFor(); // map tiles blocked by fixture
+      await page.locator('#soo-next-ship .soo-save').click();
+      assert.equal(await page.locator('#soo-next-ship .soo-save-note').innerText(), 'Saved on this device.');
+      assert.match(await page.locator('#fleet-list').textContent(), /BURNS HARBOR/);
+      assert.match(await page.locator("#fleet-count").textContent(), /BURNS HARBOR/);
+      const start = page.locator('#soo-next-ship .next-ship-actions [data-soo-plan]');
+      await start.focus();
+      await page.keyboard.press('Enter');
+      assert.equal(await page.locator('#lw-ship').inputValue(), '366972000');
+      assert.match(await verdict(page), /BURNS HARBOR/);
+      assert.doesNotMatch(await verdict(page), /GOTT/);
+      assert.equal(await page.locator('[data-lw-dossier] .soo-save').getAttribute('aria-pressed'), 'true');
+      await choose(page, 'How long', '1 hr');
+      await page.locator('.lw-adjust').click();
+      assert.equal(await page.locator('input[name="lw-stay"]:checked').inputValue(), '60');
+      assert.match(await page.locator('[data-lw-itinerary]').innerText(), /11:45\s?AM.12:45\s?PM EST/);
+      assert.match(await dossier(page), /right to left/);
+      await page.locator('[data-lw-dossier] .soo-save').click();
+      assert.equal(await page.locator('[data-lw-dossier] .soo-save-note').innerText(), 'Removed.');
+      assert.equal(await page.locator('#soo-next-ship .soo-save-note').textContent(), '');
+      assert.equal(await page.locator('#soo-next-ship .soo-save').getAttribute('aria-pressed'), 'false');
+      await page.selectOption('#lw-ship', '316001234');
+      assert.match(await verdict(page), /ALGOMA EQUINOX.*outside posted park hours/);
+      assert.equal(await page.locator('.lw-adjust').count(), 0);
+      await page.selectOption('#lw-ship', '366972000');
+      await page.locator('#soo-lock-watch').evaluate(e=>e.scrollIntoView());
+      await page.screenshot({path:out+'/chosen-ship-'+width+'.png'});
+      report = fixture(NOV);
+      report.nextShip.candidates.shift();
+      report.nextShip.pick = report.nextShip.candidates[0];
+      await page.locator('#vesselMapRefresh').click();
+      await page.locator('.lw-verdict-head').filter({hasText:'No current window for your chosen ship'}).waitFor();
+      assert.equal(await page.locator('[data-lw-dossier]').isHidden(), true);
+      assert.equal(await page.locator('#lw-ship').inputValue(), '366972000');
+      report = fixture(NOV);
+      await page.locator('#vesselMapRefresh').click();
+      await page.locator('.lw-verdict-head').filter({hasText:'BURNS HARBOR'}).waitFor();
+      const events = await page.evaluate(()=>window.measured.filter(args=>/^soo_/.test(args[1])));
+      assert.equal(events.filter(args=>args[1]==='soo_plan_ship').length,1);
+      assert.doesNotMatch(JSON.stringify(events),/BURNS|GOTT|EQUINOX|366972000|316001234/);
+      await page.selectOption('#lw-ship','');
+      await choose(page, 'How soon', 'Now');
+      assert.match(await verdict(page), /GOTT/);
+      await page.clock.setFixedTime(new Date(NOV+16*60000));
+      await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+      assert.equal(await page.locator('#soo-next-ship .next-ship-window').count(), 0);
+      assert.equal(await page.locator('#lw-ship').isVisible(), false);
+      assert.deepEqual(errors,[]);
       await context.close();
     }
     console.log('soo-lock-watch browser acceptance passed');

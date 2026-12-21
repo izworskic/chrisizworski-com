@@ -11,15 +11,66 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Michigan Snow Depth Map &amp; Snow Finder"><meta name="twitter:description" content="Search the reachable Michigan snow field, then compare station validation, forecast survival and drive time.">
 <link rel="stylesheet" href="/assets/national-tools.css?v=20260902-snow1">
 <link rel="stylesheet" href="https://national-snowpack-melt.vercel.app/assets/michigan-good-snow.css?v=20261021-public-map">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"},{"@type":"WebSite","@id":"https://chrisizworski.com/#website","url":"https://chrisizworski.com/","name":"Chris Izworski","author":{"@id":"https://chrisizworski.com/#person"}},{"@type":"SoftwareApplication","@id":"https://chrisizworski.com/michigan-snow-depth/#tool","url":"https://chrisizworski.com/michigan-snow-depth/","name":"Michigan Snow Depth Map & Snow Finder","applicationCategory":"TravelApplication","operatingSystem":"Web","description":"A Michigan winter-trip decision tool that discovers reachable natural-snow zones with NOAA/NOHRSC snow analysis, validates them against observations, and ranks forecast survival and drive time.","dateModified":"2026-11-29","author":{"@id":"https://chrisizworski.com/#person"},"isPartOf":{"@id":"https://chrisizworski.com/#website"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"},{"@type":"WebSite","@id":"https://chrisizworski.com/#website","url":"https://chrisizworski.com/","name":"Chris Izworski","author":{"@id":"https://chrisizworski.com/#person"}},{"@type":"SoftwareApplication","@id":"https://chrisizworski.com/michigan-snow-depth/#tool","url":"https://chrisizworski.com/michigan-snow-depth/","name":"Michigan Snow Depth Map & Snow Finder","applicationCategory":"TravelApplication","operatingSystem":"Web","description":"A Michigan winter-trip decision tool that discovers reachable natural-snow zones with NOAA/NOHRSC snow analysis, validates them against observations, and ranks forecast survival and drive time.","dateModified":"2026-12-15","author":{"@id":"https://chrisizworski.com/#person"},"isPartOf":{"@id":"https://chrisizworski.com/#website"}}]}</script>
 <style>body{margin:0;background:#f8f6f1;color:#2b2b28;font-family:Georgia,"Times New Roman",serif;line-height:1.6}a{color:#2c5f2d}.site-head{border-bottom:1px solid #e8e4dc;background:#fbfaf7}.head-in,.wrap{max-width:920px;margin:0 auto;padding-left:20px;padding-right:20px}.head-in{display:flex;justify-content:space-between;align-items:center;padding-top:15px;padding-bottom:15px;gap:18px}.brand{color:#2b2b28;text-decoration:none;font-size:18px}.nav{display:flex;gap:14px;flex-wrap:wrap;font:12px Arial,sans-serif}.hero{padding:38px 0 8px}.breadcrumb{color:#8d887f;font-size:13px;margin-bottom:20px}.eyebrow,.tool-kicker{font:700 10.5px/1.2 Arial,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#7a684c}.hero h1{font-size:40px;font-weight:400;line-height:1.15;margin:7px 0 10px}.lede{font-size:17px;font-style:italic;color:#6d6a63;max-width:790px;border-bottom:1px solid #e8e4dc;padding-bottom:20px}.section{padding:18px 0}.section h2{font-weight:400;color:#2c5f2d}.handoff{margin-top:20px;padding:14px 16px;background:#fff;border:1px solid #ddd7cb;border-left:4px solid #2c5f2d;border-radius:5px}.small{font:12.5px/1.55 Arial,sans-serif;color:#77736d}.footer{margin-top:36px;border-top:1px solid #e8e4dc;background:#fbfaf7}.footer .wrap{padding-top:22px;padding-bottom:28px;color:#88837b;font-size:12.5px}@media(max-width:720px){.head-in{display:block}.nav{margin-top:8px}.hero h1{font-size:34px}}</style>
+<link rel="stylesheet" href="/assets/leaflet-1.9.4.css">
+<link rel="stylesheet" href="/assets/michigan-depth-map.css?v=20261215">
+<script defer src="/assets/leaflet-1.9.4.js"></script>
+<script defer src="/assets/michigan-depth-map.js?v=20261215-trip"></script>
 </head>
 <body>
 <header class="site-head"><div class="head-in"><a class="brand" href="/">Chris Izworski</a><nav class="nav"><a href="https://michiganoutdoorsnow.chrisizworski.com/">Michigan Outdoors</a><a href="/national-tools/">National Tools</a></nav></div></header>
 <main>
-<section class="hero"><div class="wrap"><div class="breadcrumb"><a href="/">Home</a> &rsaquo; Michigan Snow Depth</div><div class="eyebrow">Michigan winter trip finder</div><h1>Michigan Snow Depth: Where Is the Good Snow?</h1><p class="lede">Looking for snow on the ground in Michigan today or this weekend? Search from your city or ZIP to compare NOAA/NOHRSC modeled snow depth with nearby measured reports. The reachable Michigan snow field and public winter destinations help you find snow within your drive limit. Snow depth estimates do not establish safe access or groomed trail conditions.</p></div></section>
+<section class="hero sd-title"><div class="wrap">
+<div class="eyebrow">Michigan winter trip finder</div>
+<h1>Michigan Snow Depth: Where Is the Good Snow?</h1>
+<p>Check the snow on the ground at reporting stations or <a href="#best-snow">find snow within driving distance</a>. <a href="#winter-trip">Plan a ski day, weekend or fishing trip →</a></p>
+</div></section>
+<section class="sd wrap" id="depth" aria-label="Michigan station snow depth" data-no-ads>
+  <form id="sdFind" role="search" aria-label="Check snow on the ground near a Michigan town">
+    <input type="search" id="sdTown" list="sdPlaces" required maxlength="65" placeholder="Town, e.g. Bay City" aria-label="Michigan town" autocomplete="off">
+    <datalist id="sdPlaces"></datalist>
+    <button>Find snow</button>
+  </form>
+  <p role="status" id="sdMessage" hidden></p>
+  <div class="sd-layout">
+    <div class="sd-view">
+      <div class="sd-controls">
+        <div role="group" aria-label="Station report day"><button id="sdToday" aria-pressed="true">Today</button><button id="sdPrevious" aria-pressed="false">Yesterday</button></div>
+        <button id="sdReset">Statewide</button>
+      </div>
+      <p id="sdPin" hidden></p>
+      <div id="sdMap" role="region" aria-label="Snow depth by reporting station. An equivalent station list follows."></div>
+      <div class="sd-legend" aria-label="Snow depth in inches"><span>0</span><span>Trace</span><span>Under 3″</span><span>3–5.9″</span><span>6–11.9″</span><span>12″+</span></div>
+      <p id="sdStamp" aria-live="polite">Checking daily Michigan snow measurements…</p>
+    </div>
+    <div class="sd-reading">
+      <div id="sdLocal" aria-live="polite" aria-atomic="true">
+        <h2>How deep is the snow?</h2><p>Pick a station or look up your town. Blank areas have no reading.</p>
+      </div>
+      <div id="sdNext" hidden>
+        <h3 id="sdNextTitle"></h3>
+        <div id="sdStorm" aria-live="polite"></div>
+        <div id="sdSchool" aria-live="polite"></div>
+      </div>
+      <div id="sdList"></div>
+      <button id="sdRetry" hidden>Retry station readings</button>
+    </div>
+  </div>
+  <details class="sd-about"><summary>Where the measurements come from</summary>
+    <p><a href="https://www.rcc-acis.org/">Regional Climate Centers (ACIS)</a> provide daily station reports. Depth measures what remained at observation time. Daily snowfall measures new snow over the station’s reporting period. Report times vary and conditions may have changed. A trace is a reported amount too small to measure. Blank areas indicate missing information.</p>
+    <p>The map uses individual measurements with a simplified <a href="https://github.com/PublicaMundi/MappingAPI/blob/master/data/geojson/us-states.json">Michigan outline</a>. Distances are straight lines from town centers. A station can be on private land. For a public destination use the trip finder.</p>
+  </details>
+</section>
+<link rel="stylesheet" href="/assets/winter-trip.css">
+<details id="winter-trip" data-mode="xc" data-no-ads>
+<summary><span><small>Michigan winter · My trip</small><strong>Which trails have snow nearby?</strong></span></summary>
+<div class="wt-body"><p>Compare snow, winter outings and drive estimates. <a href="/michigan-cross-country-skiing/#trail-picks">Open the full guide →</a></p></div>
+</details>
+<script type="module" src="/assets/winter-trip.js"></script>
 <section class="section" id="best-snow"><div class="wrap">
-<p class="gs-intro">Compare natural snow at documented public winter destinations, with NOAA/NOHRSC modeled depth, nearby measured stations, recent snowfall and forecast survival. Drive times are approximate, not verified routes. Open the interactive statewide Michigan snow depth map to distinguish accessible recreation destinations from observation-only snowy areas.</p>
+<h2>Where can I drive to find snow?</h2>
+<p class="gs-intro">Looking for snow on the ground in Michigan today or this weekend? Compare NOAA/NOHRSC modeled snow depth with nearby measured reports. The reachable Michigan snow field shows public winter destinations within a 2 to 5 hour drive. Drive times are approximate. Snow depth estimates do not establish safe access or groomed trail conditions.</p>
 <noscript><p class="small">The interactive snow-depth finder requires JavaScript. For official snow-depth context, check <a href="https://www.weather.gov/mqt/snowdepth_nrn_lower">NWS Northern Lower Michigan snow depth</a> and the <a href="https://www.nohrsc.noaa.gov/">NOAA national snow analysis</a>.</p></noscript>
 <p class="small"><strong>Checking a town after a storm?</strong> <a href="/michigan-snow-totals/">See dated NWS reports of what fell</a>, or <a href="/lake-effect-snow/">check the next lake-effect outlook</a>. Recent reported snowfall is not the same as remaining snow depth, and neither confirms an open winter trail.</p>
 <form id="goodSnowForm" class="gs-form">
@@ -32,6 +83,7 @@
 </form>
 <div id="goodSnowStatus" class="status" aria-live="polite"></div>
 <div id="goodSnowResults" class="gs-results" hidden><div class="gs-verdict"><span class="tool-kicker">Drive decision</span><h2 id="goodSnowHeadline"></h2><p id="goodSnowNote"></p></div><div id="goodSnowList" class="gs-list"></div><p id="goodSnowFreshness" class="small"></p></div>
+<p><a href="#winter-trip">Compare individual trails, resorts and ice-fishing waters for this trip →</a></p>
 <div class="gs-method"><strong>What the score means:</strong> modeled snow depth and nearby measured station reports are different kinds of evidence. Observations help corroborate modeled depth; disagreement lowers confidence. Nearby snowfall reports describe what an observer measured, while modeled depth estimates snow on the ground. Fresh snowfall and NWS thaw or rain signals modify the score. The statewide map also shows snowy model pixels for context, but never offers directions to an unidentified pixel. Public venue locations are documented; winter road plowing, current parking and trail access are not confirmed. Drive times are geometric estimates only—check the route before leaving.</div>
 <div class="handoff"><strong>Need a different winter answer or a full trip guide?</strong> Explore <a href="/michigan-first-snow-adventures/">Michigan First Snow Adventures</a> (12 early-season snowbelts), <a href="/michigan-winter-weekends/">Michigan Winter Weekend Getaways</a> (12 two-day base towns with no-snow backups), or <a href="/michigan-white-christmas-escapes/">Michigan White Christmas Escapes</a>. For live conditions: <a href="/michigan-snow-totals/">Michigan Snow Totals</a> answers what just fell, <a href="/snowmobile/">Michigan Snowmobile</a> owns trail-status decisions, <a href="/michigan-cross-country-skiing/">Michigan Cross-Country Skiing</a> covers groomed XC conditions, and the <a href="/lake-effect-snow/">Great Lakes lake-effect snow outlook</a> tracks upcoming bands. For a location anywhere in the U.S., use the <a href="/national-tools/snow/">National Snowpack &amp; Snowmelt tool</a>.</div>
 <p class="small">Natural-snow opportunity only. This does not establish road safety, land access, groomed-trail quality, avalanche safety or ice safety.</p>

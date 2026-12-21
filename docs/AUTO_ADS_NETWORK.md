@@ -112,3 +112,16 @@ References:
 - https://support.google.com/adsense/answer/9261307
 - https://support.google.com/adsense/answer/9262311
 - https://support.google.com/adsense/answer/9274634
+
+## Private advertising evidence
+
+The existing production earnings handler accepts an optional fixed advertising
+profile from the same private workflow. It uses read-only reports with the
+existing site, currency, timezone and scope. The default site report is unchanged.
+No account setting, browser tag, consent choice or exclusion is modified here.
+Omit the profile to keep just the existing site collection.
+
+Use the [Experience OS advertising review](../design-systems/experience-os-v1/docs/ADVERTISING_REVIEW.md)
+for proposed changes. Recheck affected exclusions after template changes. Keep
+commercial evidence in the private archive. Never infer a placement from site
+totals or interpret an absent URL as zero earnings.

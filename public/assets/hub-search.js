@@ -29,6 +29,15 @@
   const lexicon=window.HubSearchLexicon||'';
   const cache=new WeakMap();
   const docOf=c=>{let d=cache.get(c);if(!d){d=adapter.fields(c);cache.set(c,d);}return d;};
+  // Exact, editorial shortcuts may point to a specific action inside a card.
+  // Keep the shared scoring contract intact for all other searches and hubs.
+  const phrase=value=>E.normalize(value).trim().replace(/\s+/g,' ');
+  const firstFor=new Map();
+  if(input.dataset.hubSearch==='tools'){
+    for(const link of document.querySelectorAll('.tool-card a[data-first-for]')){
+      for(const key of link.dataset.firstFor.split('|'))firstFor.set(phrase(key),link);
+    }
+  }
   let order=0;
   const MAX_TOP=5;
 
@@ -66,7 +75,8 @@
   function cardsNow(){
     const cards=[...document.querySelectorAll(adapter.cards)];
     for(const c of cards)if(!c.dataset.hubOrder)c.dataset.hubOrder=String(order++);
-    return cards;
+    // Break ties in catalog order, even after a different query reordered the grid.
+    return firstFor.size?cards.sort((a,b)=>a.dataset.hubOrder-b.dataset.hubOrder):cards;
   }
   function restoreOrder(cards){
     const parents=new Set(cards.map(c=>c.parentElement).filter(Boolean));
@@ -109,20 +119,32 @@
       result=ranked.result;sel=E.select(result);
       document.documentElement.setAttribute('data-hub-search-engine',ranked.engine);
     }
+    const direct=firstFor.get(phrase(q));
+    const lead=direct?cards.indexOf(direct.closest(adapter.cards)):-1;
+    if(lead>=0){
+      const others=sel.mode==='full'?sel.order.filter(i=>i!==lead):[];
+      // Keep the likely next choices together (e.g. snowfall, storms and schools
+      // ahead of roof loads). Preserve engine order within each set.
+      const sameGroup=i=>cards[i].parentElement===cards[lead].parentElement;
+      sel={mode:'full',order:[lead,...others.filter(sameGroup),...others.filter(i=>!sameGroup(i))]};
+      if(direct.closest('.tool-actions')){
+        docs[lead]={...docs[lead],href:direct.getAttribute('href'),title:text(direct).replace(/\s*→$/,''),kind:''};
+      }
+    }
     const active=sel.mode!=='all';
     const hits=new Set(sel.order);
     cards.forEach((c,i)=>{c.dataset.hubMatch=!active||hits.has(i)?'1':'0';});
     if(active)rankOrder(cards,sel.order);else restoreOrder(cards);
     ownVisibility(cards);
     input.dispatchEvent(new CustomEvent('hubsearch:change',{bubbles:true,detail:{query:q,mode:sel.mode}}));
-    last={q,cards,docs,sel};
+    last={q,cards,docs,sel,lead,direct};
     render();
     syncUrl(active?q.trim():'');
   }
 
   function render(){
     if(!last)return;
-    const {q,cards,docs,sel}=last;
+    const {q,cards,docs,sel,lead,direct}=last;
     list.replaceChildren();actions.replaceChildren();
     if(sel.mode==='all'){panel.hidden=true;status.textContent='';return;}
     panel.hidden=false;
@@ -130,16 +152,16 @@
     const shown=sel.order.filter(i=>!cards[i].hidden);
     const filtered=sel.order.length-shown.length;
     const quoted='“'+q.trim()+'”';
-    const correction=E.suggest(q,docs);
+    const correction=direct?null:E.suggest(q,docs);
     if(sel.mode==='none'){
       status.textContent='No '+adapter.noun[1]+' match '+quoted+'.';
-      actions.append(el('p','hub-search-tip','Try a place (Zion, Mackinac), an activity (ice fishing, birding) or a month or season (December, winter).'));
+      actions.append(el('p','hub-search-tip',input.dataset.searchTip||'Try a place (Zion, Mackinac), an activity (ice fishing, birding) or a month or season (December, winter).'));
     }else if(sel.mode==='partial'){
       status.textContent='Nothing matches every word in '+quoted+'. Closest '+adapter.noun[1]+':';
     }else if(correction){
       status.textContent=shown.length+' '+plural(shown.length)+' for “'+correction+'” (closest spelling to '+quoted+')';
     }else{
-      status.textContent=shown.length+' '+plural(shown.length)+' match '+quoted;
+      status.textContent=shown.length+' '+plural(shown.length)+(shown.length===1?' matches ':' match ')+quoted;
     }
     for(const i of shown.slice(0,MAX_TOP)){
       const d=docs[i];
@@ -148,12 +170,15 @@
       const meta=[d.place,d.kind].filter(Boolean).join(' · ');
       if(meta)a.append(el('span','hub-search-meta',meta));
       const li=el('li');li.append(a);list.append(li);
-      a.addEventListener('click',()=>{if(typeof window.gtag==='function')window.gtag('event','tool_open',{tool_id:cards[i].dataset.toolId||d.href,placement:'hub-search',transport_type:'beacon'});});
+      const toolId=i===lead&&direct.dataset.searchId||cards[i].dataset.toolId||d.href;
+      a.addEventListener('click',()=>{if(typeof window.gtag==='function')window.gtag('event','tool_open',{tool_id:toolId,placement:'hub-search',transport_type:'beacon'});});
     }
     if(shown.length>MAX_TOP){
       actions.append(button('See all '+shown.length+' below',()=>{
-        const first=cards[shown[0]];first.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
-        const link=first.matches('a')?first:first.querySelector('a[href]');if(link)link.focus({preventScroll:true});
+        const first=cards[shown[0]];
+        const group=first.closest('details.directory-group');if(group)group.open=true;
+        first.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+        const link=shown[0]===lead?direct:first.matches('a')?first:first.querySelector('a[href]');if(link)link.focus({preventScroll:true});
       }));
     }
     if(filtered>0&&adapter.reset){

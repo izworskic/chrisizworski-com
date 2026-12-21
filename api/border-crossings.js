@@ -19,7 +19,7 @@ const URLS = Object.freeze({
 const USER_AGENT =
   "MichiganBorderCrossingLive/1.0 (+https://chrisizworski.com/michigan-border-wait-times/; contact: izworski@gmail.com)";
 
-async function fetchSource(url, type) {
+async function fetchSource(url, type, redirect = "follow") {
   const response = await fetch(url, {
     headers: {
       accept:
@@ -28,10 +28,33 @@ async function fetchSource(url, type) {
           : "application/geo+json, application/json",
       "user-agent": USER_AGENT,
     },
+    redirect,
     signal: AbortSignal.timeout(12_000),
   });
   if (!response.ok) throw new Error(`Source returned ${response.status}`);
   return type === "text" ? response.text() : response.json();
+}
+
+// Ontario 511 requires a developer key on both endpoints. Use the same
+// server setting as Niagara. Only return normalized data, never request URLs.
+async function ontarioFeed(endpoint, validRow) {
+  const key = process.env.ONTARIO511_API_KEY?.trim();
+  if (!key) throw new Error("Ontario feed not configured");
+  const url = new URL(endpoint);
+  url.search = new URLSearchParams({ key, format: "json", lang: "en" });
+  const rows = await fetchSource(url, "json", "error");
+  if (!Array.isArray(rows) || !rows.every(row => row && (row.ID ?? row.Id) != null && validRow(row))) {
+    throw new Error("Invalid Ontario feed");
+  }
+  return rows;
+}
+
+async function weatherFeed(url) {
+  const data = await fetchSource(url, "json");
+  if (!Array.isArray(data?.features) || !data.features.every(f => f?.properties?.event || f?.properties?.headline)) {
+    throw new Error("Invalid NWS alerts");
+  }
+  return data;
 }
 
 function sourceState(result, name, url) {
@@ -81,11 +104,15 @@ module.exports = async function handler(req, res) {
   ] = await Promise.allSettled([
     fetchSource(URLS.cbp, "json"),
     fetchSource(URLS.cbsa, "text"),
-    fetchSource(URLS.ontarioEvents, "json"),
-    fetchSource(URLS.ontarioAlerts, "json"),
-    fetchSource(URLS.nwsDetroit, "json"),
-    fetchSource(URLS.nwsPortHuron, "json"),
-    fetchSource(URLS.nwsSault, "json"),
+    ontarioFeed(URLS.ontarioEvents, row =>
+      Number.isFinite(row.Latitude) && Math.abs(row.Latitude) <= 90 &&
+      Number.isFinite(row.Longitude) && Math.abs(row.Longitude) <= 180 &&
+      (row.IsFullClosure == null || typeof row.IsFullClosure === "boolean")),
+    ontarioFeed(URLS.ontarioAlerts, row =>
+      typeof row.Message === "string" && row.Message.trim() && typeof row.HighImportance === "boolean"),
+    weatherFeed(URLS.nwsDetroit),
+    weatherFeed(URLS.nwsPortHuron),
+    weatherFeed(URLS.nwsSault),
   ]);
 
   const crossings = mergeWaitSources(
@@ -125,6 +152,11 @@ module.exports = async function handler(req, res) {
       ? normalizeOntarioAlerts(ontarioAlertsResult.value)
       : [];
 
+  const regions = {
+    detroit: nwsDetroitResult.status === "fulfilled",
+    "port-huron": nwsPortHuronResult.status === "fulfilled",
+    "sault-ste-marie": nwsSaultResult.status === "fulfilled",
+  };
   const sources = {
     to_us_waits: sourceState(
       cbpResult,
@@ -148,23 +180,25 @@ module.exports = async function handler(req, res) {
     weather_alerts: {
       name: "National Weather Service",
       url: "https://www.weather.gov/",
-      available:
-        nwsDetroitResult.status === "fulfilled" ||
-        nwsPortHuronResult.status === "fulfilled" ||
-        nwsSaultResult.status === "fulfilled",
-      complete:
-        nwsDetroitResult.status === "fulfilled" &&
-        nwsPortHuronResult.status === "fulfilled" &&
-        nwsSaultResult.status === "fulfilled",
+      regions,
+      available: Object.values(regions).some(Boolean),
+      complete: Object.values(regions).every(Boolean),
     },
   };
 
+  // A 200 error document or a partial customs listing is not full coverage.
+  for (const direction of ["to_us", "to_canada"]) {
+    const source = sources[direction + "_waits"];
+    source.available = crossings.some(c => c.source_available[direction]);
+    source.complete = crossings.every(c => c.source_available[direction]);
+  }
   const body = {
     fetched_at: new Date().toISOString(),
     degraded:
-      cbpResult.status !== "fulfilled" ||
-      cbsaResult.status !== "fulfilled" ||
-      ontarioEventsResult.status !== "fulfilled",
+      !sources.to_us_waits.complete ||
+      !sources.to_canada_waits.complete ||
+      !sources.ontario_approaches.events_available ||
+      !sources.ontario_approaches.alerts_available,
     crossings: crossingsWithEvents,
     comparisons: buildComparisons(crossingsWithEvents),
     warnings: {

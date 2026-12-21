@@ -116,7 +116,7 @@ NAV = [
 ]
 
 
-def head(title, desc, canonical, ld_json, *, search_preview=None):
+def head(title, desc, canonical, ld_json, *, search_preview=None, extra_css=""):
     import json as _j
     preview_tags = ""
     twitter_card = '<meta name="twitter:card" content="summary">'
@@ -157,7 +157,7 @@ def head(title, desc, canonical, ld_json, *, search_preview=None):
         f'{FONTS}<link rel="stylesheet" href="/assets/seasonal-field-desk.css">'
         '<link rel="stylesheet" href="/assets/field-camera.css">'
         '<link rel="stylesheet" href="/assets/ice-network.css">'
-        f'<style>{CSS}</style>'
+        f'<style>{CSS}{extra_css}</style>'
         f'<script type="application/ld+json">{_j.dumps(ld_json, separators=(",", ":"))}</script>'
         '<script defer src="/_vercel/insights/script.js"></script>'
         '<script defer src="/_vercel/speed-insights/script.js"></script>'
@@ -166,6 +166,9 @@ def head(title, desc, canonical, ld_json, *, search_preview=None):
     )
 
 def header(current, stage="Off season"):
+    tag = ("Archive photo · Tawas Bay · Jan 2024" if current == BASE + "/" else
+           "Accumulated cold, satellite ice cover, and 54 years of context")
+    heading = ('<h1 class="page-title">Michigan ice conditions today</h1>' if current == BASE + "/" else "")
     navhtml = "".join(
         f'<a href="{h}"{" aria-current=\"page\"" if h == current else ""}>{t}</a>'
         for h, t in NAV)
@@ -173,9 +176,9 @@ def header(current, stage="Off season"):
         '<body class="seasonal-ice" data-seasonal-tool="michigan-ice"><div class="page"><div class="wrap">'
         '<header class="site-header"><div class="brandrow">'
         '<span class="brand">Michigan Ice Report</span>'
-        '<span class="tag">Accumulated cold, satellite ice cover, and 54 years of context</span>'
+        f'<span class="tag">{tag}</span>'
         f'<span class="stage" id="season-stage">{stage}</span>'
-        '</div>'
+        f'{heading}</div>'
         f'<nav class="nav">{navhtml}</nav>'
         '</header>'
     )

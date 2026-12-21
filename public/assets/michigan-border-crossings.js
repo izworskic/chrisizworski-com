@@ -109,7 +109,8 @@
     if (!lane.updated_at) return lane.updated_text;
     var timestamp = new Date(lane.updated_at).getTime();
     if (!Number.isFinite(timestamp)) return lane.updated_text;
-    var ageMinutes = Math.max(0, Math.floor((Date.now() - timestamp) / 60000));
+    if (timestamp > Date.now()) return lane.updated_text + " · check agency time";
+    var ageMinutes = Math.floor((Date.now() - timestamp) / 60000);
     if (ageMinutes > 120) {
       var ageLabel =
         ageMinutes >= 1440
@@ -181,10 +182,15 @@
     var time = byId("ribbonTime");
     if (!dot || !status) return;
     dot.classList.remove("is-loading", "is-live", "is-degraded");
-    dot.classList.add(data.degraded ? "is-degraded" : "is-live");
-    status.textContent = data.degraded
-      ? "Official waits loaded · one supporting source is unavailable"
-      : "All five official crossing reports loaded";
+    var missingWait = [data.sources.to_us_waits, data.sources.to_canada_waits].some(function (source) {
+      return !source.available || source.complete === false;
+    });
+    var partial = data.degraded || !data.sources.weather_alerts.complete;
+    dot.classList.add(partial ? "is-degraded" : "is-live");
+    status.textContent = missingWait
+      ? "Some official wait reports are unavailable"
+      : partial ? "Official waits loaded · some road or weather reports unavailable"
+                : "Official crossing reports loaded";
     if (time) time.textContent = "Checked " + formatClock(data.fetched_at);
   }
 
@@ -397,72 +403,62 @@
     var weatherList = byId("weatherAlertList");
     var roadContext = byId("roadWarningContext");
     var weatherContext = byId("weatherWarningContext");
-    roadList.textContent = "";
-    weatherList.textContent = "";
     roadContext.textContent =
       "Ontario 511 events within 25 miles of " + crossing.short_name + ".";
     weatherContext.textContent =
       "Active National Weather Service alerts for the " + crossing.region + " corridor.";
 
-    if (!crossing.approach_traffic.available) {
-      appendAlert(
-        roadList,
-        "Ontario approach feed temporarily unavailable",
-        "Use the Ontario 511 and Mi Drive links below before travel.",
-        "https://511on.ca/",
-      );
-    } else if (!crossing.approach_traffic.events.length && !liveData.warnings.ontario.length) {
-      appendAllClear(roadList, "No nearby Ontario 511 road event is currently reported.");
+    showRoads(roadList, crossing);
+    showWeather(weatherList, crossing);
+  }
+
+  function showRoads(list, crossing) {
+    list.textContent = "";
+    var traffic = crossing.approach_traffic;
+    var alertsAvailable = liveData.sources.ontario_approaches.alerts_available;
+    if (!traffic.available) {
+      appendAlert(list, "Nearby road reports unavailable", "Check incidents and closures on Ontario 511.", "https://511on.ca/list/events/traffic");
     } else {
-      crossing.approach_traffic.events.forEach(function (event) {
-        appendAlert(
-          roadList,
-          event.description,
-          [
-            event.roadway,
-            event.direction,
-            event.distance_miles + " mi from crossing",
-            event.lanes_affected,
-          ]
-            .filter(Boolean)
-            .join(" · "),
-          event.source_url,
-        );
-      });
-      liveData.warnings.ontario.forEach(function (alert) {
-        appendAlert(
-          roadList,
-          alert.headline,
-          alert.regions.length ? alert.regions.join(", ") : "Ontario travel alert",
-          alert.source_url,
-        );
+      traffic.events.forEach(function (event) {
+        appendAlert(list, event.description, [
+          event.roadway, event.direction, event.distance_miles + " mi from crossing", event.lanes_affected
+        ].filter(Boolean).join(" · "), event.source_url);
       });
     }
+    if (!alertsAvailable) {
+      appendAlert(list, "Ontario travel alerts unavailable", "Check Ontario 511 for current alerts.", "https://511on.ca/list/alerts");
+    } else {
+      liveData.warnings.ontario.forEach(function (alert) {
+        appendAlert(list, alert.headline,
+          alert.regions.length ? alert.regions.join(", ") : "Ontario travel alert", alert.source_url);
+      });
+    }
+    if (traffic.available && alertsAvailable && !traffic.events.length && !liveData.warnings.ontario.length) {
+      appendAllClear(list, "No nearby Ontario 511 road event is currently reported.");
+    }
+  }
 
+  function showWeather(list, crossing) {
+    list.textContent = "";
     var region = weatherRegionForCrossing(crossing);
+    var source = liveData.sources.weather_alerts;
     var alerts = liveData.warnings.weather.filter(function (alert) {
       return alert.region_id === region;
     });
-    if (!liveData.sources.weather_alerts.available) {
-      appendAlert(
-        weatherList,
-        "Weather alert feed temporarily unavailable",
-        "Check the National Weather Service directly.",
-        "https://www.weather.gov/",
-      );
-    } else if (!alerts.length) {
-      appendAllClear(weatherList, "No active NWS warning is currently returned for this corridor.");
-    } else {
+    // Older cached responses lack the per-region flags. A partial response
+    // cannot rule out alerts, but a reported warning must still be shown.
+    var available = source.regions ? source.regions[region] : source.complete;
+    if (alerts.length) {
       alerts.forEach(function (alert) {
-        appendAlert(
-          weatherList,
-          alert.headline,
+        appendAlert(list, alert.headline,
           [alert.severity, alert.ends_at ? "Ends " + formatClock(alert.ends_at) : ""]
-            .filter(Boolean)
-            .join(" · "),
-          alert.source_url,
-        );
+            .filter(Boolean).join(" · "), alert.source_url);
       });
+    } else if (!available) {
+      appendAlert(list, "Weather alerts unavailable for this crossing",
+        "Check the National Weather Service directly.", "https://www.weather.gov/");
+    } else {
+      appendAllClear(list, "No active NWS alerts returned for this corridor.");
     }
   }
 
@@ -590,6 +586,7 @@
     adjustLane();
     setPressed("[data-direction]", "direction", state.direction);
     setPressed("[data-vehicle]", "vehicle", state.vehicle);
+    if (!liveData) return updateUrl();
     renderComparison();
     renderCorridor("blue-water");
     renderCorridor("sault-ste-marie");
@@ -602,12 +599,12 @@
   }
 
   function renderDetail() {
-    var crossing = crossingById(detailId);
-    if (!crossing) return;
     state.crossing = detailId;
     adjustLane();
     setPressed("[data-detail-direction]", "detailDirection", state.direction);
     setPressed("[data-detail-vehicle]", "detailVehicle", state.vehicle);
+    var crossing = crossingById(detailId);
+    if (!crossing) return updateUrl();
     var lane = getLane(crossing);
     var wait = byId("detailWait");
     var headline = byId("detailLiveHeadline");
@@ -657,7 +654,7 @@
   function renderDetailCamera(crossing) {
     var image = byId("detailCameraImage");
     var caption = byId("detailCameraCaption");
-    if (!image || !crossing.cameras.length) return;
+    if (!image || !crossing || !crossing.cameras.length) return;
     var requested = image.dataset.cameraId;
     var camera =
       crossing.cameras.find(function (candidate) {
@@ -707,52 +704,27 @@
   function renderDetailWarnings(crossing) {
     var roadList = byId("detailRoadEvents");
     var weatherList = byId("detailWeatherAlerts");
-    if (roadList) {
-      roadList.textContent = "";
-      if (!crossing.approach_traffic.available) {
-        appendAlert(
-          roadList,
-          "Ontario approach feed temporarily unavailable",
-          "Check Ontario 511 directly.",
-          "https://511on.ca/",
-        );
-      } else if (!crossing.approach_traffic.events.length) {
-        appendAllClear(roadList, "No nearby Ontario 511 road event is currently reported.");
-      } else {
-        crossing.approach_traffic.events.forEach(function (event) {
-          appendAlert(
-            roadList,
-            event.description,
-            [event.roadway, event.direction, event.distance_miles + " mi away"].filter(Boolean).join(" · "),
-            event.source_url,
-          );
-        });
-      }
-    }
-    if (weatherList) {
-      weatherList.textContent = "";
-      var region = weatherRegionForCrossing(crossing);
-      var alerts = liveData.warnings.weather.filter(function (alert) {
-        return alert.region_id === region;
-      });
-      if (!liveData.sources.weather_alerts.available) {
-        appendAlert(
-          weatherList,
-          "Weather alert feed temporarily unavailable",
-          "Check the NWS directly.",
-          "https://www.weather.gov/",
-        );
-      } else if (!alerts.length) {
-        appendAllClear(weatherList, "No active NWS warning is currently returned for this corridor.");
-      } else {
-        alerts.forEach(function (alert) {
-          appendAlert(weatherList, alert.headline, alert.severity, alert.source_url);
-        });
-      }
-    }
+    if (roadList) showRoads(roadList, crossing);
+    if (weatherList) showWeather(weatherList, crossing);
   }
 
   function renderFailure() {
+    // Controls may rerender after a failed refresh. Do not resurrect an old
+    // “no alerts” result or earlier wait time from the previous response.
+    liveData = null;
+    var roads = byId("roadEventList") || byId("detailRoadEvents");
+    var weather = byId("weatherAlertList") || byId("detailWeatherAlerts");
+    if (roads) {
+      roads.textContent = "";
+      appendAlert(roads, "Road reports unavailable", "Check Ontario 511.", "https://511on.ca/list/events/traffic");
+    }
+    if (weather) {
+      weather.textContent = "";
+      appendAlert(weather, "Weather alerts unavailable", "Check the National Weather Service.", "https://www.weather.gov/");
+    }
+    all("[data-corridor-wait], [data-corridor-source], #detailUpdated, #detailPortStatus, #freshnessTime, #ribbonTime").forEach(function (node) {
+      node.textContent = "Unavailable";
+    });
     var dot = byId("liveDot");
     var ribbon = byId("ribbonStatus");
     if (dot) {
@@ -767,6 +739,9 @@
       if (note) note.textContent = "No zero-minute or open status has been assumed. Use the official CBP and CBSA links below.";
       all("[data-crossing-result]").forEach(function (card) {
         card.classList.add("is-unavailable");
+        card.classList.remove("is-fastest");
+        card.querySelector('[data-role="source"]').textContent = "";
+        card.querySelector('[data-role="detail"]').textContent = "";
         card.querySelector('[data-role="wait"]').textContent = "Not reported";
         card.querySelector('[data-role="kicker"]').textContent = "Live source unavailable";
       });

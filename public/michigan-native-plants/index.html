@@ -52,7 +52,7 @@
       "about": {
         "@id": "https://chrisizworski.com/#person"
       },
-      "dateModified": "2026-12-09",
+      "dateModified": "2026-12-15",
       "inLanguage": "en-US"
     },
     {
@@ -152,8 +152,16 @@ tr:last-child td { border-bottom: none; }
 <meta name="thumbnail" content="https://chrisizworski.com/assets/garden/chris-izworski-yellow-garden-blooms-close-up.jpg">
 <meta itemprop="image" content="https://chrisizworski.com/assets/garden/chris-izworski-yellow-garden-blooms-close-up.jpg">
 <link rel="stylesheet" href="/assets/garden-tools/fvf-universe.css?v=20261113c">
+<link rel="stylesheet" href="/assets/garden-tools/garden-path.css?v=20261215">
+<link rel="stylesheet" href="/assets/garden-tools/garden-notebook.css?v=20261219">
 </head>
 <body class="fvfu">
+<nav class="farm-path" aria-label="Michigan garden">
+ <a href="/michigan-gardening/#garden-season"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-6C12 9 9 6 2 6c0 6 4 9 10 9Zm0-3c0-8 3-14 10-14 0 6-3 9-10 9M5 21h14"/></svg>My garden</a>
+ <a href="/michigan-gardening/#garden-month-title">This month</a>
+ <a href="/michigan-gardening/#field-journal">Journal</a>
+ <a href="/michigan-gardening/#garden-tools">Find tools</a>
+</nav>
 <p class="fvfu-place">Bay City &middot; Zone 6a &middot; Saginaw Bay</p>
 <header class="site-header">
 <a class="fvfu-seal" href="/michigan-gardening/" aria-label="Freighter View Farms garden tools"><img src="/assets/garden-tools/freighter-view-farms-seal.webp" width="60" height="60" alt="" decoding="async"></a>
@@ -161,7 +169,7 @@ tr:last-child td { border-bottom: none; }
 <p class="fvfu-wordmark"><a href="/michigan-gardening/">Freighter View Farms</a></p>
 <p class="site-title">Garden guides by <a href="/">Chris Izworski</a></p>
 </div>
-</header>
+<details class="farm-menu"><summary>Site menu</summary>
 <nav class="site-nav">
   <a href="/about/">About</a>
   <a href="/press/">Press</a>
@@ -169,9 +177,18 @@ tr:last-child td { border-bottom: none; }
   <a href="/michigan-gardening/">Gardening</a>
   <a href="https://freighterviewfarms.com" target="_blank" rel="noopener">Freighter View Farms &#x2197;</a>
 </nav>
+</details>
+</header>
+
+<div class="gn-cover">
+ <img class="gn-photo" src="/assets/garden/chris-izworski-yellow-garden-blooms-close-up.jpg" alt="" decoding="async">
+ <div class="gn-page">
+  <h1>Michigan Native Plants Reference Guide</h1>
+  <p class="gn-prompt">What will be in flower when the last blooms fade?</p>
+  <div class="gn-links"><a href="/leafcutter-bees/">Meet the pollinators</a><a href="/living-garden/">Plan a bed →</a></div>
+ </div>
+</div>
 <div class="wrap">
-<div class="label">Reference Data</div>
-<h1>Michigan Native Plants Reference Guide</h1>
 <div class="meta">Compiled by <a href="https://chrisizworski.com" style="color:#2c5f2d;text-decoration:none">Chris Izworski</a> &nbsp;·&nbsp; Last updated March 2026</div>
 
 <p>Michigan's native plant flora includes over 2,000 species adapted to the state's varied habitats, from Great Lakes shorelines and coastal dunes to inland prairies, oak savannas, and northern forests. Native plants support local wildlife, require less water and fertilizer once established, and are adapted to Michigan's climate extremes.</p>
@@ -181,7 +198,7 @@ tr:last-child td { border-bottom: none; }
 <p>At <a href="https://freighterviewfarms.com" target="_blank" rel="noopener">Freighter View Farms</a>, native plants occupy the edges and borders, the areas between the vegetable garden and the Saginaw Bay shoreline where low-maintenance pollinator habitat makes more sense than managed cultivation. The species in this guide are selected for Zone 6a Michigan performance specifically, not for general Great Lakes region suitability. For planting timing and soil preparation, see the <a href="/michigan-gardening/">Michigan gardening overview</a> and the <a href="/zone-6a-planting-calendar/">Zone 6a planting calendar</a>.</p>
 
 <h2>Native Wildflowers, Bloom Sequence</h2>
-<table>
+<div class="farm-table" tabindex="0" role="region" aria-label="Native Wildflowers, Bloom Sequence"><table>
 <tr><th>Species</th><th>Common Name</th><th>Bloom Time</th><th>Height</th><th>Habitat</th><th>Wildlife Value</th></tr>
 <tr><td><em>Sanguinaria canadensis</em></td><td>Bloodroot</td><td>Apr</td><td>6–9"</td><td>Rich woodland</td><td>Early bees</td></tr>
 <tr><td><em>Trillium grandiflorum</em></td><td>White Trillium</td><td>Apr–May</td><td>12–18"</td><td>Moist woodland</td><td>Ants (seed dispersal)</td></tr>
@@ -199,10 +216,10 @@ tr:last-child td { border-bottom: none; }
 <tr><td><em>Lobelia cardinalis</em></td><td>Cardinal Flower</td><td>Jul–Sep</td><td>2–4 ft</td><td>Wet areas</td><td>Ruby-throated Hummingbird</td></tr>
 <tr><td><em>Solidago canadensis</em></td><td>Canada Goldenrod</td><td>Aug–Oct</td><td>2–5 ft</td><td>Open areas</td><td>200+ bee species</td></tr>
 <tr><td><em>Symphyotrichum novae-angliae</em></td><td>New England Aster</td><td>Aug–Oct</td><td>3–6 ft</td><td>Open, moist areas</td><td>Monarch, many bees</td></tr>
-</table>
+</table></div>
 
 <h2>Native Grasses & Sedges</h2>
-<table>
+<div class="farm-table" tabindex="0" role="region" aria-label="Native Grasses &amp; Sedges"><table>
 <tr><th>Species</th><th>Common Name</th><th>Height</th><th>Habitat</th><th>Garden Use</th></tr>
 <tr><td><em>Andropogon gerardii</em></td><td>Big Bluestem</td><td>4–8 ft</td><td>Prairie, dry-mesic</td><td>Background, screen</td></tr>
 <tr><td><em>Schizachyrium scoparium</em></td><td>Little Bluestem</td><td>2–3 ft</td><td>Dry prairie, sandy</td><td>Mass planting, fall color</td></tr>
@@ -210,10 +227,10 @@ tr:last-child td { border-bottom: none; }
 <tr><td><em>Panicum virgatum</em></td><td>Switchgrass</td><td>3–6 ft</td><td>Moist to dry open areas</td><td>Screen, rain garden</td></tr>
 <tr><td><em>Carex stricta</em></td><td>Tussock Sedge</td><td>2–3 ft</td><td>Wet areas, pond edges</td><td>Water garden, erosion control</td></tr>
 <tr><td><em>Sporobolus heterolepis</em></td><td>Prairie Dropseed</td><td>18–24"</td><td>Dry to mesic</td><td>Groundcover, fragrant</td></tr>
-</table>
+</table></div>
 
 <h2>Native Shrubs</h2>
-<table>
+<div class="farm-table" tabindex="0" role="region" aria-label="Native Shrubs"><table>
 <tr><th>Species</th><th>Common Name</th><th>Height</th><th>Features</th><th>Wildlife Value</th></tr>
 <tr><td><em>Cephalanthus occidentalis</em></td><td>Buttonbush</td><td>6–12 ft</td><td>White spherical flowers, wet sites</td><td>Waterfowl, hummingbirds, bees</td></tr>
 <tr><td><em>Cornus sericea</em></td><td>Red-osier Dogwood</td><td>6–10 ft</td><td>Red stems, winter interest</td><td>45+ bird species eat fruit</td></tr>
@@ -221,7 +238,7 @@ tr:last-child td { border-bottom: none; }
 <tr><td><em>Sambucus canadensis</em></td><td>Elderberry</td><td>8–12 ft</td><td>Edible fruit, fast-growing</td><td>50+ bird species</td></tr>
 <tr><td><em>Ilex verticillata</em></td><td>Winterberry</td><td>6–10 ft</td><td>Bright red berries, wet sites</td><td>Cedar Waxwing, American Robin</td></tr>
 <tr><td><em>Rhus typhina</em></td><td>Staghorn Sumac</td><td>15–25 ft</td><td>Red fall color, persistent fruit</td><td>Thrushes, bluebirds</td></tr>
-</table>
+</table></div>
 
 <div class="src">Sources: Michigan Flora (Michigan State University); Michigan Natural Features Inventory; Wildflower Farm native plant database; Lady Bird Johnson Wildflower Center; USDA PLANTS Database; Michigan DNR Wildlife Division.</div>
 

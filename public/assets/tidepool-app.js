@@ -25,72 +25,129 @@
     return li;
   }
 
+  var refresh = $('tpRetry');
+  var source = $('tpSource');
+  var current = null, timer;
+  var station = function () { return sel.selectedOptions[0].dataset.station; };
+  function ft(n) { return (n>0?'+':'')+n.toFixed(2)+' ft'; }
+  function localTime(time) {
+    var parts=time.slice(11).split(':');
+    return (+parts[0]%12||12)+':'+parts[1]+(+parts[0]<12?' AM':' PM');
+  }
+  function reading(value, time) {
+    return Number.isFinite(value) && time ? ft(value)+' at '+localTime(time) : 'Unavailable';
+  }
   function render(d) {
-    text('tpPlaceName', d.name + ' (' + d.state + ')');
-    var vEl = $('tpVerdict');
-    vEl.setAttribute('data-level', d.status === 'GO' ? 'open' : d.status === 'NO-GO' ? 'closed' : 'caution');
-    vEl.textContent = d.headline;
-
-    var anom = Number(d.anomalyFt || 0);
-    var anomStr = (anom >= 0 ? '+' : '') + anom.toFixed(2) + ' ft';
-    text('tpNote', d.note + ' Live ocean water is running ' + anomStr + ' relative to the astronomical tide chart.');
-
+    var w = d.nextWindow, today = d.days[0], tomorrow = d.days[1];
+    text('tpPlaceName',d.name+' ('+d.state+')');
+    var headline;
+    if (w) {
+      var when = w.date===today.date?'today':'tomorrow';
+      headline = w.ongoing ? 'Low water forecast until '+w.end+' today'
+        : 'Low water '+when+'\n'+w.start+' to '+w.end;
+    } else if (today.state==='unknown') headline = 'Today’s hourly forecast is incomplete';
+    else if (today.state==='elapsed') headline = 'Today’s daylight lows have passed';
+    else headline = 'No sustained daylight low today';
+    $('tpVerdict').setAttribute('data-level',w?'prediction':'caution');
+    text('tpVerdict',headline);
+    var note = today.state==='unknown' && w ? 'Today’s hourly forecast is incomplete. ' : '';
+    if (!w) note += tomorrow.state==='unknown' ? 'Tomorrow’s hours are unconfirmed. ' : 'No continuous low appears tomorrow. ';
+    if (d.spotId==='acadia-bar-island') note += 'These are Bar Harbor tide predictions. Check Acadia’s notices before considering a crossing.';
+    else note += 'These times follow the predicted tide. Waves and local conditions can keep rocks underwater.';
+    text('tpNote',note);
     var facts = $('tpFacts');
-    facts.innerHTML = '';
-    facts.appendChild(row('Next daylight window', d.nextWindow ? d.nextWindow.start + ' to ' + d.nextWindow.turnBackBy + ' (' + fmtDate(d.nextWindow.date) + ')' : 'None in the next 48 hours'));
-    if (d.nextWindow) facts.appendChild(row('Turn back before', d.nextWindow.turnBackBy + ' (lowest ' + d.nextWindow.minAdjFt.toFixed(1) + ' ft)'));
-    facts.appendChild(row('Live surge vs. tide chart', anomStr + (d.observedFt != null ? ' (observed ' + d.observedFt.toFixed(2) + ' ft MLLW)' : '')));
-    facts.appendChild(row('Reef opens below', (d.exposeFt >= 0 ? '+' : '') + d.exposeFt.toFixed(1) + ' ft MLLW (prime below ' + (d.primeFt >= 0 ? '+' : '') + d.primeFt.toFixed(1) + ' ft)'));
-    facts.appendChild(row('Tidal cycle', d.tideClass || 'Normal'));
-    facts.appendChild(row('Daylight & sea temp', (d.sunrise || '—') + ' to ' + (d.sunset || '—') + (d.waterTempF != null ? ' · ' + d.waterTempF.toFixed(1) + '°F water' : '')));
-
+    facts.replaceChildren();
+    if (w && Number.isFinite(w.minPredFt)) facts.appendChild(row('Lowest hourly prediction',ft(w.minPredFt)+' · '+fmtDate(w.date)));
+    facts.appendChild(row('Latest gauge reading',reading(d.observedFt,d.observedAt)));
+    if (Number.isFinite(d.anomalyFt)) facts.appendChild(row('Difference at that hour',ft(d.anomalyFt)+' vs. prediction'));
+    facts.appendChild(row('Local low tide filter',ft(d.exposeFt)+' MLLW or lower'));
+    if (d.tideClass==='KING / SPRING TIDE') facts.appendChild(row('Tidal range','Possible king or spring tide'));
+    if (d.waterTempF!=null) facts.appendChild(row('Water temperature',d.waterTempF.toFixed(1)+'°F at '+localTime(d.waterTempAt)));
     var hrsEl = $('tpHours');
-    hrsEl.innerHTML = '';
-    (d.curve || []).slice(0, 24).forEach(function (pt) {
-      var li = document.createElement('li');
-      li.className = !pt.isDaylight ? 'dark' : pt.exposed ? 'open' : '';
-      var tag = !pt.isDaylight ? 'dark' : pt.prime ? 'minus' : pt.exposed ? 'open' : 'wet';
-      li.innerHTML = '<span>' + fmtHr(pt.hour) + '</span><b>' + (pt.adjFt >= 0 ? '+' : '') + pt.adjFt.toFixed(1) + ' ft</b><span>' + tag + '</span>';
+    hrsEl.replaceChildren();
+    d.curve.filter(function(p){return p.ms>=Date.now();}).slice(0,24).forEach(function(p){
+      var li=document.createElement('li');
+      li.className=!p.isDaylight?'dark':p.exposed?'open':'';
+      [p.hour===0 || !hrsEl.childElementCount ? fmtDate(p.date)+' · '+fmtHr(p.hour) : fmtHr(p.hour),
+        ft(p.predFt),!p.isDaylight?'dark':p.exposed?'low':'higher'].forEach(function(label,i) {
+        var part=document.createElement(i===1?'b':'span');
+        part.textContent=label;
+        li.appendChild(part);
+      });
       hrsEl.appendChild(li);
     });
-
-    var tb = $('tpCal');
-    tb.innerHTML = '';
-    var cal = d.calendar || [];
-    $('tpCalWrap').hidden = !cal.length;
-    cal.slice(0, 10).forEach(function (c) {
-      var tr = document.createElement('tr');
-      [fmtDate(c.date), c.time, (c.predictedFt >= 0 ? '+' : '') + c.predictedFt.toFixed(2) + ' ft', c.tier === 'PRIME MINUS' ? 'Prime minus tide' : 'Exposed'].forEach(function (val, i) {
-        var cell = document.createElement(i ? 'td' : 'th');
-        if (!i) cell.scope = 'row';
-        cell.textContent = val;
+    hrsEl.hidden=hrsEl.previousElementSibling.hidden=!hrsEl.childElementCount;
+    hrsEl.scrollLeft=0;
+    var tb=$('tpCal');
+    tb.replaceChildren();
+    $('tpCalWrap').hidden=!d.calendar.length;
+    d.calendar.forEach(function(c){
+      var tr=document.createElement('tr');
+      [fmtDate(c.date),c.time,ft(c.predictedFt),c.predictedFt<0?'Minus':'Low'].forEach(function(val,i){
+        var cell=document.createElement(i?'td':'th');
+        if (!i) cell.scope='row';
+        cell.textContent=val;
         tr.appendChild(cell);
       });
       tb.appendChild(tr);
     });
-
-    $('tpMeta').innerHTML = 'NOAA CO-OPS station ' + d.station + ' (' + (d.observedAt || 'live') + '). Surge adjustment adds live wind/pressure setup to predicted MLLW tides. '
-      + '<a href="' + (d.authorityUrl || ('https://tidesandcurrents.noaa.gov/stationhome.html?id=' + d.station)) + '" target="_blank" rel="noopener">Official NOAA / park tide page</a>.';
-    result.hidden = false;
+    text('tpMeta','NOAA station '+d.station+' · Local times. The last qualifying hour is not a crossing or turnaround time. ');
+    if (d.authorityUrl && d.authorityUrl.startsWith('https://')) {
+      var link=document.createElement('a');
+      link.href=d.authorityUrl;
+      link.textContent='Official site';
+      $('tpMeta').appendChild(link);
+    }
+    result.hidden=false;
   }
-
+  function hide(message) {
+    clearTimeout(timer);
+    current=null;
+    result.hidden=true;
+    status(message);
+    refresh.textContent='Try again';
+  }
+  function expire() {
+    if (!current) return;
+    clearTimeout(timer);
+    var left=current.expiresMs-Date.now();
+    if (left<=0 || current.checkedMs>Date.now()+30000) {
+      hide('This check has expired. Refresh for the remaining daylight hours.');
+      refresh.textContent='Refresh tides';
+    } else timer=setTimeout(expire,left);
+  }
   function load(id) {
-    var my = ++seq;
-    status('Checking live NOAA water level…');
-    fetch('/api/fieldstate-live?domain=tidepool&id=' + encodeURIComponent(id), { cache: 'no-store' })
-      .then(function (r) { return r.json().then(function (b) { if (!r.ok || b.error) throw new Error(b && b.error || 'Unavailable'); return b; }); })
-      .then(function (d) {
-        if (my !== seq) return;
+    var my=++seq;
+    hide('Checking NOAA tide predictions…');
+    refresh.hidden=false;
+    refresh.setAttribute('aria-busy','true');
+    refresh.textContent='Checking…';
+    source.href='https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id='+station();
+    fetch('/api/fieldstate-live?domain=tidepool&id='+encodeURIComponent(id)+'&v=2.3',{cache:'no-store'})
+      .then(function(r){if(!r.ok) throw Error(); return r.json();})
+      .then(function(d){
+        if (my!==seq) return;
+        var now=Date.now();
+        if (d.version!=='tidepool-2.3' || d.spotId!==id || d.station!==station() ||
+            !Number.isSafeInteger(d.checkedMs) || !Number.isSafeInteger(d.expiresMs) ||
+            d.checkedMs>now+30000 || d.expiresMs<=now || d.expiresMs<=d.checkedMs ||
+            d.expiresMs-d.checkedMs>600000 || (d.nextWindow && !(d.nextWindow.endMs>now))) {
+          hide('These tide times could not be verified. Refresh or check NOAA.');
+          return;
+        }
+        current=d;
         status('');
         render(d);
-        try { localStorage.setItem(KEY, id); } catch (e) {}
-      })
-      .catch(function (err) {
-        if (my !== seq) return;
-        result.hidden = true;
-        status('NOAA water level did not respond (' + (err && err.message ? err.message : 'unavailable') + '). Try again in a moment.');
-      });
+        expire();
+        refresh.textContent='Refresh tides';
+        try { localStorage.setItem(KEY,id); } catch(e) {}
+      }).catch(function(){
+        if(my===seq) hide('NOAA tide times are unavailable. Try again or check the station directly.');
+      }).finally(function(){if(my===seq) refresh.removeAttribute('aria-busy');});
   }
+  refresh.addEventListener('click',function(){if (!refresh.hasAttribute('aria-busy')) load(sel.value);});
+  document.addEventListener('visibilitychange',expire);
+  window.addEventListener('pageshow',expire);
 
   sel.addEventListener('change', function () {
     try { history.replaceState(null, '', '?spot=' + encodeURIComponent(sel.value)); } catch (e) {}

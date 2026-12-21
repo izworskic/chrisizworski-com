@@ -84,7 +84,8 @@ test("Comparison does not reuse days consumed or reservations belonging to anoth
  assert.equal(a.find(x=>x.pass==="epicDay").status,"UNKNOWN");
  const b=E.compare({pass:"ikon",resort:find("Deer Valley"),date:"2027-01-19",usedDays:0,reservationMade:"yes"});
  assert.equal(b.find(x=>x.pass==="ikon").status,"YES");
- assert.equal(b.find(x=>x.pass==="ikonBase").status,"NO");
+ assert.equal(b.find(x=>x.pass==="ikonBase").status,"CHECK");
+ assert.equal(b.find(x=>x.pass==="ikonBase").limit,3);
 });
 test("Seeded 20,000-draw Monte Carlo safety regression: no green across hard gates",()=>{
  let state=1729;const random=()=>{state=(1664525*state+1013904223)>>>0;return state/4294967296};
@@ -115,8 +116,7 @@ test("Optional inputs stay hidden and alternatives do not borrow unrelated pass 
  const css=readFileSync(path.join(__dirname,"../public/assets/epic-ikon-decoder.css"),"utf8");
  const page=readFileSync(path.join(__dirname,"../public/epic-ikon-pass/index.html"),"utf8");
  assert.match(css,/\[hidden\]\s*\{\s*display:none!important\s*\}/);
- assert.match(page,/const probe=E\.evaluate/);
- assert.match(page,/r\.group&&probe\.group===r\.group/);
+ assert.match(page,/E\.visitInput\(args,x\.id,args\.date\)/);
 });
 test("Search, ads and identity contracts in the emitted HTML source",()=>{
  const html=readFileSync(path.join(__dirname,"../public/epic-ikon-pass/index.html"),"utf8");
@@ -127,4 +127,26 @@ test("Search, ads and identity contracts in the emitted HTML source",()=>{
  assert.match(html,/G-Y5D2V2W7HN/);
  assert.match(html,/aria-live="polite"/);
  assert.match(html,/name="description"/);
+});
+test("Deer Valley's November update gives Base three days with mandatory reservations and blackout dates",()=>{
+ const plan={pass:"ikonBase",resort:"deer-valley",date:"2026-12-31",usedDays:2};
+ assert.equal(E.evaluate(plan).status,"ACTION");
+ assert.match(E.evaluate(plan).sourceUrl,/deervalley.com/);
+ assert.equal(E.evaluate({...plan,reservationMade:"yes"}).status,"YES");
+ assert.equal(E.evaluate({...plan,usedDays:3,reservationMade:"yes"}).reason,"exhausted");
+ const blocked={...plan,date:"2026-12-30",reservationMade:"yes"};
+ assert.equal(E.evaluate(blocked).reason,"blackout");
+ assert.equal(E.nextDate(blocked).status,"ACTION");
+ assert.equal(E.evaluate({...plan,pass:"ikonSession",sessionTotal:4}).status,"NO");
+});
+test("Single-day comparisons share actual pools but isolate reservations and unrelated usage",()=>{
+ const plan={pass:"epicLocal",resort:"vail",date:"2026-12-30",usedDays:"10"};
+ const other=E.visitInput(plan,"beaver-creek","2027-01-01");
+ assert.equal(E.evaluate(other).reason,"exhausted");
+ assert.equal(E.visitInput(plan,"stowe","2027-01-01").usedDays,undefined);
+ assert.equal(E.evaluate(E.visitInput(plan,"breckenridge",plan.date)).status,"YES");
+ const held={pass:"ikon",resort:"deer-valley",date:"2026-12-31",usedDays:1,reservationMade:"yes"};
+ assert.equal(E.evaluate(E.visitInput(held,"deer-valley","2027-01-01")).status,"ACTION");
+ assert.equal(E.visitInput(held,"jackson-hole",held.date).reservationMade,"unknown");
+ assert.equal(E.visitInput(held,held.resort,held.date).reservationMade,"yes");
 });

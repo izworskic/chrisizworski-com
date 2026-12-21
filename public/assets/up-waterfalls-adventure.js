@@ -59,7 +59,11 @@ function roadPoint(c,approved){
  const d=c?.dataset;
  if(!approved||!d||d.status!=='verify'||d.arrivalVerified!=='verified'||!d.parkingLat||!d.parkingLng)return null;
  let source;try{source=new URL(d.parkingSource);}catch{return null;}
- if(source.protocol!=='https:'||!['michigan.gov','www.michigan.gov','keweenawlandtrust.org','www.keweenawlandtrust.org'].includes(source.hostname.toLowerCase()))return null;
+ const managed=['miners-falls','chapel-falls','laughing-whitefish-falls'].includes(d.id);
+ if(managed&&(!root?.UPTripAccess?.matches(d)||typeof approved!=='string'||
+    approved!==root.UPTripAccess.destination(d.id,root.document.getElementById('visit-date')?.value)))return null;
+ if(source.protocol!=='https:'||source.username||source.password||source.port)return null;
+ if(!managed&&!['michigan.gov','www.michigan.gov','keweenawlandtrust.org','www.keweenawlandtrust.org'].includes(source.hostname.toLowerCase()))return null;
  const point={lat:Number(d.parkingLat),lon:Number(d.parkingLng)},fall={lat:Number(d.lat),lon:Number(d.lng)};
  if(!validPoint(point)||!validPoint(fall)||distance(point,fall)<.01)return null;
  return point;
@@ -132,6 +136,8 @@ function plan({origin,total,reserve,radius,style,day,candidates,departure}){
 }
 const api={normalize,distance,timeMax,exactTown,validDay,eligible,plan,solarWindow,easternStart,daylightFit,roadPoint,routeHandoff,roadBudget};
 if(typeof module!=='undefined'&&module.exports){module.exports=api;return;}
+// The Munising guide uses the same local clock and daylight buffers as the map.
+root.UPWaterfallDaylight=Object.freeze({easternStart,solarWindow,daylightFit});
 const d=root.document,desk=d?.getElementById('waterfall-adventure'),form=d?.getElementById('adventure-form');
 if(!desk||!form)return;
 const el=id=>d.getElementById(id),input=el('adventure-town'),submit=el('adventure-build'),status=el('adventure-status'),results=el('adventure-results'),date=el('visit-date');
@@ -153,12 +159,31 @@ function getPlan(){
 }
 function show(){
  const args=getPlan(),answer=plan(args);active=answer;results.replaceChildren();
+ if(normalize(input.value)==='paradise'){
+  status.textContent='From Paradise, choose the Upper or Lower Falls entrance for your visit.';
+  add(results,'a','Open the Tahquamenon Falls planner').href='/tahquamenon-falls/';return;
+ }
  if(!args.origin){status.textContent='Enter a unique town from the Census reference list. Nearby suggestions appear as you type.';return;}
  status.textContent=answer.status==='AVAILABLE'?args.origin.name+' · '+answer.eligibleCount+' matching stops · '+answer.budget+' minutes for time at the falls. These are candidate outings, not verified driving schedules.':answer.reason;
+ if(args.origin.name==='Munising'&&answer.status==='HELD'){
+  const params=new URLSearchParams({day:args.day,total:args.total,reserve:args.reserve});
+  add(results,'a','Compare Munising walks for this date and time').href='/upper-peninsula-waterfalls/munising-falls/?'+params+'#walks';
+ }else if(answer.status==='HELD'&&[4,5].includes(Number(args.day.slice(5,7)))){
+  const eligible=args.candidates.filter(c=>!explicitOnly.has(c.id)&&c.policy!=='hold'&&c.verified==='verified'&&c.status==='verify'&&c.max>0&&c.max<=answer.budget&&validPoint(c))
+   .map(c=>({...c,miles:distance(args.origin,c)})).filter(c=>c.miles<=args.radius)
+   .sort((a,b)=>a.miles-b.miles);
+  for(const held of [false,true]){
+   const group=eligible.filter(c=>(c.policy!=='check'||!root.UPWaterfallArrivalDesk?.parkingDirections(c.id))===held).slice(0,3);
+   if(!group.length)continue;
+   add(results,'h4',held?'Check road and trail access first':'Documented parking to check this spring');
+   const list=add(results,'ul','');
+   for(const c of group)add(add(list,'li',''),'a',c.name+' · allow '+c.max+' min on site').href='/upper-peninsula-waterfalls/'+c.id+'/';
+  }
+ }
  for(const option of answer.options){
   const article=add(results,'article','');article.className='upfall-adventure-option';article.dataset.adventurePlan=option.ids;
   add(article,'h4',option.label);
-  add(article,'p',option.onsite+' min maximum recorded on-site time + '+args.reserve+' min of your reserved travel/break time; '+option.spare+' min unallocated.');
+  add(article,'p','Allow '+option.onsite+' min at the falls and '+args.reserve+' min for driving and breaks. That leaves '+option.spare+' min to spare.');
   add(article,'p','Farthest waterfall pin: '+Math.round(option.farthest)+' mi from town; '+Math.round(option.spread)+' mi maximum separation between waterfall pins. Straight-line geography, not a route.');
   const light=option.light;
   const lightBox=add(article,'div','');lightBox.className='upfall-adventure-light';
@@ -171,7 +196,7 @@ function show(){
 
   const list=add(article,'ul','');
   for(const stop of option.stops){
-   const card=cards.get(stop.id),li=add(list,'li',''),link=add(li,'a',stop.name);link.href=card.dataset.url;
+   const card=cards.get(stop.id),li=add(list,'li',''),link=add(li,'a',stop.name);link.href=card.dataset.url+(root.UPTripAccess?.has(stop.id)?'?day='+args.day+'#visitor-parking':'');
    add(li,'p','Allow up to '+stop.max+' min on site · '+Math.round(stop.miles)+' mi straight-line from town · '+card.dataset.statusLabel);
    const source=add(li,'a','Check arrival source');source.href=card.dataset.arrivalSource;
    const locate=add(li,'button','Show on map');locate.type='button';locate.addEventListener('click',()=>{
@@ -184,8 +209,15 @@ function show(){
   const parking=option.stops.map(stop=>roadPoint(cards.get(stop.id),root.UPWaterfallArrivalDesk?.parkingDirections?.(stop.id)));
   const handoff=routeHandoff(args.origin,parking);
   if(handoff){
-   const a=add(road,'a','Open parking-to-parking round trip in Google Maps');a.href=handoff;a.target='_blank';a.rel='noopener noreferrer';
-   add(road,'p','Starts and ends at the town reference point. Check all waypoints, correct your actual starting address and confirm legal roads and park gates. This is a suggested order, not an optimized or verified route.');
+   const route=add(article,'div','');route.className='trip-first';
+   add(route,'p',option.stops.map(s=>s.name).join(' → ')).className='trip-order';
+   for(const stop of option.stops){
+    if(root.UPTripAccess?.has(stop.id))add(route,'p',root.UPTripAccess.policy(stop.id,args.day).note).className='route-caution';
+   }
+   const a=add(route,'a','Open round trip in Google Maps ↗');a.className='parking-trip';a.href=handoff;a.target='_blank';a.rel='noopener noreferrer';
+   add(route,'p','From '+args.origin.name+' to the parking areas and back. Set your actual start and return in Maps. Check road and gate notices before driving.');
+   article.querySelector('h4').after(route);
+   add(road,'p','Use the round trip above to check your driving time. Include the return to '+args.origin.name+'.');
   }else{
    const missing=option.stops.filter((_,i)=>!parking[i]).map(s=>s.name);
    add(road,'p',missing.length?'Automatic round-trip link withheld: independently mapped visitor parking is missing or not eligible for '+missing.join(', ')+'. Use each official arrival guide to identify legal parking and check the round trip.':'Automatic round-trip link withheld because parking points overlap. Use the arrival guides.');
@@ -224,6 +256,7 @@ function load(){
   if(data.schemaVersion!==1||!Array.isArray(data.places)||data.places.length<20||!data.places.every(p=>typeof p.name==='string'&&validPoint(p)))throw Error('town index');
   towns=data.places;const dl=el('adventure-towns');
   for(const town of towns){const o=d.createElement('option');o.value=town.name;dl.appendChild(o);}
+  const paradise=d.createElement('option');paradise.value='Paradise';dl.appendChild(paradise);
   submit.disabled=false;status.textContent='Choose your starting town and compare outings.';
  }).catch(()=>{submit.disabled=true;status.textContent='The town reference index could not load. Use the existing map and regional plans.';loading=null;});
  return loading;
@@ -232,5 +265,13 @@ desk.addEventListener('toggle',()=>{if(desk.open)void load();});
 el('adventure-jump')?.addEventListener('click',()=>{desk.open=true;void load();});
 if(desk.open)void load();
 form.addEventListener('submit',e=>{e.preventDefault();if(towns.length)show();});
-form.addEventListener('input',invalidate);date.addEventListener('change',invalidate);
+el('adventure-total').addEventListener('change',()=>{
+  const reserve=el('adventure-reserve');
+  if(+reserve.value>=+el('adventure-total').value)reserve.value='60';
+ });
+ const travel=el('adventure-day');
+ travel.value=date.value;
+ travel.addEventListener('change',()=>{date.value=travel.value;date.dispatchEvent(new Event('change',{bubbles:true}));});
+ form.addEventListener('input',invalidate);
+ date.addEventListener('change',()=>{travel.value=date.value;invalidate();});
 })(typeof window==='undefined'?null:window);

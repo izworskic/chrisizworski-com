@@ -31,7 +31,8 @@
   const action=event.target?.closest?.('[data-keweenaw-action]')?.getAttribute('data-keweenaw-action');
   if(actions.has(action))track('snowmobile_keweenaw_field_check',{action});
  });
- function fieldBrief(receipt,reports){
+ const detroitDay=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Detroit'}).format(new Date());
+ function fieldBrief(receipt,reports,today=detroitDay()){
   if(!fieldCheck)return;
   const groom=document.getElementById('keweenawGrooming'),notice=document.getElementById('keweenawNotice');
   if(!groom||!notice)return;
@@ -44,16 +45,33 @@
   groom.textContent=verified?.state==='RECENT'&&clean(groomed)&&groomed.date===verified.reportedAt?
    dateLabel(groomed.date)+' club note lists Trail '+groomed.trailIds.join(', ')+' as groomed that day. Listed trails only.':
    verified?.reportedAt?'No current numbered grooming verified. Last club conditions note: '+dateLabel(verified.reportedAt)+'.':'No current numbered club grooming observation verified.';
-  // The separate, dated whole-season notice is not a DNR closure or a routing input.
-  notice.textContent=receipt&&clean(close)?'Club season closure notice ('+dateLabel(close.date)+'): '+close.trailIds.join(', ')+'. Verify separately with DNR.':'No current-season numbered club closure notice verified. This does not mean trails are open.';
+  // Keep three different dates. Even a cached reply can cross local midnight.
+  const month=Number(today.slice(5,7)),year=Number(today.slice(0,4));
+  const valid=stamp=>verified&&!['DATE_CONFLICT','UNAVAILABLE'].includes(verified.state)&&
+    [11,12,1,2,3].includes(month)&&/^\d{4}-\d{2}-\d{2}$/.test(stamp)&&
+    Number.isFinite(Date.parse(stamp))&&new Date(stamp).toISOString().slice(0,10)===stamp&&
+    stamp>=(month<=3?year-1:year)+'-11-01'&&stamp<=today;
+  const temporary=club?.numberedTemporaryNotice,bridge=club?.bridgeClosure;
+  const notices=new Map();
+  function add(date,line){
+    if(!notices.has(date))notices.set(date,[]);
+    notices.get(date).push(line);
+  }
+  if(verified?.state==='RECENT'&&bridge?.date===verified.reportedAt&&valid(bridge?.date))
+    add(bridge.date,'Portage Lake Lift Bridge snowmobile crossing reported closed.');
+  if(clean(temporary)&&valid(temporary.date)&&Date.parse(today)-Date.parse(temporary.date)<=3*86400000)
+    add(temporary.date,'Temporary closure notice for Trail '+temporary.trailIds.join(', ')+'.');
+  if(clean(close)&&valid(close.date))add(close.date,'Season closures listed for '+close.trailIds.join(', ')+'.');
+  notice.textContent=notices.size?[...notices].map(([date,lines])=>dateLabel(date)+' · '+lines.join(' ')).join(' ')+' Verify separately with DNR.':
+   'No dated club closure verified here. This does not mean trails are open.';
  }
  let packet=null,lastSignature=null;
  function check(){
   if(!packet)return;
   const receipt=window.SnowmobileComparison?.clubEvidence(packet,region);
-  const signature=JSON.stringify(receipt||null);
+  const today=detroitDay(),signature=today+JSON.stringify(receipt||null);
   if(signature===lastSignature)return;
-  fieldBrief(receipt,packet.reports);
+  fieldBrief(receipt,packet.reports,today);
   lastSignature=signature;
   const status=document.getElementById('localClubStatus'),list=document.getElementById('localClubReports');
   if(!status||!list)return;

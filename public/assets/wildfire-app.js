@@ -66,32 +66,43 @@
   }
 
   function render(d) {
+    var alertEl = $('wfAlert');
+    var hasAlerts = Array.isArray(d.alerts) && d.alerts.length > 0;
+    var none = d.alertStatus === 'none' && Array.isArray(d.alerts) && !hasAlerts;
+    var unknown = !hasAlerts && !none;
+    alertEl.hidden = false;
+    alertEl.className = none ? 'wf-meta' : 'wf-alert';
+    alertEl.textContent = hasAlerts ? 'NWS alert — ' + d.alerts.map(function (a) { return a.event; }).join(', ')
+      : none ? 'No matching NWS fire or air quality alerts at the last check.'
+      : 'NWS fire or air quality alerts unavailable. ';
+    if (unknown) {
+      var link = document.createElement('a');
+      link.href = 'https://www.weather.gov/';
+      link.textContent = 'Check weather.gov';
+      alertEl.appendChild(link);
+    }
     text('wfPlaceName', d.label);
     var lvl = d.status === 'NO-GO' ? 'bad' : d.status === 'CAUTION' ? 'caution' : 'good';
     var vEl = $('wfVerdict');
     vEl.setAttribute('data-level', lvl);
     vEl.textContent = d.headline;
+    if (unknown && d.status === 'GO') {
+      vEl.setAttribute('data-level', 'caution');
+      vEl.textContent = 'Check current alerts before deciding.';
+    }
 
     var clean = d.cleanWindow
       ? fmtHour(d.cleanWindow.start) + ' to ' + fmtHour(d.cleanWindow.end) + ' (avg AQI ' + d.cleanWindow.avgAqi + ')'
       : 'Now';
     text('wfSummary', 'Fine smoke (PM2.5) is ' + d.currentPm25 + ' µg/m³ right now. Forecast peaks at US AQI ' + d.maxAqi48 + ' over the next two days.');
 
-    var alertEl = $('wfAlert');
-    if (d.alerts && d.alerts.length) {
-      alertEl.hidden = false;
-      alertEl.textContent = 'National Weather Service alert: ' + d.alerts.map(function (a) { return a.event; }).join(', ') + '.';
-    } else {
-      alertEl.hidden = true;
-    }
-
     var facts = $('wfFacts');
     facts.innerHTML = '';
     facts.appendChild(row('US AQI right now', d.currentAqi + ' (' + categoryWord(d.currentAqi) + ')'));
     facts.appendChild(row('Fine smoke (PM2.5)', d.currentPm25 + ' µg/m³'));
     facts.appendChild(row('Cleanest 3-hour window', clean));
-    facts.appendChild(row('Strenuous hike / run', d.exertionCalls && d.exertionCalls.strenuous === 'NO-GO' ? 'Skip' : d.exertionCalls && d.exertionCalls.strenuous === 'CAUTION' ? 'Shorten climbs' : 'Clear'));
-    facts.appendChild(row('Kids and sensitive lungs', d.exertionCalls && d.exertionCalls.sensitive === 'NO-GO' ? 'Stay indoors' : d.exertionCalls && d.exertionCalls.sensitive === 'CAUTION' ? 'Take it easy' : 'Clear'));
+    facts.appendChild(row('Strenuous hike / run', d.exertionCalls && d.exertionCalls.strenuous === 'NO-GO' ? 'Skip' : unknown ? 'Check alerts' : d.exertionCalls && d.exertionCalls.strenuous === 'CAUTION' ? 'Shorten climbs' : 'No AQI restriction'));
+    facts.appendChild(row('Kids and sensitive lungs', d.exertionCalls && d.exertionCalls.sensitive === 'NO-GO' ? 'Stay indoors' : unknown ? 'Check alerts' : d.exertionCalls && d.exertionCalls.sensitive === 'CAUTION' ? 'Take it easy' : 'No AQI restriction'));
     facts.appendChild(row('Active fires within 150 miles', d.nearbyFireCount === 0 ? 'None mapped (10+ acres)' : d.nearbyFireCount + ' active — nearest ' + d.nearbyFires[0].distMi + ' mi ' + d.nearbyFires[0].bearing));
 
     var bars = $('wfBars');
@@ -148,8 +159,9 @@
   function fetchSmoke(qs, label, ticket, saveObj) {
     var my = ticket || ++seq;
     if (my !== seq) return;
+    result.hidden = true;
     status('Checking smoke and active fires for ' + label + '…');
-    fetch('/api/fieldstate-live?domain=wildfire&' + qs, { cache: 'no-store' })
+    fetch('/api/fieldstate-live?domain=wildfire&v=2.1&' + qs, { cache: 'no-store' })
       .then(function (r) { return r.json().then(function (b) { if (!r.ok || b.error) throw new Error(b && b.error || 'Unavailable'); return b; }); })
       .then(function (d) {
         if (my !== seq) return;
@@ -168,6 +180,7 @@
     var my = ++seq;
     var trimmed = String(q || '').trim();
     if (!trimmed) return;
+    result.hidden = true;
     // Match known park ID or park name directly
     var lc = trimmed.toLowerCase();
     for (var id in PARKS) {
@@ -176,13 +189,10 @@
         return;
       }
     }
-    if (/^\d{5}$/.test(trimmed)) {
-      fetchSmoke('zip=' + encodeURIComponent(trimmed), 'ZIP ' + trimmed, my, { zip: trimmed, name: trimmed });
-      return;
-    }
+    // ZIP and town searches both need a resolved point before checking alerts.
     status('Finding ' + trimmed + '…');
     fetch('/api/national-geocode?q=' + encodeURIComponent(trimmed))
-      .then(function (r) { return r.json().then(function (b) { if (!r.ok || !isFinite(b.latitude) || !isFinite(b.longitude)) throw new Error('not found'); return b; }); })
+      .then(function (r) { return r.json().then(function (b) { if (!r.ok || !Number.isFinite(b.latitude) || !Number.isFinite(b.longitude)) throw new Error('not found'); return b; }); })
       .then(function (b) {
         if (my !== seq) return;
         var name = b.place ? b.place + (b.stateCode ? ', ' + b.stateCode : '') : b.displayName;
@@ -224,6 +234,7 @@
   if (locate && navigator.geolocation) {
     locate.addEventListener('click', function () {
       var my = ++seq;
+      result.hidden = true;
       status('Finding your location…');
       navigator.geolocation.getCurrentPosition(function (pos) {
         var qs = 'lat=' + pos.coords.latitude.toFixed(3) + '&lon=' + pos.coords.longitude.toFixed(3) + '&label=' + encodeURIComponent('Your location');
@@ -245,7 +256,7 @@
     fetchSmoke('id=' + encodeURIComponent(p0), PARKS[p0].name, ++seq, { parkId: p0, name: PARKS[p0].name });
   } else if (z0 && /^\d{5}$/.test(z0)) {
     input.value = z0;
-    fetchSmoke('zip=' + encodeURIComponent(z0), 'ZIP ' + z0, ++seq, { zip: z0, name: z0 });
+    lookupQuery(z0);
   } else if (q0) {
     input.value = q0;
     lookupQuery(q0);
@@ -254,7 +265,10 @@
     if (last && last.parkId && PARKS[last.parkId]) {
       input.value = PARKS[last.parkId].name;
       fetchSmoke('id=' + encodeURIComponent(last.parkId), PARKS[last.parkId].name, ++seq, null);
-    } else if (last && isFinite(last.lat) && isFinite(last.lon)) {
+    } else if (last && typeof last.zip === 'string' && /^\d{5}$/.test(last.zip)) {
+      input.value = last.zip;
+      lookupQuery(last.zip);
+    } else if (last && Number.isFinite(last.lat) && Number.isFinite(last.lon)) {
       input.value = last.name || '';
       fetchSmoke('lat=' + last.lat.toFixed(3) + '&lon=' + last.lon.toFixed(3) + '&label=' + encodeURIComponent(last.name || 'Saved place'), last.name || 'Saved place', ++seq, null);
     } else {

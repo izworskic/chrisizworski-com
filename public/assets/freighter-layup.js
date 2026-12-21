@@ -73,10 +73,13 @@
      const arrival=[...events].reverse().find(e=>e.kind==='arrival');
      const latestLocation=[...events].reverse().find(e=>e.kind==='arrival'||e.kind==='berth_change');
      const source=latestLocation?.source||last.source,confirmed=Boolean(latestLocation&&latestLocation.confidence==='confirmed'&&latestLocation.harborId===last.harborId&&['port_authority','operator','operator_statement','official_agency','maritime_historical_society','local_maritime_museum'].includes(latestLocation.source?.class));
+     const named=latestLocation?.harborId===last.harborId&&typeof latestLocation.berth==='string'&&latestLocation.berth.trim()&&
+       ['facility_reported','dock_documented'].includes(latestLocation.berthPrecision);
      return {id:key,name:last.vessel.name,aliases:old?.aliases||[],identity:old?.identity||{key,imo:null,mmsi:null},
-       harborId:last.harborId,berth:'Harbor report — specific berth not verified',
-       berthPrecision:'berth_unverified',status:last.kind==='departure'?'departed_current':confirmed?'confirmed_current':'reported_current',
-       statusAsOf:last.date,evidenceClass:source.class,evidence:{url:source.url,title:source.title,publisher:source.publisher,published:last.date},
+       harborId:last.harborId,berth:named?latestLocation.berth:'Harbor report — specific berth not verified',
+       berthPrecision:named?(confirmed&&latestLocation.berthPrecision==='dock_documented'?'dock_documented':'facility_reported'):'berth_unverified',
+       locationDate:latestLocation?.date||last.date,status:last.kind==='departure'?'departed_current':confirmed?'confirmed_current':'reported_current',
+       statusAsOf:last.date,evidenceClass:source.class,evidence:{url:source.url,title:source.title,publisher:source.publisher,published:latestLocation?.date||last.date},
        summary:last.summary+(last.kind==='departure'?' The winter berth is no longer current.':' Dated evidence; no live position is implied.'),
        events:events.map(e=>({date:e.date,type:e.kind,text:e.summary,source:e.source.url,sourceClass:e.source.class})),
        storyFacts:old?.storyFacts||[],photo:old?.photo||null};
@@ -134,6 +137,7 @@
    $('live-season').textContent='Winter '+state.liveLedger.season.replace('-', '–20');
    $('live-arrivals').textContent=new Set(arrival.map(e=>e.vessel.key)).size;
    $('live-departures').textContent=new Set(departures.map(e=>e.vessel.key)).size;
+   if(state.liveLedger.provisional)$('live-arrivals').textContent=$('live-departures').textContent='—';
    $('live-update-status').textContent=state.liveLedger.provisional
      ?'Current winter source-ledger update pending; no berths can be confirmed or denied yet.'
      :events.length?'Latest sourced update: '+fmt(events[0].date)+'. A dated report, not continuous vessel positioning.':
@@ -141,6 +145,7 @@
    $('winter-feed').innerHTML=events.length?events.slice(0,18).map(e=>
      '<article class="winter-update"><span class="winter-date">'+esc(fmt(e.date))+'</span><div><span class="tag'+(e.confidence==='reported'?' tag-reported':'')+'">'+esc(e.confidence==='confirmed'?'Confirmed source':'Reported source')+'</span><h3>'+esc(e.vessel.name)+'</h3><p>'+esc(e.summary)+'</p><a href="'+esc(e.source.url)+'" target="_blank" rel="noopener">Source: '+esc(e.source.publisher)+' ↗</a></div></article>').join(''):
       '<div class="live-empty"><h3>The winter story is about to begin.</h3><p>New ship arrivals will appear here as dated reporting is collected. Past winter berths are not carried over and AIS silence is not evidence of layup.</p><a href="#winter-ais">Watch harbor traffic while the season develops ↓</a></div>';
+   if(state.liveLedger.provisional)$('winter-feed').replaceChildren(text('p','The current report list could not be loaded. Try again later or explore a completed winter.'));
    renderAIS();
  }
  function renderAIS(){
@@ -203,6 +208,12 @@
    $('season-note').textContent=hasActiveRecords?s.label+' selected.':hasDatedReports
      ?s.label+' selected · no active winter berths remain; dated reports are preserved below.'
      :s.label+' selected · no dated layup records reported yet.';
+   if(state.liveLedger?.provisional&&s.id===state.liveLedger.season){
+     for(const key of ['stat-ships','stat-harbors','stat-year','live-arrivals','live-departures'])$(key).textContent='—';
+     $('season-note').textContent=s.label+' · source list unavailable.';
+     $('map-intro').textContent='This winter’s reports could not be loaded. Choose a completed winter to explore the archive.';
+     return;
+   }
    $('map-intro').textContent=hasActiveRecords
      ?'Select a harbor marker to see its documented vessels.'
      :hasDatedReports
@@ -226,6 +237,12 @@
    const biography=state.biographies?.profiles?.some(p=>p.id===v.id)?'<p><a class="button small-button" href="/great-lakes-freighter-winter-layup/vessels/'+esc(v.id)+'/">Read '+esc(v.name)+' full ship biography ↗</a></p>':'';
    const warning=report.reported?'<p class="evidence-warning"><strong>Layup reported, not independently confirmed.</strong> '+(v.evidenceClass==='community_report'?'This report is based on local observers.':'This source describes a planned or reported arrival without confirming the final berth.')+' Check the cited source for scope and date.</p>':'';
    $('detail-body').innerHTML='<div class="detail-grid"><div><p class="tag'+(report.reported?' tag-reported':'')+'">'+esc(report.label)+'</p><p><b>Winter berth or facility:</b> '+esc(v.berth)+' · '+esc(h.name)+'</p>'+warning+'<p>'+esc(v.summary)+'</p><p class="note">Source as of '+esc(fmt(v.statusAsOf))+'. Berth precision: '+esc((v.berthPrecision||'unverified').replace(/_/g,' '))+'. This is not the vessel’s current position or proof it remained at that dock afterward.</p><h4>Winter timeline</h4><ol class="timeline">'+items+'</ol>'+(facts?'<h4>From this ship’s story</h4><ul class="fact-list">'+facts+'</ul>':'')+'<p><a href="'+esc(v.evidence.url)+'" target="_blank" rel="noopener">Read the documented source ↗</a></p>'+biography+(links?'<h4>This ship in other winters</h4><div class="winter-links">'+links+'</div>':'')+'</div><div>'+figure+'</div></div>';
+   const timelineLink=text('a','Follow this ship across winters ↑');
+   timelineLink.href='#'+new URLSearchParams({ship:v.name,winter:state.season});
+   timelineLink.addEventListener('click',e=>{
+     if(timelineLink.hash===location.hash){e.preventDefault();$('wake').scrollIntoView({block:'start'})}
+   });
+   $('detail-body').prepend(timelineLink);
    panel.querySelectorAll('[data-winter]').forEach(b=>b.addEventListener('click',()=>{$('season').value=b.dataset.winter;setSeason(b.dataset.winter);selectShip(b.dataset.vessel,true)}));
    $('ship-grid').querySelectorAll('[data-card]').forEach(x=>x.classList.toggle('is-selected',x.dataset.card===id));
    if(state.map){const m=state.markers.find(m=>m.id===v.harborId);if(m){state.map.setView([h.lat,h.lon],Math.max(state.map.getZoom(),9),{animate:false});m.marker.openPopup()}}
@@ -426,9 +443,170 @@
      panel.focus({preventScroll:true});
    }));
  }
+ // Keep winter lookup independent of the map filters until the visitor opens a record.
+ function mountShipFinder(notes){
+   const model=policy(), current=winterForDate(), seasons=state.archive.seasons;
+   const ships=model.passageIndex(state.archive,notes), byId=id=>ships.find(v=>v.id===id);
+   const input=$('wake-search'), result=$('wake-result'), picks=$('wake-picks'), saved=$('wake-saved');
+   const feedback=$('wake-feedback'), memory=window.SooWatchlist&&window.CizMemory?.createSavedList({
+     key:'ciz:soo-locks:ships:v1',maxItems:8,maxIdLength:64,normalizeId:window.SooWatchlist.normalizeShipName
+   });
+   const memoryKey=name=>model.normalizeName(name).replace(/ /g,'');
+   const button=(label,action)=>{
+     const b=text('button',label);b.type='button';b.addEventListener('click',action);return b;
+   };
+   const sourceLink=(label,url)=>{
+     const a=text('a',label);a.href=url;a.target='_blank';a.rel='noopener';return a;
+   };
+   const metric=(name,fields)=>{
+     try{window.gtag?.('event',name,fields)}catch{}
+   };
+   const seasonName=id=>id.replace('-','–');
+   const urlFor=(ship,id)=>'#'+new URLSearchParams({ship:ship.name,winter:id});
+   const updateHash=hash=>{try{history.replaceState(history.state,'',location.pathname+location.search+hash)}catch{}};
+   function renderSaved(){
+     saved.replaceChildren();
+     const items=memory?.read()||[];
+     if(items.length)saved.append(text('span','My ships'));
+     items.forEach(item=>saved.append(button(item.id,()=>lookup(item.id,'saved',true))));
+   }
+   function saveButton(ship){
+     const find=items=>items.find(item=>[ship.name,...ship.aliases].some(n=>memoryKey(n)===memoryKey(item.id)));
+     const caption=()=>find(memory.read())?'Remove from my ships':'Save ship';
+     const b=button(caption(),()=>{
+       const list=memory.read(), item=find(list);
+       if(!item&&list.length>=8){feedback.textContent='Your eight ship slots are full. Remove a saved ship first.';return}
+       const written=memory.write(item?memory.remove(list,item.id):memory.add(list,ship.name,new Date().toISOString()));
+       b.textContent=caption();renderSaved();
+       feedback.textContent=!written.ok?'Device storage unavailable. Changes apply to this tab only.':
+          item?'Removed from My ships.':'Saved on this device. Find this ship here and on the live tracker.';
+     });
+     return b;
+   }
+   function show(ship,year,origin){
+     const season=seasons.find(s=>s.id===year)||seasons.find(s=>s.id===current);
+     const story=model.passageStory(ship,season,!!state.liveLedger.provisional&&season.id===current);
+     const {record,steps,historic,harborId}=story, port=harbor(harborId);
+     const scope=historic?'archive':'current';
+     const fields={entry_point:origin,winter_scope:scope,evidence_kind:story.state,passage_linked:story.linked?'yes':'no'};
+     input.value=ship.name;result.replaceChildren();feedback.textContent='';
+     result.dataset.outcome=story.state;
+     const winters=seasons.filter(s=>s.id===current||ship.records[s.id]||ship.notes[s.id]).sort((a,b)=>b.id.localeCompare(a.id));
+     const head=text('div','');head.className='wake-heading';
+     const name=text('h2',ship.name);head.append(name);
+     if(memory)head.append(saveButton(ship));
+     result.append(head);
+     const switcher=text('div','');switcher.className='wake-winters';
+     winters.forEach(s=>{
+       const b=button((s.id===current?'This winter · ':'Archive · ')+seasonName(s.id),()=>show(ship,s.id,'winter'));
+       b.setAttribute('aria-pressed',String(s.id===season.id));b.disabled=s.id===season.id;switcher.append(b);
+     });
+     result.append(switcher);
+     const summary=text('p',story.label+(port?' · '+port.name:''));
+     summary.className='wake-verdict';result.append(summary);
+     if(!record){
+       const message=story.state==='unavailable'?'The current list could not be checked. Try again later.':
+         story.state==='transfer'?'No new winter arrival counted.':
+         'No dated winter berth for this ship in our records. A gap in AIS cannot tell us where it tied up.';
+       result.append(text('p',message));
+     }
+     if(steps.length){
+       const list=text('ol','');
+       for(const step of steps){
+         const item=text('li',''), time=text('time',fmt(step.date));time.dateTime=step.date;
+         const detail=text('div','');detail.append(text('strong',step.label),document.createTextNode(' · '+step.text+' '),
+           sourceLink(step.publisher||'Source',step.source));
+         item.append(time,detail);list.append(item);
+       }
+       result.append(list);
+     }
+     if(record&&!story.linked&&!steps.some(s=>s.kind==='layup_date'||s.label==='Winter arrival')){
+       result.append(text('p','No separate final passage verified for this winter.'));
+     }
+     if(historic)result.append(text('p','This archive describes a past winter only.'));
+     const actions=text('div','');actions.className='wake-actions';
+     if(record&&!story.historic&&story.state==='departed'){
+       const feed=text('a','Read winter updates ↓');feed.href='#winter-live';actions.append(feed);
+     }else if(record){
+       const choose=()=>{$('season').value=season.id;setSeason(season.id);setHarbor(harborId,true)};
+       actions.append(button('Harbor map ↓',()=>{choose();$('layup-map').scrollIntoView({block:'center'});$('reset-map').focus({preventScroll:true})}),
+         button('Ship record ↓',()=>{choose();selectShip(ship.id,true)}));
+     }
+     const tracker=text('a','Check recent AIS →');
+     tracker.href='/great-lakes-freighter-tracking/#'+new URLSearchParams({ship:ship.name});
+     actions.append(tracker);result.append(actions);
+     updateHash(urlFor(ship,season.id));
+     result.focus({preventScroll:true});result.scrollIntoView({block:'nearest'});
+     // Count a submitted ambiguous query once. Its choice completes that request.
+     // The aggregate event feed must keep archive visits out of current outcomes.
+     const prefix=historic?'layup_archive_':'layup_ship_';
+     if(origin!=='choice')metric(prefix+'lookup',fields);
+     if(record)metric(prefix+'resolved',fields);
+     if(story.linked)metric(prefix+'linked',fields);
+     if(story.known)metric(prefix+'location_confirmed',fields);
+   }
+   function lookup(value,origin,exactOnly=false,year=current){
+     const matches=model.passageLookup(ships,value,exactOnly);
+     if(matches.length===1){show(matches[0],year,origin);return}
+     input.value=value;result.replaceChildren();feedback.textContent='';updateHash('');
+     result.dataset.outcome=matches.length?'ambiguous':'unmatched';
+     const message=matches.length?'Choose the ship you mean.':'No matching ship in these records. Try a surname or check recent AIS reports.';
+     result.append(text('p',message));
+     const options=text('div','');options.className='wake-buttons';
+     for(const ship of matches)options.append(button(ship.name,()=>show(ship,current,'choice')));
+     if(!matches.length){
+       const a=text('a','Search the live tracker →');a.href='/great-lakes-freighter-tracking/#'+new URLSearchParams({ship:value});options.append(a);
+       metric('layup_ship_lookup',{entry_point:origin,winter_scope:'current',evidence_kind:'unmatched',passage_linked:'no'});
+     }else metric('layup_ship_lookup',{entry_point:origin,winter_scope:'current',evidence_kind:'ambiguous',passage_linked:'no'});
+     result.append(options);
+     result.focus({preventScroll:true});result.scrollIntoView({block:'nearest'});
+   }
+   function fromHash(){
+     const params=new URLSearchParams(location.hash.slice(1)),q=params.get('ship')?.trim();
+     if(!q||q.length>64)return;
+     lookup(q,'link',true,params.get('winter')||current);
+     $('wake').scrollIntoView({block:'start'});
+   }
+   const names=text('datalist','');names.id='wake-names';
+   ships.forEach(ship=>{const option=document.createElement('option');option.value=ship.name;names.append(option)});
+   input.after(names);input.setAttribute('list',names.id);
+   $('wake-form').addEventListener('submit',e=>{e.preventDefault();if(input.value.trim())lookup(input.value.trim(),'search')});
+   input.addEventListener('input',()=>{result.replaceChildren();feedback.textContent='';if(location.hash.startsWith('#ship='))updateHash('')});
+   const live=seasons.find(s=>s.id===current);
+   const latest=live.records.slice().sort((a,b)=>b.statusAsOf.localeCompare(a.statusAsOf))[0];
+   if(latest){
+     const teaser=button('',()=>show(byId(latest.id),current,'latest'));
+     teaser.className='wake-latest';
+     const label=latest.status==='departed_current'?'Departure':latest.status==='confirmed_current'?'Confirmed layup':'Reported layup';
+     teaser.append(text('span',label+' · '+fmt(latest.status==='departed_current'?latest.statusAsOf:latest.locationDate||latest.statusAsOf)),text('strong',latest.name+' · '+harbor(latest.harborId).name.split(',')[0]+' →'));
+     picks.append(teaser);
+   }
+   const transfer=ships.find(s=>s.notes[current]?.some(n=>n.kind==='yard_move')&&!s.records[current]);
+   if(transfer){
+     const move=button('',()=>show(transfer,current,'example'));
+     move.append(text('span','Yard transfer'),text('strong',transfer.name));picks.append(move);
+   }
+   const examples=[['american-spirit','Last Soo passage'],['lee-a-tregurtha','Fraser arrival']];
+   for(const [id,label] of examples){
+     const ship=byId(id);
+     const s=seasons.filter(s=>s.state==='historical_snapshot'&&ship?.records[s.id]&&
+        (id==='american-spirit'?ship.notes[s.id]?.some(n=>n.kind==='lock_passage'):ship.records[s.id].events.some(e=>e.type==='arrival')))
+        .sort((a,b)=>b.id.localeCompare(a.id))[0];
+     if(s){
+       const example=button('',()=>show(ship,s.id,'example'));
+       example.append(text('span',label+' · '+seasonName(s.id)),text('strong',ship.name));picks.append(example);
+     }
+   }
+   renderSaved();$('wake').hidden=false;
+   window.addEventListener('hashchange',fromHash);
+   fromHash();
+ }
+
  async function boot(){
    initSeasonalMaritimeEngine();
    initPortViewingGuide();
+   const passages=fetch('/assets/freighter-layup-passages.json',{signal:AbortSignal.timeout(4500)})
+     .then(response=>response.ok?response.json():[]).catch(()=>[]);
    let archive;
    try{
      const res=await fetch('/assets/freighter-layup-registry.json',{signal:AbortSignal.timeout(9000)});
@@ -445,7 +623,7 @@
        if(lr.ok){const live=await lr.json();if(!mountLedger(live))console.warn('Live layup ledger ignored due to validation failure')}
      }catch{ /* Archive remains available even when season data is offline. */ }
 
-     try{const br=await fetch('/assets/freighter-vessel-biographies.json',{signal:AbortSignal.timeout(7000)});if(br.ok){const d=await br.json();if(d.schemaVersion===1&&Array.isArray(d.profiles))state.biographies=d}}catch{}
+
    }catch{
      $('count-note').textContent='Historical archive could not be loaded. The source names below are retained as a static reference; check the official roster.';
      $('map-status').textContent='Layup data unavailable; no new locations can be confirmed.';
@@ -476,6 +654,11 @@
      $('ais-show-more')?.addEventListener('click',()=>{state.aisExpanded=!state.aisExpanded;renderAIS()});
    setSeason(state.season);initMap();
    refreshAIS();
+   fetch('/assets/freighter-vessel-biographies.json',{signal:AbortSignal.timeout(7000)})
+     .then(response=>response.ok?response.json():null).then(data=>{
+       if(data?.schemaVersion===1&&Array.isArray(data.profiles)){state.biographies=data;renderCards()}
+     }).catch(()=>{});
+   mountShipFinder(await passages);
    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!state.aisCheckedAt||Date.now()-Date.parse(state.aisCheckedAt)>180000))refreshAIS()});
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();

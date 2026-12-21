@@ -59,9 +59,10 @@
     if (Number.isNaN(+d)) return 'Date not announced';
     const precision = l?.netPrecision;
     const year = () => new Intl.DateTimeFormat('en-US', { year: 'numeric', timeZone: 'UTC' }).format(d);
+    if (precision === 'date-tbd') return 'Date to be announced';
     if (precision === 'year') return year();
     if (precision === 'month') return new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(d);
-    const timeZone = ['day', 'date-tbd'].includes(precision) ? 'UTC' : zone || 'UTC';
+    const timeZone = ['day', 'time-tbd'].includes(precision) ? 'UTC' : zone || 'UTC';
     return new Intl.DateTimeFormat('en-US', { timeZone, month: 'short', day: 'numeric', year: 'numeric' }).format(d);
   }
   function formattedTime(l, zone) {
@@ -122,7 +123,7 @@
   }
   // Schedule-first visitor surface. Use the SAME bounded national snapshot and
   // mission selection pipeline as the decision desk, never a second feed.
-  const frontFilters = { query: '', region: 'all', window: 'all', next: null };
+  const frontFilters = { query: '', region: 'all', window: 'all', next: null, limit: 10 };
   let rustPlanning=null;
   void window.RocketPlanningRust?.load().then(engine=>{
     if(!engine)return;  // The original roster and countdown continue in JS.
@@ -145,6 +146,7 @@
   const PASSED_LABEL='Target time passed · check outcome';
   const targetPassed = launch => targetIsPrecise(launch) && Date.parse(launch.net) <= Date.now();
   const timingLabel = (launch, fallback = 'Time not confirmed') =>
+    launch?.sourceStale ? 'Earlier listing · Verify timing' :
     targetPassed(launch) ? PASSED_LABEL : (launch?.scheduleConfidence?.label || fallback);
   function outcomeLink(launch){
     const desk=state.data?.mediaDesk;
@@ -169,7 +171,8 @@
     const node = $('rl-front-countdown-value');
     if (!node) return;
     const launch = frontFilters.next;
-    if (!launch || !targetIsPrecise(launch) || state.data?.scheduleFreshness === 'stale' ||
+    if ($('rl-front-outcome') && (!launch || !targetPassed(launch) || launch.sourceStale)) $('rl-front-outcome').hidden = true;
+    if (!launch || !targetIsPrecise(launch) || window.RocketDay?.suspended(launch) || state.data?.scheduleFreshness === 'stale' ||
       launch.sourceStale === true) {
       node.textContent = launch ? 'Exact launch time not announced' : 'Liftoff time not listed';
       return;
@@ -265,41 +268,24 @@
         (Number.isFinite(db) ? db : Infinity);
     };
     all.sort(byDate);
-    const nextRegion = regions.find(r => r.id === data?.nationalNext?.region);
-    const featured = (data?.nationalNext && nextRegion)
-      ? { l: data.nationalNext, r: nextRegion }
-      : all[0] || null;
-    frontFilters.next = featured?.l || null;
-    set('rl-front-timezone', 'Launch times shown in your local zone · ' + visitorZone.replace(/_/g, ' '));
-    set('rl-front-feature-region', featured?.r.name || 'Choose a launch');
-    set('rl-front-feature-vehicle', featured?.l.rocket || 'Launch schedule');
-    set('rl-front-next-title', featured?.l.name || (data ? 'No upcoming launches listed' : 'Launch calendar unavailable'));
-    set('rl-front-feature-pad', featured?.l.pad || 'Launch pad not announced');
-    set('rl-front-feature-date', featured ? formattedDate(featured.l, visitorZone) : 'Date not announced');
-    set('rl-front-feature-clock', featured ? formattedTime(featured.l, visitorZone) : 'Time unavailable');
-    const stale = data?.scheduleFreshness === 'stale' || featured?.l.sourceStale === true;
-    set('rl-front-feature-precision', !data ?
-      'We can’t refresh the launch calendar right now. Check with the launch operator.' :
-      stale ? 'This launch listing may be out of date. Check the latest update from the operator.' :
-      featured && targetPassed(featured.l) ?
-        'This was the scheduled liftoff time. The calendar has not caught up yet, so check whether it flew, is holding or scrubbed.' :
-      featured ? timingLabel(featured.l, 'Current listed launch target') +
-        ' · The countdown and viewing conditions may change.' :
-        'No upcoming flight listed here. Check the launch range for other announcements.');
-    const featureButton = $('rl-front-feature-action');
-    if (featureButton) {
-      featureButton.disabled = !featured || !data;
-      featureButton.onclick = featured && data ?
-        () => frontSelectMission(featured.r.id, featured.l.id, 'next_launch') : null;
-    }
-    renderFrontCountdown();
     const q = frontFilters.query.trim().toLocaleLowerCase();
     const now = Date.now();
     const tenDays = now + 10 * 86400000;
-    const filtered = all.filter(({ l, r }) => {
+    const day = window.RocketDay;
+    const fresh = day ? day.recent(data,now) : data?.scheduleFreshness === 'recent';
+    const partial = data?.scheduleComplete === false || data?.coverage?.partial ||
+      regions.some(r => r.feedTruncated || (r.feedState && r.feedState !== 'ok'));
+    const when = frontFilters.window;
+    const daily = ['today','tonight','tomorrow'].includes(when);
+    const matches = day?.localWindow(daily ? when : 'today',visitorZone,now);
+    const pool = all.filter(({ l, r }) => {
       if (frontFilters.region !== 'all' && r.id !== frontFilters.region) return false;
-      if (q && ![l.name, l.rocket, l.pad, r.name, r.subtitle]
+      if (q && ![l.name, l.rocket, l.pad, l.provider, r.id, r.name, r.subtitle]
         .some(v => String(v || '').toLocaleLowerCase().includes(q))) return false;
+      return true;
+    });
+    const filtered = pool.filter(({ l }) => {
+      if (daily) return fresh && matches?.(l);
       if (frontFilters.window === '10') {
         const net = Date.parse(l.net || '');
         // Rust applies the existing 60-second grace and ten-day bound.
@@ -312,17 +298,91 @@
       }
       return true;
     });
+    const selected = filtered.find(({l,r}) => data.selectedLaunchId === l.id && data.selectedRegion === r.id);
+    const featured = selected || filtered[0] || null;
+    const mission = featured?.l;
+    const active = daily || when === '10' || !!q || frontFilters.region !== 'all';
+    const clockZone = new Intl.DateTimeFormat('en-US',{timeZone:visitorZone,timeZoneName:'short'})
+      .formatToParts(now).find(p=>p.type==='timeZoneName')?.value || visitorZone;
+    const count = daily ? filtered.length : pool.filter(({l}) => matches?.(l)).length;
+    const label = daily ? when : 'today';
+    const summary = !data ? 'Calendar unavailable. Check a launch site below.' :
+      !fresh || !day ? 'Timing needs a fresh calendar check.' :
+      (count ? count + ' launch target' + (count === 1 ? '' : 's') + (when === 'tomorrow' ? ' ' : ' left ') + label :
+         'No timed flights left on this list for ' + label) + (partial ? ' · Partial list' : '') +
+         (when === 'tonight' ? ' · 6 pm to midnight' : '') + ' · ' + clockZone;
+    set('rl-day-note',summary);
+    frontFilters.next = mission || null;
+    const stale = !fresh || mission?.sourceStale;
+    const paused = !!mission && day?.suspended(mission);
+    const live = !!mission && !stale && !paused;
+    const same = !!selected;
+    const card = list.closest('.rl-schedule-shell');
+    card.dataset.hasFlight = String(!!mission);
+    set('rl-feature-label', !mission ? 'Launch schedule' : stale ? 'Older listing' :
+      targetPassed(mission) ? 'Check the outcome' : same && featured !== filtered[0] ?
+        'Your selected flight' : 'Listed target');
+    set('rl-front-timezone','Your clock · ' + clockZone);
+    set('rl-front-feature-region', featured?.r.name || '');
+    set('rl-front-feature-vehicle', mission?.rocket || '');
+    set('rl-front-next-title', mission?.name || (!data ? 'Launch calendar unavailable' :
+      !fresh ? 'Check the latest schedule' : daily ? 'No timed match ' + when :
+      active ? 'No matching flights' : 'No upcoming launches listed'));
+    set('rl-front-feature-pad', mission ? mission.pad || 'Launch pad not announced' : '');
+    set('rl-front-feature-date', mission ? formattedDate(mission,visitorZone) : '');
+    set('rl-front-feature-clock', paused ? mission.status || 'Check status' : mission ? formattedTime(mission,visitorZone) : '');
+    const zone = featured?.r.timezone;
+    document.querySelector('.rl-front-countdown').hidden = !live || !targetIsPrecise(mission);
+    const atSite = live && zone && day && targetIsPrecise(mission);
+    $('rl-site-time').hidden = !atSite;
+    if (atSite) set('rl-site-time','At the pad · ' + day.target(mission,zone));
+    const start = Date.parse(mission?.windowStart), end = Date.parse(mission?.windowEnd);
+    const showWindow = live && targetIsPrecise(mission) && start < end &&
+      start <= Date.parse(mission.net) && end >= Date.parse(mission.net);
+    $('rl-launch-window').hidden = !showWindow;
+    if (showWindow) {
+      const fmt = new Intl.DateTimeFormat('en-US',{timeZone:visitorZone, month:'short',day:'numeric',
+        hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+      set('rl-launch-window','Window here · ' + (fmt.formatRange ? fmt.formatRange(start,end) : fmt.format(start)+' – '+fmt.format(end)));
+    }
+    set('rl-front-feature-precision', paused ? 'Check the operator for a new target.' : !data ? 'The operator may still have a time. Check its latest notice.' :
+      stale ? 'This listing may be out of date. Check with the operator.' :
+      !featured ? (daily ? 'Only flights with a precise target appear here. Check all dates for tentative flights.' :
+        active ? 'Try another coast or clear the search.' : 'Some flights never appear on public calendars.') :
+      targetPassed(mission) ? 'The target has passed. Check with the operator to see whether it flew.' :
+      timingLabel(mission,'Listed target') + ' · Launch times can change.');
+    const plan = $('rl-front-feature-action');
+    plan.disabled = !featured;
+    plan.onclick = featured ? () => frontSelectMission(featured.r.id,mission.id,'next_launch') : null;
+    const watch = $('rl-watch-online');
+    watch.hidden = !live;
+    watch.onclick = live ? () => {
+      if (!same || state.mediaPending) document.dispatchEvent(new CustomEvent('rocket-experience:choose',
+        {detail:{region:featured.r.id,launchId:mission.id,surface:'schedule_roster'}}));
+      const desk=$('mission-watch');
+      desk.tabIndex=-1;
+      desk.focus({preventScroll:true});
+      desk.scrollIntoView({block:'start',behavior:'instant'});
+    } : null;
+    $('rl-glance').hidden = !same || !live;
+    if (same && targetPassed(mission)) set('rl-glance-status',PASSED_LABEL);
+    $('rl-clear-filters').hidden = !!mission || !active;
+    $('rl-fallback').hidden = !!mission || (active && fresh);
+    $('rl-more').hidden = filtered.length <= frontFilters.limit;
+    renderFrontCountdown();
     if (!data) {
       list.appendChild(el('p', 'rl-front-wait',
         'Our launch calendar isn’t responding right now. Check the official operator before making plans.'));
     } else if (!filtered.length) {
-      list.appendChild(el('p', 'rl-front-wait', all.length ?
+      list.appendChild(el('p', 'rl-front-wait', daily ?
+        (!fresh ? 'Check official notices for current targets.' : 'Date-only listings stay under All dates.') : all.length ?
         'No launches match that search. Try another coast or a longer date range.' :
         'No upcoming launches are showing right now. Smaller research or military flights may still be planned.'));
     } else {
-      filtered.slice(0, 10).forEach(({ l, r }) => {
+      filtered.slice(0, frontFilters.limit).forEach(({ l, r }) => {
         const item = el('button', 'rl-front-mission');
         item.type = 'button';
+        item.dataset.flightId = l.id;
         item.dataset.selected = String(data.selectedLaunchId === l.id && data.selectedRegion === r.id);
         const when = el('span', 'rl-front-mission-date');
         when.appendChild(el('strong', '', formattedDate(l, visitorZone)));
@@ -339,7 +399,7 @@
       });
     }
     set('rl-front-result-count', data ?
-      'Showing ' + Math.min(filtered.length, 10) + ' of ' + filtered.length +
+      'Showing ' + Math.min(filtered.length, frontFilters.limit) + ' of ' + filtered.length +
       ' matching launches' : 'Launch calendar unavailable');
     set('rl-front-source-status', data ?
       (data?.coverage?.partial ? 'Some flights may be missing · ' : '') +
@@ -347,24 +407,59 @@
       'Observed ' + stamp(data.scheduleCheckedAt) : 'Check the launch operator for the latest word');
   }
   $('rl-front-search-input')?.addEventListener('input', event => {
+    frontFilters.limit = 10;
     frontFilters.query = event.target.value;
     renderFrontSchedule(state.data);
   });
   $('rl-front-region-filter')?.addEventListener('change', event => {
+    frontFilters.limit = 10;
     frontFilters.region = event.target.value;
     renderFrontSchedule(state.data);
   });
   document.querySelectorAll('.rl-front-window [data-window]').forEach(button => {
     button.addEventListener('click', () => {
+      frontFilters.limit = 10;
       frontFilters.window = button.dataset.window;
       document.querySelectorAll('.rl-front-window [data-window]').forEach(b =>
         b.setAttribute('aria-pressed', String(b.dataset.window === frontFilters.window)));
       renderFrontSchedule(state.data);
+      if (['today','tonight','tomorrow'].includes(frontFilters.window)) {
+        try { window.gtag?.('event','rocket_day_filter',{period:frontFilters.window}); } catch {}
+      }
     });
+  });
+  $('rl-more')?.addEventListener('click', () => {
+    const previous = frontFilters.limit;
+    frontFilters.limit += 10;
+    renderFrontSchedule(state.data);
+    $('rl-front-launch-list').children[previous]?.focus();
+  });
+  $('rl-clear-filters')?.addEventListener('click', () => {
+    $('rl-front-search-input').value = frontFilters.query = '';
+    $('rl-front-region-filter').value = frontFilters.region = 'all';
+    const all = document.querySelector('.rl-front-window [data-window="all"]');
+    all.click();
+    all.focus();
   });
   // A timer updates display only. It never changes published schedules or
   // declares launch GO; it stops implying a live countdown after the target.
-  window.setInterval(renderFrontCountdown, 1000);
+  let lastMinute = Math.floor(Date.now()/60000);
+  window.setInterval(() => {
+    const minute = Math.floor(Date.now()/60000);
+    if (minute !== lastMinute && state.data) {
+      lastMinute = minute;
+      const data = admitRocketSchedule(state.data);
+      const list = $('rl-front-launch-list');
+      const focus = list.contains(document.activeElement) ? document.activeElement : null;
+      const previous = list.scrollTop;
+      renderFrontSchedule(data);
+      if (focus) {
+        const row = Array.from(list.children).find(n => n.dataset.flightId === focus.dataset.flightId);
+        (row || document.querySelector('.rl-front-window [aria-pressed="true"]')).focus({preventScroll:true});
+      }
+      list.scrollTop = previous;
+    } else renderFrontCountdown();
+  }, 1000);
 
   function floridaSpecialistLink(url, data = state.data) {
     if (typeof url !== 'string') return url;
@@ -1305,9 +1400,8 @@
       const a=v.closest('a');
       if(a){if(tone)a.dataset.tone=tone;else delete a.dataset.tone;}
     };
-    const sites=Array.isArray(data.access?.sites)?data.access.sites.length:0;
-    put('rl-glance-where',sites?sites+' public spots, with directions':
-      'Public viewing places near '+(data.region?.name||'the launch site'));
+    const spots=(data.access?.sites||[]).filter(s=>s.directionsAllowed===true && s.state!=='closed');
+    put('rl-glance-where',spots.length ? 'Check '+spots[0].name : 'Check local access rules');
     const places=(data.weather?.places||[]).filter(p=>p.cloudStatus==='ok'&&Number.isInteger(p.cloudCoverPercent));
     if(places.length){
       const lo=Math.min(...places.map(p=>p.cloudCoverPercent)),hi=Math.max(...places.map(p=>p.cloudCoverPercent));
@@ -1989,6 +2083,7 @@
   }
   async function load(region, launchId) {
     const sequence = ++state.request;
+    state.mediaPending = true;
     ++state.floridaRequest;
     state.floridaController?.abort();
     state.floridaController=null;
@@ -1998,6 +2093,13 @@
     if (launchId) params.set('launchId', launchId);
     const url = API + (params.size ? '?' + params.toString() : '');
     $('rl-launch-select').disabled = true;
+    if (state.data?.selectedLaunchId !== launchId) {
+      set('rl-watch-mission','Checking this flight…');
+      set('rl-watch-status','Checking for video');
+      set('rl-watch-evidence','');
+      $('rl-watch-mission-videos')?.replaceChildren();
+      $('rl-watch-general')?.replaceChildren();
+    }
     $('rl-access-quick')?.replaceChildren(el('p','rl-access-quick-empty',
       'Checking public viewing locations for the selected mission…'));
     $('rl-spot-planner')?.replaceChildren(el('p', 'rl-spot-planner-empty',
@@ -2009,6 +2111,7 @@
       const data = await response.json();
       if (sequence !== state.request) return;
       if (!response.ok || !data.ok) throw new Error(data.error || 'Launch data unavailable');
+      state.mediaPending = false;
       admitRocketSchedule(data);
       render(data);
       document.dispatchEvent(new CustomEvent('rocket-truth:mission-selected',{
@@ -2035,6 +2138,7 @@
         {detail:{removed:responseStatus===404,region,reason:responseStatus===404?'removed':'unavailable'}}));
       chip($('rl-schedule-grade'), 'Schedule temporarily unavailable', 'unknown');
       renderVisuals(null);
+      set('rl-watch-mission', 'No verified mission');
       set('rl-watch-status', 'Media unavailable');
       set('rl-watch-evidence', 'No current mission-media response. Use the operator or official launch source.');
       $('rl-watch-mission-videos')?.replaceChildren(el('p', 'rl-watch-empty', 'Video listing unavailable; not a claim that there is no broadcast.'));

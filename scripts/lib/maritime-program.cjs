@@ -1,4 +1,5 @@
 "use strict";
+const {detroitDay,windows}=require("../growth-next.cjs");
 function planProgram(p,registry,rules,research,history,execution,baseline,exists,context=null,now=Date.now()){
  const errors=[],check=(ok,msg)=>{if(!ok)errors.push(msg)},arr=x=>Array.isArray(x)?x:[],str=x=>typeof x==="string"&&x.trim().length>0,integer=(x,min,max)=>Number.isInteger(x)&&x>=min&&x<=max,sha=x=>typeof x==="string"&&/^[a-f0-9]{40}$/.test(x),date=x=>typeof x==="string"&&/^\d{4}-\d\d-\d\d$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(Date.parse(x)).toISOString().slice(0,10)===x;
  const unique=(xs,label)=>{const s=new Set();for(const x of xs){check(str(x)&&!s.has(x),"Invalid/duplicate "+label+" "+x);s.add(x)}return s};
@@ -65,11 +66,17 @@ function planProgram(p,registry,rules,research,history,execution,baseline,exists
  }
  let contextValid=false;const open=arr(context?.openPRs),age=now-Date.parse(context?.checkedAt||"");
  if(context){
-  strict(context,["checkedAt","mainHealthy","growthEligible","openPRs","prCap","scopeChecked"],"live context");
+  strict(context,["checkedAt","mainHealthy","growthEligible","openPRs","prCap","scopeChecked","investmentOrder"],"live context");
+  // Accept only ranked work IDs. Never ingest commercial figures or raw records.
+  if(Object.hasOwn(context,"investmentOrder")){
+   const order=context.investmentOrder;
+   check(Array.isArray(order)&&new Set(order).size===order.length&&order.every(id=>qids.has(id)),"Invalid investment order");
+  }
   contextValid=Number.isFinite(age)&&age>=0&&age<=rules.maxContextAgeMinutes*60000&&typeof context.mainHealthy==="boolean"&&context.scopeChecked===true&&integer(context.prCap,1,5)&&Array.isArray(context.growthEligible)&&context.growthEligible.every(x=>qids.has(x))&&Array.isArray(context.openPRs)&&open.every(x=>integer(x.number,1,1e9)&&sha(x.head)&&(x.itemId===null||qids.has(x.itemId)));
   if(new Set(open.map(x=>x.number)).size!==open.length||new Set(open.filter(x=>x.itemId).map(x=>x.itemId)).size!==open.filter(x=>x.itemId).length)contextValid=false;
  }
  const completed=id=>byId.get(id)?.state==="done"&&lastByItem.get(id)?.phase==="done"&&arr(lastByItem.get(id)?.evidence).length>0;
+ const seasons=new Map(windows(detroitDay(now)).filter(t=>t.maritime).map(t=>[t.maritime,t]));
  const dispositions=[];
  for(const q of queue){
   const cp=lastByItem.get(q.id),active=open.find(x=>x.itemId===q.id),why=[];
@@ -93,11 +100,29 @@ function planProgram(p,registry,rules,research,history,execution,baseline,exists
    else dispositions.push({id:q.id,state:"hold",reasons:why,priority:0,checkpoint:cp||null});
    continue;
   }
+  if(seasons.get(q.id)?.eligible===false &&
+     !(contextValid && arr(context.investmentOrder).includes(q.id)))why.push("outside seasonal preparation window");
   if(q.state!=="ready"&&!why.length)why.push("not ready");
   if(contextValid&&open.length>=context.prCap)why.push("PR cap reached");
   dispositions.push({id:q.id,state:why.length?"hold":contextValid?"eligible":"advisory",reasons:why,priority:why.length?0:q.impact*q.confidence/q.effort,priorityBand:bands[bandByItem.get(q.id)]?.id,scope:rules.scopes[q.id]});
  }
- const ranked=dispositions.filter(x=>["resume","reconcile","eligible","advisory"].includes(x.state)).sort((a,b)=>bandByItem.get(a.id)-bandByItem.get(b.id)||(["resume","reconcile"].includes(a.state)?0:1)-(["resume","reconcile"].includes(b.state)?0:1)||b.priority-a.priority||a.id.localeCompare(b.id));
+ // First enforce ordinary eligibility, ownership and dependencies. An authorized
+ // private comparison can then order the survivors without publishing amounts.
+ const order=contextValid?arr(context.investmentOrder):[];
+ const positions=new Map(order.map((id,i)=>[id,i]));
+ const rank=item=>positions.get(item.id)??order.length;
+ const active=item=>["resume","reconcile"].includes(item.state)?0:1;
+ // Within a band, preserve active work and explicit private ordering.
+ // These are preparation priorities. Never infer local vessel conditions.
+ const seasonal=item=>{
+  if(item.id==="M-01")return -2; // Restore shared arrival contract first if it reopens.
+  const timing=seasons.get(item.id);
+  if(timing?.closing)return 1;
+  return timing?.inFocus?-1:0;
+ };
+ const ranked=dispositions.filter(x=>["resume","reconcile","eligible","advisory"].includes(x.state))
+  .sort((a,b)=>rank(a)-rank(b)||bandByItem.get(a.id)-bandByItem.get(b.id)||
+   active(a)-active(b)||seasonal(a)-seasonal(b)||b.priority-a.priority||a.id.localeCompare(b.id));
  if(baseline.errors?.length)errors.push("Base inventory failed reconciliation");
  const next=errors.length?null:ranked[0]||null;
  return {errors,scout:{observations:scout,network:registryLeads,unclassified,newCount:scout.filter(x=>x.classification==="new-candidate").length,overlapCount:scout.filter(x=>x.classification==="overlap-research").length},capability:transfer,history:{entries:entries.length,previous:last?.id||null,comparison:compare,countsDelta:last?{locations:baseline.sourceLocations-last.counts.locations,hub:baseline.hubLocations-last.counts.hub,candidates:baseline.candidates-last.counts.candidates}:null},controller:{context:contextValid?"fresh-input-not-authorization":"advisory-only",next,ranked:ranked.slice(0,rules.maxSuggestions),dispositions,bounds:{attempts:rules.maxAttempts,minutes:rules.maxMinutes},note:"One bounded work item, existing governance, live PR claims and owner authorization still control; no writes or network calls."},continuity:{checkpoints:arr(execution.checkpoints).length,unfinished:[...lastByItem.values()].filter(x=>x.phase!=="done"),note:"Resume the same owning PR; inspect intervening changes if head advanced. Checkpoints identify evidence commits, not the commits that record them."}};

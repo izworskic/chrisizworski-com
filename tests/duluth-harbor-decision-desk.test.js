@@ -37,13 +37,13 @@ test('mobile, map failure and no-script visitors retain a working next action', 
 });
 
 test('CTR-facing search promise is accurate and preserves canonical, Person and search freshness', () => {
-  assert.match(tuner, /const TITLE = 'Duluth Ship Schedule Today & Canal Cam \| Chris Izworski'/);
-  assert.match(tuner, /const DESCRIPTION = 'Duluth ship schedule today: the next likely ship at the Aerial Lift Bridge, published arrivals and departures, and the Canal Cam live in one place\.'/);
+  assert.match(tuner, /const TITLE = 'Duluth Shipping Schedule Today & Canal Cam \| Chris Izworski'/);
+  assert.match(tuner, /const DESCRIPTION = 'Which ship is next under Duluth’s Aerial Lift Bridge\? Compare estimated arrivals and departures in Central time, see the map and open the Canal Cam\.'/);
   assert.match(html, /<link rel="canonical" href="https:\/\/chrisizworski\.com\/duluth-canal-park\/"/);
   assert.match(html, /https:\/\/chrisizworski\.com\/#person/);
-  assert.match(html, /"dateModified"\s*:\s*"2026-12-11"/);
+  assert.match(html, /"dateModified"\s*:\s*"2026-12-15"/);
   const index = sitemap.indexOf('<loc>https://chrisizworski.com/duluth-canal-park/</loc>');
   assert.ok(index > 0);
-  assert.match(sitemap.slice(index, index + 130), /<lastmod>2026-12-11<\/lastmod>/);
+  assert.match(sitemap.slice(index, index + 130), /<lastmod>2026-12-15<\/lastmod>/);
   assert.doesNotMatch(html, /noindex/i);
 });

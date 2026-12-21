@@ -229,6 +229,23 @@
       items.forEach(function(s, position) {
         var k=id(s.crop,s.name), row=available.get(k), card=node('article',undefined,body);card.className='shopping-item';
         node('h3',s.name+' · '+s.crop.replace(/-/g,' '),card);
+        // Keep variety names out of links, analytics and calendar downloads.
+        var season = node('a','Follow this variety through harvest',card);
+        season.className = 'plant-saved';
+        season.href = '/michigan-gardening/?from=seeds#garden-season';
+        function rememberSeed() {
+          try { sessionStorage.setItem('fvfSeedSelection', k); } catch (_) {}
+        }
+        season.addEventListener('click',rememberSeed);
+        if (s.crop === 'tomato' || s.crop === 'pepper') {
+          var crop = s.crop === 'tomato' ? 'tomatoes' : 'peppers';
+          var plan = node('a','Plan when to start ' + crop + ' in Michigan',card);
+          plan.className = 'plant-saved';
+          plan.addEventListener('click',rememberSeed);
+          plan.href = '/zone-6a-planting-calendar/?from=seed-finder&crop=' + crop + '#planner';
+          plan.setAttribute('data-track-tool','planting-calendar');
+          plan.setAttribute('data-placement','saved-seeds');
+        }
         var controls=node('div',undefined,card);controls.className='shopping-controls';
         var compare=button('View seed',controls,function(){config.compare(s.crop,s.name,compare);});compare.setAttribute('aria-label','View seed: '+s.name+' ('+(s.crop.replace(/-/g,' '))+')');
         var remove=button('Remove',controls,function(){++packRequest;items=items.filter(function(x){return x!==s;});available.delete(k);changes.delete(k);persist();render();panel.querySelector('summary').focus();});remove.setAttribute('aria-label','Remove '+s.name);

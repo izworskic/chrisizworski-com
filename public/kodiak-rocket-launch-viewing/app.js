@@ -75,6 +75,7 @@
   history.replaceState(null,'',url.pathname+url.search+url.hash);
  }
  async function loadMission(id,expired=false){
+  window.RocketDay?.pending();
   const serial=++state.request,params=new URLSearchParams({region:'alaska'});
   if(id&&UUID.test(id))params.set('launchId',id);
   $('mission-select').disabled=true;set('feed-detail','Checking the next published Kodiak flight…');
@@ -87,8 +88,10 @@
    if(!response.ok||!data?.ok||data.region?.id!=='alaska')throw Error('Source unavailable');
    admitRocketSchedule(data);
       present(data,expired);
+      window.RocketDay?.show(data,data.selectedLaunch,expired);
   }catch{
    if(serial!==state.request)return;
+   window.RocketDay?.show(null,null);
    state.data=null;state.rocketPins?.update([],null);
    set('mission-name','Kodiak launch calendar unavailable');
    set('mission-time','Not verified');

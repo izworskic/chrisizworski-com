@@ -8,11 +8,11 @@ const sitemap=fs.readFileSync('public/sitemap-pictured-rocks.xml','utf8');
 const css=fs.readFileSync('public/assets/pictured-rocks-v5.css','utf8');
 async function handler(){return (await import('data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(middleware)).toString('base64'))).default}
 test('search acquisition freezes the proven query-first title and single canonical',()=>{
- assert.match(middleware,/Pictured Rocks Trip Planner 2026: Map, Itinerary & Weather/);
+ assert.match(middleware,/Pictured Rocks Trip Planner 2027: Map, Itinerary & Weather/);
  assert.match(html,/<meta name="robots" content="noindex,nofollow">/);
  assert.match(html,/rel="canonical" href="https:\/\/picturedrocks\.chrisizworski\.com\/"/);
  assert.match(middleware,/PICTURED_ROCKS_HOST = 'picturedrocks\.chrisizworski\.com'/);
- assert.match(sitemap,/<lastmod>2026-10-13<\/lastmod>/);
+ assert.match(sitemap,/<lastmod>2026-12-19<\/lastmod>/);
  assert.doesNotMatch(sitemap,/\/labs\//);
 });
 test('crawlable decision answers are fully visible without JS or fabricated FAQ rich result',()=>{
@@ -38,7 +38,8 @@ test('known wrong-host duplicate results redirect to the primary host',async()=>
 });
 test('Pictured Rocks shared sources stay accessible on the subdomain',async()=>{
  const fn=await handler();
- for(const path of ['/assets/pictured-rocks-v5.js','/api/pictured-rocks-live','/labs/pictured-rocks-planner/']){
+ for(const path of ['/assets/pictured-rocks-v5.js','/assets/pictured-rocks-before-cruise.js','/assets/daylight-core.js',
+   '/assets/up-waterfalls-trip-access.js','/api/pictured-rocks-live','/labs/pictured-rocks-planner/']){
    const response=await fn(new Request('https://picturedrocks.chrisizworski.com'+path));
    assert.equal(response,undefined,path);
  }

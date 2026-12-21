@@ -48,7 +48,7 @@ function classify(payload,id,today){
  if(conflicts.has(last.day))return {...unavailable,reason:'Conflicting latest station records; see USGS.'};
  if(age>3)return {schemaVersion:1,status:'STALE',day:last.day,age,reason:'Latest completed daily reading is more than three calendar days old.'};
  const prior=rows.find(r=>r.ms===last.ms-7*DAY);
- const comparable=prior&&!conflicts.has(prior.day)&&prior.value>0&&last.series===prior.series&&clearQualifier(last)&&clearQualifier(prior);
+ const comparable=prior&&!conflicts.has(prior.day)&&prior.value>0&&[last,prior].every(r=>['Approved','Provisional'].includes(r.approval))&&last.series===prior.series&&clearQualifier(last)&&clearQualifier(prior);
  return {schemaVersion:1,status:'AVAILABLE',day:last.day,age,value:last.value,approval:last.approval,qualifier:last.qualifier,series:last.series,
   prior:comparable?{day:prior.day,value:prior.value,percent:Math.round(100*(last.value-prior.value)/prior.value)}:null};
 }
@@ -106,6 +106,13 @@ function seasonal(payload,id,reading){
  return {status:'AVAILABLE',label,p10,p25,p50,p75,p90,count,monthDay:md};
 }
 if(typeof module!=='undefined'&&module.exports){module.exports={stations,classify,query,localDay,seasonal,seasonalQuery,eligible,dischargeDepth};return;}
+// The western guides request only their own station. Keep both views on the same validation path.
+root.UPWaterfallDailyRiver=Object.freeze({
+  async forGuide(id,day){
+    if(!['USGS-04031000','USGS-04032150','USGS-04033000'].includes(id) || !Number.isFinite(dateMs(day)))return {status:'UNAVAILABLE'};
+    return read({id},day);
+  }
+});
 const doc=root.document,button=doc?.getElementById('river-conditions-load'),results=doc?.getElementById('river-conditions-results'),status=doc?.getElementById('river-conditions-status');
 if(!button||!results||!status)return;
 const fmt=new Intl.NumberFormat('en-US',{maximumFractionDigits:1});
@@ -159,7 +166,7 @@ async function read(station,today){
   const response=await fetch(query(station.id,today),{signal:controller.signal,credentials:'omit'});
   if(!response.ok)throw Error('source unavailable');
   const payload=await response.json();
-  if(payload.links?.some(l=>l.rel==='next'))return {status:'UNAVAILABLE',reason:'Incomplete station response; see USGS.'};
+  if(payload.next||payload.links?.some(l=>l.rel==='next'))return {status:'UNAVAILABLE',reason:'Incomplete station response; see USGS.'};
   return classify(payload,station.id,today);
  }catch{return {status:'UNAVAILABLE',reason:'Could not retrieve the station reading. Open USGS directly.'};}
  finally{clearTimeout(timer);}

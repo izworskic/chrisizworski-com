@@ -19,7 +19,8 @@ const core = require('../public/assets/snow-totals-core.js');
 const climo = require('../data/michigan-snow-climatology.json');
 const outlook = require('../lib/snow-outlook-ecmwf.js');
 
-const IEM_LSR = 'https://mesonet.agron.iastate.edu/geojson/lsr.php';
+const archive = require('../lib/michigan-snow-reports.js');
+const IEM_LSR = 'https://mesonet.agron.iastate.edu/geojson/lsr.geojson';
 const NWS_ALERTS = 'https://api.weather.gov/alerts/active?area=MI';
 const ACIS = 'https://data.rcc-acis.org/MultiStnData';
 const HEADERS = {
@@ -58,7 +59,7 @@ const iso = d => new Date(d).toISOString().replace(/\.\d{3}Z$/, 'Z');
 async function lsrWindow(fromMs, toMs, timeoutMs = 12000) {
   const url = `${IEM_LSR}?states=MI&sts=${iso(fromMs)}&ets=${iso(toMs)}`;
   const data = await fetchJson(url, { timeoutMs });
-  return (data.features || []).map(f => f.properties || {}).filter(p => String(p.typetext).toUpperCase() === 'SNOW');
+  return archive.fromGeoJSON(data, fromMs, toMs);
 }
 
 function normalize(p) {
@@ -120,13 +121,19 @@ function summarize(reports, nowMs) {
 // snow as the most recent one.
 async function lastSnow(nowMs) {
   let found = null;
-  const deadline = Date.now() + 10000; // with the 12 s week fetch, stays inside the 25 s function limit
+  // The weekly feeds can use 13s together. Bound every attempt, including
+  // the final retry, within the 25s function limit.
+  const deadline = Date.now() + 8000;
+  const read = (from, to) => {
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) throw new Error('last-snow search ran out of time');
+    return lsrWindow(from, to, Math.min(4000, remaining));
+  };
   for (let i = 1; i <= 6 && !found; i++) {
-    if (Date.now() > deadline) throw new Error('last-snow search ran out of time');
     const from = nowMs - i * 30 * DAY, to = nowMs - (i - 1) * 30 * DAY;
     let rows;
-    try { rows = await lsrWindow(from, to, 5000); }
-    catch { rows = await lsrWindow(from, to, 5000); }
+    try { rows = await read(from, to); }
+    catch { rows = await read(from, to); }
     rows = rows.map(normalize).filter(r => r && r.inches > 0);
     if (rows.length) found = rows;
   }
@@ -240,24 +247,32 @@ module.exports = async function handler(req, res) {
   const errors = [];
   let reports = [];
   let alerts = [];
-  const [lsr, alertResult] = await Promise.allSettled([lsrWindow(nowMs - 168 * HOUR, nowMs), winterAlerts()]);
-  if (lsr.status === 'fulfilled') reports = lsr.value.map(normalize).filter(Boolean);
-  else errors.push('snow-reports');
+  const [lsr, alertResult] = await Promise.allSettled([archive.week(nowMs, lsrWindow, HEADERS), winterAlerts()]);
+  const packet = lsr.status === 'fulfilled' ? lsr.value : null;
+  const checked = packet?.checked ?? nowMs;
+  if (packet) {
+    reports = packet.rows.map(normalize).filter(Boolean);
+    if (packet.snapshot) errors.push('snow-refresh');
+    else if (packet.source === 'bulk') errors.push('snow-primary');
+  } else errors.push('snow-reports');
   if (alertResult.status === 'fulfilled') alerts = alertResult.value;
   else errors.push('winter-alerts');
 
   let previous = null;
-  if (!errors.includes('snow-reports') && reports.length === 0) {
-    try { previous = await lastSnow(nowMs); } catch { errors.push('last-snow'); }
+  if (packet && !packet.snapshot && reports.length === 0) {
+    try { previous = await lastSnow(checked); } catch { errors.push('last-snow'); }
   }
 
   reports.sort((a, b) => b.reportedAt.localeCompare(a.reportedAt));
   const body = {
-    ok: !errors.includes('snow-reports'),
-    generatedAt: new Date(nowMs).toISOString(),
+    ok: !!packet,
+    // Preserve the report clock through an outage. Never re-date old readings.
+    generatedAt: new Date(checked).toISOString(),
+    reportSource: packet?.source ?? null,
+    snapshot: !!packet?.snapshot,
     degraded: errors.length > 0,
     errors,
-    windows: summarize(reports, nowMs),
+    windows: packet ? summarize(reports, checked) : null,
     reports,
     lastSnow: previous,
     alerts,
@@ -274,7 +289,11 @@ module.exports = async function handler(req, res) {
   };
   // A quiet week still refreshes every 15 minutes so the season's first storm shows up promptly;
   // an outage is cached for a minute only.
-  res.setHeader('Cache-Control', !body.ok ? 's-maxage=60' : reports.length ? 's-maxage=600, stale-while-revalidate=1800' : 's-maxage=900, stale-while-revalidate=3600');
+  const policy = !packet || packet.snapshot ? 's-maxage=60'
+    : packet.source === 'bulk' ? 's-maxage=180'
+    : reports.length ? 's-maxage=600, stale-while-revalidate=1800'
+    : 's-maxage=900, stale-while-revalidate=3600';
+  res.setHeader('Cache-Control', policy);
   return res.status(body.ok ? 200 : 503).json(body);
 };
 

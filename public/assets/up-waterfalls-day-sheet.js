@@ -20,6 +20,7 @@
     const d = card && card.dataset;
     if (!d || d.arrivalVerified !== 'verified' || ['closed', 'research'].includes(d.status)) return '';
     if (!safeExternal(d.parkingSource)) return '';
+    if (typeof window !== 'undefined') return window.UPWaterfallArrivalDesk?.parkingDirections(d.id) || '';
     const lat = Number(d.parkingLat), lng = Number(d.parkingLng);
     // Defense against absent/zero/misplaced natural-feature coordinates.
     if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < 45 || lat > 48.5 || lng < -91.5 || lng > -84) return '';
@@ -100,7 +101,7 @@
     const notes = [];
     const blackIds = ['great-conglomerate-falls','potawatomi-falls','gorge-falls','rainbow-falls'];
     if (blackIds.some(id => names.has(id))) notes.push(
-      'Black River Scenic Byway: Forest Service May 2026–2027 repair project. Sandstone Falls is closed; Potawatomi and Gorge have partial platform closures, Rainbow is subject to work and Conglomerate has stair/tread warnings. These are SEPARATE signed CR-513 trailhead stops; not a certified full-open route. https://www.fs.usda.gov/r09/ottawa/alerts/black-river-waterfall-platforms-and-trails-undergoing-major-repairs');
+      'Black River Scenic Byway: Forest Service May 2026–2027 repair project. Sandstone Falls is closed; Potawatomi and Gorge have partial platform closures, Rainbow is subject to work and Conglomerate has stair/tread warnings. Potawatomi and Gorge share a parking area. Great Conglomerate and Rainbow have separate signed lots on CR-513. Verify each approach before driving. https://www.fs.usda.gov/r09/ottawa/alerts/black-river-waterfall-platforms-and-trails-undergoing-major-repairs');
     if (names.has('manganese-falls')) notes.push(
       'Keweenaw Manganese Falls: no independently certified visitor parking coordinate; choose a lawful safe off-road space on Manganese Road or skip. Deep unguarded gorge, short rustic walk.');
     if (names.has('haven-falls') && names.has('eagle-river-falls')) notes.push(
@@ -154,7 +155,9 @@
         refs.appendChild(link('Directions to verified visitor parking', parkingUrl, true));
       } else {
         article.appendChild(node('p', 'day-sheet-no-navigation',
-          'No verified parking coordinates available for directions here. Check the visitor guide and agency.'));
+          window.UPTripAccess?.has(c.dataset.id)
+            ? (window.UPTripAccess.policy(c.dataset.id,day()).allow?'Check the park guide for the approach.':window.UPTripAccess.policy(c.dataset.id,day()).note)
+            : 'No verified parking coordinates available for directions here. Check the visitor guide and agency.'));
       }
       article.appendChild(refs); entries.appendChild(article);
     });
@@ -227,7 +230,7 @@
   let omitted = 0;
   for (const id of [...new Set(saved)].slice(0, 6)) {
     const c = idPattern.test(id) && cards.get(id);
-    if (!allowedSharedStop(c)) { omitted++; continue; }
+    if (!allowedSharedStop(c) || window.UPWaterfallVisitLens?.review(id)?.roadHold) { omitted++; continue; }
     const b = c.querySelector('.save');
     if (!b) { omitted++; continue; }
     if (b.getAttribute('aria-pressed') !== 'true') b.click();
@@ -238,7 +241,7 @@
     sheet.hidden = false;
     openButton.setAttribute('aria-expanded', 'true');
     status.textContent = omitted
-      ? omitted + ' shared stop(s) were not loaded: missing, unsafe, or not currently verified for public arrival.'
+      ? omitted + ' shared stop(s) were not loaded: check the selected date, seasonal roads and public access.'
       : 'Shared day sheet loaded. Confirm current access with each cited authority before travel.';
   }
   render();

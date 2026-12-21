@@ -23,6 +23,18 @@
         "youtube": "yu0pKQSvYX8",
         "lat": 42.8195,
         "lon": -82.4855
+      },
+      {
+        "id": "marine-city",
+        "placement": "board",
+        "youtube": "NqvRpsavyWg",
+        "channelStreamsUrl": "https://www.youtube.com/@StreamTimeLive/streams"
+      },
+      {
+        "id": "algonac",
+        "placement": "board",
+        "youtube": "g4mpc2I5lhc",
+        "channelStreamsUrl": "https://www.youtube.com/@StreamTimeLive/streams"
       }
     ],
     "detroit-river-freighters": [

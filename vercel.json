@@ -129,6 +129,12 @@
     "api/waterfowl-freeze-line.js": {
       "maxDuration": 40
     },
+    "api/ice-change.js": {
+      "maxDuration": 20
+    },
+    "api/ice-satellite.js": {
+      "maxDuration": 20
+    },
     "api/ice.js": {
       "maxDuration": 30
     },
@@ -143,6 +149,21 @@
     }
   },
   "redirects": [
+    {
+      "source": "/my-winter",
+      "destination": "/snow-storm-timeline/",
+      "permanent": true
+    },
+    {
+      "source": "/my-winter/",
+      "destination": "/snow-storm-timeline/",
+      "permanent": true
+    },
+    {
+      "source": "/my-winter/index.html",
+      "destination": "/snow-storm-timeline/",
+      "permanent": true
+    },
     {
       "source": "/about",
       "destination": "https://chrisizworski.com/chris-izworski/",
@@ -176,162 +197,112 @@
     {
       "source": "/mackinac-island/plan",
       "destination": "/mackinac-island/ferry-planner/",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/mackinac-island/plan/",
       "destination": "/mackinac-island/ferry-planner/",
-      "permanent": false
-    },
-    {
-      "source": "/mackinac-island/where-to-stay",
-      "destination": "/mackinac-island/ferry-planner/",
-      "permanent": false
-    },
-    {
-      "source": "/mackinac-island/where-to-stay/",
-      "destination": "/mackinac-island/ferry-planner/",
-      "permanent": false
-    },
-    {
-      "source": "/mackinac-island/dining",
-      "destination": "/mackinac-island/ferry-planner/",
-      "permanent": false
-    },
-    {
-      "source": "/mackinac-island/dining/",
-      "destination": "/mackinac-island/ferry-planner/",
-      "permanent": false
-    },
-    {
-      "source": "/mackinac-island/things-to-do",
-      "destination": "/mackinac-island/ferry-planner/",
-      "permanent": false
-    },
-    {
-      "source": "/mackinac-island/things-to-do/",
-      "destination": "/mackinac-island/ferry-planner/",
-      "permanent": false
-    },
-    {
-      "source": "/mackinac-island/events",
-      "destination": "/mackinac-island/ferry-planner/",
-      "permanent": false
-    },
-    {
-      "source": "/mackinac-island/events/",
-      "destination": "/mackinac-island/ferry-planner/",
-      "permanent": false
-    },
-    {
-      "source": "/mackinac-island/around-the-straits",
-      "destination": "/mackinac-island/ferry-planner/",
-      "permanent": false
-    },
-    {
-      "source": "/mackinac-island/around-the-straits/",
-      "destination": "/mackinac-island/ferry-planner/",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/mackinac-island/day-trip",
       "destination": "/mackinac-island/ferry-planner/",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/mackinac-island/day-trip/",
       "destination": "/mackinac-island/ferry-planner/",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/mackinac-island/with-kids",
       "destination": "/mackinac-island/ferry-planner/",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/mackinac-island/with-kids/",
       "destination": "/mackinac-island/ferry-planner/",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/mackinac-island/2-day-itinerary",
       "destination": "/mackinac-island/ferry-planner/",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/mackinac-island/2-day-itinerary/",
       "destination": "/mackinac-island/ferry-planner/",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/mackinac-island/from-detroit",
       "destination": "/mackinac-island/ferry-planner/",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/mackinac-island/from-detroit/",
       "destination": "/mackinac-island/ferry-planner/",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/mackinac-island/from-chicago",
       "destination": "/mackinac-island/ferry-planner/",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/mackinac-island/from-chicago/",
       "destination": "/mackinac-island/ferry-planner/",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/mackinac-island/from-traverse-city",
       "destination": "/mackinac-island/ferry-planner/",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/mackinac-island/from-traverse-city/",
       "destination": "/mackinac-island/ferry-planner/",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/mackinac-island/from-grand-rapids",
       "destination": "/mackinac-island/ferry-planner/",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/mackinac-island/from-grand-rapids/",
       "destination": "/mackinac-island/ferry-planner/",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/mackinac-island/limited-walking",
       "destination": "/mackinac-island/ferry-planner/",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/mackinac-island/limited-walking/",
       "destination": "/mackinac-island/ferry-planner/",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/mackinac-island/bike-day",
       "destination": "/mackinac-island/ferry-planner/",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/mackinac-island/bike-day/",
       "destination": "/mackinac-island/ferry-planner/",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/mackinac-island/fall",
-      "destination": "/mackinac-island/ferry-planner/",
-      "permanent": false
+      "destination": "/fall-color/mackinac-island-fall-color/",
+      "permanent": true
     },
     {
       "source": "/mackinac-island/fall/",
-      "destination": "/mackinac-island/ferry-planner/",
-      "permanent": false
+      "destination": "/fall-color/mackinac-island-fall-color/",
+      "permanent": true
     },
     {
       "source": "/chris-izworski-bay-city-michigan",
@@ -1429,8 +1400,44 @@
       "destination": "https://national-white-christmas.vercel.app/assets/white-christmas-village.svg"
     },
     {
-      "source": "/assets/wc-icon-:path*",
-      "destination": "https://national-white-christmas.vercel.app/assets/wc-icon-:path*"
+      "source": "/assets/wc-icon-arrow.svg",
+      "destination": "https://national-white-christmas.vercel.app/assets/wc-icon-arrow.svg"
+    },
+    {
+      "source": "/assets/wc-icon-confidence.svg",
+      "destination": "https://national-white-christmas.vercel.app/assets/wc-icon-confidence.svg"
+    },
+    {
+      "source": "/assets/wc-icon-data.svg",
+      "destination": "https://national-white-christmas.vercel.app/assets/wc-icon-data.svg"
+    },
+    {
+      "source": "/assets/wc-icon-forecast.svg",
+      "destination": "https://national-white-christmas.vercel.app/assets/wc-icon-forecast.svg"
+    },
+    {
+      "source": "/assets/wc-icon-history.svg",
+      "destination": "https://national-white-christmas.vercel.app/assets/wc-icon-history.svg"
+    },
+    {
+      "source": "/assets/wc-icon-location.svg",
+      "destination": "https://national-white-christmas.vercel.app/assets/wc-icon-location.svg"
+    },
+    {
+      "source": "/assets/wc-icon-ruler.svg",
+      "destination": "https://national-white-christmas.vercel.app/assets/wc-icon-ruler.svg"
+    },
+    {
+      "source": "/assets/wc-icon-seasonal.svg",
+      "destination": "https://national-white-christmas.vercel.app/assets/wc-icon-seasonal.svg"
+    },
+    {
+      "source": "/assets/wc-icon-share.svg",
+      "destination": "https://national-white-christmas.vercel.app/assets/wc-icon-share.svg"
+    },
+    {
+      "source": "/assets/wc-icon-snowpack.svg",
+      "destination": "https://national-white-christmas.vercel.app/assets/wc-icon-snowpack.svg"
     },
     {
       "source": "/assets/isle-royale-map.js",

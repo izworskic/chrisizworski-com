@@ -1,0 +1,83 @@
+/* The surrounding forecast, map and guide retain their native typography. */
+#winter-trip{
+ --wt-ink:#112f42;--wt-pine:#125846;--wt-line:#c0d4d7;--wt-muted:#405c6b;
+ display:block;position:relative;clear:both;grid-column:1/-1;container-type:inline-size;
+ margin:18px auto;max-width:1080px;width:calc(100% - 16px);min-width:0;
+ padding:0;background:#f8faf7;color:var(--wt-ink);border:1px solid var(--wt-line);
+ border-radius:14px;scroll-margin-top:80px;box-shadow:0 4px 16px #1338470a;
+ font:400 16px/1.45 system-ui,sans-serif;text-align:left;text-transform:none;letter-spacing:normal;
+ color-scheme:light;overflow-wrap:anywhere;
+}
+#winter-trip *{box-sizing:border-box;min-width:0}
+#winter-trip [hidden]{display:none!important}
+#winter-trip summary{display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;cursor:pointer;text-align:left;font:600 15px/1.3 system-ui,sans-serif;color:var(--wt-ink);background:none;border:0;padding:14px 0;letter-spacing:normal;text-transform:none}
+#winter-trip summary::-webkit-details-marker{display:none}
+#winter-trip summary::before{display:none}
+#winter-trip summary::after{position:static;content:'+';flex:0 0 34px;height:34px;text-align:center;color:white;border-radius:100%;background:var(--wt-pine);font:500 23px/32px system-ui;transform:none}
+#winter-trip[open]>summary::after,#winter-trip details[open]>summary::after{content:'−'}
+#winter-trip>summary{margin:0;padding:15px 20px;background:linear-gradient(110deg,#edf6ed,#e5f0f4);border-radius:13px}
+#winter-trip[open]>summary{border-radius:13px 13px 0 0;border-bottom:1px solid var(--wt-line)}
+#winter-trip>summary strong,#winter-trip h2{display:block;color:var(--wt-ink);font:600 clamp(20px,3cqw,25px)/1.16 Georgia,serif;letter-spacing:-.02em;margin:3px 0 0;text-transform:none}
+#winter-trip .wt-eyebrow,#winter-trip>summary small{display:block;font:700 12px/1.45 system-ui,sans-serif;color:var(--wt-pine);letter-spacing:.065em;text-transform:uppercase;margin:0}
+#winter-trip .wt-body{padding:clamp(12px,2.3cqw,24px)}
+#winter-trip p,#winter-trip .wt-forecast,#winter-trip .wt-near{background:none;max-width:none;margin:8px 0;color:var(--wt-ink);font:400 15px/1.48 system-ui,sans-serif;letter-spacing:normal;text-transform:none}
+#winter-trip .wt-form{display:grid;grid-template-columns:1.4fr 1fr 1.2fr .78fr;gap:12px;margin:0;padding:0;background:none;align-items:end}
+#winter-trip .wt-form label{display:grid;gap:5px;margin:0;font:650 14px/1.3 system-ui,sans-serif;color:var(--wt-muted);letter-spacing:normal;text-transform:none}
+#winter-trip .wt-pick{grid-column:1/4}
+#winter-trip :is(button,select,input){display:block;max-width:100%;width:100%;height:auto;min-height:46px;padding:10px;border-radius:8px;margin:0;color:var(--wt-ink);background:white;border:1px solid #839fa6;box-shadow:none;font:500 16px/1.35 system-ui,sans-serif;letter-spacing:normal;text-transform:none;text-overflow:ellipsis}
+#winter-trip select{appearance:auto;cursor:pointer;padding-right:4px}
+#winter-trip button{width:auto;cursor:pointer;background:#f5faf9;border-color:#a2bfbb;font-size:14px;font-weight:660;white-space:normal}
+#winter-trip .wt-primary{background:#13485b;color:#fff;border-color:#13485b}
+#winter-trip .wt-form .wt-primary{width:100%;padding-inline:4px}
+#winter-trip :is(button,a,summary):hover{filter:brightness(.92);text-decoration:underline}
+#winter-trip :focus-visible{outline:3px solid #ae5207;outline-offset:3px}
+#winter-trip .wt-links,#winter-trip [data-wt-tabs],#winter-trip .wt-actions,#winter-trip .wt-nav{display:flex;gap:5px 15px;align-items:center;flex-wrap:wrap}
+#winter-trip [data-wt-tabs]{justify-content:flex-end;margin-bottom:10px;gap:6px}
+#winter-trip [data-wt-tabs] button{padding:4px 9px;min-height:38px;font-size:13px}
+#winter-trip [data-wt-tabs] .wt-restore{margin-right:auto;color:#104f3e;background:#d9eee4}
+#winter-trip .wt-status{font:500 14px/1.5 system-ui,sans-serif;color:var(--wt-muted);padding:0}
+#winter-trip .wt-status:not(:empty){margin:14px 0}
+#winter-trip .wt-lead{margin:16px 0 12px;padding-left:12px;border-left:4px solid #317261}
+#winter-trip .wt-lead p:last-child{font-weight:600;margin:3px 0}
+#winter-trip .wt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#winter-trip :is(.wt-card,.wt-water){background:#fff;padding:clamp(13px,2cqw,20px);border:1px solid var(--wt-line);border-radius:12px}
+#winter-trip .wt-card{display:flex;flex-direction:column;align-items:stretch}
+#winter-trip .wt-grid .wt-card:only-child{grid-column:1/-1}
+#winter-trip .wt-water{margin-top:14px}
+#winter-trip .wt-warning,#winter-trip .wt-closed .wt-report{color:#783404;background:#fff0da;padding:12px;border-radius:8px}
+#winter-trip .wt-change{color:#124d3e;background:#edf6ee;border-radius:8px;padding:10px}
+#winter-trip .wt-change b,#winter-trip .wt-forecast b{display:block}
+#winter-trip .wt-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:8px 0}
+#winter-trip .wt-water .wt-stats{grid-template-columns:1.4fr 1fr 1fr;margin-top:16px}
+#winter-trip .wt-stats>div{border-top:1px solid var(--wt-line);padding-top:9px}
+#winter-trip .wt-stats b{display:block;font:600 24px/1.22 Georgia,serif;color:var(--wt-ink);margin:3px 0}
+#winter-trip .wt-stats small,#winter-trip .wt-stats span{display:block;color:var(--wt-muted);font:450 13px/1.45 system-ui,sans-serif;text-transform:none}
+#winter-trip .wt-stats span{font-weight:650}
+#winter-trip .wt-forecast{font-size:14px;padding:10px;background:#edf4f7;border-radius:7px}
+#winter-trip a{display:inline-flex;align-items:center;width:auto;margin:0;padding:7px 0;min-height:40px;border:none;text-decoration:underline;text-underline-offset:3px;background:none;color:#0f5747;font:620 14px/1.4 system-ui,sans-serif}
+#winter-trip .wt-links{row-gap:0}
+#winter-trip .wt-actions{margin-top:auto;padding-top:12px;gap:7px}
+#winter-trip .wt-actions button{flex:1 1 144px}
+#winter-trip .wt-more,#winter-trip .wt-method,#winter-trip .wt-nav{background:transparent;border:0;border-top:1px solid var(--wt-line);margin:12px 0 0;padding:0;border-radius:0}
+#winter-trip .wt-more button{display:block;text-align:left;margin-top:6px;width:100%}
+#winter-trip .wt-nav{gap:0 15px;padding-top:8px}
+#winter-trip .wt-near{padding-top:12px;border-top:1px solid var(--wt-line)}
+#winter-trip .wt-near button{margin-top:6px;text-align:left}
+@container (max-width:770px){
+ #winter-trip .wt-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #winter-trip .wt-pick{grid-column:1/-1}
+ #winter-trip .wt-form button{grid-column:1/-1}
+ #winter-trip .wt-form label:has(input):has(+[hidden]){grid-column:1/-1}
+}
+@container (max-width:645px){
+ #winter-trip .wt-grid{grid-template-columns:1fr}
+ #winter-trip .wt-water .wt-stats{grid-template-columns:1fr 1fr}
+ #winter-trip .wt-water .wt-stats>div:first-child{grid-column:1/-1}
+ #winter-trip>summary{padding:12px}
+ #winter-trip .wt-form{gap:9px}
+ #winter-trip .wt-form label{font-size:13px}
+
+ #winter-trip .wt-form :is(input,select){padding-inline:6px}
+ #winter-trip .wt-stats b{font-size:21px}
+ #winter-trip .wt-actions button{flex-basis:100%}
+}

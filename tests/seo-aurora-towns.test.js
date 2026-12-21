@@ -104,7 +104,7 @@ test("new aurora landings are meaningful linked pages, not misleading copied reg
     assert.equal(json["@context"],"https://schema.org");
     const graph=json["@graph"];
     assert.equal(graph.find(x=>x["@type"]==="WebPage")?.url,url);
-    const editorialDate="2026-12-01"; // Coordinated local forecast and access update.
+    const editorialDate="2026-12-15"; // Coordinated local forecast and access update.
     assert.equal(graph.find(x=>x["@type"]==="WebPage")?.dateModified,editorialDate);
     assert.ok(graph.find(x=>x["@type"]==="BreadcrumbList"));
     const faqs=graph.find(x=>x["@type"]==="FAQPage")?.mainEntity||[];

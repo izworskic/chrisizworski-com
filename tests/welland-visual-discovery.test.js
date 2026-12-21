@@ -133,7 +133,8 @@ test("Welland preserves the live AIS, map, viewing, analytics and Chris identity
   for (const script of [
     "/assets/ais-movement.js?v=20261124",
     "/assets/welland-viewing-intelligence.js?v=20261125a",
-    "/assets/welland-canal.js?v=20261125-viewing1",
+    "/assets/welland-watch.js?v=20261215",
+    "/assets/welland-canal.js?v=20261215-landing-watch",
     "/assets/lock-ship-art.js?v=20261019-ships",
     "/assets/welland-lock-sim.js?v=20261019-ships",
     "/assets/tool-engagement.js",
@@ -141,7 +142,7 @@ test("Welland preserves the live AIS, map, viewing, analytics and Chris identity
     "/_vercel/speed-insights/script.js",
     "/assets/ciz-memory.js",
     "/assets/soo-watchlist-engine.js",
-    "/assets/ship-watchlist-widget.js"
+    "/assets/freighter-watch.js"
   ]) assert.ok(html.includes(script), "existing live script remains: " + script);
   assert.ok(html.includes('Built by <a href="https://chrisizworski.com/chris-izworski/">Chris Izworski</a>'));
   assert.match(html, /Photograph dated July 25, 2024; not a live view or current vessel position/);
@@ -156,8 +157,8 @@ test("Welland preserves the live AIS, map, viewing, analytics and Chris identity
   const sitemap = read("public/sitemap.xml");
   const routeBlock = sitemap.split(/(?=<url>)/).find(block => block.includes("<loc>" + canonical + "</loc>"));
   assert.ok(routeBlock, "canonical sitemap entry exists");
-  assert.ok(routeBlock.includes("<lastmod>2026-12-11</lastmod>"), "canonical lastmod matches page update");
+  assert.ok(routeBlock.includes("<lastmod>2026-12-15</lastmod>"), "canonical lastmod matches page update");
   const pageSchema = JSON.parse(html.slice(html.indexOf('<script type="application/ld+json">') + '<script type="application/ld+json">'.length, html.indexOf("</script>", html.indexOf('<script type="application/ld+json">'))));
   const webPage = pageSchema["@graph"].find(item => item["@type"] === "WebPage");
-  assert.equal(webPage.dateModified, "2026-12-11");
+  assert.equal(webPage.dateModified, "2026-12-15");
 });

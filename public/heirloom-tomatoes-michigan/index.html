@@ -33,7 +33,7 @@
         "@id": "https://chrisizworski.com/#person"
       },
       "datePublished": "2026-03-11",
-      "dateModified": "2026-12-09",
+      "dateModified": "2026-12-16",
       "about": {
         "@type": "Thing",
         "name": "Heirloom Tomatoes"
@@ -271,8 +271,22 @@ tr:last-child td{border-bottom:none}
 <meta itemprop="image" content="https://chrisizworski.com/assets/visual-discovery/heirloom-tomatoes-michigan-discover.jpg">
 <link rel="stylesheet" href="/assets/garden-tools/fvf-universe.css?v=20261113c">
 <script defer src="/assets/tool-engagement.js"></script>
+<link rel="stylesheet" href="/assets/garden-tools/garden-path.css?v=20261215">
+<link rel="stylesheet" href="/assets/garden-tools/tomato-plan.css?v=20261219">
+<script defer src="/assets/garden-tools/garden-kit.js"></script>
+<script defer src="/assets/garden-tools/michigan-frost.js"></script>
+<script defer src="/assets/garden-tools/michigan-places.js"></script>
+<script defer src="/assets/garden-tools/plant-now.js"></script>
+<script defer src="/assets/garden-tools/tomato-plan.js?v=20261219"></script>
+<link rel="stylesheet" href="/assets/garden-tools/garden-notebook.css?v=20261219">
 </head>
 <body class="fvfu" data-analytics-page="heirloom-tomatoes-michigan">
+<nav class="farm-path" aria-label="Michigan garden">
+ <a href="/michigan-gardening/#garden-season"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-6C12 9 9 6 2 6c0 6 4 9 10 9Zm0-3c0-8 3-14 10-14 0 6-3 9-10 9M5 21h14"/></svg>My garden</a>
+ <a href="/michigan-gardening/#garden-month-title">This month</a>
+ <a href="/michigan-gardening/#field-journal">Journal</a>
+ <a href="/michigan-gardening/#garden-tools">Find tools</a>
+</nav>
 <p class="fvfu-place">Bay City &middot; Zone 6a &middot; Saginaw Bay</p>
 <header class="site-header">
 <a class="fvfu-seal" href="/michigan-gardening/" aria-label="Freighter View Farms garden tools"><img src="/assets/garden-tools/freighter-view-farms-seal.webp" width="60" height="60" alt="" decoding="async"></a>
@@ -280,7 +294,7 @@ tr:last-child td{border-bottom:none}
 <p class="fvfu-wordmark"><a href="/michigan-gardening/">Freighter View Farms</a></p>
 <p class="site-title">Garden guides by <a href="/">Chris Izworski</a></p>
 </div>
-</header>
+<details class="farm-menu"><summary>Site menu</summary>
 <nav class="site-nav">
   <a href="/about/">About</a>
   <a href="/press/">Press</a>
@@ -288,13 +302,69 @@ tr:last-child td{border-bottom:none}
   <a href="/michigan-gardening/">Gardening</a>
   <a href="https://freighterviewfarms.com" target="_blank" rel="noopener">Freighter View Farms &#x2197;</a>
 </nav>
+</details>
+</header>
+
+<div class="gn-cover">
+ <img class="gn-photo" src="/assets/garden/chris-izworski-fresh-harvested-tomatoes.jpg" alt="" decoding="async">
+ <div class="gn-page">
+  <h1>Best Heirloom Tomatoes for Michigan</h1>
+  <p class="gn-prompt">Which tomato will ripen in time for the way you like to eat it?</p>
+  <div class="gn-links"><a href="/when-to-plant-tomatoes-michigan/">Find planting dates</a><a href="/living-garden/">Plan a bed →</a></div>
+ </div>
+</div>
 <div class="wrap">
+<div class="byline">By <a href="https://chrisizworski.com">Chris Izworski</a>, Freighter View Farms, Bay City, Michigan, Zone 6a, Updated December 2026<span class="photo-credit">Featured photograph by Chris Izworski, Freighter View Farms. <a href="/chris-izworski-photos/">View the original photograph</a>.</span></div>
 
-<div class="label">Michigan Gardening Guide</div>
-<h1>Best Heirloom Tomatoes for Michigan</h1>
-<div class="byline">By <a href="https://chrisizworski.com">Chris Izworski</a>, Freighter View Farms, Bay City, Michigan, Zone 6a, Updated August 2026<span class="photo-credit">Featured photograph by Chris Izworski, Freighter View Farms. <a href="/chris-izworski-photos/">View the original photograph</a>.</span></div>
-
+<a class="tp-skip" href="#tp-planner">Compare first harvest dates ↓</a>
 <p class="lede"><strong>Best heirloom tomatoes for Michigan:</strong> Cherokee Purple and Mortgage Lifter are the most reliable large slicers in my Zone 6a Bay City garden, Black Krim performs well in lakeshore conditions, and Stupice is the safer early choice for northern Michigan. This guide compares 10 varieties by maturity, reliability, disease pressure, flavor, and use.</p>
+
+<section class="tp" id="tp-planner" aria-labelledby="tp-title" tabindex="-1">
+  <header class="tp-head">
+    <div><p class="tp-eyebrow">Freighter View Farms · Michigan</p>
+    <h2 id="tp-title">When can I pick my first tomato?</h2></div>
+    <img src="/assets/visual-discovery/heirloom-tomatoes-michigan-social.jpg" alt="Heirloom tomatoes ripening on the vine in Bay City" width="138" height="112">
+  </header>
+  <div class="tp-content" hidden>
+    <label id="tp-restore" hidden>My saved plans<select id="tp-saved"></select></label>
+    <div class="tp-layout">
+      <div class="tp-fields">
+        <label>Variety<select id="tp-variety"></select></label>
+        <label>Michigan frost station<select id="tp-place"></select></label>
+        <label>Transplant outside<input type="date" id="tp-start" min="2000-01-01" max="2099-12-31" required></label>
+        <label>First ripe by<input type="date" id="tp-goal" min="2000-01-01" max="2099-12-31" required></label>
+        <div class="tp-tools"><button type="button" id="tp-sooner" class="tp-shift" aria-label="Move transplant two weeks earlier">− 2 weeks</button>
+        <button type="button" id="tp-later" class="tp-shift" aria-label="Move transplant two weeks later">+ 2 weeks</button></div>
+      </div>
+      <div id="tp-out" aria-live="polite" aria-atomic="true"></div>
+    </div>
+    <details class="tp-details"><summary>Use my seed packet or check a trip</summary>
+      <label>Days from transplant for this variety<input id="tp-days" type="number" min="1" max="365" step="1" inputmode="numeric" placeholder="Use guide timing"></label>
+      <p class="tp-note">Leave blank if the packet counts from sowing. Switching varieties clears this override.</p>
+      <div class="tp-fields">
+        <label>Away from<input type="date" id="tp-away-start" autocomplete="off"></label>
+        <label>Through<input type="date" id="tp-away-end" autocomplete="off"></label>
+      </div>
+      <button type="button" class="tp-text" id="tp-clear">Clear trip dates</button>
+      <p class="tp-note">Trip dates stay on this screen. The estimate covers the first ripe fruit only.</p>
+    </details>
+    <details id="tp-comparison" class="tp-details"><summary id="tp-summary">Compare all ten</summary>
+      <p class="tp-note">Earliest finish first. Pick a name to try it on your dates. Other varieties use the guide’s timing.</p>
+      <div id="tp-options"></div>
+    </details>
+    <div class="tp-tools"><button type="button" id="tp-save" disabled>Save to my garden</button>
+      <a id="tp-buy" href="/seed-finder/">Find seeds</a>
+    </div>
+    <p role="status" id="tp-message"></p>
+    <p class="tp-note">Calendar estimates from the guide or your packet. Check <a href="/when-to-plant-tomatoes-michigan/">soil warmth and local weather</a> before planting. <a href="/michigan-frost-dates/">Frost dates</a> describe past seasons. One plan per variety, station and year is saved in this browser.</p>
+    <div class="tp-tools"><button type="button" id="tp-reset" class="tp-text">Try the Bay City example</button>
+      <a href="/michigan-gardening/#tomato-plans">My garden</a></div>
+  </div>
+  <div class="tp-guide">
+    <p>Count from the day you transplant outdoors. Stupice takes about 52 to 60 days, Cherokee Purple about 80, and Brandywine (Pink) about 80 to 100.</p>
+    <p>Cool weather can delay the first ripe fruit. <a href="#tomato-varieties">Compare all ten varieties</a>.</p>
+  </div>
+</section>
 
 <h2>Why Heirlooms in Michigan</h2>
 
@@ -304,7 +374,7 @@ tr:last-child td{border-bottom:none}
 
 <p>The answer for Michigan is not a choice between heirlooms and hybrids. It is knowing which heirlooms perform reliably here, giving them the conditions they need, and accepting a few losses along the way.</p>
 
-<h2>Variety Guide: What Performs in Zone 6a</h2>
+<h2 id="tomato-varieties">Variety Guide: What Performs in Zone 6a</h2>
 
 <p>Days to maturity is measured from transplant date. All of these varieties have been grown, observed, or researched specifically for Zone 6a Michigan conditions. The field notes marked FVF are from Freighter View Farms in Bay City.</p>
 

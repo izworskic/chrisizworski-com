@@ -26,7 +26,7 @@ test('Working river listings are distinct real tool cards in the Great Lakes sec
   assert.ok(cards[0][2].includes(city));
   assert.match(cards[0][3],/AIS|vessels/);
   assert.ok(fs.existsSync('public'+slug+'index.html'));
-  assert.match(read('public'+slug+'index.html'),/name="robots" content="noindex,follow"/);
+  assert.match(read('public'+slug+'index.html'),/name="robots" content="index,follow,max-image-preview:large"/);
  }
  assert.equal(new Set(catalog.map(m=>m[1])).size,catalog.length);
 });
@@ -47,7 +47,7 @@ test('Tools ItemList and registry agree with every rendered card',()=>{
   assert.ok(tool);
   assert.equal(tool.canonical,url);
   assert.equal(tool.cluster,'great-lakes-shipping');
-  assert.equal(tool.searchTreatment.status,'noindex-pilot');
+  assert.equal(tool.searchTreatment.status,'active');
  }
  // Property, not a pinned date: the stamp moves with every directory edit (stamp-freshness checks it is truthful).
  const modified=graph.find(x=>x['@id']==='https://chrisizworski.com/tools/').dateModified;
@@ -89,7 +89,7 @@ test('Freighter Central links both tools and its ItemList preserves ordering',()
   assert.equal(list.filter(x=>x.url==='https://chrisizworski.com/'+slug+'/').length,1);
  }
 });
-test('Sitemap lastmod for edited hub URLs is updated, but pilot pages remain noindex',()=>{
+test('Hub and river watch sitemap dates agree with the page metadata',()=>{
  for(const [hub,source] of [['tools',tools],['freighters',freight]]){
   const graph=schema(source)['@graph'];
   const date=graph.find(x=>x['@id']==='https://chrisizworski.com/'+hub+'/'||x['@id']==='https://chrisizworski.com/'+hub+'/#page').dateModified;
@@ -97,5 +97,15 @@ test('Sitemap lastmod for edited hub URLs is updated, but pilot pages remain noi
   const actual=sitemap.match(new RegExp('<loc>https://chrisizworski.com/'+hub+'/</loc>\\s*<lastmod>([^<]+)</lastmod>'));
   assert.ok(actual,hub);assert.equal(actual[1],date,hub);
  }
- for(const [river] of rivers)assert.ok(!sitemap.includes('<loc>https://chrisizworski.com/'+river+'-freighter-watch/</loc>'));
+ for(const [river] of rivers){
+  const path='/'+river+'-freighter-watch/';
+  const page=schema(read('public'+path+'index.html'))['@graph'].find(x=>x['@type']==='WebPage');
+  assert.match(page.dateModified,/^\d{4}-\d{2}-\d{2}$/);
+  assert.equal(page.url,'https://chrisizworski.com'+path);
+  assert.equal(page.publisher['@id'],page.author['@id']);
+  assert.equal(page.author['@id'],'https://chrisizworski.com/#person');
+  const rows=sitemap.split('<url>').filter(row=>row.includes('<loc>'+page.url+'</loc>'));
+  assert.equal(rows.length,1);
+  assert.equal(rows[0].match(/<lastmod>([^<]+)<\/lastmod>/)?.[1],page.dateModified);
+ }
 });

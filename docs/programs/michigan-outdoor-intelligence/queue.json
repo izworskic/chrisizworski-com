@@ -1,0 +1,44 @@
+[
+  {
+    "id": "munising-pair",
+    "state": "monitor",
+    "action": "Winter Trails #2424 is live. Compare correct lots, on-time returns and solo trail discovery before expanding.",
+    "evidence": "Production page and assets verified December 18, 2026. User outcomes and joint demand remain unmeasured."
+  },
+  {
+    "id": "dock-deadline",
+    "state": "pilot",
+    "action": "Check the Pictured Rocks before-cruise pilot and deployment. Before May 8, recheck the operator calendar, road guidance and both parking points. Compare correct stop choices and missed dock targets with the return-to-town alternative in #2426.",
+    "evidence": "Calendar #2427 verified live. Synthetic timing checks in tests/pictured-rocks-before-cruise.test.js hold 1:15 PM fixed through a 35-minute delay. No live parking, travel, seat or visitor outcome evidence."
+  },
+  {
+    "id": "collecting",
+    "state": "repair",
+    "action": "Repeat the five local-rule filter checks. Separate places requiring permission from known collecting options.",
+    "evidence": "A beach can be good for viewing while local collecting rules remain unresolved."
+  },
+  {
+    "id": "black-river",
+    "state": "research",
+    "action": "Check existing western waterfall work first. Compare a connected gauge alone against basin snow-water change plus gauge, using dated spring observations.",
+    "evidence": "No predictive advantage measured. Record false starts, ice flags and misses before offering a trip window."
+  },
+  {
+    "id": "packing-snow",
+    "state": "research",
+    "action": "Find an operator with dated grooming, track coverage and a valid subsequent observation interval. Test a recheck prompt against the report alone.",
+    "evidence": "A later posting time alone cannot establish new snow after grooming."
+  },
+  {
+    "id": "sylvania-carry",
+    "state": "research",
+    "action": "Check route permissions, landings and carry lengths before applying the existing carry calculator.",
+    "evidence": "The existing expedition calculation already accounts for the return walk."
+  },
+  {
+    "id": "beach-flies",
+    "state": "research",
+    "action": "Compare shore orientation and wind with dated field observations before ranking beaches.",
+    "evidence": "Wind is a possible indicator. It cannot establish an insect count."
+  }
+]

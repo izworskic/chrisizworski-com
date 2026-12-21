@@ -35,9 +35,10 @@ function render(data){
  const current=data.locations.find(x=>x.id===origin.value);
  output.replaceChildren();
  if(!current){status.textContent='Choose a waterfall to discover others nearby.';return;}
+ if(window.UPWaterfallVisitLens?.review(current.id)?.roadHold){status.textContent='The usual drive to this stop is seasonal. Select another starting point or date.';return;}
  const miles=Number(radius.value);
  const index=new Map(data.locations.map(x=>[x.id,x]));
- const matches=(data.nearby[current.id]||[]).filter(x=>x.miles<=miles&&index.has(x.id)&&cards.has(x.id)&&(!window.SharedItineraryEngine||window.SharedItineraryEngine.nearbyEligible(cards.get(x.id),x.miles,miles)));
+ const matches=(data.nearby[current.id]||[]).filter(x=>x.miles<=miles&&index.has(x.id)&&cards.has(x.id)&&!window.UPWaterfallVisitLens?.review(x.id)?.roadHold&&(!window.SharedItineraryEngine||window.SharedItineraryEngine.nearbyEligible(cards.get(x.id),x.miles,miles)));
  status.textContent=matches.length+' more waterfall'+(matches.length===1?'':'s')+' within '+miles+' miles of '+current.name+' as the crow flies. Open each guide for the route in.';
  if(!matches.length){output.appendChild(element('p','nearby-empty','No other waterfalls with visitor guides appear this close. Try 50 miles or choose another waterfall.'));return;}
  for(const match of matches.slice(0,6)){
@@ -94,7 +95,7 @@ async function init(){
   origin.value=vetted.some(x=>x.id==='wagner-falls')?'wagner-falls':vetted[0].id;
   counts.textContent=vetted.length+' waterfalls with documented approaches to explore. Distances are straight-line miles, not driving distances. Updated '+data.reviewed+'.';
   origin.disabled=false;radius.disabled=false;
-  origin.addEventListener('change',()=>render(data));radius.addEventListener('change',()=>render(data));render(data);
+  document.addEventListener('upfall:review-updated',()=>render(data));origin.addEventListener('change',()=>render(data));radius.addEventListener('change',()=>render(data));render(data);
  }catch{
   status.textContent='Nearby waterfall suggestions are not available right now. You can still explore every waterfall on the main map.';
   output.replaceChildren();

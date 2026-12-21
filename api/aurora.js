@@ -7,6 +7,8 @@ const {
   parseSolarWind,
 } = require("../lib/aurora");
 
+const bulletin = require('../lib/aurora-bulletin');
+
 const URLS = Object.freeze({
   kpForecast: "https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json",
   kpCurrent: "https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json",
@@ -36,6 +38,23 @@ async function fetchJson(url) {
   });
   if (!response.ok) throw new Error(`${new URL(url).hostname} returned ${response.status}`);
   return response.json();
+}
+
+// Run alongside weather requests, within the original eight-second budget.
+async function forecastInputs() {
+  const deadline = Date.now() + 8000;
+  const raw = await fetchJson(URLS.kpForecast).catch(() => []);
+  const now = Date.now();
+  const remaining = deadline - now;
+  if (remaining < 250 || !bulletin.hasGap(parseKpForecast(raw, now), now)) return {raw};
+  try {
+    const response = await fetch(bulletin.url, {
+      headers: {accept: 'text/plain', 'user-agent': USER_AGENT},
+      signal: AbortSignal.timeout(Math.min(3500, remaining)),
+    });
+    if (response.ok) return {raw, text:await response.text()};
+  } catch { /* Keep usable primary intervals when the bulletin is unavailable. */ }
+  return {raw};
 }
 
 const MAX_OBSERVED_AGE_MS = 6 * 60 * 60 * 1000;
@@ -94,7 +113,7 @@ module.exports = async function handler(req, res) {
   const date = michiganDateKey();
   const weatherEntries = Object.entries(WEATHER_URLS);
   const results = await Promise.allSettled([
-    fetchJson(URLS.kpForecast),
+    forecastInputs(),
     fetchJson(URLS.kpCurrent),
     fetchJson(URLS.solarWindMag),
     fetchJson(URLS.solarWindSpeed),
@@ -107,10 +126,8 @@ module.exports = async function handler(req, res) {
   const weatherResults = results.slice(6);
 
   const now = Date.now();
-  const forecast =
-    forecastResult.status === "fulfilled"
-      ? parseKpForecast(forecastResult.value, now)
-      : { peak_24h: null, peak_24h_at: null, peak_72h: null, peak_72h_at: null, periods: [] };
+  const {raw, text} = forecastResult.value || {};
+  const forecast = bulletin.supplement(parseKpForecast(raw, now), text, now);
   const currentKpRaw =
     currentResult.status === "fulfilled" ? parseCurrentKp(currentResult.value) : null;
   const currentKp = isFresh(currentKpRaw?.observed_at, MAX_OBSERVED_AGE_MS, now, 0) ? currentKpRaw : null;

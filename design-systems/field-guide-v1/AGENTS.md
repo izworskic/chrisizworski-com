@@ -1,5 +1,7 @@
 # FIELD_GUIDE_V1 — reusable system instructions
 
+Apply [decision value](../../docs/DECISION_VALUE.md) to every tool, site and guide. Show how combining evidence changes the visitor’s choice, when to withhold it and the next useful action. A static guide can express this through a comparison or conditional itinerary.
+
 When asked to **"use my Field Guide design standard"**, **"FIELD_GUIDE_V1"**, **"Michigan Adventure Finder design"** or **"that photo-led travel look"**, treat this directory as the authoritative design reference. Do not ask the owner to write code or manage a photo spreadsheet; research, build, verify and deliver it.
 
 1. Read `README.md`, `docs/DESIGN_STANDARD.md`, `docs/PHOTO_STANDARD.md`, `docs/QA_SCORECARD.md`, `docs/IMPLEMENTATION.md` and, for a map, `docs/MAP_AND_TRUTH.md`.

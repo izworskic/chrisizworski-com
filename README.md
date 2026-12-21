@@ -1,5 +1,7 @@
 # ChrisIzworski.com source migration
 
+For owner-authorized Search Console, GA4 and AdSense work, [read the private archive](AGENTS.md#private-growth-data-for-agents). Open `izworskic/portfolio-analytics` on GitHub and start at `health/latest.json` on `main`.
+
 ## Website growth, revenue and personal search authority
 
 The ongoing plan is [**Million Impressions + Revenue Playbook**](MILLION_IMPRESSIONS_PLAYBOOK.md), with a dated [**Growth Session Log**](docs/GROWTH_SESSION_LOG.md). Together they define the 1,000,000 Search impressions/28 days and 5% CTR objectives, revenue milestones up to $300/day, and protections for the Chris Izworski branded SERP. See these documents before proposing, coding or evaluating a search-growth or monetization mission. Existing `AGENTS.md`, search governance and CI requirements still control implementation.
@@ -15,6 +17,19 @@ node scripts/crawl-live.mjs
 After a fresh audit capture, rebuild the checked-in public source manually with `npm run prepare:source`. This is deliberately not named `prepare`, because npm automatically runs that lifecycle name during dependency installation.
 
 Production traffic must not be moved until the preview passes route, metadata, structured-data, redirect, asset, interaction, and visual parity checks.
+
+## Shared navigation for new pages
+
+In a first-party `index.html`, put this immediately after the opening body or skip link. Include any local shortcuts inside the header. Keep search fields, live status, breadcrumbs and other controls outside it.
+
+```html
+<header data-site-navigation>
+  <a href="/">Chris Izworski</a>
+  <a href="/freighters/">Freighters</a>
+</header>
+```
+
+`npm run build:site` adds the same home link, Tools, Guides and Menu to static and generated pages. Local shortcuts stay visible below them. Edit the shared destinations in `lib/site-navigation.mjs` and styling in `public/assets/site-navigation.css`. The menu works without JavaScript. The build also recognizes existing link-only headers. Garden shortcuts, custom interactive headers and separately deployed tools keep their own navigation.
 
 ## Verification
 

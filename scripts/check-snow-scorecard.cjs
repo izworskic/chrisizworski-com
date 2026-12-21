@@ -80,12 +80,12 @@ function serveHtml(req, res, live, season) {
       await page.waitForFunction(()=>document.querySelector('.snow-peak-value') || /No snow|did not/.test(document.getElementById('snowSummary').textContent),null,{timeout:18000});
       assert(await page.locator('.snow-peak-value').isVisible(),'Large measured figure appears');
       const {scrollWidth,viewportWidth,header,peakFont,mapAfter,sourceCount,liveCount,rankCount,barWidths,seasonLabels}=await page.evaluate(()=>{
-        const answer=document.querySelector('.snow-answer').getBoundingClientRect(),map=document.querySelector('.map-wrap').getBoundingClientRect();
+        const answer=document.querySelector('.snow-answer-figures').getBoundingClientRect(),map=document.querySelector('.map-wrap').getBoundingClientRect();
         return {scrollWidth:document.documentElement.scrollWidth,viewportWidth:innerWidth,header:getComputedStyle(document.querySelector('.site-header')).position,peakFont:parseInt(getComputedStyle(document.querySelector('.snow-peak-value')).fontSize,10),mapAfter:map.top>=answer.bottom,sourceCount:document.querySelectorAll('a[href="https://mesonet.agron.iastate.edu/lsr/"]').length,liveCount:document.querySelectorAll('#seasonLiveBars .comparison').length,rankCount:document.querySelectorAll('#stormPulseList button').length,barWidths:[...document.querySelectorAll('#stormPulseList .report-bar-fill')].map(el=>parseFloat(el.style.width)),seasonLabels:document.querySelector('#seasonLiveBars')?.textContent.slice(0,90)};
       });
       assert(scrollWidth<=viewportWidth+1,'No overflow at '+width+' px');
       assert.equal(header,'sticky');
-      assert(mapAfter,'Map follows the complete answer card');
+      assert(mapAfter,'Map follows the statewide snowfall summary');
       assert(sourceCount>=1);
       assert.equal(peakFont,56,'Numbers use the requested 56px visual scale');
       await page.waitForFunction(()=>document.querySelectorAll('.leaflet-tile-loaded').length>0 || document.querySelector('#snowMap').hidden,null,{timeout:12000});
@@ -177,6 +177,34 @@ function serveHtml(req, res, live, season) {
       const serious=violations.violations.filter(v=>['critical','serious'].includes(v.impact));
       evidence.a11y.push({width,violations:violations.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.length,help:v.help})),seriousCount:serious.length});
       assert.equal(serious.length,0,'No serious or critical WCAG AA violations at '+width+': '+JSON.stringify(serious.map(v=>({id:v.id,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary,html:n.html?.slice(0,220)}))}))));
+      // A long town result must not push the map below both desktop columns.
+      await page.locator('#townSearch').fill('Bay City');
+      await page.locator('#townForm button[type=submit]').click();
+      await page.locator('#townGround').waitFor();
+      const dock=await page.evaluate(()=>{
+        const rect=s=>document.querySelector(s).getBoundingClientRect();
+        const map=rect('#snow-map-view'), summary=rect('.snow-answer-figures'), form=rect('#townForm');
+        return {gap:map.top-summary.bottom, beside:map.right<=form.left && map.top<form.bottom, below:map.top>=form.bottom};
+      });
+      assert(dock.gap>=0 && dock.gap<=32,'Map sits directly below the summary at '+width);
+      assert(width>=900?dock.beside:dock.below,'Map follows the responsive column layout at '+width);
+      const open=page.locator('#expandSnowMap'), dialog=page.locator('#snowMapDialog');
+      const originalMap=await page.locator('#snowMap').elementHandle();
+      const markers=await page.locator('#snowMap .leaflet-interactive').count();
+      await open.click();
+      assert(await dialog.isVisible(),'The map expands above the page');
+      assert(await originalMap.evaluate(el=>el===document.querySelector('dialog[open] #snowMap')),'Same live map');
+      assert.equal(await dialog.locator('.leaflet-interactive').count(),markers);
+      assert.equal(await page.evaluate(()=>document.activeElement.id),'closeSnowMap');
+      assert(await dialog.evaluate(el=>el.clientWidth>=innerWidth*.9 && el.clientHeight>=innerHeight*.9));
+      if(width===390||width===1280) await page.screenshot({path:path.join(out,'map-dialog-'+width+'.png'),animations:'disabled'});
+      if(width<=390) await page.locator('#closeSnowMap').click();
+      else await page.keyboard.press('Escape');
+      await page.locator('#snowMapSlot #expandSnowMap').waitFor();
+      assert.equal(await page.evaluate(()=>document.activeElement.id),'expandSnowMap');
+      assert.equal(await page.locator('#townSearch').inputValue(),'Bay City');
+      assert.equal(await page.locator('#snowMap .leaflet-interactive').count(),markers);
+      assert.equal(await page.locator('.windows [aria-pressed="true"]').getAttribute('data-window'),'168h');
       assert.equal(errors.length,0,'No page errors: '+errors.join('; '));
       evidence.viewports.push({width,scrollWidth,header,peakFont,mapAfter,rankCount,barWidths,liveCount,realTiles,filteredMarkerCount,performance:perf,errors});
       await context.close();

@@ -25,10 +25,11 @@ test('operator helper does not observe or rewrite the wider page',()=>{
   assert.match(operators,/form\.addEventListener\('submit',scheduleRender\)/);
 });
 
-test('cruise answer contains date-aware 2026 late-season schedule and booking source',()=>{
-  assert.match(operators,/2026-09-28/);
-  assert.match(operators,/5:45 PM/);
-  assert.match(operators,/2026-10-18/);
+test('booking helper uses the same visit date and schedule as the itinerary',()=>{
+  assert.match(operators,/PicturedRocksV5/);
+  assert.match(operators,/calendar\.cruiseTruth\(date/);
+  assert.match(operators,/pictured-rocks:booking/);
+  assert.doesNotMatch(operators,/2026-10-18|season ended/);
   assert.match(operators,/Pictured Rocks Cruises/);
   assert.match(operators,/picturedrocks\.com\/fares-schedule/);
   assert.match(operators,/Munising City Dock/);

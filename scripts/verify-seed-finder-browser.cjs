@@ -448,6 +448,244 @@ const index=(ageDays,now=Date.now())=>({schema:1,generatedAt:new Date(now-ageDay
    await ctx.close();
   }
 
+  // An incoming guide link should expose the real price and the save action without scrolling.
+  for(const width of [360,390,768,1280,1440]){
+   const {ctx,page}=await open(width,{query:'?q=Cherokee%20Purple%20tomato'});
+   const save=page.getByRole('button',{name:'Save variety',exact:true});
+   await save.waitFor({timeout:5000});
+   const box=await save.boundingBox();
+   await page.screenshot({path:OUT+'/variety-'+width+'.png'});
+   assert.ok(box.y+box.height<=844,'first screen at '+width+' ends at '+(box.y+box.height));
+   assert.match(await page.locator('[data-packet-answer]').innerText(),/\$3.50/);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
+   await save.click();
+   await page.getByRole('link',{name:'Plan when to start tomatoes in Michigan'}).click();
+   await page.locator('#savedVarieties').waitFor({timeout:5000});
+   assert.match(await page.locator('#savedVarieties').innerText(),/Cherokee Purple/);
+   assert.doesNotMatch(page.url(),/Cherokee/);
+   await page.selectOption('#citySel','grayling');
+   assert.match(await page.locator('#cropTitle').innerText(),/Tomatoes near Grayling/);
+   assert.equal(await page.locator('#cropSteps li').count(),3);
+   await page.screenshot({path:OUT+'/local-plan-'+width+'.png'});
+   const [file]=await Promise.all([page.waitForEvent('download',{timeout:5000}),page.locator('#cropDates').click()]);
+   const calendar=fs.readFileSync(await file.path(),'utf8');
+   assert.equal((calendar.match(/BEGIN:VEVENT/g)||[]).length,3);
+   assert.match(calendar,/tomatoes near Grayling/);
+   assert.match(calendar,/SUMMARY:Harden off tomatoes near Grayling/);
+   assert.doesNotMatch(calendar,/undefined/);
+   assert.doesNotMatch(calendar,/Cherokee|Pepper/);
+   await page.reload();await page.locator('#cropDates').waitFor({timeout:5000});
+   assert.equal(await page.inputValue('#citySel'),'grayling');
+   await page.locator('#seasonLink').click();
+   await page.locator('#sp-book').waitFor();
+   assert.match(await page.locator('#sp-answer').innerText(),/Grayling/i);
+   assert.match(await page.locator('#sp-crop option:checked').innerText(),/Cherokee Purple/);
+   assert.doesNotMatch(page.url(),/Cherokee/);
+   assert.ok(await overflow(page)<=1);
+   await ctx.close();
+  }
+  // One packet from winter shopping through actual harvest. Local records
+  // remain distinct from estimates, other packets, and a second bed.
+  {
+   const {ctx,page}=await open(390,{now:new Date('2026-12-18T17:00:00Z'),query:'?q=Cherokee%20Purple%20tomato'});
+   page.setDefaultTimeout(6000);
+   const byId=id=>page.locator('#'+id);
+   const step=name=>page.locator('[data-step="'+name+'"]').click();
+   const action=name=>byId('sp-book').getByRole('button',{name,exact:true}).click();
+   const record=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('fvfFieldJournalV1')));
+   const revisit=async day=>{
+    await page.clock.setFixedTime(new Date(day+'T17:00:00Z'));
+    await page.goto(BASE+'/michigan-gardening/');
+    await byId('sp-book').waitFor();
+   };
+   const selected=()=>page.locator('#sp-crop option:checked').innerText();
+   const town=async value=>{
+    await byId('sp-change').click();await byId('sp-place').fill(value);await byId('sp-place').press('Enter');
+   };
+   await page.getByRole('button',{name:'Save variety',exact:true}).click();
+   await search(page,'Sungold');
+   await page.getByRole('button',{name:'Save variety',exact:true}).click();
+   await page.locator('.shopping-item').filter({hasText:'Sungold'}).getByRole('link',{name:/through harvest/}).click();
+   await byId('sp-book').waitFor();
+   assert.match(await selected(),/Sungold/);
+   assert.doesNotMatch(page.url(),/Sungold/);
+   assert.match(await byId('sp-answer').innerText(),/Mar 14 to Mar 28, 2027/);
+   await byId('sp-days').fill('57');await action('Check timing');
+   assert.match(await byId('sp-extra').innerText(),/Jul 5, 2027/);
+   await town('Adrian');
+   assert.match(await byId('sp-extra').innerText(),/No typical fall frost/);
+   await town('Grayling');
+   assert.match(await byId('sp-answer').innerText(),/Apr 15 to Apr 29/);
+   await town('Atlantis');
+   assert.match(await byId('sp-error').innerText(),/Grayling/);
+   await byId('sp-place').fill('48706');await byId('sp-place').press('Enter');
+   await page.screenshot({path:OUT+'/garden-winter.png'});
+   await revisit('2027-03-20');
+   assert.match(await selected(),/Sungold/);
+   await page.locator('.sp-tray summary').click();
+   await byId('sp-sown').fill('2027-03-19');await action('Save date');
+   assert.equal(await record(),null);
+   await revisit('2027-05-28');
+   assert.match(await byId('sp-extra').innerText(),/Started indoors Mar 19/);
+   await page.screenshot({path:OUT+'/garden-spring.png'});
+   await action('Record a planting');
+   assert.equal(await byId('fj-plant-date').inputValue(),'');
+   assert.equal(await byId('fj-packet').inputValue(),'57');
+   assert.match(await byId('fj-start-note').innerText(),/Mar 19, 2027/);
+   assert.match(await byId('fj-crop').inputValue(),/Sungold/);
+   assert.equal(await byId('fj-town').inputValue(),'bay-city');
+   assert.equal(await record(),null);
+   const plant=async bed=>{
+    await byId('fj-bed').fill(bed);
+    await byId('fj-plant-date').fill('2027-05-27');
+    await page.locator('#fj-plant-form button').click();
+   };
+   await plant('East bed');
+   // A shopping list is disposable. The planted crop must survive it.
+   assert.equal((await record()).plantings[0].guideCropId,'tomatoes');
+   await page.evaluate(()=>localStorage.removeItem('ciz:seed-finder:shopping:v1'));
+   await revisit('2027-07-26');
+   assert.match(await selected(),/East bed/);
+   assert.match(await byId('sp-extra').getByRole('link',{name:'Inspect for pests'}).getAttribute('href'),/crop=tomatoes&zip=48706/);
+   await page.screenshot({path:OUT+'/garden-summer.png'});
+   await action('Record a note');
+   await byId('fj-note').fill('First cluster starting to turn.');
+   await page.locator('#fj-entry-form button').click();
+   await step('plant');await action('Record a planting');await plant('West bed');
+   await revisit('2027-10-01');
+   assert.match(await selected(),/West bed/);
+   assert.match(await byId('sp-answer').innerText(),/No weighed harvest/);
+   await byId('sp-crop').selectOption({label:'Sungold · tomato · East bed · May 27, 2027'});
+   await action('Log a harvest');
+   assert.equal(await byId('fj-kind').inputValue(),'harvest-weight');
+   await byId('fj-usable-weight').fill('2');await byId('fj-discard-weight').fill('0.5');
+   await page.locator('#fj-entry-form button').click();
+   const data=await record();
+   assert.equal(data.entries.length,2);
+   assert.ok(data.entries.every(e=>e.plantingId===data.plantings[0].id));
+   await page.locator('#fj-entry-form .sp-back').click();
+   assert.ok(await byId('sp-answer').evaluate(e=>e.getBoundingClientRect().bottom<=innerHeight));
+   await page.reload();
+   assert.match(await selected(),/East bed/);
+   assert.match(await byId('sp-answer').innerText(),/2 lb usable/);
+   // The global Journal shortcut must also respect the chosen bed, even
+   // though the last planted bed is West. Never transfer an unsaved note.
+   await page.locator('.farm-path a[href="#field-journal"]').click();
+   assert.equal(await byId('fj-selected').inputValue(),data.plantings[0].id);
+   await byId('fj-note').fill('Unfinished East bed note');
+   page.once('dialog',dialog=>dialog.dismiss());
+   await byId('fj-selected').selectOption(data.plantings[1].id);
+   assert.equal(await byId('fj-selected').inputValue(),data.plantings[0].id);
+   assert.equal(await byId('fj-note').inputValue(),'Unfinished East bed note');
+   await page.locator('.farm-path a[href="#garden-season"]').click();
+   assert.doesNotMatch(page.url(),/Sungold|East|West/);
+   assert.ok(await overflow(page)<=1);
+   await page.screenshot({path:OUT+'/garden-harvest.png'});
+   await byId('sp-crop').selectOption({label:'Sungold · tomato · West bed · May 27, 2027'});
+   assert.match(await byId('sp-answer').innerText(),/No weighed harvest/);
+   await ctx.close();
+  }
+  // Start on the publication homepage, save a local plan, follow the
+  // calendar and come back through the same navigation as other tools.
+  {
+   const {ctx,page}=await open(390,{now:new Date('2026-12-15T17:00:00Z')});
+   page.setDefaultTimeout(7000);
+   await page.goto(BASE+'/');
+   await page.locator('#home-shelf-garden a[href="/michigan-gardening/"]').click();
+   await page.locator('#sp-book').waitFor();
+   assert.ok(await page.locator('#sp-actions').evaluate(el=>el.getBoundingClientRect().bottom<=844));
+   await page.screenshot({path:OUT+'/garden-home-390.png'});
+   await page.locator('#sp-change').click();
+   await page.locator('#sp-place').fill('Grayling');
+   await page.locator('#sp-place').press('Enter');
+   for(const label of ['Carrots','Peppers']){
+    await page.locator('#sp-crop').selectOption({label});
+    await page.locator('#sp-save').click();
+   }
+   assert.equal(await page.locator('#sp-items button').count(),2);
+   assert.match(await page.locator('#sp-items').innerText(),/40°F/);
+   assert.match(await page.locator('#sp-items').innerText(),/Apr 15 to Apr 29, 2027/);
+   await page.locator('#sp-count').click();
+   await page.screenshot({path:OUT+'/garden-saved-390.png'});
+   await page.locator('#sp-items button').filter({hasText:'Peppers'}).click();
+   await page.locator('[data-step="plant"]').click();
+   await page.locator('.farm-path a[href="#garden-tools"]').click();
+   assert.match(await page.locator('#sp-frost').getAttribute('href'),/station=grayling/);
+   await page.locator('#sp-calendar').click();
+   await page.locator('#citySel').waitFor();
+   assert.equal(await page.locator('#citySel').inputValue(),'grayling');
+   assert.match(page.url(),/crop=peppers/);
+   await page.locator('.farm-path a').first().click();
+   await page.locator('#sp-book').waitFor();
+   assert.equal(await page.locator('#sp-crop option:checked').innerText(),'Peppers');
+   assert.equal(await page.locator('[data-step=plant]').getAttribute('aria-pressed'),'true');
+   assert.match(await page.locator('#sp-change').innerText(),/Grayling/);
+   await page.locator('#garden-find').fill('watering');
+   const journalMatch=page.locator('[data-hub-search-results] a[href="#field-journal"]');
+   await journalMatch.click();
+   await page.locator('#field-journal[open]').waitFor();
+   await page.locator('#field-journal > summary').click();
+   assert.equal(await page.locator('#field-journal').evaluate(e=>e.open),false);
+   assert.equal(new URL(page.url()).hash,'#field-journal');
+   await journalMatch.press('Enter');
+   assert.ok(await page.locator('#field-journal').evaluate(e=>e.open));
+   await page.locator('.farm-path a[href="#garden-month-title"]').click();
+   assert.ok(await page.locator('#garden-month-title').isVisible());
+   await ctx.close();
+  }
+  // From Chris's guide to a planned date, then a real observation in the existing journal.
+  for (const width of [360,390,768,1280]) {
+   const {ctx,page}=await open(width,{now:new Date('2027-08-25T18:00:00Z')});
+   const byId=id=>page.locator('#'+id);
+   await page.goto(BASE+'/heirloom-tomatoes-michigan/');
+   await byId('tp-planner').waitFor();
+   assert.match(await byId('tp-out').innerText(),/Jul 23 – Jul 31/);
+   await byId('tp-later').focus();
+   await page.keyboard.press('Enter');
+   assert.match(await byId('tp-out').innerText(),/Aug 6 – Aug 14/);
+   await byId('tp-sooner').click();
+   await byId('tp-place').selectOption('adrian');
+   assert.match(await byId('tp-out').innerText(),/Fall reference unavailable/);
+   await byId('tp-place').selectOption('bay-city');
+   await byId('tp-summary').click();
+   assert.equal(await page.locator('.tp-choose').count(),10);
+   await page.locator('.tp-choose').filter({hasText:'Aunt Ruby'}).click();
+   assert.match(await byId('tp-out').innerText(),/Aug 20/);
+   assert.ok(await overflow(page)<=1,'full variety name fits the viewport');
+   await byId('tp-variety').selectOption('Stupice');
+   await page.locator('#tp-planner details').first().locator('summary').click();
+   await byId('tp-away-start').fill('2027-07-28');
+   assert.ok(await byId('tp-save').isDisabled());
+   await byId('tp-away-end').fill('2027-08-04');
+   assert.match(await byId('tp-out').innerText(),/during your trip/);
+   await page.locator('#tp-planner').screenshot({path:OUT+'/tomato-plan-'+width+'.png'});
+   await byId('tp-save').click();
+   const storage=await page.evaluate(()=>[localStorage.fvfTomatoPlansV1,localStorage.getItem('fvfFieldJournalV1')]);
+   assert.doesNotMatch(storage[0],/07-28|08-04/);
+   assert.equal(storage[1],null);
+   await page.locator('#tp-message a').click();
+   const home=byId('tomato-plans');
+   await home.getByRole('button',{name:'Record actual transplant'}).click();
+   assert.equal(await byId('fj-plant-date').inputValue(),'');
+   assert.equal(await byId('fj-crop').inputValue(),'Stupice tomato · Bay City');
+   await byId('fj-bed').fill('Waterfront');
+   await byId('fj-plant-date').fill('2027-06-15');
+   await page.locator('#fj-plant-form button').click();
+   await home.getByText(/Revised first pick.*Aug 6 – Aug 14/).waitFor();
+   await home.getByRole('button',{name:'Log first ripe tomato'}).click();
+   assert.equal(await byId('fj-kind').inputValue(),'first-ripe-harvest');
+   await byId('fj-entry-date').fill('2027-08-15');
+   await page.locator('#fj-entry-form button').click();
+   await home.getByText(/61 days after transplant/).waitFor();
+   await page.reload();
+   await home.getByText(/61 days after transplant/).waitFor();
+   assert.ok(await overflow(page)<=1,'saved tomato plan fits the viewport');
+   await home.screenshot({path:OUT+'/tomato-home-'+width+'.png'});
+   page.once('dialog',dialog=>dialog.accept());
+   await home.getByRole('button',{name:'Remove plan'}).click();
+   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.fvfFieldJournalV1).entries.length),1);
+   await ctx.close();
+  }
   // Exercise the existing public guide handoff instead of pinning the q parser's syntax.
   {
    const {ctx,page}=await open(390);

@@ -36,5 +36,22 @@ function classify(rows,now){
  return {...v,distanceNm:distance,dock,side:face?.side||null,approach,scenario:null,local:distance<=1.5};
  }).filter(Boolean).sort((a,b)=>Number(b.local)-Number(a.local)||Number(b.approach)-Number(a.approach)||a.distanceNm-b.distanceNm);
 }
-return {ENTRY,OUTLINES,FACES,faceAt,nm,bearing,classify,destination};
+// Two fresh, same-source observations only; no dwell duration or loading state inferred.
+function dockComparison(earlier,later,now){
+ if(!earlier||!later||!earlier.dock||!earlier.side||!earlier.source||earlier.source!==later.source||earlier.mmsi!==later.mmsi||!earlier.credit||earlier.credit!==later.credit)return null;
+ const a=E.utcMs(earlier.seen),b=E.utcMs(later.seen),elapsed=b-a;
+ if(!Number.isFinite(elapsed)||elapsed<60000||elapsed>E.MOTION_MAX_AGE_MS||!E.positionFresh(earlier,now)||!E.positionFresh(later,now)||now-a>E.MOTION_MAX_AGE_MS||now-b>E.MOTION_MAX_AGE_MS)return null;
+ const [x,y]=[earlier,later].map(v=>[v.lat,v.lon]),miles=nm(x,y),minutes=elapsed/60000;
+ if(!Number.isFinite(miles)||miles/(minutes/60)>15||!later.local||!earlier.local)return null;
+ if(later.dock===earlier.dock&&later.side===earlier.side&&E.motion(later,now).state==='low-reported-speed')return {state:'same-face',dock:earlier.dock,side:earlier.side,minutes,miles,from:earlier.seen,to:later.seen};
+ if(!later.dock&&E.motion(later,now).state==='moving'&&miles>=0.05)return {state:'moving-after-dock-report',dock:earlier.dock,side:earlier.side,minutes,miles,from:earlier.seen,to:later.seen};
+ return null;
+}
+function loadingMethod(dock,side){
+ if(dock==='dock1'&&['northeast','southwest'].includes(side))return 'Rail-fed gravity chutes';
+ if(dock==='dock2'&&side==='northeast')return 'Rail-fed gravity chutes';
+ if(dock==='dock2'&&side==='southwest')return 'Stockpile-fed conveyor';
+ return null;
+}
+return {ENTRY,OUTLINES,FACES,faceAt,nm,bearing,classify,destination,dockComparison,loadingMethod};
 });

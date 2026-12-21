@@ -31,3 +31,11 @@ test('five comparable nights use existing microclimate engine, stale or wrong re
  const d=journal(entries,[p]),input={referenceId:'station A',regime:'clear-calm',referenceLowF:36,referenceDate:today};const s=J.paired(d,'one',today,input);assert.equal(s.scenario.centralF,31);assert.equal(s.scenario.notPredictionInterval,true);assert.equal(J.paired(d,'one',today,{...input,regime:'other'}).scenario,null);assert.equal(J.paired(d,'one',today,{...input,referenceId:'station B'}).scenario,null);assert.throws(()=>J.validate(journal([{...entries[0],sameNightWindow:false}],[p]),today));
 });
 test('validated backup round-trip, no accidental extra data',()=>{const d=journal([entry('a','2025-06-01','flowering',{note:'First flowers',unknown:'not persisted'})]);const clean=J.validate(JSON.parse(JSON.stringify(d)),today);assert.equal(clean.entries[0].unknown,undefined);assert.deepEqual(J.validate(JSON.parse(JSON.stringify(clean)),today),clean);assert.throws(()=>J.validate({...clean,schema:'unknown'},today));});
+
+test('a planting can keep a crop guide through backup without a saved seed or model',()=>{
+ const p={...planting,crop:'Sungold · tomato',guideCropId:'tomatoes',modelId:null,biofix:null};
+ const clean=J.validate(JSON.parse(JSON.stringify(journal([],[p]))),today);
+ assert.deepEqual(clean.plantings,[p]);
+ assert.throws(()=>J.validate(journal([],[{...p,guideCropId:'../plants'}]),today),/Invalid crop reference/);
+ assert.deepEqual(J.validate(journal(),today).plantings,[planting]);
+});

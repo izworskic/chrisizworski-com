@@ -20,7 +20,7 @@ test('the two sister river desks have matching branded shell, paired navigation 
   assert.ok(html.includes(city));
   assert.match(html,/\/assets\/working-rivers-family\.css/);
   assert.equal((html.match(/class="river-family__switch"/g)||[]).length,1);
-  assert.match(html,/meta name="robots" content="noindex,follow"/);
+  assert.match(html,/meta name="robots" content="index,follow,max-image-preview:large"/);
   assert.match(html,/https:\/\/chrisizworski\.com\/#person/);
   assert.match(html,new RegExp('<link rel="canonical" href="https://chrisizworski.com/'+slug+'-freighter-watch/"'));
   assert.match(html,/Ship tracker/);

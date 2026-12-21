@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "asOf": "2026-12-14",
+  "asOf": "2026-12-15",
   "sourceCommit": "51c326331d4e6fcaae7f5c50b25e2d98d4ce88ec",
   "targets": {
     "march": 27,
@@ -1186,7 +1186,7 @@
       "confidence": 4,
       "effort": 2,
       "evidence": "public/assets/freighters-waterways.js",
-      "deliverable": "Bundle remaining handoffs with substantive product work where practical; standalone only after expansion and prediction priorities are unavailable"
+      "deliverable": "Connect an existing waterway when a specific planning handoff earns a second useful decision. Check destination use."
     },
     {
       "id": "M-04",
@@ -1264,6 +1264,72 @@
       "effort": 4,
       "evidence": "M-01 and M-04",
       "deliverable": "One location per PR; validated transfer only"
+    },
+    {
+      "id": "M-11",
+      "stream": "existing tools",
+      "title": "Soo Locks seasonal schedule and return planning",
+      "state": "done",
+      "impact": 4,
+      "confidence": 3,
+      "effort": 2,
+      "evidence": "docs/GROWTH_QUEUE.md",
+      "deliverable": "G-115. Help a visitor distinguish normal navigation dates, confirmed changes and park access while keeping the next ship first. Measure seasonal answer use separately from the saved fleet."
+    },
+    {
+      "id": "M-12",
+      "stream": "existing tools",
+      "title": "Follow a ship into winter layup",
+      "state": "claimed",
+      "impact": 4,
+      "confidence": 3,
+      "effort": 2,
+      "evidence": "docs/GROWTH_QUEUE.md",
+      "deliverable": "Check the final observed passage against a dated layup source. Keep unknown, historical and confirmed states distinct. No podcast or editorial work."
+    },
+    {
+      "id": "M-13",
+      "stream": "existing tools",
+      "title": "Prepare Duluth for the spring opening",
+      "state": "done",
+      "impact": 4,
+      "confidence": 3,
+      "effort": 2,
+      "evidence": "docs/GROWTH_QUEUE.md",
+      "deliverable": "Target March 1 readiness. Help a watcher select a camera and compare the next supported passage with published harbor plans. Do not infer bridge openings or guaranteed arrivals."
+    },
+    {
+      "id": "M-14",
+      "stream": "existing tools",
+      "title": "Watch a summer Detroit River passage",
+      "state": "ready",
+      "impact": 4,
+      "confidence": 3,
+      "effort": 2,
+      "evidence": "docs/GROWTH_QUEUE.md",
+      "deliverable": "G-132. Connect direction and report age to a public viewpoint for a single ship. Keep the next useful choice clear if a report is missing."
+    },
+    {
+      "id": "M-15",
+      "stream": "existing tools",
+      "title": "Check a fall Marquette dock call",
+      "state": "ready",
+      "impact": 4,
+      "confidence": 3,
+      "effort": 2,
+      "evidence": "docs/GROWTH_QUEUE.md",
+      "deliverable": "G-133. Distinguish a confirmed dock call from a transit, then show the local daylight window. No unsupported arrival prediction."
+    },
+    {
+      "id": "M-16",
+      "stream": "shared intelligence",
+      "title": "Test shore passage observations across different waterways",
+      "state": "done",
+      "impact": 4,
+      "confidence": 3,
+      "effort": 2,
+      "evidence": "docs/programs/great-lakes-maritime/M01_SHORE_REPLAY_20261215.md",
+      "deliverable": "Offline transfer of the M-01 observation contract only. Keep forecasts off and compare recorded crossing intervals to local evidence."
     }
   ]
 }

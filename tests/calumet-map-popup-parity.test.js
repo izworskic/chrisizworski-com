@@ -85,7 +85,7 @@ test('popup fields and links are grounded and non-predictive',()=>{
  assert.match(app,/node\('p',b\.summary/);
  assert.match(app,/node\('p','MMSI '\+v\.mmsi\+' · '\+v\.source/);
  assert.doesNotMatch(app,/innerHTML\s*=\s*(?:p\.|v\.|b\.)/);
- assert.match(page,/name="robots" content="noindex,follow"/);
+ assert.match(page,/name="robots" content="index,follow,max-image-preview:large"/);
  assert.match(page,/rel="canonical" href="https:\/\/chrisizworski.com\/calumet-freighter-watch\/"/);
  assert.match(page,/chrisizworski.com\/#person/);
  assert.doesNotMatch(app,/fetch\('\/api\/freighter-ais\?region=cuyahoga'/);

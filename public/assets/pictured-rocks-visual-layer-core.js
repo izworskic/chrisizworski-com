@@ -5,7 +5,8 @@ const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const NPS='NPS photo';
 const IMAGES={
   cliffs:'https://www.nps.gov/common/uploads/structured_data/683601AF-F157-7262-38F31A30A2EA6224.jpg?maxHeight=800&maxWidth=1200&quality=90',
-  minersCastle:'https://www.nps.gov/common/uploads/structured_data/6714EE96-A13B-894C-6B03888F3D6641DD.jpg?maxHeight=800&maxWidth=1200&quality=90',
+  // NPS photo, credited in data/circle-tour-visual-story.json (day 6).
+  minersCastle:'/assets/circle-tour/photos/day-06-pictured-rocks.jpg',
   chapel:'https://www.nps.gov/common/uploads/cropped_image/primary/2249F255-F3BC-3045-85A6A29CC359ECF5.jpg?mode=crop&quality=90&width=1600',
   minersFalls:'https://www.nps.gov/common/uploads/structured_data/3C86CFC4-F8E1-FB70-65A1DBACDDBE9C02.jpg?maxHeight=800&maxWidth=1200&quality=90',
   sable:'https://www.nps.gov/common/uploads/structured_data/3C86CB3D-FD88-BBC3-0B9A0B788DFAC65D.jpg?maxHeight=800&maxWidth=1200&quality=90',
@@ -36,7 +37,30 @@ function buildAtlas(){
   section.innerHTML=`<div class="section-head visual-head"><div><p class="eyebrow">See the choices before you choose</p><h2 id="visual-title">Six places. Six different Pictured Rocks days.</h2><p>The photos are decision controls: pick the experience that looks like your trip and the planner will set a realistic starting shape.</p></div><a href="https://www.nps.gov/piro/learn/photosmultimedia/photogallery.htm" target="_blank" rel="noopener">NPS photo gallery ↗</a></div><div class="visual-grid">${card('cliffs','West','The cliff wall','The long colored wall is fundamentally a Lake Superior view. If this is the picture in your head, make water the anchor.','Best first-timer fit: scheduled cruise or guided kayak.',true)}${card('minersCastle','West','Miners Castle','The easiest major cliff landmark to reach from land and a strong short-trip anchor from Munising.','Short walks · west end · flexible timing')}${card('chapel','Chapel','Chapel Rock + loop','This is the serious hiking version of Pictured Rocks. Let the roughly 10.5-mile loop own the day instead of stacking it with a cruise.','Long hike · limited parking · start early')}${card('minersFalls','West','Miners Falls','A compact forest-and-waterfall add-on that works well when the lake is rough or the group wants a land-first day.','About 0.6 mile each way; stairs at the lower platform')}${card('sable','East','Grand Sable country','Dunes, overlooks and a very different east-end landscape. This is why Grand Marais works as its own base instead of a quick add-on.','East end · quieter geography · strong road day')}${card('hurricane','East','Au Sable Light','A lighthouse walk with shipwreck-coast history and big Lake Superior context from the Hurricane River side.','1.5-mile walk each way from Hurricane River')}</div><p class="visual-credit">Destination photography from the National Park Service. Use imagery to choose the experience; use the map and current-condition layers to decide whether it fits today.</p>`;
   shape.parentNode.insertBefore(section,shape);
 }
-function enhanceHero(){const hero=$('.hero');if(!hero)return;hero.classList.add('hero-visual');const img=$('.hero-photo img',hero);if(img){img.src=IMAGES.cliffs;img.alt='Colored sandstone cliffs rising from Lake Superior at Pictured Rocks';}const cap=$('.hero-photo figcaption',hero);if(cap)cap.textContent='Pictured Rocks cliff wall from Lake Superior · NPS photo';const actions=$('.hero-actions',hero);if(actions&&!$('[href="#map-desk"]',actions)){const a=document.createElement('a');a.className='secondary link';a.href='#map-desk';a.textContent='Open the map';actions.insertBefore(a,actions.lastElementChild);}}
+function enhanceHero(){
+  const hero=$('.hero');
+  if(!hero)return;
+  hero.classList.add('hero-visual');
+  const img=$('.hero-photo img',hero),cap=$('.hero-photo figcaption',hero);
+  if(img){
+    // Keep the local overlook and its caption until the lake view loads.
+    const cliffs=new Image();
+    cliffs.onload=()=>{
+      img.src=cliffs.src;
+      img.alt='Colored sandstone cliffs rising from Lake Superior at Pictured Rocks';
+      if(cap)cap.textContent='Pictured Rocks cliff wall from Lake Superior · NPS photo';
+    };
+    cliffs.src=IMAGES.cliffs;
+  }
+  const actions=$('.hero-actions',hero);
+  if(actions&&!$('[href="#map-desk"]',actions)){
+    const a=document.createElement('a');
+    a.className='secondary link';
+    a.href='#map-desk';
+    a.textContent='Open the map';
+    actions.insertBefore(a,actions.lastElementChild);
+  }
+}
 function enhanceTripShapes(){const grid=$('.trip-shapes');if(!grid)return;grid.classList.add('trip-shapes-visual');const imgs=[IMAGES.cliffs,IMAGES.cliffs,IMAGES.chapel,IMAGES.minersCastle];$$('.trip-card',grid).forEach((cardEl,i)=>{if($('.trip-thumb',cardEl))return;const thumb=document.createElement('div');thumb.className='trip-thumb';thumb.innerHTML=`<img src="${imgs[i]}" alt="" loading="lazy" decoding="async">`;cardEl.insertBefore(thumb,cardEl.firstChild);});}
 function enhanceMap(){const section=$('.map-section');if(!section)return;section.id='map-desk';section.classList.add('map-desk');const head=$('.section-head',section);if(head){head.classList.add('map-head');if(!$('.map-source-link',head)){const a=document.createElement('a');a.className='map-source-link';a.href=BROCHURE;a.target='_blank';a.rel='noopener';a.textContent='Official NPS map ↗';head.appendChild(a);}}const layout=$('.map-layout',section);if(layout)layout.classList.add('map-layout-visual');const story=$('.map-story',section);if(story&&!$('#mapZoneImage',story)){const fig=document.createElement('figure');fig.className='map-zone-photo';fig.innerHTML=`<img id="mapZoneImage" src="${IMAGES.minersCastle}" alt="Miners Castle above Lake Superior" loading="lazy"><figcaption id="mapZoneCaption">West end · Miners Castle · NPS photo</figcaption>`;story.insertBefore(fig,story.firstChild);const actions=document.createElement('div');actions.className='map-actions';actions.innerHTML=`<a href="${BROCHURE}" target="_blank" rel="noopener">Save official brochure map ↗</a><a href="${BACKCOUNTRY}" target="_blank" rel="noopener">Backcountry map + mileage ↗</a><a href="https://www.nps.gov/piro/planyourvisit/maps.htm" target="_blank" rel="noopener">NPS maps + offline advice ↗</a>`;story.appendChild(actions);}if(!$('.official-map-drawer',section)){const details=document.createElement('details');details.className='official-map-drawer';details.innerHTML=`<summary>Official NPS park map <small>12.1 MB · load only when opened</small></summary><div class="official-map-frame" data-map-pdf="${BROCHURE}#view=FitH"><p class="map-load-prompt">Open this panel to load the official NPS brochure map. On phones, use the save/open link instead.</p></div><p class="official-map-note">NPS recommends saving the official map before entering the park because many areas have no cell service and GPS can be unreliable.</p>`;section.appendChild(details);details.addEventListener('toggle',()=>{if(!details.open)return;const host=$('[data-map-pdf]',details);if(!host||host.dataset.loaded==='true')return;host.dataset.loaded='true';if(window.matchMedia&&window.matchMedia('(max-width:600px)').matches){host.innerHTML=`<p><strong>Official NPS map:</strong> <a href="${BROCHURE}" target="_blank" rel="noopener">open or save the brochure map ↗</a></p>`;}else{host.innerHTML=`<object data="${BROCHURE}#view=FitH" type="application/pdf" aria-label="Official Pictured Rocks National Lakeshore brochure map"><p>Your browser does not display PDF maps inline. <a href="${BROCHURE}" target="_blank" rel="noopener">Open the official NPS map.</a></p></object>`;}});}}
 function bindVisualDecisions(){

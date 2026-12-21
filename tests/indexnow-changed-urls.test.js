@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import {
-  KEY, KEY_LOCATION, MAX_URLS, buildPayload, fetchLiveUrls, parseSitemapEntries, parseSitemapIndex,
+  KEY, KEY_LOCATION, MAX_URLS, buildPayload, checkLiveCandidates, fetchLiveUrls, parseSitemapEntries, parseSitemapIndex,
   pathCandidatesForFile, readCommitted, selectChangedUrls, selectRequestedUrls,
 } from '../scripts/indexnow-changed-urls.mjs';
 
@@ -117,7 +117,13 @@ test('workflow runs only after a successful Vercel production deploy and adds no
   assert.match(triggers, /\n\s+deployment_status:/);
   assert.doesNotMatch(triggers, /\n\s+(push|pull_request|pull_request_target|schedule):/);
   assert.match(workflow, /github\.event\.deployment_status\.state == 'success'/);
-  assert.match(workflow, /github\.event\.deployment\.environment == 'Production'/);
+  // Match both observed environment names, with no wildcard for sibling projects.
+  const deployGuard = workflow.split('    if: >-')[1].split('    runs-on:')[0];
+  assert.deepEqual([...deployGuard.matchAll(/github\.event\.deployment\.environment == '([^']+)'/g)].map(m => m[1]),
+    ['Production', 'Production – chrisizworski-com']);
+  assert.doesNotMatch(deployGuard, /startsWith|contains/i);
+  assert.match(workflow, /PRODUCTION_ENVIRONMENT: \$\{\{ github\.event\.deployment\.environment \}\}/);
+  assert.ok(workflow.includes('gh api --method GET "repos/$REPO/deployments" -f environment="$PRODUCTION_ENVIRONMENT"'));
   assert.match(workflow, /github\.event\.deployment\.creator\.login == 'vercel\[bot\]'/);
   assert.match(workflow, /persist-credentials: false/);
   assert.match(workflow, /contents: read/);
@@ -134,4 +140,58 @@ test('workflow runs only after a successful Vercel production deploy and adds no
   // Base is the last commit this workflow fully processed, so a failed run's pages are retried next time.
   assert.match(workflow, /actions\/workflows\/indexnow-hub\.yml\/runs\?event=deployment_status&status=success/);
   assert.match(workflow, new RegExp(KEY));
+});
+test('a successful HTTP response with empty or broken XML cannot advance the deployment cursor', async () => {
+  const index = `<sitemapindex><sitemap><loc>${H}/sitemap.xml</loc></sitemap></sitemapindex>`;
+  for (const xml of ['<html>challenge</html>', '<urlset></urlset>', '<urlset><url><loc>' + H + '/</loc></url>']) {
+    await assert.rejects(fetchLiveUrls(async url => new Response(url.endsWith('index.xml') ? index : xml), { attempts: 1 }), /Invalid or empty sitemap/);
+  }
+  await assert.rejects(fetchLiveUrls(async () => new Response('<sitemapindex/>'), { attempts: 1 }), /Invalid or empty sitemap/);
+});
+
+test('mirrored national pages resolve to their public sitemap paths', () => {
+  assert.deepEqual(pathCandidatesForFile('public/synced-national-tools/space-coast-launch/index.html'),
+    ['/national-tools/space-coast-launch/', '/national-tools/space-coast-launch']);
+});
+
+test('manual submission rejects alternate origins, credentials, state and fragments even in malformed sitemaps', () => {
+  const invalid = [H + ':444/tools/', H + '/tools/?saved=1', H + '/tools/#map', 'https://visitor@chrisizworski.com/tools/'];
+  assert.deepEqual(selectRequestedUrls(invalid, [H + '/tools/', ...invalid]), { accepted: [], rejected: invalid });
+});
+
+test('last mile check excludes redirects, mismatched canonicals, robots exclusions and missing pages', async () => {
+  const urls = ['valid', 'redirect', 'alias', 'blocked', 'bing', 'missing', 'json'].map(p => H + '/' + p + '/');
+  const result = await checkLiveCandidates(urls, async (url, options) => {
+    assert.equal(options.redirect, 'manual');
+    const headers = { 'content-type': url === urls[6] ? 'application/json' : 'text/html' };
+    if (url === urls[3]) headers['x-robots-tag'] = 'noindex';
+    const robots = url === urls[4] ? '<meta content="noindex, follow" name="bingbot">' : '';
+    const canonical = url === urls[2] ? urls[0] : url;
+    const status = url === urls[1] ? 308 : url === urls[5] ? 404 : 200;
+    return new Response(`<head>${robots}<link rel="canonical" href="${canonical}"></head>`, { status, headers });
+  });
+  assert.deepEqual(result.accepted, [urls[0]]);
+  assert.deepEqual(result.excluded.map(x => x.problems[0]),
+    ['REDIRECT', 'CANONICAL_MISMATCH', 'NOINDEX', 'NOINDEX', 'HTTP_STATUS', 'NOT_HTML']);
+  for (const status of [403, 429, 503]) {
+    await assert.rejects(checkLiveCandidates([urls[0]], async () => new Response('', { status })), /Could not verify/);
+  }
+  await assert.rejects(checkLiveCandidates(['https://example.org/'], () => assert.fail('outside host')), /Invalid hub URL/);
+});
+test('each indexable hub tool in the registry has a page sitemap declared by the public index', () => {
+  const read = path => readFileSync(path, 'utf8');
+  const maps = parseSitemapIndex(read('public/sitemap-index.xml'))
+    .filter(url => url.startsWith(H + '/') && !url.includes('image-sitemap'));
+  const pages = new Set(maps.flatMap(url => {
+    const file = 'public' + new URL(url).pathname;
+    // The fall and dark sky child sitemaps are hosted by their owning projects.
+    if (['public/fall-color/destinations-sitemap.xml', 'public/national-tools/dark-sky/sitemap.xml'].includes(file)) return [];
+    return parseSitemapEntries(read(file)).map(e => e.loc);
+  }));
+  const { tools } = JSON.parse(read('benchmarks/tool-network-registry.json'));
+  const hub = tools.filter(tool => tool.canonical.startsWith(H + '/'));
+  assert.ok(hub.length > 0);
+  for (const tool of hub) {
+    assert.equal(pages.has(tool.canonical), tool.searchTreatment.status !== 'noindex-pilot', tool.canonical);
+  }
 });
