@@ -1,11 +1,12 @@
 {
   "schema": 1,
-  "checkedAt": "2026-12-15T08:47:39.717Z",
+  "checkedAt": "2026-12-21T20:20:53.871Z",
   "seasonYear": 2027,
   "counts": {
-    "season": 23,
-    "blocked": 4,
-    "reachable": 3
+    "season": 20,
+    "blocked": 5,
+    "reachable": 3,
+    "error": 2
   },
   "results": {
     "baker-creek": {
@@ -64,9 +65,9 @@
       "status": 200
     },
     "rupp": {
-      "state": "season",
-      "reason": "names 2027",
-      "status": 200
+      "state": "error",
+      "reason": "did not respond",
+      "status": null
     },
     "pinetree": {
       "state": "season",
@@ -109,9 +110,9 @@
       "status": 200
     },
     "harris": {
-      "state": "season",
-      "reason": "names 2027",
-      "status": 200
+      "state": "error",
+      "reason": "HTTP 404",
+      "status": 404
     },
     "adaptive-seeds": {
       "state": "season",
@@ -144,9 +145,9 @@
       "status": 200
     },
     "prairie-restorations": {
-      "state": "season",
-      "reason": "names 2027",
-      "status": 200
+      "state": "blocked",
+      "reason": "HTTP 429",
+      "status": 429
     },
     "strictly-medicinal": {
       "state": "blocked",
