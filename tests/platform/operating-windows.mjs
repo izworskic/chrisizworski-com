@@ -8,6 +8,7 @@ import { projectPukaskwaFeed, MONITOR_TTL_MS } from '../../lib/pukaskwa/public-s
 import { SOURCES as parkSources } from '../../lib/pukaskwa/trail-registry.mjs';
 import { suitableOutings } from '../../public/assets/pukaskwa-choice.mjs';
 import ski from '../../lib/michigan-ski/official-reports.js';
+import lift from '../../lib/michigan-ski/lift-window.js';
 import hills from '../../lib/michigan-ski/resorts.js';
 
 const minute = 60000;
@@ -101,41 +102,6 @@ export function pukaskwa(req,feed,entry) {
 
 // Intentionally narrow. Extract only the explicitly named pair in one
 // same-day operator bulletin. A changed format must fail visibly in replay.
-function namedHours(html,date,zone) {
-  // Bind to the conditions table. Ignore unrelated clocks in the site
-  // shell or event listings. Refuse duplicate or conflicting source fields.
-  const cells=new Map();
-  const fields=/<div class="conditions-cell cell-0">([^<]+)<\/div>\s*<div class="conditions-cell cell-1">([\s\S]*?)<\/div>/gi;
-  for (const [,key,value] of html.matchAll(fields)) {
-    const name=key.trim().toLowerCase();
-    if (['green lift','purple lift'].includes(name)) {
-      if (cells.has(name) || !/\bopen-icon\b/.test(value) || /\bclosed-icon\b/.test(value)) return null;
-      cells.set(name,'open');
-      continue;
-    }
-    if (!['date:','lifts open:','night skiing:','comments:'].includes(name)) continue;
-    if (cells.has(name)) return null;
-    cells.set(name,ski.clean(value));
-  }
-  if (cells.size!==6 || cells.get('lifts open:')!=='2' ||
-      ski.reportDate('Date: '+cells.get('date:'),'nubs-nob')!==date ||
-      cells.get('night skiing:')!=='Delayed Opening') return null;
-  const comments=cells.get('comments:');
-  const m=comments.match(/^(?:More terrain is open today!\s*)?The Green and Purple Chairlifts will run from (\d{1,2})(?::([0-5]\d))? a\.m\. to (\d{1,2})(?::([0-5]\d))? p\.m\.(?=\s|$)/i);
-  if (!m || +m[1]<1 || +m[1]>11 || +m[3]<1 || +m[3]>11) return null;
-  // The operator sometimes gives unrelated event times after the schedule.
-  // Do not interpret them as lift hours. Withhold on further operating text.
-  const rest=comments.slice(m[0].length);
-  if (/\b(?:clos\w*|hold\w*|delay\w*|suspend\w*|cancel\w*|lift\w*|chair\w*|except today|update\w*|instead|until|shut\w*|wind\w*|pause\w*|change\w*|green|purple|hours?)\b/i.test(rest) ||
-      /\d(?::\d\d)?\s*[ap]\.?m\.?\s*(?:-|to\b|through\b|–)/i.test(rest)) return null;
-  const at=(hh,mm)=>ferry.localInstant(date,String(hh).padStart(2,'0')+':'+(mm||'00'),zone);
-  const startMs=at(+m[1],m[2]), endMs=at(+m[3]+12,m[4]);
-  if (ferry.localInstant(date,'23:00',zone)-ferry.localInstant(date,'00:00',zone)!==23*60*minute) return null;
-  if (!clock(startMs) || !clock(endMs) || endMs<=startMs || endMs-startMs!==
-      ((+m[3]+12-m[1])*60+Number(m[4]||0)-Number(m[2]||0))*minute) return null;
-  return interval(startMs,endMs);
-}
-
 export function skiVisit(req,report) {
   const slug=req?.slug;
   if (!['nubs-nob','caberfae-peaks'].includes(slug) || report?.url!==ski.SOURCES[slug].url ||
@@ -152,7 +118,7 @@ export function skiVisit(req,report) {
   if (parsed.status==='CLOSED_PER_OPERATOR') return {status:'closed',reason:'zero_lifts',windows:[]};
   if (slug!=='nubs-nob' || parsed.status!=='OPEN_PER_OPERATOR' || parsed.lifts?.open!==2 ||
       !parsed.trails?.open) return unknown('lift_evidence');
-  const hours=namedHours(report.html,date,zone);
+  const hours=lift.namedHours(report.html,date,parsed,ski);
   if (!hours) return unknown('hours');
   const subject=slug+':green-purple:'+date;
   const endMs=trip.endMs-req.returnMinutes*minute;

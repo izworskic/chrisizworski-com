@@ -21,6 +21,7 @@ const HUB_VISUAL_DISCOVERY=Object.freeze({
  dateCreated:'2012-01-13',
  creditText:'Photo by Mr Swordfish2 via Wikimedia Commons, CC BY-SA 4.0.'
 });
+const liftUpdate='2026-12-20';
 const today='2026-12-10'; // Editorial update: natural-snow verdict layer added to the hub and all resort pages.
 // Search-title promise is gated on approved operator report connections.
 const officialSourceCount=RESORTS.filter(r=>r.kind==='downhill'&&SOURCES[r.slug]).length;
@@ -80,9 +81,34 @@ function snowVerdictSection(resort=null){
   '<p id="ski-snow-intro" class="ski-snow-intro">'+esc(intro)+'</p><p class="ski-snow-statusline" data-ski-snow-status role="status" aria-live="polite">Loading NOHRSC snow-depth analysis and nearest NWS conditions…</p>'+
   '<div class="ski-snow-results" data-ski-snow-results data-count="'+count+'"></div><p class="ski-snow-attribution">Built by <a rel="author" href="https://chrisizworski.com/#person">Chris Izworski</a></p></section>';
 }
+const liftPanel=`<section class="panel" id="lift-window" aria-labelledby="lift-title">
+<p class="eyebrow">Nub’s Nob · Today in Eastern time</p>
+<h2 id="lift-title">How much daylight skiing is left?</h2>
+<p id="lift-answer" role="status" aria-atomic="true">Check today’s lift report before you drive.</p>
+<p class="small" id="lift-source">This estimate needs matching hours for the Green and Purple chairlifts.</p>
+<details hidden id="lift-plan">
+<summary>Check my arrival and trip home</summary>
+<p class="small">Use today’s local times at the hill. Leave your start blank for now. Your plan stays on this page.</p>
+<div class="lift-fields">
+<label>Ready at the lift<input type="time" id="lift-arrival"></label>
+<label>Time I want to ski<select id="lift-goal">
+<option value="60">1 hour</option><option value="90">1½ hours</option><option value="120" selected>2 hours</option>
+<option value="180">3 hours</option><option value="240">4 hours</option></select></label>
+<label>Home by (optional)<input type="time" id="lift-home"></label>
+<label>Last run to home (min)<input type="number" inputmode="numeric" id="lift-travel" min="0" max="999" step="1"></label>
+</div>
+<p class="small">Include time to pack up and drive back. Leave both return fields blank to skip the trip home.</p>
+<button type="button" id="lift-reset">Reset to now</button>
+</details>
+<a href="${SOURCES['nubs-nob'].url}" target="_blank" rel="noopener noreferrer">Read today’s resort report ↗</a>
+<button hidden type="button" id="lift-retry">Check again</button>
+<p class="small">Posted hours can change. Confirm last chair, tickets and any wind holds with the resort.</p>
+</section>`;
 function pageShell({title,description,url,h1,subtitle,content,slug=null,visualDiscovery=null}){
  if(title.length>60||description.length>158)throw Error('Search snippet length: '+title+' '+description);
+ const pilot=slug==='nubs-nob';
  const webPage={'@type':'WebPage','@id':url+'#page',url,name:title,description,dateModified:today,author:{'@id':P},publisher:{'@id':P},isPartOf:{'@id':'https://chrisizworski.com/#website'}};
+ if(pilot)webPage.dateModified=liftUpdate;
  if(visualDiscovery)webPage.primaryImageOfPage={'@id':url+'#primary-image'};
  const json=[
  person(),webPage,
@@ -122,6 +148,7 @@ function pageShell({title,description,url,h1,subtitle,content,slug=null,visualDi
  (!slug?'<link rel="stylesheet" href="/assets/vendor/leaflet-1.9.4.css">':''),
  '<link rel="stylesheet" href="/assets/michigan-ski.css'+(!slug?'?v=carto-20261204-myhills':'')+'">',
  '<link rel="stylesheet" href="/assets/michigan-ski-snow-verdict.css?v=20261211-snow-verdict-creative">',
+ ...(pilot?['<link rel="stylesheet" href="/assets/michigan-ski-window.css?v=1">','<script defer src="/assets/michigan-ski-window.js?v=1"></script>']:[]),
  dataTag(json),'</head><body data-ski-page'+p+'>',
  '<a class="skip" href="#ski-main">Skip to ski decision</a>',
  '<header class="mast"><a href="/"><strong>Chris Izworski</strong></a><nav><a href="/michigan-ski-hills/">Michigan Ski Hills</a><a href="/michigan-snow-totals/">Snow Totals</a><a href="/utah-ski-access/">Utah Ski Access</a><a href="/tools/">All Tools</a></nav></header>',
@@ -130,6 +157,7 @@ function pageShell({title,description,url,h1,subtitle,content,slug=null,visualDi
  '</div>',
  '</div>',
  snowVerdictSection(readiness||null),
+ ...(pilot?[liftPanel]:[]),
  slug?'<div class="ski-snow-resort-context"><p class="answer">A ski weekend is worth considering when snow, operating lifts, price, and travel fit your plans. This tool compares the evidence; it does not certify that any resort is open.</p><p class="hero-live" id="ski-hero-live" aria-live="polite">Saturday/Sunday forecasts · NWS point data</p><p class="update" id="updated" aria-live="polite">Loading the latest official signals…</p></div>':'',
  readinessHtml,
  content,
@@ -302,13 +330,14 @@ const urls=[base,...RESORTS.map(r=>base+r.slug+'/')];
 for(const sitemap of ['public/sitemap.xml','public/sitemap-winter.xml']){
 let xml=fs.readFileSync(sitemap,'utf8');
 for(const url of urls){
+ const modified=url===base+'nubs-nob/'?liftUpdate:today;
  const loc='<loc>'+url+'</loc>';let found=false;
  xml=xml.replace(/<url>[\s\S]*?<\/url>/g,block=>{
   if(!block.includes(loc))return block;found=true;
-  if(/<lastmod>[^<]*<\/lastmod>/.test(block))return block.replace(/<lastmod>[^<]*<\/lastmod>/,'<lastmod>'+today+'</lastmod>');
-  return block.replace(loc,loc+'<lastmod>'+today+'</lastmod>');
+  if(/<lastmod>[^<]*<\/lastmod>/.test(block))return block.replace(/<lastmod>[^<]*<\/lastmod>/,'<lastmod>'+modified+'</lastmod>');
+  return block.replace(loc,loc+'<lastmod>'+modified+'</lastmod>');
  });
- if(!found)xml=xml.replace('</urlset>','  <url><loc>'+url+'</loc><lastmod>'+today+'</lastmod><changefreq>daily</changefreq><priority>'+ (url===base?'0.8':'0.6')+'</priority></url>\n</urlset>');
+ if(!found)xml=xml.replace('</urlset>','  <url><loc>'+url+'</loc><lastmod>'+modified+'</lastmod><changefreq>daily</changefreq><priority>'+ (url===base?'0.8':'0.6')+'</priority></url>\n</urlset>');
 }
 if(dry){if(fs.readFileSync(sitemap,'utf8')!==xml)throw Error('Sitemap out of date');}
 else fs.writeFileSync(sitemap,xml);

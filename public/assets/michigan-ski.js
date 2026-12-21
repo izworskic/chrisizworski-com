@@ -113,8 +113,10 @@ function reportStamp(x){
  const time=Date.parse(x||'');
  return Number.isFinite(time)?new Date(time).toLocaleString('en-US',{timeZone:'America/Detroit',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}):'Date not published';
 }
+const liftPilot=r=>slug==='nubs-nob'&&r.slug===slug&&$('lift-window');
 function operatingLabel(r){
  const status=r.official?.status,official=r.official||{};
+ if(liftPilot(r)&&status==='OPEN_PER_OPERATOR')return 'Dated lift count';
  if(status==='OPEN_PER_OPERATOR')return 'Open per operator';
  if(status==='CLOSED_PER_OPERATOR')return 'Closed per operator';
  if(status==='STALE_REPORT')return 'Outdated operator report';
@@ -249,6 +251,7 @@ function operatingBoard(data){
 function status(r){
  const a=r.weather?.alerts||[];
  if(r.kind==='nordic')return 'Nordic only — excluded from downhill ranking';
+ if(liftPilot(r)&&r.official?.status==='OPEN_PER_OPERATOR')return 'The '+reportStamp(r.official.reportUpdatedAt)+' report listed '+r.official.lifts.open+' lifts. Check today’s hours above.';
  if(r.official?.status==='OPEN_PER_OPERATOR')return 'Open per operator · '+r.official.lifts.open+' of '+r.official.lifts.total+' lifts · report '+reportStamp(r.official.reportUpdatedAt)+' · verify before travel';
  if(r.official?.status==='CLOSED_PER_OPERATOR')return 'Closed per operator · zero lifts on a dated current report';
  if(r.official?.status==='STALE_REPORT')return 'Stale operator report · not evidence of current lift operation';
@@ -296,8 +299,8 @@ function card(r,index,detail=false){
  ['Lake-effect',r.weather?.alerts?.some(x=>x.isLakeEffect)?'Official alert':
    r.weather?.lakeEffectWind?.status==='WIND_ALIGNED'?'Favorable wind only':
    r.weather?.lakeEffectWind?.status==='NOT_ALIGNED'?'Wind not aligned':'Unverified'],
- ['Current operating lifts',r.official?.lifts?.open!=null?r.official.lifts.open+'/'+(r.official.lifts.total??'?')+' ('+operatingLabel(r)+')':'Not verified'],
- ['Current open trails',r.official?.trails?.open!=null?r.official.trails.open+'/'+(r.official.trails.total??'?')+' ('+operatingLabel(r)+')':'Not verified']
+ [liftPilot(r)?'Reported lifts':'Current operating lifts',r.official?.lifts?.open!=null?r.official.lifts.open+'/'+(r.official.lifts.total??'?')+' ('+operatingLabel(r)+')':'Not verified'],
+ [liftPilot(r)?'Reported trails':'Current open trails',r.official?.trails?.open!=null?r.official.trails.open+'/'+(r.official.trails.total??'?')+' ('+operatingLabel(r)+')':'Not verified']
  ];
  const keep=data.filter(([label])=>label==='Sat forecast snow'||label==='Sun forecast snow'||label.startsWith('Drive ·')||label==='Adult lift ticket');
  const other=data.filter(([label])=>!keep.some(([name])=>name===label));
@@ -440,7 +443,7 @@ function renderMyHills(focusSlug=null){
  for(const item of saved){
   const r=fresh?state.data.resorts.find(x=>x.slug===item.id):null;
   const meta=RESORT_META[item.id]||{name:item.id};
-  const label=(r?r.name:meta.name)+(r&&r.official?.status==='OPEN_PER_OPERATOR'?' · Open':'');
+  const label=(r?r.name:meta.name)+(r&&!liftPilot(r)&&r.official?.status==='OPEN_PER_OPERATOR'?' · Open':'');
   const pill=node('button','my-hill-pill',label);pill.type='button';
   pill.setAttribute('data-my-hill',item.id);pill.setAttribute('aria-pressed',String(item.id===state.activeHill));
   pill.addEventListener('click',()=>{
