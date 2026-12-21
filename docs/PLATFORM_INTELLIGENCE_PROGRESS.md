@@ -4,7 +4,25 @@ Updated December 20, 2026. [Engineering procedure](PLATFORM_INTELLIGENCE.md) · 
 
 ## Resume here
 
-### December 20 · Tidepool repair under review
+### December 20 · Released tidepool repair and offline comparisons
+
+[Tidepool #2458](https://github.com/izworskic/chrisizworski-com/pull/2458) merged as `8325305bb200318ae6afa987f8b58c80537b1619`, followed by [operating comparisons #2459](https://github.com/izworskic/chrisizworski-com/pull/2459) as `af8c992e304b0efb2c3f040401676a38af289f63`. Both Vercel checks on the combined revision and the [main workflow](https://github.com/izworskic/chrisizworski-com/actions/runs/50723488823) passed. The first revision alone did not finish cleanly. Its garden workflow failed at the unrelated Great Lakes Buoys modification date. The combined repository gate reported that same date as an advisory warning (60 of 61 steps).
+
+Production check around 10:49 pm Eastern on Dec 20. The finder served the updated app and retry control. Both tidepool-2.3 responses identified the expected stations (La Jolla 9410230, Acadia 8413320), marked the local day elapsed, offered a later window and had ten-minute expiry. The Annapolis shellfish and Corolla beach-driving responses retained their respective domains. No live crossing or road-access decision was made.
+
+### December 20 · Nub’s Nob pilot for review
+
+[Ski pilot #2460](https://github.com/izworskic/chrisizworski-com/pull/2460) · [Offline park evidence](PLATFORM_INTELLIGENCE.md#operating-hours--december-20-2026)
+
+The [Dec 19 bulletin](https://www.nubsnob.com/december-19-at-nubs-nob-4/) paired a noon Purple opening with Green the next day. The [Dec 20 bulletin](https://www.nubsnob.com/december-20-at-nubs-nob-4/) and [daily table](https://www.nubsnob.com/conditions-tables/) agreed on two chairs with longer hours. Both articles alone return unknown. Replaying the Dec 20 table with a simulated 2:20 pm check and 2:30 or 2:31 arrival yielded 120 or 119 minutes. The same table at 10:57 pm Eastern returned elapsed even though the dated count still listed two lifts. The [Caberfae report](https://caberfaepeaks.com/snow-report/) listed zero and receives no pilot field.
+
+- Only the generated Nub’s Nob detail page uses the added estimate. Its existing report fetch can supply `official.liftWindow` v1. The table needs the exact local date, two named open icons, two lifts, positive runs, explicit paired hours and the reviewed delayed-night format. Changed structure or conflicting evidence withholds the estimate. No generic weekly timetable, last-chair guarantee, admission, road or night claim.
+- The pinned windows/v1 intersects the posted shift with daylight at the resort. The browser uses the current Eastern clock, ready time, goal and optional home deadline less packing and driving time. Plans stay in memory. The one-hour retrieval cap is a pilot choice. The source date and the fetch time are separate. A switch to another local date invalidates the result even before expiry. The report link works without JavaScript.
+- Run `node scripts/generate-michigan-ski-pages.mjs`, then `node tests/platform/replay.cjs --impact lib/michigan-ski/lift-window.js` and `node tests/platform/replay.cjs --strict` (54 passing at this checkpoint). Run `node --test tests/michigan-ski*.test.js tests/platform*.test.js` in a full checkout. With Playwright and CHROME_PATH, run `node scripts/verify-michigan-ski-browser.cjs` for the statewide checks plus this pilot or `node scripts/verify-michigan-ski-window.cjs` for the detail page only. The fixtures simulate the clock and providers. Keep raw HTML outside git.
+- Check the PR, owner approval and latest main before release. Verify the live API and [hill page](https://chrisizworski.com/michigan-ski-hills/nubs-nob/) against the current operator table, including a later day and a hold, before adding lift configurations. Count unavailable cases separately from zero lifts. To suppress estimates set `SKI_LIFT_WINDOW_DISABLED=1` and redeploy, allowing cached responses to expire. Revert the pilot commit for complete removal. No switch has been set.
+- Keep Pukaskwa offline until a dated authority confirms actual drive-in access independent of visitor centre hours, parking and individual trail evidence. Keep Trout with the other session.
+
+### December 20 · Earlier tidepool review notes
 
 [Core #58](https://github.com/izworskic/national-outdoor-core/pull/58) merged as `2e3499161aa2fc4faf1f7f8225505c90db748e73` with the pinned revision in main. [Site #2455](https://github.com/izworskic/chrisizworski-com/pull/2455) merged as `b9b85b704c992bdc3ac1407a7492defe9a8f2342`. Neither enabled a visitor calculation. [#2457](https://github.com/izworskic/chrisizworski-com/pull/2457) repaired the separate dated reporting test. Keep Trout with its own session.
 

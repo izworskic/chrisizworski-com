@@ -141,7 +141,7 @@ async function run(){
    const overflow=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,viewport:innerWidth}));
    need(overflow.scroll<=overflow.viewport+2,width+' horizontal overflow '+JSON.stringify(overflow));
    const title=await page.title();
-   need(title==='Michigan Ski Resorts Open Today: Lifts & Snow',width+' title gate');
+   need(title==='Is there snow on Michigan ski hills today? | NOAA snow depth',width+' title gate');
    const top=path.join(out,width+'-top.png');
    await page.screenshot({path:top});report.screenshots.push(path.basename(top));
    const board=path.join(out,width+'-operator-board.png');
@@ -272,7 +272,8 @@ async function run(){
   const page=await ctx.newPage();
   await page.goto(url,{waitUntil:'domcontentloaded'});
   need(await page.locator('.ski-opening-evidence tbody tr').count()===17,'no-JS opening date table');
-  need((await page.locator('.ski-operations').innerText()).includes('Which Michigan ski resorts are open today?'),'no-JS answer');
+  need(await page.locator('#ski-operations-title').isVisible()&&
+    (await page.locator('#ski-operations-title').innerText())==='Which Michigan ski resorts are open today?','no-JS answer');
   need(!(await page.locator('#ski-open-filter').isVisible()),'no-JS Open now hidden');
   need(!(await page.locator('#ski-plan-filter').isVisible()),'no-JS Opening plans hidden');
   need(!(await page.locator('#ski-resort-carousel').isVisible()),'no-JS map carousel hidden without working script');
@@ -283,6 +284,7 @@ async function run(){
   const img=path.join(out,'360-no-javascript.png');await page.screenshot({path:img});report.screenshots.push(path.basename(img));
   report.cases.push({width:360,javaScript:false,openingRows:17,answerVisible:true});
   await ctx.close();
+  await require('./verify-michigan-ski-window.cjs').verify(browser);
  }catch(e){report.errors.push(String(e.stack||e));throw e;}
  finally{
   fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2)+'\n');

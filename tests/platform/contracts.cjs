@@ -22,13 +22,19 @@ function field(domain, engine, app, page, needs) {
 }
 
 const contracts = {
-  // Offline consumers only. A changed upstream adapter must rerun these
-  // comparisons. The pilot has no script binding or public request path.
+  // Both offline comparisons and the lift pilot consume the pinned core.
   'windows@1': { files: ['package.json', 'package-lock.json', 'tests/platform/visit-windows.cjs',
     'tests/platform/window-cases.cjs', 'public/assets/daylight-core.js'], needs: ['ferry@1'] },
   'island-visit@1': { files: ['lib/mackinac-island/spatial.js'], scope: 'local',
     needs: ['windows@1', 'mackinac-ferry@1'] },
   'tide-visit@1': { files: [], scope: 'local', needs: ['windows@1', 'tides@1'] },
+  'ski-visit@1': client('public/assets/michigan-ski-window.js',['michigan-ski-hills/nubs-nob'],{
+    scope:'local',needs:['windows@1'],generator:'scripts/generate-michigan-ski-pages.mjs',
+    files:['api/michigan-ski.js','lib/michigan-ski/official-reports.js','lib/michigan-ski/resorts.js',
+      'lib/michigan-ski/engine.js','lib/michigan-ski/lift-window.js','scripts/generate-michigan-ski-pages.mjs',
+      'public/assets/michigan-ski.js','public/assets/michigan-ski-snow-verdict.js',
+      'public/assets/michigan-ski-window.js','public/assets/michigan-ski-window.css','tests/platform/lift-cases.cjs']
+  }),
   'alerts@1': { files: ['lib/fieldstate/alerts-and-age.js'] },
   'age@1': { files: ['lib/fieldstate/alerts-and-age.js'] },
   'daylight@1': { files: ['lib/fieldstate/solar.js'] },
@@ -118,7 +124,10 @@ function verify(graph = contracts) {
     if (c.domain && (!read(c.script).includes('/api/fieldstate-live?domain=' + c.domain + '&') ||
         !gateway.includes("'" + c.domain + "'"))) throw Error('Check gateway binding ' + key);
     for (const slug of c.pages || []) {
-      const page = read('public/' + slug + '/index.html');
+      // Resort detail pages are only emitted during the build. Before
+      // generation check the literal script tag in the owning template.
+      const output = 'public/' + slug + '/index.html';
+      const page = c.generator && !fs.existsSync(path.join(root, output)) ? read(c.generator) : read(output);
       const scripts = [...page.matchAll(/<script\b[^>]*?\ssrc\s*=\s*["']([^"']+)["']/gi)];
       if (!scripts.some(([, src]) => {
         const url = new URL(src, 'https://chrisizworski.com/' + slug + '/');

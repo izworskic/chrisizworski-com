@@ -101,7 +101,7 @@ function reportDateLabel(value){
  const raw=String(value);
  return /^\d{4}-\d{2}-\d{2}$/.test(raw)?raw:dateTime(raw);
 }
-function operatorInfo(item,operator,fixtureMode){
+function operatorInfo(item,operator,fixtureMode,hub){
  const nohrsc=item.nohrsc||{},fixtureOperator=fixtureMode?item.fixtureOperator:null;
  const official=operator?.official||{};
  const open=fixtureOperator?.status==='OPEN_PER_OPERATOR'||official.status==='OPEN_PER_OPERATOR';
@@ -114,6 +114,9 @@ function operatorInfo(item,operator,fixtureMode){
  let html='';
  if(base!==null&&base!==undefined&&Number.isFinite(Number(base))&&baseSource&&baseSource!=='Not verified'){
   html+='<p class="ski-snow-operator-claim"><strong>Separate resort-reported base:</strong> '+escapeHtml(Math.round(Number(base)))+' in <span>('+escapeHtml(baseSource)+')</span></p>';
+ }
+ if(open&&!hub&&!fixtureMode&&item.slug==='nubs-nob'){
+  return html+'<p class="ski-snow-operator-claim">The '+sourceMarkup+' listed lifts on '+escapeHtml(reportDateLabel(reportAt))+'. <a href="#lift-window">Check today’s lift hours</a>.</p>';
  }
  if(open){
   html+='<p class="ski-snow-operator-claim">Operator status: open per '+sourceMarkup+' ('+escapeHtml(reportDateLabel(reportAt))+'). Lift status is separate from natural snowpack.</p>';
@@ -148,7 +151,7 @@ function renderCard(item,operator,fixtureMode,hub){
   '<dl class="ski-snow-metrics"><div><dt>'+escapeHtml(depthTitle)+'</dt><dd>'+escapeHtml(depth)+'</dd></div>'+
   '<div><dt>Nearest station</dt><dd>'+obsText+'</dd></div><div><dt>Next 24 hours</dt><dd>'+escapeHtml(forecastText)+'</dd></div>'+
   '<div><dt>ERA5 reanalysis</dt><dd>'+escapeHtml(eraText)+'</dd></div></dl>'+
-  operatorInfo(item,operator,fixtureMode)+sourceAgeLine(item)+
+  operatorInfo(item,operator,fixtureMode,hub)+sourceAgeLine(item)+
   sourceLine(item,'<div class="ski-snow-links">'+nohrscLink+' · '+forecastLink+' · '+eraLink+'</div>')+link+
   '</article>';
 }
