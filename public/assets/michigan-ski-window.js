@@ -30,7 +30,7 @@ function evaluate(official,now,plan={}){
   const h=w.hours;
   if(!h||![h.startMs,h.endMs].every(ms=>Number.isSafeInteger(ms)&&ms>0&&ms<4102444800000&&day(ms)===w.date)||
      h.startMs>=h.endMs)return hold;
-  if(w.status==='elapsed'&&w.endMs<=h.endMs&&now>=w.endMs)return {status:'elapsed'};
+  if(w.status==='elapsed'&&Number.isSafeInteger(w.endMs)&&w.endMs>h.startMs&&w.endMs<=h.endMs&&now>=w.endMs)return {status:'elapsed'};
   if(w.status!=='published'||!Number.isSafeInteger(w.startMs)||!Number.isSafeInteger(w.endMs)||
      w.startMs<Math.max(h.startMs,w.checkedMs)||w.endMs>h.endMs||w.endMs<=w.startMs||
      w.limit!==(w.endMs===h.endMs?'lifts':'daylight'))return hold;
@@ -74,7 +74,7 @@ function update(){
   get('retry').hidden=planning;
   let headline=reasons[status],detail='';
   if(status==='fits'||status==='short'){
-    headline=available?'Up to '+duration(available)+' on the slopes':'No full minute fits this plan';
+    headline=available?'Up to '+duration(available)+' on the slopes':'This trip leaves less than a minute to ski';
     const cutoff=clock.format(endMs);
     const target=duration(result.goal);
     detail=status==='fits'?'Be ready by '+clock.format(latestMs)+' for '+target+'. ':
@@ -85,10 +85,10 @@ function update(){
   const answer=get('answer');
   const message=[headline,detail].filter(Boolean).join(' · ');
   if(answer.textContent!==message)answer.textContent=message;
-  get('source').textContent=planning&&w?.hours?
+  get('source').textContent=(planning||status==='elapsed')&&w?.hours?
     'Green and Purple · '+clock.format(w.hours.startMs)+' – '+clock.format(w.hours.endMs)+
     ' ET · Report dated '+w.date+' · Checked '+clock.format(w.checkedMs)+' ET.':
-    status==='zero'||status==='elapsed'?'Check the resort directly for any changes.':
+    status==='zero'?'Report dated '+w.date+' · Checked '+clock.format(w.checkedMs)+' ET.':
       'A lift count alone can’t tell you how much time you have.';
   if(planning||status==='zero'||status==='elapsed'){
     // The first millisecond after an exact fit is already short.

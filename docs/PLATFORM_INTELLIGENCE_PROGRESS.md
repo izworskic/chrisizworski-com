@@ -6,13 +6,13 @@ Updated December 20, 2026. [Engineering procedure](PLATFORM_INTELLIGENCE.md) · 
 
 ### December 20 · Released tidepool repair and offline comparisons
 
-[Tidepool #2458](https://github.com/izworskic/chrisizworski-com/pull/2458) merged as `8325305bb200318ae6afa987f8b58c80537b1619`, followed by [operating comparisons #2459](https://github.com/izworskic/chrisizworski-com/pull/2459) as `af8c992e304b0efb2c3f040401676a38af289f63`. Both Vercel deployments on the combined revision and the [main workflow](https://github.com/izworskic/chrisizworski-com/actions/runs/50723488823) passed. The first revision alone did not finish cleanly. Its garden workflow failed at the unrelated Great Lakes Buoys modification date. The combined repository gate reported that same date as an advisory warning (60 of 61 steps).
+[Tidepool #2458](https://github.com/izworskic/chrisizworski-com/pull/2458) merged as `8325305bb200318ae6afa987f8b58c80537b1619`, followed by [operating comparisons #2459](https://github.com/izworskic/chrisizworski-com/pull/2459) as `af8c992e304b0efb2c3f040401676a38af289f63`. Both Vercel checks on the combined revision and the [main workflow](https://github.com/izworskic/chrisizworski-com/actions/runs/50723488823) passed. The first revision alone did not finish cleanly. Its garden workflow failed at the unrelated Great Lakes Buoys modification date. The combined repository gate reported that same date as an advisory warning (60 of 61 steps).
 
 Production check around 10:49 pm Eastern on Dec 20. The finder served the updated app and retry control. Both tidepool-2.3 responses identified the expected stations (La Jolla 9410230, Acadia 8413320), marked the local day elapsed, offered a later window and had ten-minute expiry. The Annapolis shellfish and Corolla beach-driving responses retained their respective domains. No live crossing or road-access decision was made.
 
 ### December 20 · Nub’s Nob pilot for review
 
-[Branch and review status](https://github.com/izworskic/chrisizworski-com/compare/main...feat/nubs-nob-lift-window) · [Offline park evidence](PLATFORM_INTELLIGENCE.md#operating-hours--december-20-2026)
+[Ski pilot #2460](https://github.com/izworskic/chrisizworski-com/pull/2460) · [Offline park evidence](PLATFORM_INTELLIGENCE.md#operating-hours--december-20-2026)
 
 The [Dec 19 bulletin](https://www.nubsnob.com/december-19-at-nubs-nob-4/) paired a noon Purple opening with Green the next day. The [Dec 20 bulletin](https://www.nubsnob.com/december-20-at-nubs-nob-4/) and [daily table](https://www.nubsnob.com/conditions-tables/) agreed on two chairs with longer hours. Both articles alone return unknown. Replaying the Dec 20 table with a simulated 2:20 pm check and 2:30 or 2:31 arrival yielded 120 or 119 minutes. The same table at 10:57 pm Eastern returned elapsed even though the dated count still listed two lifts. The [Caberfae report](https://caberfaepeaks.com/snow-report/) listed zero and receives no pilot field.
 

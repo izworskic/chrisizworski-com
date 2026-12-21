@@ -15,7 +15,7 @@ async function check(browser,width,js=true){
   page.setDefaultTimeout(4000);
   page.on('pageerror',e=>errors.push(e.message));
   let official=await report(),failure=false;
-  const snapshot=()=>({ok:true,generatedAt:new Date(now).toISOString(),resorts:RESORTS.map(r=>({...r,
+  const snapshot=()=>({ok:true,generatedAt:official.checkedAt,resorts:RESORTS.map(r=>({...r,
     weather:{alerts:[],skiDays:{}},ranking:{components:{}},
     official:r.slug==='nubs-nob'?official:{status:'UNVERIFIED'}}))});
   await context.route('**/*',route=>{
@@ -41,6 +41,7 @@ async function check(browser,width,js=true){
     return;
   }
   await see('Up to 2h 5m');
+  assert.ok((await page.locator('#hill-live').innerText()).includes('4 reported trails'));
   const summary=box.locator('summary');
   await summary.focus();
   await page.keyboard.press('Enter');
@@ -68,6 +69,13 @@ async function check(browser,width,js=true){
   await page.clock.setFixedTime(new Date(at('20:20')));
   await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
   await see('expired');
+  assert.equal(await summary.isVisible(),false);
+  const evening=at('22:00');
+  official=await report(bulletin,evening);
+  await page.clock.setFixedTime(new Date(evening));
+  await page.reload();
+  await see('window has ended');
+  assert.match(await box.innerText(),/4:30 PM ET/);
   assert.equal(await summary.isVisible(),false);
   await page.clock.setFixedTime(new Date(now));
   official=await report(bulletin.replace('p.m.','p.m. Lifts on hold.'));
