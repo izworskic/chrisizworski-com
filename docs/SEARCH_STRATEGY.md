@@ -194,3 +194,6 @@ Future agents should consult these together before a search-facing change:
 - `public/robots.txt`, sitemaps, and `public/llms.txt` — production discovery surfaces.
 
 Run `npm run benchmark:search-strategy -- --check` before merging search-strategy changes. The benchmark is also part of `npm run verify:all`.
+### Garden photography and author discovery
+
+Include the [permanent photography checks and private weekly review](NAME_SERP_MOAT.md#personal-photography-in-search) in branded search work. Check the photo journal and its visible links whenever the homepage, profile, Works, garden feature or photo collection changes. Measure web and image results separately. Preserve the established URLs, identity and purpose of each tool.
