@@ -598,6 +598,16 @@
     if (!reports) return;
     var initialCheck=document.getElementById("freighterInitialCheck");
     if(initialCheck)initialCheck.hidden=true;
+    var opening=document.getElementById("freighterOpening");
+    if(opening){
+      var fixes=reports.vessels.filter(function(v){return recent(v,Date.now());});
+      var newest=fixes.reduce(function(best,v){return !best||Date.parse(v.seen)>Date.parse(best.seen)?v:best;},null);
+      opening.textContent=!newest||lastFailed?"":fixes.length+" recent AIS "+(fixes.length===1?"report":"reports")+
+        ". Latest position from "+(newest.name||"MMSI "+newest.mmsi)+" at "+newest.lat.toFixed(2)+"° N, "+
+        Math.abs(newest.lon).toFixed(2)+"° W · "+new Date(newest.seen).toLocaleString("en-US",{
+          month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZone:"America/Detroit",timeZoneName:"short"
+        })+". ";
+    }
     var view=views[activeView], now=Date.now();
     var viewLabel=activeView==="mackinac"&&map?"current map view":view.label;
     var viewport=activeView==="mackinac"&&map ? map.getBounds() : null;
