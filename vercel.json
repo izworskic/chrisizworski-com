@@ -4,6 +4,10 @@
   "buildCommand": "npm run build:site",
   "outputDirectory": "public",
   "functions": {
+    "api/tool-snapshot.js": {
+      "includeFiles": "public/{duluth-canal-park,michigan-snow-totals,sunshine-skyway-bridge}/index.html",
+      "maxDuration": 10
+    },
     "api/freighter-page.js": {
       "includeFiles": "public/great-lakes-freighter-tracking/index.html",
       "maxDuration": 10
