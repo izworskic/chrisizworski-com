@@ -107,3 +107,32 @@ test("recognizes existing case-insensitive maker bylines without duplicating the
     assert.equal(addCreatorAttribution(html), html);
   }
 });
+
+test("tool pages expose a single author destination even with a pre-existing credit", () => {
+  const source = '<html><head><!-- <link rel="author" href="/example"> --><script>const d="</head>"</script></head><body><footer>Built by <a href="' + CREATOR_PROFILE_URL + '">Chris Izworski</a></footer></body></html>';
+  const updated = addCreatorAttribution(source);
+  assert.ok(updated.includes('</script><link rel="author" href="' + CREATOR_PROFILE_URL + '">'));
+  assert.equal(addCreatorAttribution(updated), updated);
+  assert.equal(inspectVisibleHtml(updated).anchors.length, 1);
+});
+
+test("a contributor's explicit author metadata survives the site template", () => {
+  const source = "<head><link href='/editor' rel='alternate AUTHOR'></head><body>Tool</body>";
+  const updated = addCreatorAttribution(source);
+  assert.equal((updated.match(/<link /g) || []).length, 1);
+  assert.ok(updated.includes("href='/editor'"));
+  assert.ok(hasVisibleCreatorAttribution(updated));
+});
+
+test("the profile links publication examples to their real creator pages", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const html = await readFile(new URL("../public/chris-izworski/index.html", import.meta.url), "utf8");
+  const { anchors } = inspectVisibleHtml(html);
+  for (const href of [
+    "https://michigantroutreport.com/chris-izworski/",
+    "https://michiganbirdingreport.com/chris-izworski",
+    "https://greatlakeslevels.org/chris-izworski",
+    "https://gazette.chrisizworski.com/chris-izworski",
+    "https://freighterviewfarms.com/about/",
+  ]) assert.ok(anchors.some(a => a.href === href && a.text.trim().length > 5), href);
+});
