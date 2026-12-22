@@ -109,5 +109,7 @@ test('the illustration chapter, original files, alternate emblem and related pro
   for (const route of [path, '/chris-izworski/', '/chris-izworski-author/', '/chris-izworski-publications/']) {
     assert.ok(page(route).split('<body')[1].includes('href="' + gallery + '"'), route);
   }
+  const version = createHash('sha256').update(read('/assets/farm-photography.js')).digest('hex').slice(0, 12);
+  assert.ok(album.includes('src="/assets/farm-photography.js?v=' + version + '"'), 'Refresh the viewer URL after script changes');
   assert.ok(read('/assets/farm-photography.js').includes("querySelector('.art-credit')"));
 });

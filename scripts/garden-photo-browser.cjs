@@ -76,6 +76,20 @@ async function verify(browser, width, js = true) {
     await page.keyboard.press('Escape');
     assert.ok(await first.evaluate(a => a === document.activeElement));
   }
+  // The enlarged frame needs the same credit as the thumbnail, including after navigation.
+  const study = page.locator('#studies a.original').first();
+  await study.press('Enter');
+  const enlargement = page.locator('dialog[open] p');
+  const credits = await page.locator('#studies .art-credit').allTextContents();
+  assert.equal(credits.length, 7);
+  for (const credit of credits) {
+    assert.ok((await enlargement.innerText()).endsWith(credit), credit);
+    await page.keyboard.press('ArrowRight');
+  }
+  // Advancing past the last study wraps back to the first photograph.
+  assert.equal(await page.locator('dialog[open] img').getAttribute('src'), await links.first().getAttribute('href'));
+  assert.doesNotMatch(await enlargement.innerText(), /AI-generated|AI-assisted|Art direction/);
+  await page.keyboard.press('Escape');
   // A native lazy image can have no current request until it enters the viewport.
   // Scroll through the actual grid, then check each response, decode and dimensions.
   const verifyImages = async locator => {
