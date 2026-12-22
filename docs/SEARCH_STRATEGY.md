@@ -197,3 +197,9 @@ Run `npm run benchmark:search-strategy -- --check` before merging search-strateg
 ### Garden photography and author discovery
 
 Include the [permanent photography checks and private weekly review](NAME_SERP_MOAT.md#personal-photography-in-search) in branded search work. Check the photo journal and its visible links whenever the homepage, profile, Works, garden feature or photo collection changes. Measure web and image results separately. Preserve the established URLs, identity and purpose of each tool.
+
+## Creator attribution across publications and tools
+
+Apply [the creator checklist](NAME_SERP_MOAT.md#creator-checklist) when launching or changing a guide, profile, publication, tool or new domain. The owning project controls the content. Keep the answer or tool first. Record the responsible author, editor, photographer or developer, the source of that attribution, how readers can check the work and which stable biography matches that role.
+
+Run the creator tests and registry check before release. Recheck a rendered article and its author destination, including any delegated route. Keep search observations and account data private.
