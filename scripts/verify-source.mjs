@@ -493,6 +493,16 @@ const intentionalChanges = new Set([
 // Pin their exact source hashes so the known drift passes without broadly exempting
 // the routes from future parity checks.
 const committedDriftHashEntries = [
+  // Dec 22 2026: reviewed XMP for seven garden studies and one alternate file.
+  // garden-photography.test.js also verifies the untagged originals and credits.
+  ["/assets/garden/chris-izworski-botanical-art-sunflower-illustration-seed-collection.jpg", "0aa49a2c1315f1bbc900149535bf452f167252590f8593def23986c5b6397e9c"],
+  ["/assets/garden/chris-izworski-botanical-art-watermelon-illustration-garden.jpg", "2af50712399d6edfb3d730f9f95ae91d450667e8ad41b5ccfd04164feb0fa232"],
+  ["/assets/garden/chris-izworski-capillary-mat-close-up.png", "e1c140ea54e0c8878db816fbdb9799f61a83b80c5b449d882ac671df9f107c06"],
+  ["/assets/garden/chris-izworski-capillary-mat-seedlings.png", "e0dba108f6de5e0bea84ea945d3abcbafdd33e01a36833dcbc783cdc204f0def"],
+  ["/assets/garden/chris-izworski-colorful-garden-flowers.jpg", "88e925e1ad9401107dc1ba854c4cf4e575d24c42bee787bdaa01ae6d1e804a1e"],
+  ["/assets/garden/chris-izworski-garden-produce-august-2024-saginaw-bay-shoreline.png", "09aab8f0af750d8a9f0df681e31618d27a6e60706e8a46e7157edbcfbc6b3068"],
+  ["/assets/garden/chris-izworski-heirloom-seed-garden-august-2024-bay-city.png", "09aab8f0af750d8a9f0df681e31618d27a6e60706e8a46e7157edbcfbc6b3068"],
+  ["/assets/garden/chris-izworski-slicing-tomato-seed-collage.png", "17e4cdec0af5346514e47f0d0101161042eb95e3287b83cb4cb85997d42e04e6"],
   // Nov 22 2026: SHA256 pin for edited seasonal ranking; retain live-source parity protection.
   ["/best-michigan-beaches-today/", "b48bbd305f88bee1dfa295b61d841d2f843eed2de55def4436ffca880af56b4c"],
   // Nov 21 2026: SHA256-pinned shared ShoreFeel JS/CSS and 50 beach guides.

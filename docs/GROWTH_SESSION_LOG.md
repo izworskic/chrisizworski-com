@@ -1,3 +1,9 @@
+### 2026-12-22 | Garden studies and Michigan illustrations
+
+Michigan Phenology #108 merged at `7b09a14881114158e36f1a40c928f7df7dcc4ab8` and passed deployment and verification. Main site [#2468](https://github.com/izworskic/chrisizworski-com/pull/2468) connects its gallery and credits seven garden studies. The original files matched after removing the public credit block. The first build flagged eight intentional file changes including one duplicate emblem. Their new hashes are pinned individually. See the PR for final checks and deployment status. Search Console and AdSense were not sampled for this release. No change in rankings or revenue has been measured.
+
+Next action — check the two collections separately in the next scheduled image review.
+
 ### 2026-12-22 | Professional portrait and dispatch practice
 
 The release adds the portrait already published on Chris’s About.me profile to the existing dispatch, Prepared career and implementation pages. The primary biography, homepage and garden collection remain unchanged. Each page uses one local image in its visible content, structured data, social previews and image sitemap. The case note distinguishes a local report from a fictional transfer exercise. Private Search Console and advertising history were available. No post-release trend was measurable at intake. Local source and sitemap checks passed. The browser workflow covers five widths and plain HTML. Git history, the PR checks and the deployment record carry release status. Next action — compare the three pages in the next scheduled image review and record missing observations separately.
