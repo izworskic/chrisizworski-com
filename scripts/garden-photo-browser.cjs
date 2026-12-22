@@ -22,8 +22,12 @@ async function verify(browser, width, js = true) {
   });
   const open = async route => {
     await page.goto(origin + route);
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
-      route + ' horizontal overflow at ' + width);
+    const overflow = await page.evaluate(() => {
+      if (document.documentElement.scrollWidth <= innerWidth + 1) return null;
+      return [...document.querySelectorAll('body *')].filter(el => el.getBoundingClientRect().right > innerWidth + 1)
+        .slice(0, 8).map(el => [el.tagName, el.id, el.className, Math.ceil(el.getBoundingClientRect().right)]);
+    });
+    assert.equal(overflow, null, route + ' horizontal overflow at ' + width + ': ' + JSON.stringify(overflow));
   };
   const capture = label => page.screenshot({ path: path.join(out, label + '-' + width + '.jpg') });
   for (const role of ['911', 'prepared', 'prepared911']) {

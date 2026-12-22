@@ -30,6 +30,7 @@ for (const [route, frames] of Object.entries(examples)) {
     if (!essay) assert.match(note, /href="https:\/\/freighterviewfarms.com\/20\d\d\/\d\d\/\d\d\/[a-z0-9-]+\/"/);
     const story = nodes(html).find(n => n['@id'] === url + (essay ? '#carrot-harvest' : '#field-note'));
     assert.equal(story.author['@id'], site + '/#person');
+    assert.equal(story.author.url, site + '/');
     assert.equal(story.image.length, frames.length);
     const blocks = sitemap.filter(b => b.includes('<loc>' + url + '</loc>'));
     assert.equal(blocks.length, 1);

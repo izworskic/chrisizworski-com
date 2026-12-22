@@ -516,7 +516,7 @@ const committedDriftHashEntries = [
   // pages. Verified semantically (parsed JSON-LD compared property by property) that nothing but
   // url / description / alumniOf moved on these routes. Re-crawl after deploy and these pins can
   // go back to the live snapshot.
-  ["/chris-izworski-biography/", "5fa9777a692e11112712835aa97d52faa28efaa99c32c6d2e106de56629fddcb"],
+  ["/chris-izworski-biography/", "47d75c96bbab172e03106882bdc329da1e841877584134a3973940b561ff5cd0"],
   // Oct 8 2026: feature four flagship tools and link reviewed engineering evidence.
   ["/chris-izworski-works/", "afc83fb597513ce910567c5d35c16228032de98e90eda73ba5caa005d1ee488d"],
   ["/fall-color/ann-arbor-irish-hills-fall-color/", "ee05322133166c076ca3ec0d02389524f703830e1bd5104c15de67d229490a61"],
@@ -534,7 +534,7 @@ const committedDriftHashEntries = [
   // Nov 29: source-reviewed historical corrections and mobile roster; pin exact reviewed content until next clean production crawl.
   ["/edmund-fitzgerald/", "2af9140c52edc709cfbe06a8529c237f5c2f336fb75dab7c63466cb680d9c918"],
   // Dec 9 2026: repinned after the page-specific social preview image correction; page copy is unchanged.
-  ["/heirloom-seed-saving-guide/", "cb9b351182557caa33cf6e92c2bc318b1957f38d738dfacb639005b316d7573e"],
+  ["/heirloom-seed-saving-guide/", "76c815c942394759e238bc1a669b3a40d43facf95571817b44ef92b2c611c5d0"],
   ["/michigan-paddling/pere-marquette/", "9f5d099de514fc829c4315ac3487500f8572761596ba797d66ca463d8df00ec2"],
   // Aug 19 2026: stamp-freshness corrected dateModified and the matching sitemap
   // lastmod on these routes to their real last content commit. Verified line by
