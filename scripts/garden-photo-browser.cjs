@@ -62,6 +62,9 @@ async function verify(browser, width, js = true) {
   const verifyImages = async locator => {
     assert.ok(await locator.count() > 0);
     await locator.evaluateAll(async imgs => {
+      const probe = document.createElement('canvas');
+      probe.width = probe.height = 12;
+      const ctx = probe.getContext('2d', { willReadFrequently: true });
       for (const im of imgs) {
         if (!im.complete || !im.naturalWidth) {
           im.scrollIntoView({ block: 'center', behavior: 'instant' });
@@ -74,7 +77,12 @@ async function verify(browser, width, js = true) {
             if (im.complete && im.naturalWidth) loaded();
           });
         }
-        await im.decode().catch(() => { throw new Error('Failed to decode ' + im.src); });
+        // Read the actual rendered pixels. A background decode promise can be
+        // discarded as a long grid scrolls, even if the loaded image is usable.
+        ctx.clearRect(0, 0, 12, 12);
+        ctx.drawImage(im, 0, 0, 12, 12);
+        const pixels = ctx.getImageData(0, 0, 12, 12).data;
+        if (!pixels.some((v, i) => i % 4 === 3 && v > 0)) throw new Error('Empty image ' + im.src);
         if (im.naturalWidth !== Number(im.getAttribute('width')) ||
             im.naturalHeight !== Number(im.getAttribute('height'))) throw new Error('Size mismatch ' + im.src);
       }
