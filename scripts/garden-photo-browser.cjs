@@ -61,6 +61,15 @@ async function verify(browser, width, js = true) {
     const section = page.locator('.author-intro, #field-note, #carrot-harvest');
     assert.equal(await section.count(), 1, slug);
     assert.ok(await section.isVisible(), slug);
+    if (slug === 'great-lakes-birding' && width === 320) {
+      const tables = page.locator('.bird-table[tabindex="0"][aria-label] > table');
+      assert.equal(await tables.count(), 6);
+      assert.ok(await tables.evaluateAll(items => items.every(table => {
+        const region = table.parentElement;
+        region.scrollLeft = region.scrollWidth;
+        return region.scrollLeft > 0 && region.getBoundingClientRect().right <= innerWidth;
+      })), 'All columns should remain reachable within the bird table');
+    }
     const photos = section.locator('figure img');
     assert.equal(await photos.count(), slug === 'michigan-gardening' ? 4 : 1, slug);
     for (const photo of await photos.all()) {
