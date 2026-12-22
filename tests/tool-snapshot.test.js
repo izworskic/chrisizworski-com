@@ -87,6 +87,8 @@ test('Only fixed feeds, no visitor parameters, original scripts and canonical in
   for (const [key,route] of Object.entries(routes)) {
     const r=await request(key);
     assert.equal(r.code,200);
+    assert.equal(r['X-Robots-Tag'],undefined);
+    assert.match(r['Content-Type'],/^text\/html/);
     assert.ok(r.body.includes('rel="canonical" href="https://chrisizworski.com/'+route.path+'/"'));
     assert.deepEqual(scripts(r.body),scripts(html(key)));
     assert.ok(!r.body.includes('untrusted'));
@@ -133,4 +135,11 @@ test('initial answers remain visible at phone and desktop widths without app scr
     assert.equal(rows.length,8);
     assert.deepEqual(rows.filter(r=>!r[2]),[]);
   } finally {fs.rmSync(dir,{recursive:true,force:true});}
+});
+
+test('direct API paths and previews retain their noindex headers independently of public HTML',()=>{
+  const {headers} = require('../vercel.json');
+  const noindex = rule => rule.headers.some(h => h.key==='X-Robots-Tag' && h.value.includes('noindex'));
+  assert.ok(headers.some(h => h.source==='/api/(.*)' && noindex(h)));
+  assert.ok(headers.some(h => h.has?.some(x => x.type==='host' && x.value.includes('vercel')) && noindex(h)));
 });
