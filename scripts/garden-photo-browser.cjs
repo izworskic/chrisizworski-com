@@ -26,6 +26,25 @@ async function verify(browser, width, js = true) {
       route + ' horizontal overflow at ' + width);
   };
   const capture = label => page.screenshot({ path: path.join(out, label + '-' + width + '.jpg') });
+  for (const role of ['911', 'prepared', 'prepared911']) {
+    await open('/chris-izworski-' + role + '/');
+    const portrait = page.locator('.portrait-lead img');
+    assert.equal(await portrait.count(), 1);
+    const layout = await portrait.evaluate(async im => {
+      await im.decode();
+      const rect = im.getBoundingClientRect();
+      return [im.naturalWidth, im.naturalHeight, rect.width, rect.height, rect.top];
+    });
+    assert.deepEqual(layout.slice(0, 2), [1024, 1024]);
+    assert.ok(layout[2] >= 130 && Math.abs(layout[2] - layout[3]) <= 1 && layout[4] < 640,
+      role + ' portrait size or location at ' + width + 'px ' + JSON.stringify(layout));
+    await capture(role + (js ? '' : '-plain'));
+    if (role === 'prepared911') {
+      await page.locator('a[href="#handoff-exercise"]').click();
+      await page.locator('#handoff-exercise').waitFor();
+      assert.equal(new URL(page.url()).hash, '#handoff-exercise');
+    }
+  }
   await open(album);
   await page.locator('.cover img').evaluate(im => im.decode());
   await capture(js ? 'cover' : 'plain');

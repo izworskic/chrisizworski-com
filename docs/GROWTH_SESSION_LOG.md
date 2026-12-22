@@ -1,3 +1,7 @@
+### 2026-12-22 | Professional portrait and dispatch practice
+
+The release adds the portrait already published on Chris’s About.me profile to the existing dispatch, Prepared career and implementation pages. The primary biography, homepage and garden collection remain unchanged. Each page uses one local image in its visible content, structured data, social previews and image sitemap. The case note distinguishes a local report from a fictional transfer exercise. Private Search Console and advertising history were available. No post-release trend was measurable at intake. Local source and sitemap checks passed. The browser workflow covers five widths and plain HTML. Git history, the PR checks and the deployment record carry release status. Next action — compare the three pages in the next scheduled image review and record missing observations separately.
+
 ### 2026-12-19 | Shared decision discrepancies (PE-004)
 
 - Protection merged in #2434 at `f938af10c09d604e6cc8fb8be033fa63e9039786`. [The nine original discrepancies](PLATFORM_INTELLIGENCE.md#baseline-and-known-gaps) now pass strict local replay without exceptions. Offline browser checks covered eight pages. Git history and the repair PR carry subsequent CI and deployment status. No live repair claimed at handoff. GSC and AdSense availability unchecked, direction NOT MEASURED.
