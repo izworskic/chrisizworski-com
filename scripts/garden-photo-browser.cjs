@@ -57,16 +57,30 @@ async function verify(browser, width, js = true) {
     await page.keyboard.press('Escape');
     assert.ok(await first.evaluate(a => a === document.activeElement));
   }
-  await page.locator('.print img').evaluateAll(async imgs => {
-    for (let start = 0; start < imgs.length; start += 8) {
-      await Promise.all(imgs.slice(start, start + 8).map(async im => {
-        im.loading = 'eager';
-        await im.decode();
+  // A native lazy image can have no current request until it enters the viewport.
+  // Scroll through the actual grid, then check each response, decode and dimensions.
+  const verifyImages = async locator => {
+    assert.ok(await locator.count() > 0);
+    await locator.evaluateAll(async imgs => {
+      for (const im of imgs) {
+        if (!im.complete || !im.naturalWidth) {
+          im.scrollIntoView({ block: 'center', behavior: 'instant' });
+          await new Promise((resolve, reject) => {
+            const fail = () => reject(new Error('Failed to load ' + im.src));
+            const timeout = setTimeout(fail, 10000);
+            const loaded = () => { clearTimeout(timeout); resolve(); };
+            im.addEventListener('load', loaded, { once: true });
+            im.addEventListener('error', fail, { once: true });
+            if (im.complete && im.naturalWidth) loaded();
+          });
+        }
+        await im.decode().catch(() => { throw new Error('Failed to decode ' + im.src); });
         if (im.naturalWidth !== Number(im.getAttribute('width')) ||
-            im.naturalHeight !== Number(im.getAttribute('height'))) throw new Error(im.src);
-      }));
-    }
-  });
+            im.naturalHeight !== Number(im.getAttribute('height'))) throw new Error('Size mismatch ' + im.src);
+      }
+    });
+  };
+  await verifyImages(page.locator('.print img'));
   for (const [route, label, selector] of [
     ['/chris-izworski/', 'bio', '.fv-portrait'], ['/', 'home', '.fv-home'],
     ['/chris-izworski-freighter-view-farms/', 'farm', '.fv-prints'],
@@ -75,13 +89,14 @@ async function verify(browser, width, js = true) {
     await open(route);
     const feature = page.locator(selector);
     await feature.scrollIntoViewIfNeeded();
-    await feature.locator('img').evaluateAll(ims => Promise.all(ims.map(im => im.decode())));
+    await verifyImages(feature.locator('img'));
+    await feature.scrollIntoViewIfNeeded();
     await capture(label);
     await feature.locator('a').first().click();
     await page.waitForURL(url => url.pathname === album);
     await page.locator('#farm-album').waitFor();
   }
-  assert.deepEqual(errors, []);
+  assert.deepEqual(errors, [], 'page errors ' + JSON.stringify(errors));
   await page.close();
   console.log('Passed original images, viewer, navigation and layout at ' + width);
 }
