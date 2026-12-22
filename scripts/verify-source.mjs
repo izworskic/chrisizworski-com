@@ -534,7 +534,7 @@ const committedDriftHashEntries = [
   // Nov 29: source-reviewed historical corrections and mobile roster; pin exact reviewed content until next clean production crawl.
   ["/edmund-fitzgerald/", "2af9140c52edc709cfbe06a8529c237f5c2f336fb75dab7c63466cb680d9c918"],
   // Dec 9 2026: repinned after the page-specific social preview image correction; page copy is unchanged.
-  ["/heirloom-seed-saving-guide/", "bea7509a62f100cff9f71739f3ac3ddae97d35b0df4f74f73daf9ffda25b3544"],
+  ["/heirloom-seed-saving-guide/", "cb9b351182557caa33cf6e92c2bc318b1957f38d738dfacb639005b316d7573e"],
   ["/michigan-paddling/pere-marquette/", "9f5d099de514fc829c4315ac3487500f8572761596ba797d66ca463d8df00ec2"],
   // Aug 19 2026: stamp-freshness corrected dateModified and the matching sitemap
   // lastmod on these routes to their real last content commit. Verified line by

@@ -61,7 +61,13 @@ async function verify(browser, width, js = true) {
     assert.equal(await photos.count(), slug === 'michigan-gardening' ? 4 : 1, slug);
     for (const photo of await photos.all()) {
       await photo.scrollIntoViewIfNeeded();
+      // Scrolling queues lazy loading. Wait for the actual image request before decoding.
       const dimensions = await photo.evaluate(async im => {
+        if (!im.complete) await new Promise((resolve, reject) => {
+          im.addEventListener('load', resolve, { once: true });
+          im.addEventListener('error', () => reject(new Error(im.src)), { once: true });
+          setTimeout(() => reject(new Error('Image did not load: ' + im.src)), 10000);
+        });
         await im.decode();
         const rect = im.getBoundingClientRect();
         return im.parentElement.href === im.src && im.naturalWidth === Number(im.getAttribute('width')) &&
