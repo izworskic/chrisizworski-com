@@ -1,3 +1,11 @@
+### 2026-12-22 | Notes from the garden and bay
+
+Seven professional pages use the existing profile portrait. Five field notes link to the original accounts at Freighter View Farms. Michigan Gardening follows a carrot harvest in four photographs. The image sitemap reuses the journal’s nine original files. A bay station and a southern Lake Huron station are distinguished in the buoy guide. No live observations, calculations or ad settings changed.
+
+The prior release (#2469) passed its branch workflows and Vercel deployment. This entry records work on a branch. See its PR for current checks, merge and deployment status. The two search governance checks and the focused photo and note tests passed locally. No known regression in those checks. Search Console and AdSense were not resampled, so the direction of change is unknown.
+
+Next action — compare the portrait and field-note pages against the existing images during the scheduled review.
+
 ### 2026-12-22 | Garden studies and Michigan illustrations
 
 Michigan Phenology #108 merged at `7b09a14881114158e36f1a40c928f7df7dcc4ab8` and passed deployment and verification. Main site [#2468](https://github.com/izworskic/chrisizworski-com/pull/2468) connects its gallery and credits seven garden studies. The original files matched after removing the public credit block. The first build flagged eight intentional file changes including one duplicate emblem. Their new hashes are pinned individually. See the PR for final checks and deployment status. Search Console and AdSense were not sampled for this release. No change in rankings or revenue has been measured.

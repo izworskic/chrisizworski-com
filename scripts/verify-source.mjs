@@ -516,7 +516,7 @@ const committedDriftHashEntries = [
   // pages. Verified semantically (parsed JSON-LD compared property by property) that nothing but
   // url / description / alumniOf moved on these routes. Re-crawl after deploy and these pins can
   // go back to the live snapshot.
-  ["/chris-izworski-biography/", "4158c676804c5621ce1d24f81be5ef9432a2384925ad1d3c063805637325b3a6"],
+  ["/chris-izworski-biography/", "5fa9777a692e11112712835aa97d52faa28efaa99c32c6d2e106de56629fddcb"],
   // Oct 8 2026: feature four flagship tools and link reviewed engineering evidence.
   ["/chris-izworski-works/", "afc83fb597513ce910567c5d35c16228032de98e90eda73ba5caa005d1ee488d"],
   ["/fall-color/ann-arbor-irish-hills-fall-color/", "ee05322133166c076ca3ec0d02389524f703830e1bd5104c15de67d229490a61"],
@@ -534,7 +534,7 @@ const committedDriftHashEntries = [
   // Nov 29: source-reviewed historical corrections and mobile roster; pin exact reviewed content until next clean production crawl.
   ["/edmund-fitzgerald/", "2af9140c52edc709cfbe06a8529c237f5c2f336fb75dab7c63466cb680d9c918"],
   // Dec 9 2026: repinned after the page-specific social preview image correction; page copy is unchanged.
-  ["/heirloom-seed-saving-guide/", "e56731140e19690739a9d7fd119877eb84a451fec53326155048a2f5175a8287"],
+  ["/heirloom-seed-saving-guide/", "bea7509a62f100cff9f71739f3ac3ddae97d35b0df4f74f73daf9ffda25b3544"],
   ["/michigan-paddling/pere-marquette/", "9f5d099de514fc829c4315ac3487500f8572761596ba797d66ca463d8df00ec2"],
   // Aug 19 2026: stamp-freshness corrected dateModified and the matching sitemap
   // lastmod on these routes to their real last content commit. Verified line by
@@ -585,7 +585,7 @@ const committedDriftHashEntries = [
   ["/great-lakes-beaches/whitefish-point/", "74db52b313c7f5ed7d0e48da942e2a00bcf26806cad3fcfe5e174fd1f68e9dd4"],
   ["/great-lakes-beaches/wilderness-state-park/", "5caea63bf19bea813d01fa935317acd020edfcd0c8e41357af67c1dc35c9802e"],
   // Dec 22: photography archive, profile, farm page, Works and homepage freshness.
-  ["/sitemap-reputation.xml", "68d7f2f451762bde0e7167fa7c74e620fdff9de649a3525d69f118509d262840"],
+  ["/sitemap-reputation.xml", "e1a12983e6c88e11d058442a568954c786d6cef52231297aed1e2635b203f68e"],
   // Dec 9 2026: repinned after the page-specific social preview image correction; page copy is unchanged.
   ["/zone-6a-planting-calendar/", "091ce902c945734ff144c9809116b2d8e5ffdd37a4a0a4267a757c17e47d80ca"],
   ["/great-lakes-beaches/ludington-state-park/", "0bf715840798576ecf6dec3cc4cbeb5a0d895dc619f57b6160f809d31606ec5e"],

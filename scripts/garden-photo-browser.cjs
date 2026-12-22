@@ -45,6 +45,36 @@ async function verify(browser, width, js = true) {
       assert.equal(new URL(page.url()).hash, '#handoff-exercise');
     }
   }
+  // The same photographs should be usable at the point where readers see the story.
+  const stories = [
+    'press', 'speaking', 'media', 'chris-izworski-biography', 'chris-izworski-emergency-management',
+    'chris-izworski-apco', 'chris-izworski-michigan-911-committee', 'heirloom-variety-matchmaker',
+    'great-lakes-buoys', 'great-lakes-birding', 'seed-starting-guide', 'heirloom-seed-saving-guide',
+    'michigan-gardening'
+  ];
+  for (const slug of stories) {
+    await open('/' + slug + '/');
+    const section = page.locator('.author-intro, #field-note, #carrot-harvest');
+    assert.equal(await section.count(), 1, slug);
+    assert.ok(await section.isVisible(), slug);
+    const photos = section.locator('figure img');
+    assert.equal(await photos.count(), slug === 'michigan-gardening' ? 4 : 1, slug);
+    for (const photo of await photos.all()) {
+      await photo.scrollIntoViewIfNeeded();
+      const dimensions = await photo.evaluate(async im => {
+        await im.decode();
+        const rect = im.getBoundingClientRect();
+        return im.parentElement.href === im.src && im.naturalWidth === Number(im.getAttribute('width')) &&
+          im.naturalHeight === Number(im.getAttribute('height')) && rect.width >= 100 &&
+          rect.left >= -1 && rect.right <= innerWidth + 1 &&
+          Math.abs(rect.height - rect.width * im.naturalHeight / im.naturalWidth) < 2;
+      });
+      assert.ok(dimensions, slug + ' photo size, link or overflow at ' + width);
+    }
+    if (js && (width === 390 || width === 1280)) {
+      await section.screenshot({ path: path.join(out, 'story-' + slug + '-' + width + '.jpg'), animations: 'disabled' });
+    }
+  }
   await open(album);
   await page.locator('.cover img').evaluate(im => im.decode());
   await capture(js ? 'cover' : 'plain');

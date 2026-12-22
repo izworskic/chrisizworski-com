@@ -64,7 +64,7 @@
   <url>
     <loc>https://chrisizworski.com/chris-izworski-apco/</loc>
     <image:image>
-      <image:loc>https://chrisizworski.com/assets/search/chris-izworski-news-coverage.png</image:loc>
+      <image:loc>https://chrisizworski.com/assets/portraits/chris-izworski.webp</image:loc>
     </image:image>
   </url>
   <url>
@@ -82,7 +82,7 @@
   <url>
     <loc>https://chrisizworski.com/chris-izworski-biography/</loc>
     <image:image>
-      <image:loc>https://chrisizworski.com/assets/search/chris-izworski-public-safety.png</image:loc>
+      <image:loc>https://chrisizworski.com/assets/portraits/chris-izworski.webp</image:loc>
     </image:image>
   </url>
   <url>
@@ -94,7 +94,7 @@
   <url>
     <loc>https://chrisizworski.com/chris-izworski-emergency-management/</loc>
     <image:image>
-      <image:loc>https://chrisizworski.com/assets/search/chris-izworski-public-safety.png</image:loc>
+      <image:loc>https://chrisizworski.com/assets/portraits/chris-izworski.webp</image:loc>
     </image:image>
   </url>
   <url>
@@ -112,7 +112,7 @@
   <url>
     <loc>https://chrisizworski.com/chris-izworski-michigan-911-committee/</loc>
     <image:image>
-      <image:loc>https://chrisizworski.com/assets/search/chris-izworski-public-safety.png</image:loc>
+      <image:loc>https://chrisizworski.com/assets/portraits/chris-izworski.webp</image:loc>
     </image:image>
   </url>
   <url>
@@ -388,6 +388,9 @@
     <image:image>
       <image:loc>https://chrisizworski.com/assets/search/chris-izworski-birding.jpg</image:loc>
     </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-photograph-bay-city-michigan.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://chrisizworski.com/great-lakes-fish/</loc>
@@ -436,6 +439,9 @@
     <image:image>
       <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-seed-saving-garden-3.jpg</image:loc>
     </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-produce-november-2024-saginaw-bay-shoreline.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://chrisizworski.com/heirloom-melons-michigan/</loc>
@@ -483,7 +489,7 @@
   <url>
     <loc>https://chrisizworski.com/media/</loc>
     <image:image>
-      <image:loc>https://chrisizworski.com/assets/search/chris-izworski-news-coverage.png</image:loc>
+      <image:loc>https://chrisizworski.com/assets/portraits/chris-izworski.webp</image:loc>
     </image:image>
   </url>
   <url>
@@ -502,6 +508,18 @@
     <loc>https://chrisizworski.com/michigan-gardening/</loc>
     <image:image>
       <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-3.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-summer-flowers-blooming-november-2024-saginaw-bay.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-heirloom-tomato-harvest-7.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-zone-6a-garden-september-2023-bay-city.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-autumn-garden-harvest-6.jpg</image:loc>
     </image:image>
   </url>
   <url>
@@ -531,7 +549,7 @@
   <url>
     <loc>https://chrisizworski.com/press/</loc>
     <image:image>
-      <image:loc>https://chrisizworski.com/assets/search/chris-izworski-news-coverage.png</image:loc>
+      <image:loc>https://chrisizworski.com/assets/portraits/chris-izworski.webp</image:loc>
     </image:image>
   </url>
   <url>
@@ -551,11 +569,14 @@
     <image:image>
       <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-vegetable-seedlings-under-grow-lights-bay-city.jpg</image:loc>
     </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-flowerpot-flowerpot-soil-compost-houseplant.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://chrisizworski.com/speaking/</loc>
     <image:image>
-      <image:loc>https://chrisizworski.com/assets/search/chris-izworski-public-safety.png</image:loc>
+      <image:loc>https://chrisizworski.com/assets/portraits/chris-izworski.webp</image:loc>
     </image:image>
   </url>
   <url>
@@ -796,6 +817,18 @@
       <image:loc>https://chrisizworski.com/assets/visual-discovery/duluth-canal-park-social.jpg</image:loc>
       <image:title>Duluth Canal Park — Edgar B. Speer beneath the Aerial Lift Bridge (archival)</image:title>
       <image:caption>Archival public-domain photograph of the lake freighter Edgar B. Speer passing beneath Duluth's Aerial Lift Bridge at the Duluth-Superior Harbor. Capture date unknown; this image does not show current conditions or live vessel positions. Image from the U.S. EPA Great Lakes National Program Office collection; source credits the U.S. Army Corps of Engineers, photographer unknown.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/heirloom-variety-matchmaker/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-tending-heirloom-vegetables-2.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/great-lakes-buoys/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-photograph.jpg</image:loc>
     </image:image>
   </url>
 </urlset>
