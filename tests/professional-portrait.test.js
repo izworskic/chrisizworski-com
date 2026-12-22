@@ -17,9 +17,14 @@ test('the public profile portrait is a bounded local WebP', () => {
   assert.ok(!bytes.includes('EXIF') && !bytes.includes('XMP '));
 });
 
-for (const role of ['911', 'prepared', 'prepared911']) {
+const profiles = [
+  'chris-izworski-911', 'chris-izworski-prepared', 'chris-izworski-prepared911',
+  'press', 'speaking', 'media', 'chris-izworski-biography', 'chris-izworski-emergency-management',
+  'chris-izworski-apco', 'chris-izworski-michigan-911-committee'
+];
+for (const role of profiles) {
   test('profile image and page identity agree on ' + role, () => {
-    const path = 'chris-izworski-' + role + '/';
+    const path = role + '/';
     const canonical = site + '/' + path;
     const html = read(path + 'index.html');
     assert.ok(html.includes('<link rel="canonical" href="' + canonical + '"'));
