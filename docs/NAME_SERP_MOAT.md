@@ -149,3 +149,17 @@ Do not:
 - claim a ranking result that has not been observed.
 
 The moat is **independent control + entity consistency + real authority**, not URL volume.
+
+## Personal photography in search
+
+Keep [the photo journal](https://chrisizworski.com/chris-izworski-photos/) as the stable home of the garden archive. The homepage, profile, Works and Freighter View Farms feature must offer a visible route to it. Keep the homepage useful for tool visitors. Connect the garden to relevant firsthand writing at Freighter View Farms. Avoid duplicate landing pages.
+
+When adding an image, inspect the original. Preserve working file addresses, give each distinctive frame its own caption and alt text, and separate artwork and travel frames from garden photography. Verify credit, rights and any named subjects before publication. Keep a direct image link that works without JavaScript. Add the matching ImageObject to the correct collection with its dimensions, content URL and verified creator. Use the established Person identifier for Chris. For byte-identical aliases keep one displayed frame and preserve access to the alternate file. Keep previews, sitemaps, crawlable links and truthful change dates synchronized. Review the phone and desktop experience before release.
+
+Run `node --test tests/garden-photography.test.js` for archive and identity changes. The standard test command includes this coverage. The gallery browser workflow checks mobile, desktop, original image decoding, keyboard navigation and plain links. On production, verify the public images and canonical pages, confirm the IndexNow receipt and use Search Console URL Inspection for materially changed pages.
+
+### Weekly private review
+
+- Use the exact name in a consistent US location and device. Record the date, engine, device, locale and inspected depth. On Google and Bing record the web result, first visible image strip and first 20 image results separately. Count distinct owned images, their first position and any privately designated comparison result. Keep that comparison out of public files, analytics events and pull requests.
+- Compare like-for-like observations. If a source cannot be identified or a surface is unavailable, record it as unverified. Absence in a sample does not establish removal. A change in web rank alone cannot establish an image result.
+- Compare completed 28-day periods in Search Console, Image and Web separately, for the exact name and gallery URL. Keep page and query observations separate unless the report provides their intersection. Treat sparse rows as inconclusive. Check indexing, image responses, previews, internal links and sitemap changes before proposing another edit.

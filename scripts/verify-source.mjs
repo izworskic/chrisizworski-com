@@ -508,7 +508,7 @@ const committedDriftHashEntries = [
   // go back to the live snapshot.
   ["/chris-izworski-biography/", "4158c676804c5621ce1d24f81be5ef9432a2384925ad1d3c063805637325b3a6"],
   // Oct 8 2026: feature four flagship tools and link reviewed engineering evidence.
-  ["/chris-izworski-works/", "01fc5627af81f877af40e02a558fcfaf90b832dcfa04bdd37a87688147bfe13a"],
+  ["/chris-izworski-works/", "afc83fb597513ce910567c5d35c16228032de98e90eda73ba5caa005d1ee488d"],
   ["/fall-color/ann-arbor-irish-hills-fall-color/", "ee05322133166c076ca3ec0d02389524f703830e1bd5104c15de67d229490a61"],
   ["/fall-color/au-sable-river-fall-color/", "30927270360c024f9f0c63c492fe276aa9a529ad530563d6f3984edc2623b5a4"],
   ["/fall-color/mackinac-island-fall-color/", "3c7e2b336da1380a9b1501e04b5581fed9c9dbd323d94215f52bd344e802da07"],
@@ -574,8 +574,8 @@ const committedDriftHashEntries = [
   ["/great-lakes-beaches/wenonah-park/", "fe2d6383afbd88ca0249617bc1214b2caf1bae6d5d8fedf25bcca91c148a2325"],
   ["/great-lakes-beaches/whitefish-point/", "74db52b313c7f5ed7d0e48da942e2a00bcf26806cad3fcfe5e174fd1f68e9dd4"],
   ["/great-lakes-beaches/wilderness-state-park/", "5caea63bf19bea813d01fa935317acd020edfcd0c8e41357af67c1dc35c9802e"],
-  // Dec 15 homepage lastmod follows the photo change in #2388. Retain exact sitemap parity.
-  ["/sitemap-reputation.xml", "df75ddc5143e2e9e2e1c018acbeb09821c311b7f1247d6a28c51678700c601bf"],
+  // Dec 22: photography archive, profile, farm page, Works and homepage freshness.
+  ["/sitemap-reputation.xml", "e0a25fceef85c33ad740459ce30fe23555579feee7ddc3e8951e490eb2ee430d"],
   // Dec 9 2026: repinned after the page-specific social preview image correction; page copy is unchanged.
   ["/zone-6a-planting-calendar/", "091ce902c945734ff144c9809116b2d8e5ffdd37a4a0a4267a757c17e47d80ca"],
   ["/great-lakes-beaches/ludington-state-park/", "0bf715840798576ecf6dec3cc4cbeb5a0d895dc619f57b6160f809d31606ec5e"],
