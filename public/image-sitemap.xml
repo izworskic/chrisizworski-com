@@ -1117,7 +1117,7 @@
   <url>
     <loc>https://chrisizworski.com/niagara-border-crossing/</loc>
     <image:image>
-      <image:loc>https://commons.wikimedia.org/wiki/Special:Redirect/file/Rainbow_Bridge%2C_July_2026.jpg?width=1800</image:loc>
+      <image:loc>https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Rainbow_Bridge%2C_July_2026.jpg/1920px-Rainbow_Bridge%2C_July_2026.jpg</image:loc>
     </image:image>
   </url>
   <url>
@@ -1153,13 +1153,13 @@
   <url>
     <loc>https://chrisizworski.com/split-rock-river-loop/</loc>
     <image:image>
-      <image:loc>https://commons.wikimedia.org/wiki/Special:Redirect/file/Tunnel%20Under%20Highway%2061%20-%20Minnesota%20%2852522647076%29.jpg?width=1000</image:loc>
+      <image:loc>https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Tunnel_Under_Highway_61_-_Minnesota_%2852522647076%29.jpg/1280px-Tunnel_Under_Highway_61_-_Minnesota_%2852522647076%29.jpg</image:loc>
     </image:image>
   </url>
   <url>
     <loc>https://chrisizworski.com/split-rock-lighthouse-visit/</loc>
     <image:image>
-      <image:loc>https://commons.wikimedia.org/wiki/Special:Redirect/file/Split%20Rock%20Lighthouse%20-%20Lake%20Superior%20MN.jpg?width=1280</image:loc>
+      <image:loc>https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Split_Rock_Lighthouse_-_Lake_Superior_MN.jpg/1280px-Split_Rock_Lighthouse_-_Lake_Superior_MN.jpg</image:loc>
     </image:image>
   </url>
   <url>
@@ -1171,7 +1171,7 @@
   <url>
     <loc>https://chrisizworski.com/michigan-maple-sap-run/</loc>
     <image:image>
-      <image:loc>https://commons.wikimedia.org/wiki/Special:FilePath/Maple_sap_buckets_-_Beaver_Meadow_Audubon_Center.jpg?width=1440</image:loc>
+      <image:loc>https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Maple_sap_buckets_-_Beaver_Meadow_Audubon_Center.jpg/1920px-Maple_sap_buckets_-_Beaver_Meadow_Audubon_Center.jpg</image:loc>
     </image:image>
   </url>
   <url>
@@ -1195,7 +1195,7 @@
   <url>
     <loc>https://chrisizworski.com/michigan-shed-antlers/</loc>
     <image:image>
-      <image:loc>https://commons.wikimedia.org/wiki/Special:FilePath/White-tailed_deer_antler_shed_at_Seedskadee_National_Wildlife_Refuge_(46107114355).jpg?width=900</image:loc>
+      <image:loc>https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/White-tailed_deer_antler_shed_at_Seedskadee_National_Wildlife_Refuge_%2846107114355%29.jpg/960px-White-tailed_deer_antler_shed_at_Seedskadee_National_Wildlife_Refuge_%2846107114355%29.jpg</image:loc>
     </image:image>
   </url>
   <url>
@@ -1255,7 +1255,7 @@
   <url>
     <loc>https://chrisizworski.com/beaver-island-ferry/</loc>
     <image:image>
-      <image:loc>https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/iotd/2026/america%E2%80%99s-emerald-isle/beaverisland_oli2_20240802_lrg.jpg</image:loc>
+      <image:loc>https://chrisizworski.com/assets/tool-images/ferry-beaver.jpg</image:loc>
     </image:image>
   </url>
   <url>
@@ -1345,7 +1345,7 @@
   <url>
     <loc>https://chrisizworski.com/gooseberry-falls/</loc>
     <image:image>
-      <image:loc>https://commons.wikimedia.org/wiki/Special:FilePath/Goosberry_Falls.jpg?width=850</image:loc>
+      <image:loc>https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Goosberry_Falls.jpg/960px-Goosberry_Falls.jpg</image:loc>
     </image:image>
   </url>
   <url>
@@ -1369,7 +1369,7 @@
   <url>
     <loc>https://chrisizworski.com/starbase-rocket-launch-viewing/</loc>
     <image:image>
-      <image:loc>https://commons.wikimedia.org/wiki/Special:FilePath/SpaceX_IFT-5_Launch_(54063581561).jpg?width=960</image:loc>
+      <image:loc>https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/SpaceX_IFT-5_Launch_%2854063581561%29.jpg/960px-SpaceX_IFT-5_Launch_%2854063581561%29.jpg</image:loc>
     </image:image>
   </url>
   <url>
@@ -2108,6 +2108,36 @@
     <loc>https://chrisizworski.com/national-tools/snow/</loc>
     <image:image>
       <image:loc>https://phenology.chrisizworski.com/almanac/plates/gaylord-winter-pine-boughs.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/living-garden/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-heirloom-tomato-harvest-6.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/white-christmas-probability-map/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/white-christmas-probability-map/northern-snow-country.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/white-christmas-michigan/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/white-christmas-michigan/assets/visual-discovery/white-christmas-michigan-social.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/tahquamenon-falls/</loc>
+    <image:image>
+      <image:loc>https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Tahquamenon_falls_upper.jpg/1920px-Tahquamenon_falls_upper.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/isle-royale-ferry/</loc>
+    <image:image>
+      <image:loc>https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Sea_Hunter_III_-_Isle_Royale_Ferry_-_Grand_Portage_%2852429753995%29.jpg/1280px-Sea_Hunter_III_-_Isle_Royale_Ferry_-_Grand_Portage_%2852429753995%29.jpg</image:loc>
     </image:image>
   </url>
 </urlset>

@@ -83,7 +83,8 @@ test('Gooseberry page: useful source-backed HTML and Person canonical are presen
  assert.match(doc,/Current park trail access is not automatically verified/);
  assert.match(doc,/https:\/\/chrisizworski.com\/#person/);
  assert.match(doc,/https:\/\/chrisizworski.com\/gooseberry-falls\//);
- assert.match(doc,/Special:FilePath\/Goosberry_Falls\.jpg/);
+ assert.ok(doc.includes('src="https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Goosberry_Falls.jpg/960px-Goosberry_Falls.jpg"'));
+ assert.ok(doc.includes('href="https://commons.wikimedia.org/wiki/File:Goosberry_Falls.jpg"'));
  const blocks=[...doc.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
  assert.equal(blocks.length,1);
  assert.equal(JSON.parse(blocks[0][1])['@graph'][0]['@type'],'Person');

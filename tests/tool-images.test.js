@@ -10,6 +10,7 @@ test('distinct canonical tool images with dimensions and accessible descriptions
   for (const key of ['id','canonical','image','hash']) assert.equal(new Set(rows.map(p=>p[key])).size,rows.length,key);
   for (const p of rows) {
     assert.match(p.image,/^https:\/\//);
+    assert.doesNotMatch(p.image,/^https:\/\/(?:commons\.wikimedia\.org\/wiki\/Special:|assets\.science\.nasa\.gov\/)/i, 'Use a crawlable image URL for '+p.id);
     assert.ok(p.alt.trim() && p.width>0 && p.height>0 && p.bytes>0,p.id);
     assert.ok(['image/jpeg','image/webp','image/png'].includes(p.type));
     if (p.kind==='view'||p.kind==='map') assert.deepEqual([p.width,p.height],[1200,630]);
