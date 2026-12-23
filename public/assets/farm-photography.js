@@ -11,7 +11,9 @@
     picture.loading = 'eager';
     viewer.querySelector('.enlargement').replaceChildren(picture);
     viewer.querySelector('#album-title').textContent = (index + 1) + ' / ' + links.length;
-    viewer.querySelector('p').textContent = link.nextElementSibling.firstChild.textContent.trim() + ' — Chris Izworski';
+    const caption = link.nextElementSibling;
+    const credit = caption.querySelector('.art-credit')?.textContent || 'Chris Izworski';
+    viewer.querySelector('p').textContent = caption.firstChild.textContent.trim() + ' — ' + credit;
     viewer.querySelector('.file').href = link.href;
   }
   links.forEach((link, position) => {

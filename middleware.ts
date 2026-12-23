@@ -249,6 +249,8 @@ export const config = {
     '/michigan-winter-weekends/',
     '/michigan-winter-weekends/index.html',
     '/great-lakes-beaches/:path*',
+    '/duluth-canal-park/:path*',
+    '/sunshine-skyway-bridge/:path*',
     '/great-lakes-freighter-tracking/:path*',
     '/michigan-ice/:path*',
     '/great-lakes-buoys/:path*',
@@ -400,6 +402,21 @@ export default async function middleware(request: Request) {
 
   // Middleware runs before static-file resolution. A vercel.json rewrite alone
   // loses to the existing public/.../index.html, bypassing the rendered reports.
+  // Serve the same initial observation to people and crawlers. A shared
+  // statewide snapshot would be misleading on a link to a filtered town.
+  if (host !== PICTURED_ROCKS_HOST && ['GET', 'HEAD'].includes(request.method)) {
+    const path = url.pathname.replace(/\/$/, '');
+    const tool = path === '/duluth-canal-park' ? 'duluth' :
+      path === '/sunshine-skyway-bridge' ? 'skyway' :
+      path === '/michigan-snow-totals' ? 'snow' : '';
+    const filtered = tool === 'snow' && ['town','region','window'].some(key => url.searchParams.has(key));
+    if (tool && !filtered) {
+      url.pathname = '/api/tool-snapshot';
+      url.search = '?tool=' + tool;
+      return new Response(null, { headers: { 'x-middleware-rewrite': url.href } });
+    }
+  }
+
   if (url.pathname === '/great-lakes-freighter-tracking' ||
       url.pathname === '/great-lakes-freighter-tracking/') {
     url.pathname = '/api/freighter-page';

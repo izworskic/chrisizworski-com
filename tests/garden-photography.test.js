@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { artCredit, checkArt, studies } from '../scripts/garden-art-credits.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -46,7 +47,17 @@ test('one frame per distinct file, with visible, specific captions and machine-r
     assert.ok(html.includes('<a class="original" href="' + src + '"'));
     const item = entries.find(e => e.url === site + path + '#' + id);
     assert.equal(item.contentUrl, site + src);
-    assert.equal(item.creator['@id'], person);
+    if (studies.some(([num]) => id === 'frame-' + num)) {
+      assert.equal(item.contributor['@id'], person);
+      assert.equal(item.creator, undefined);
+      assert.equal(item.creditText, artCredit(id.slice(6)));
+      assert.ok(html.includes('<small class="art-credit">' + item.creditText + '</small>'));
+      assert.doesNotMatch(alt, /Chris Izworski/);
+    } else {
+      assert.equal(item.creator['@id'], person);
+      assert.ok(!html.includes('class="art-credit"'));
+      assert.doesNotMatch(item.creditText, /AI-generated|AI-assisted/);
+    }
     assert.ok(item.creditText.includes('Chris Izworski'));
     assert.equal(item.name, alt.replaceAll('&amp;', '&').replaceAll('&quot;', '"'));
     assert.deepEqual([item.width, item.height], [+width, +height]);
@@ -88,4 +99,17 @@ test('homepage and profile use a real published garden portrait consistently', (
     for (const [, photo] of html.matchAll(/<img src="(\/assets\/garden\/[^"]+)"/g))
       assert.ok(block.split('</url>')[0].includes('<image:loc>' + site + photo + '</image:loc>'));
   }
+});
+
+test('the illustration chapter, original files, alternate emblem and related profiles agree', () => {
+  const chapter = chapters.find(c => c.url === site + path + '#studies');
+  assert.deepEqual(chapter.image.map(item => item.url.split('#frame-').at(-1)), studies.map(s => s[0]));
+  assert.equal(checkArt(entries), 8);
+  const gallery = 'https://phenology.chrisizworski.com/illustrations';
+  for (const route of [path, '/chris-izworski/', '/chris-izworski-author/', '/chris-izworski-publications/']) {
+    assert.ok(page(route).split('<body')[1].includes('href="' + gallery + '"'), route);
+  }
+  const version = createHash('sha256').update(read('/assets/farm-photography.js')).digest('hex').slice(0, 12);
+  assert.ok(album.includes('src="/assets/farm-photography.js?v=' + version + '"'), 'Refresh the viewer URL after script changes');
+  assert.ok(read('/assets/farm-photography.js').includes("querySelector('.art-credit')"));
 });

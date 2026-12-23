@@ -26,7 +26,7 @@
   "@graph": [
     {"@type":"WebSite","@id":"https://chrisizworski.com/#website","url":"https://chrisizworski.com/","name":"Chris Izworski","publisher":{"@id":"https://chrisizworski.com/#person"}},
     {"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","givenName":"Chris","familyName":"Izworski","url":"https://chrisizworski.com/","sameAs":["https://www.wikidata.org/wiki/Q138283432","https://chrisizworski.com/","https://www.linkedin.com/in/chrisizworski"],"address":{"@type":"PostalAddress","addressLocality":"Bay City","addressRegion":"MI","addressCountry":"US"},"description":"Sales engineer at Prepared, former Bay County 911 Director (2013-2022) and Saginaw County 911 Executive Director (2022-2025), board member of Save Our Shoreline, lifelong Great Lakes researcher and writer based in Bay City, Michigan."},
-    {"@type":"WebPage","@id":"https://chrisizworski.com/great-lakes-buoys/","name":"Great Lakes Buoys Live: Waves, Wind and Water Temperature","description":"Live data from more than 100 NOAA buoys and coastal stations across the Great Lakes with an interactive map and activity-based viewing recommendations.","url":"https://chrisizworski.com/great-lakes-buoys/","isPartOf":{"@id":"https://chrisizworski.com/#website"},"author":{"@id":"https://chrisizworski.com/#person"},"publisher":{"@id":"https://chrisizworski.com/#person"},"dateModified":"2026-11-19","inLanguage":"en-US","mainContentOfPage":{"@type":"WebPageElement","cssSelector":"#buoyMap"}},
+    {"@type":"WebPage","@id":"https://chrisizworski.com/great-lakes-buoys/","name":"Great Lakes Buoys Live: Waves, Wind and Water Temperature","description":"Live data from more than 100 NOAA buoys and coastal stations across the Great Lakes with an interactive map and activity-based viewing recommendations.","url":"https://chrisizworski.com/great-lakes-buoys/","isPartOf":{"@id":"https://chrisizworski.com/#website"},"author":{"@id":"https://chrisizworski.com/#person"},"publisher":{"@id":"https://chrisizworski.com/#person"},"dateModified":"2026-12-22","inLanguage":"en-US","mainContentOfPage":{"@type":"WebPageElement","cssSelector":"#buoyMap"}},
     {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://chrisizworski.com/"},{"@type":"ListItem","position":2,"name":"Tools","item":"https://chrisizworski.com/tools/"},{"@type":"ListItem","position":3,"name":"Great Lakes Buoys","item":"https://chrisizworski.com/great-lakes-buoys/"}]}
   ]
 }
@@ -206,6 +206,9 @@ h2.sh{font-size:21px;font-weight:normal;color:#2c5f2d;margin:34px 0 14px;border-
 .footer a:hover{color:#2c5f2d}
 
 @media(max-width:680px){
+  .observation-bridge .ob-head{grid-template-columns:minmax(0,1fr)}
+  .observation-bridge .ob-status-key,.observation-bridge .ob-age{max-width:100%;white-space:normal;text-wrap:balance}
+  .observation-bridge .ob-head,.observation-bridge .ob-verdict{overflow-wrap:anywhere}
   h1.page-title{font-size:26px}
   .body{padding:30px 16px 40px}
   h2.sh{font-size:18px}
@@ -223,6 +226,46 @@ h2.sh{font-size:21px;font-weight:normal;color:#2c5f2d;margin:34px 0 14px;border-
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","@id":"https://chrisizworski.com/great-lakes-buoys/#app","name":"Great Lakes Buoy Dashboard","url":"https://chrisizworski.com/great-lakes-buoys/","description":"Check live NOAA Great Lakes buoy conditions on an interactive map: wave height, wind, water temperature, pressure, and filters for boating and fishing.","applicationCategory":"TravelApplication","operatingSystem":"Any web browser","isAccessibleForFree":true,"creator":{"@id":"https://chrisizworski.com/#person"},"author":{"@id":"https://chrisizworski.com/#person"}}</script>
 <link rel="stylesheet" href="/assets/detroit-network-teaser.css?v=20260921a">
 <script defer src="/assets/detroit-network-teaser.js?v=20260921a"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CreativeWork",
+  "@id": "https://chrisizworski.com/great-lakes-buoys/#field-note",
+  "url": "https://chrisizworski.com/great-lakes-buoys/#field-note",
+  "name": "What came before that wave reading?",
+  "author": {
+    "@type": "Person",
+    "@id": "https://chrisizworski.com/#person",
+    "name": "Chris Izworski",
+    "url": "https://chrisizworski.com/"
+  },
+  "isPartOf": {
+    "@type": "WebPage",
+    "url": "https://chrisizworski.com/great-lakes-buoys/"
+  },
+  "image": [
+    {
+      "@type": "ImageObject",
+      "@id": "https://chrisizworski.com/chris-izworski-photos/#image-100",
+      "contentUrl": "https://chrisizworski.com/assets/garden/chris-izworski-garden-photograph.jpg",
+      "url": "https://chrisizworski.com/chris-izworski-photos/#frame-100",
+      "name": "Freighter on the horizon and waterfowl beneath pink clouds",
+      "caption": "A freighter far out on Saginaw Bay, with a short line of birds close to shore.",
+      "width": 1280,
+      "height": 853,
+      "creator": {
+        "@id": "https://chrisizworski.com/#person"
+      },
+      "creditText": "Chris Izworski · Freighter View Farms",
+      "encodingFormat": "image/jpeg",
+      "sameAs": "https://chrisizworski.com/assets/garden/chris-izworski-garden-produce-august-2024-saginaw-bay-shoreline.jpg"
+    }
+  ],
+  "isBasedOn": "https://freighterviewfarms.com/2026/05/12/reading-the-lake-from-the-garden/"
+}
+</script>
+<meta name="robots" content="max-image-preview:large">
+<link rel="stylesheet" href="/assets/author-notes.css">
 </head>
 <body>
 <div class="header"><p class="site-title"><a href="/">Chris Izworski</a></p></div>
@@ -437,7 +480,20 @@ h2.sh{font-size:21px;font-weight:normal;color:#2c5f2d;margin:34px 0 14px;border-
 <p>The thresholds are rules of thumb, not Coast Guard regulations. Fishing flags a station when wind is under 25 knots and waves under 4 feet, a permissive line because most lake fishing happens within sight of shore where a small craft can run for harbor quickly. Kayaking needs wind under 15 knots, waves under 2 feet and water above 50 degrees Fahrenheit. Swimming needs water above 65 degrees and waves under 3 feet. Sailing needs wind between 8 and 30 knots with waves under 6 feet, since below 8 knots most sailboats cannot make useful way and above 30 is small-craft advisory territory. Each rule uses the closest buoy as a proxy for the surrounding area, which works well on open lake and less well in protected bays where local wind and waves can differ substantially from the offshore station. Always check the NWS marine forecast before going on the water; the filter is a quick reference, not a substitute for marine safety planning.</p>
 
 <p class="faq-q">Where is the closest buoy to Bay City?</p>
-<p>The closest open-water NOAA buoy to Bay City is station 45149, the Lake Huron buoy off Lakeport, about 75 nautical miles east across the lake. For Saginaw Bay itself, the nearest reporting station is the CMAN coastal station at Tawas Point. The distinction matters: open-water 45xxx buoys are the Great Lakes stations most likely to report wave height, while CMAN stations on lighthouses and breakwaters report wind and air data year-round but rarely waves. Tawas Point therefore gives Saginaw Bay a reliable wind reading, and 45149 gives the nearest measured wave height on the open lake, which can differ substantially from conditions inside the bay. Remember too that 45149 is retrieved for the winter and returns after ice clears in spring. The dashboard's location tool ranks every currently reporting station by distance from your position, so from Bay City, Tawas City or Caseville you get an exact ordered list rather than an estimate.</p>
+<p>For conditions inside the bay, start with <a href="https://www.ndbc.noaa.gov/station_page.php?station=45163">Saginaw Bay buoy 45163</a>. Check the timestamp and whether it has a reading for the measurement you need. Stations can be offline or out of the water for the season. <a href="https://www.ndbc.noaa.gov/station_page.php?station=45149">Station 45149</a> measures conditions on southern Lake Huron. Waves there can differ from waves inside the bay. Use the location tool to compare reporting stations near you.</p>
+
+<section id="field-note" class="shore-note" aria-labelledby="field-note-title">
+  <figure>
+    <a href="/assets/garden/chris-izworski-garden-photograph.jpg"><img src="/assets/garden/chris-izworski-garden-photograph.jpg" alt="Freighter on the horizon and waterfowl beneath pink clouds" width="1280" height="853" loading="lazy" decoding="async" style="max-width:100%;height:auto"></a>
+    <figcaption>A freighter on the horizon, with waterfowl closer to shore on Saginaw Bay.</figcaption>
+  </figure>
+  <div class="note-text">
+    <p class="note-label">From my field notes</p>
+    <h2 id="field-note-title">What came before that wave reading?</h2>
+    <p>I built this map because I wanted to make sense of what I could see from my garden on Saginaw Bay. Picture two mornings with a two-foot reading. On one, the waves have been building since dawn. On the other, they’ve fallen from four feet. Check when the buoy last reported, then open its five-day history to see which way things have been moving.</p>
+    <p class="note-source"><a href="/chris-izworski/">Chris Izworski</a> · <a href="https://freighterviewfarms.com/2026/05/12/reading-the-lake-from-the-garden/">Reading the lake from the garden</a></p>
+  </div>
+</section>
 
 <h2 class="sh">Related Pages on This Site</h2>
 <div class="related">

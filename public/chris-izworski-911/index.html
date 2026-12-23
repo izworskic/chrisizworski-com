@@ -60,6 +60,32 @@ h1.page-title{font-size:36px;font-weight:normal;color:#2c2c2c;margin-bottom:10px
 h2.sh{font-size:21px;font-weight:normal;color:#2c5f2d;margin:34px 0 12px;border-bottom:1px solid #e8e4dc;padding-bottom:8px}
 .footer{text-align:center;padding:20px;border-top:1px solid #e8e4dc;font-size:13px;color:#999;margin-top:48px}
 @media(max-width:640px){h1.page-title{font-size:28px}}
+/* Professional profiles */
+.body{max-width:838px;padding-top:28px}
+.breadcrumb,.breadcrumb a,.footer{color:#62655e}
+.body .sub{color:#535c55;margin-bottom:24px;padding-bottom:14px}
+.body .portrait-lead{display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr);gap:clamp(20px,4vw,36px);align-items:center;margin-bottom:28px}
+.portrait-lead img{width:100%;height:auto;display:block;border-radius:4px}
+.portrait-lead figcaption{font:500 13px/1.45 system-ui,sans-serif;color:#46564d;margin-top:8px}
+.body .portrait-lead p{font-size:17px;line-height:1.58;margin-bottom:12px}
+.body .portrait-lead p:first-child{font-size:clamp(20px,2.6vw,23px);line-height:1.38;color:#203f31}
+.portrait-lead p:last-child,.body .field-note p:last-child{margin-bottom:0}
+.body .field-note{margin:22px 0 28px;padding:20px 22px;background:#eef2ea;border-left:3px solid #3b654f}
+.field-note h2,.field-note h3{font:normal 22px/1.25 Georgia,serif;color:#1f4836;margin:0 0 12px}
+.field-note p,.field-note li{line-height:1.6}
+.field-note ol{padding-left:1.4em}
+.field-note li+li{margin-top:8px}
+.body p a,.field-note a{text-decoration:underline;text-underline-offset:3px}
+.body h2.sh{color:#204735;line-height:1.3;font-size:24px}
+.body ~ .related-cluster{max-width:798px;margin-inline:auto}
+@media(max-width:640px){
+.header{padding-block:16px 10px}.nav{padding:7px 10px}.nav a{margin:1px 7px}
+.body{padding-top:18px}.breadcrumb{margin-bottom:14px}.body .sub{font-size:15px;margin-bottom:18px}
+.body .portrait-lead{display:block}.portrait-lead figure{float:right;width:40%;margin:3px 0 12px 18px}
+.portrait-lead figcaption{font-size:12px}.portrait-lead::after{content:"";display:block;clear:both}
+.body .field-note{padding:17px}.body .portrait-lead p:first-child{font-size:19px;line-height:1.42}
+}
+@media(max-width:375px){.portrait-lead figure{float:none;width:62%;margin:0 auto 16px;text-align:center}}
 </style>
 
 
@@ -71,17 +97,54 @@ h2.sh{font-size:21px;font-weight:normal;color:#2c5f2d;margin:34px 0 12px;border-
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<meta property="og:image" content="https://chrisizworski.com/assets/search/chris-izworski-public-safety.png">
-<meta property="og:image:secure_url" content="https://chrisizworski.com/assets/search/chris-izworski-public-safety.png">
-<meta property="og:image:type" content="image/png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Chris Izworski public safety technology preview image">
+<meta name="robots" content="max-image-preview:large">
+<meta property="og:image" content="https://chrisizworski.com/assets/portraits/chris-izworski.webp">
+<meta property="og:image:secure_url" content="https://chrisizworski.com/assets/portraits/chris-izworski.webp">
+<meta property="og:image:type" content="image/webp">
+<meta property="og:image:width" content="1024">
+<meta property="og:image:height" content="1024">
+<meta property="og:image:alt" content="Chris Izworski in a gray suit and tie on a tree-lined sidewalk">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://chrisizworski.com/assets/search/chris-izworski-public-safety.png">
-<meta name="twitter:image:alt" content="Chris Izworski public safety technology preview image">
-<meta name="thumbnail" content="https://chrisizworski.com/assets/search/chris-izworski-public-safety.png">
-<meta itemprop="image" content="https://chrisizworski.com/assets/search/chris-izworski-public-safety.png">
+<meta name="twitter:image" content="https://chrisizworski.com/assets/portraits/chris-izworski.webp">
+<meta name="twitter:image:alt" content="Chris Izworski in a gray suit and tie on a tree-lined sidewalk">
+<meta name="thumbnail" content="https://chrisizworski.com/assets/portraits/chris-izworski.webp">
+<meta itemprop="image" content="https://chrisizworski.com/assets/portraits/chris-izworski.webp">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@id": "https://chrisizworski.com/#person",
+      "image": {
+        "@id": "https://chrisizworski.com/assets/portraits/chris-izworski.webp"
+      }
+    },
+    {
+      "@id": "https://chrisizworski.com/chris-izworski-911/",
+      "about": {
+        "@id": "https://chrisizworski.com/#person"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://chrisizworski.com/assets/portraits/chris-izworski.webp"
+      }
+    },
+    {
+      "@type": "ImageObject",
+      "@id": "https://chrisizworski.com/assets/portraits/chris-izworski.webp",
+      "url": "https://chrisizworski.com/assets/portraits/chris-izworski.webp",
+      "contentUrl": "https://chrisizworski.com/assets/portraits/chris-izworski.webp",
+      "width": 1024,
+      "height": 1024,
+      "encodingFormat": "image/webp",
+      "name": "Chris Izworski",
+      "caption": "Chris Izworski in a gray suit and tie on a tree-lined sidewalk",
+      "about": {
+        "@id": "https://chrisizworski.com/#person"
+      }
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <div class="header"><p class="site-title"><a href="/">Chris Izworski</a></p></div>
@@ -94,15 +157,35 @@ h2.sh{font-size:21px;font-weight:normal;color:#2c5f2d;margin:34px 0 12px;border-
 <h1 class="page-title">Chris Izworski’s work at Bay County and Saginaw County 911</h1>
 <p class="sub">Bay City, Michigan &middot; Public Safety &middot; Emergency Communications</p>
 
-<p>Chris Izworski spent more than a decade leading 911 dispatch centers in Michigan, nine years as Director of Bay County 911 from 2013 to 2022, followed by three years as Executive Director of Saginaw County 911 from 2022 to 2025. In those roles he was responsible for the systems, staffing, technology, and operations that emergency communications depends on every day. He is now a Solutions Consultant at Prepared, a company that deploys audio capture and analysis hardware at 911 centers nationwide.</p>
+<div class="portrait-lead">
+<figure>
+<img src="/assets/portraits/chris-izworski.webp" width="1024" height="1024" alt="Chris Izworski in a gray suit and tie on a tree-lined sidewalk" fetchpriority="high" decoding="async">
+<figcaption>Chris Izworski · Michigan 911</figcaption>
+</figure>
+<div>
+<p>Chris Izworski led two Michigan dispatch centers, first in Bay County and then in Saginaw County.</p>
+<p>In Saginaw, a question about the non-emergency phone line shaped a year of work. Which calls could wait for review, and which needed a dispatcher on the line right away?</p>
+<p><a href="https://www.apcointl.org/courses/lessons-learned-from-the-first-eccs-to-automate-non-emergency-calls-webinar-78131/">APCO’s August 2025 panel</a> brought Izworski and other dispatch leaders together to discuss what they learned after a year of operation.</p>
+</div>
+</div>
 
 <p>The work that brought the most national attention was the 2024 deployment of an AI-powered non-emergency call system at Saginaw County 911, one of Michigan's first at a PSAP. The system handled calls about road conditions, noise complaints, court numbers, and general information requests, routing them away from dispatchers so the team could focus on emergencies. <a href="https://www.wnem.com/2024/08/23/ai-answer-non-emergency-calls-saginaw-co/">WNEM TV5 reported on the launch</a>. In October 2025, <a href="https://radio.wcmu.org/local-regional-news/2025-10-15/ai-chatbots-now-taking-non-emergency-calls-in-grand-traverse-county">WCMU Public Radio checked back on the project</a>. NENA, the National Emergency Number Association, published Chris Izworski's account of the project as the cover story of The Call, Issue 51. He presented the case study at APCO International.</p>
 
 <h2 class="sh">911 Director Career Record</h2>
 <p>Chris Izworski served as Director of Bay County 911 Central Dispatch from 2013 to 2022. During that tenure he managed the center through multiple technology cycles, served as past president of the Michigan Communications Directors Association, and appeared on APCO International's national ECC Award list. In 2022 he became Executive Director of Saginaw County 911, where he led the center through technology modernization including the AI deployment. He served on the Michigan State 911 Committee and two of its subcommittees, the LAS and Certification Subcommittees, with participation documented in the 2025 Annual Report to the Michigan Legislature.</p>
 
-<h2 class="sh">AI in 911, The Saginaw County Deployment</h2>
-<p>The Saginaw County AI deployment launched August 27, 2024 and ran live from day one. The system used GPT-Trainer's AVA platform to handle non-emergency calls, the administrative and information requests that take dispatcher time but require no emergency response. The AI transferred immediately to a human dispatcher if it detected emergency need. After a year of operation, resident reception was described as generally positive in WCMU Public Radio's October 2025 coverage. The full operational record is on the <a href="/case-studies/">case studies page</a>. The media record is on the <a href="/media/">media page</a>.</p>
+<h2 class="sh">What stayed with the dispatcher?</h2>
+<p>When Saginaw County introduced automated answering on its non-emergency line in August 2024, the county supplied <a href="https://www.wnem.com/2024/08/23/ai-answer-non-emergency-calls-saginaw-co/">WNEM with a sample call</a>. A resident reported a knocked-over sign. The example is useful because it separates three parts of the work.</p>
+<section class="field-note" aria-labelledby="sign-example">
+<h3 id="sign-example">One report, three decisions</h3>
+<ol>
+<li><strong>Take the report.</strong> A resident describes the damaged sign. Someone still needs to know which sign and where it is.</li>
+<li><strong>Recognize an urgent change.</strong> A caller who needs immediate help has to reach a person. The county described a direct transfer to a dispatcher in that situation.</li>
+<li><strong>Close the loop.</strong> The county said dispatchers reviewed the automated calls and could follow up by phone or text if information was missing.</li>
+</ol>
+</section>
+<p>For a center evaluating a similar project, count the calls that required a second contact. Review what was missing each time. That tells a supervisor which questions need work, even if the system recorded every call as complete.</p>
+<p>Read the <a href="/case-studies/">Saginaw County case study</a> and the <a href="/media/">reporting on the rollout</a>.</p>
 
 <h2 class="sh">Current Role, Prepared</h2>
 <p>Chris Izworski joined Prepared in December 2025 and now works as a Solutions Consultant. Prepared deploys audio capture and analysis systems at 911 centers nationwide, integrating with call handling equipment from Motorola VESTA, Intrado Viper, Solacom, and other vendors. The <a href="/chris-izworski-prepared911/">implementation checklist</a> describes how a center can plan a handoff, test a connection and assign responsibility after launch. For role context and sources, see <a href="/chris-izworski-prepared/">Chris Izworski Prepared</a>.</p>

@@ -1,0 +1,90 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+
+const site = 'https://chrisizworski.com';
+const path = '/outdoor-photo-journal/';
+const file = p => readFileSync(new URL('../public' + p, import.meta.url));
+const read = p => file(p).toString('utf8');
+const page = read(path + 'index.html');
+const gallery = JSON.parse(page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'].find(node => node['@type'] === 'ImageGallery');
+const imageMap = read('/image-sitemap.xml');
+const block = (xml, url) => xml.split('<url>').find(s => s.includes('<loc>' + site + url + '</loc>'))?.split('</url>')[0];
+
+test('outdoor photographs have plain links, accurate credits, matching previews and a single file address per frame', () => {
+  const records = gallery.image;
+  const ids = new Set(records.map(p => p.contentUrl));
+  assert.equal(ids.size, 22);
+  assert.deepEqual(gallery.hasPart.map(section => section.image.length), [6, 6, 5, 4]);
+  assert.equal(records.length, ids.size);
+  assert.equal(page.match(/<figure /g).length, records.length);
+  assert.ok(page.includes('rel="canonical" href="' + site + path + '"'));
+  assert.ok(page.includes('max-image-preview:large'));
+  assert.ok(page.includes('property="og:image" content="' + gallery.primaryImageOfPage['@id'] + '"'));
+  assert.ok(page.includes('name="twitter:image" content="' + gallery.primaryImageOfPage['@id'] + '"'));
+  assert.deepEqual(new Set([gallery.primaryImageOfPage, ...gallery.hasPart.flatMap(s => s.image)].map(i => i['@id'])), ids);
+  const entries = [...block(imageMap, path).matchAll(/<image:loc>(.+?)<\/image:loc>/g)].map(m => m[1]);
+  assert.equal(entries.length, ids.size);
+  assert.deepEqual(new Set(entries), ids);
+  const hashes = new Set();
+  for (const image of records) {
+    const src = new URL(image.contentUrl).pathname;
+    assert.equal(image.contentUrl, site + src);
+    assert.equal(image.about['@id'], site + '/#person');
+    assert.equal(image.creditText, 'Chris Izworski collection');
+    assert.ok(page.includes('id="' + image.url.split('#')[1] + '"'));
+    const figure = page.split('id="' + image.url.split('#')[1] + '"')[1].split('</figure>')[0];
+    assert.ok(figure.includes('class="original" href="' + src + '"><img src="' + src + '" width="' + image.width + '" height="' + image.height + '" alt="' + image.name + '"'));
+    assert.ok(figure.includes('<figcaption>' + image.caption));
+    const bytes = file(src);
+    hashes.add(createHash('sha256').update(bytes).digest('hex'));
+    if (src.startsWith('/assets/outdoor-journal/')) {
+      assert.equal(bytes.toString('ascii', 0, 4), 'RIFF');
+      assert.equal(bytes.toString('ascii', 8, 12), 'WEBP');
+      assert.equal(bytes.readUInt32LE(4) + 8, bytes.length);
+      for (let i = 12; i < bytes.length;) {
+        const chunk = bytes.toString('ascii', i, i + 4);
+        assert.ok(['VP8 ', 'VP8L', 'VP8X', 'ALPH'].includes(chunk), src + ' unexpected metadata or animation');
+        const n = bytes.readUInt32LE(i + 4);
+        i += 8 + n + (n % 2);
+      }
+    } else {
+      assert.ok(read('/chris-izworski-photos/index.html').split('id="frame-156"')[1].split('</figure>')[0].includes(src));
+    }
+  }
+  assert.equal(hashes.size, records.length);
+  assert.doesNotMatch(page, /photos\.google\.com|googleusercontent\.com|GPSLatitude|GPSLongitude|PXL_\d/);
+});
+
+test('journal links, linked photographs and dates stay in sync', () => {
+  for (const route of [path, '/chris-izworski-author/', '/chris-izworski-photos/', '/chris-izworski-trout-rivers/', '/michigan-paddling/', '/michigan-trout-streams/', '/chris-izworski-freighter-view-farms/']) {
+    const html = read(route + 'index.html');
+    if (route !== path) assert.ok(html.includes('href="' + path));
+    for (const [, id] of html.matchAll(/href="\/outdoor-photo-journal\/#([^"]+)"/g)) assert.ok(page.includes('id="' + id + '"'));
+    for (const [, src] of html.matchAll(/<img [^>]*src="(\/assets\/outdoor-journal\/[^"]+)"/g))
+      assert.ok(block(imageMap, route).includes('<image:loc>' + site + src + '</image:loc>'));
+    for (const map of ['/sitemap.xml', '/sitemap-reputation.xml']) {
+      if (map.includes('reputation') && route === '/michigan-paddling/') continue;
+      const date = html.match(/"dateModified":\s*"([0-9-]+)"/)[1];
+      assert.ok(block(read(map),route).includes('<lastmod>' + date + '</lastmod>'), route);
+    }
+  }
+});
+
+test('five related pages display distinct photographs from the journal at the same addresses', () => {
+  const addresses = new Set();
+  for (const slug of ['michigan-paddling', 'chris-izworski-trout-rivers', 'chris-izworski-author', 'michigan-trout-streams', 'chris-izworski-freighter-view-farms']) {
+    const html = read('/' + slug + '/index.html');
+    const graph = JSON.parse(html.split('<script type="application/ld+json">')[1].split('</script>')[0])['@graph'];
+    const photos = graph.filter(obj => obj['@type'] === 'ImageObject' && obj.contentUrl?.startsWith(site + '/assets/outdoor-journal/'));
+    assert.equal(photos.length, 1, slug);
+    const photo = photos[0];
+    assert.deepEqual(photo, gallery.image.find(obj => obj.contentUrl === photo.contentUrl));
+    const src = new URL(photo.contentUrl).pathname;
+    assert.ok(html.includes('src="' + src + '" width="' + photo.width + '" height="' + photo.height + '" alt="' + photo.name + '" loading="lazy"'), slug);
+    assert.ok(html.includes('href="' + photo.url.slice(site.length) + '"'), slug);
+    addresses.add(src);
+  }
+  assert.equal(addresses.size, 5);
+});

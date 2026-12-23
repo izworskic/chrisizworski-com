@@ -22,10 +22,78 @@ async function verify(browser, width, js = true) {
   });
   const open = async route => {
     await page.goto(origin + route);
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
-      route + ' horizontal overflow at ' + width);
+    const overflow = await page.evaluate(() => {
+      if (document.documentElement.scrollWidth <= innerWidth + 1) return null;
+      return [...document.querySelectorAll('body *')].filter(el => el.getBoundingClientRect().right > innerWidth + 1)
+        .slice(0, 8).map(el => [el.tagName, el.id, el.className, Math.ceil(el.getBoundingClientRect().right)]);
+    });
+    assert.equal(overflow, null, route + ' horizontal overflow at ' + width + ': ' + JSON.stringify(overflow));
   };
   const capture = label => page.screenshot({ path: path.join(out, label + '-' + width + '.jpg') });
+  for (const role of ['911', 'prepared', 'prepared911']) {
+    await open('/chris-izworski-' + role + '/');
+    const portrait = page.locator('.portrait-lead img');
+    assert.equal(await portrait.count(), 1);
+    const layout = await portrait.evaluate(async im => {
+      await im.decode();
+      const rect = im.getBoundingClientRect();
+      return [im.naturalWidth, im.naturalHeight, rect.width, rect.height, rect.top];
+    });
+    assert.deepEqual(layout.slice(0, 2), [1024, 1024]);
+    assert.ok(layout[2] >= 130 && Math.abs(layout[2] - layout[3]) <= 1 && layout[4] < 640,
+      role + ' portrait size or location at ' + width + 'px ' + JSON.stringify(layout));
+    await capture(role + (js ? '' : '-plain'));
+    if (role === 'prepared911') {
+      await page.locator('a[href="#handoff-exercise"]').click();
+      await page.locator('#handoff-exercise').waitFor();
+      assert.equal(new URL(page.url()).hash, '#handoff-exercise');
+    }
+  }
+  // The same photographs should be usable at the point where readers see the story.
+  const stories = [
+    'press', 'speaking', 'media', 'chris-izworski-biography', 'chris-izworski-emergency-management',
+    'chris-izworski-apco', 'chris-izworski-michigan-911-committee', 'heirloom-variety-matchmaker',
+    'great-lakes-buoys', 'great-lakes-birding', 'seed-starting-guide', 'heirloom-seed-saving-guide',
+    'michigan-gardening'
+  ];
+  for (const slug of stories) {
+    await open('/' + slug + '/');
+    const section = page.locator('.author-intro, #field-note, #carrot-harvest');
+    assert.equal(await section.count(), 1, slug);
+    assert.ok(await section.isVisible(), slug);
+    if (slug === 'great-lakes-birding' && width === 320) {
+      const tables = page.locator('.bird-table[tabindex="0"][aria-label] > table');
+      assert.equal(await tables.count(), 6);
+      assert.ok(await tables.evaluateAll(items => items.every(table => {
+        const region = table.parentElement;
+        region.scrollLeft = region.scrollWidth;
+        return region.scrollLeft > 0 && region.getBoundingClientRect().right <= innerWidth;
+      })), 'All columns should remain reachable within the bird table');
+    }
+    const photos = section.locator('figure img');
+    assert.equal(await photos.count(), slug === 'michigan-gardening' ? 4 : 1, slug);
+    for (const photo of await photos.all()) {
+      await photo.scrollIntoViewIfNeeded();
+      // Scrolling queues lazy loading. Wait for the actual image request before decoding.
+      const dimensions = await photo.evaluate(async im => {
+        if (!im.complete) await new Promise((resolve, reject) => {
+          im.addEventListener('load', resolve, { once: true });
+          im.addEventListener('error', () => reject(new Error(im.src)), { once: true });
+          setTimeout(() => reject(new Error('Image did not load: ' + im.src)), 10000);
+        });
+        await im.decode();
+        const rect = im.getBoundingClientRect();
+        return im.parentElement.href === im.src && im.naturalWidth === Number(im.getAttribute('width')) &&
+          im.naturalHeight === Number(im.getAttribute('height')) && rect.width >= 100 &&
+          rect.left >= -1 && rect.right <= innerWidth + 1 &&
+          Math.abs(rect.height - rect.width * im.naturalHeight / im.naturalWidth) < 2;
+      });
+      assert.ok(dimensions, slug + ' photo size, link or overflow at ' + width);
+    }
+    if (js && (width === 390 || width === 1280)) {
+      await section.screenshot({ path: path.join(out, 'story-' + slug + '-' + width + '.jpg'), animations: 'disabled' });
+    }
+  }
   await open(album);
   await page.locator('.cover img').evaluate(im => im.decode());
   await capture(js ? 'cover' : 'plain');
@@ -57,6 +125,20 @@ async function verify(browser, width, js = true) {
     await page.keyboard.press('Escape');
     assert.ok(await first.evaluate(a => a === document.activeElement));
   }
+  // The enlarged frame needs the same credit as the thumbnail, including after navigation.
+  const study = page.locator('#studies a.original').first();
+  await study.press('Enter');
+  const enlargement = page.locator('dialog[open] p');
+  const credits = await page.locator('#studies .art-credit').allTextContents();
+  assert.equal(credits.length, 7);
+  for (const credit of credits) {
+    assert.ok((await enlargement.innerText()).endsWith(credit), credit);
+    await page.keyboard.press('ArrowRight');
+  }
+  // Advancing past the last study wraps back to the first photograph.
+  assert.equal(await page.locator('dialog[open] img').getAttribute('src'), await links.first().getAttribute('href'));
+  assert.doesNotMatch(await enlargement.innerText(), /AI-generated|AI-assisted|Art direction/);
+  await page.keyboard.press('Escape');
   // A native lazy image can have no current request until it enters the viewport.
   // Scroll through the actual grid, then check each response, decode and dimensions.
   const verifyImages = async locator => {
