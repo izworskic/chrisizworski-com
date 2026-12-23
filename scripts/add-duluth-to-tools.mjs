@@ -45,7 +45,10 @@ while ((schemaMatch = schemaRe.exec(html))) {
     }
     itemList.itemListElement.forEach((entry, index) => { entry.position = index + 1; });
     itemList.numberOfItems = itemList.itemListElement.length;
-    if (collection) collection.dateModified = '2026-09-25';
+    // Replaying this addition must preserve newer directory publication dates.
+    if (collection && (!collection.dateModified || collection.dateModified < '2026-09-25')) {
+      collection.dateModified = '2026-09-25';
+    }
 
     const replacement = `<script type="application/ld+json">${JSON.stringify(data)}</script>`;
     html = html.slice(0, schemaMatch.index) + replacement + html.slice(schemaMatch.index + schemaMatch[0].length);
@@ -125,7 +128,7 @@ for (const edge of relationships) {
     registry.relationships.push(edge);
   }
 }
-registry.updated = '2026-09-25';
+if (!registry.updated || registry.updated < '2026-09-25') registry.updated = '2026-09-25';
 fs.writeFileSync(REGISTRY_FILE, `${JSON.stringify(registry, null, 2)}\n`);
 
 // Build-time guard: the live Tools page must surface Duluth in the correct group and schema.

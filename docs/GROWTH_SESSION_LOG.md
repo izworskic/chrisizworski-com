@@ -1,3 +1,9 @@
+### 2026-12-23 | From the biography to seven Michigan tools
+
+The biography links to seven tools using their existing page and application identities. The directory shows the Saginaw Bay photograph beside Ship Watch guidance and credits Chris Izworski and Michelle Hill separately for their respective work. The directory now takes names and descriptions from the same cards visitors read. Tool calculations, canonical addresses, ad settings and the profile’s identity links stay in place.
+
+The prior release (#2481) passed verification and deployment. This change is on a branch. See the pull request for release status. Focused tests and the search strategy and authority checks passed locally. Compare discovery of the directory and linked tools at the next scheduled review. The effect on search visibility is unknown.
+
 ### 2026-12-22 | Notes from the garden and bay
 
 Seven professional pages use the existing profile portrait. Five field notes link to the original accounts at Freighter View Farms. Michigan Gardening follows a carrot harvest in four photographs. The image sitemap reuses the journal’s nine original files. A bay station and a southern Lake Huron station are distinguished in the buoy guide. No live observations, calculations or ad settings changed.
