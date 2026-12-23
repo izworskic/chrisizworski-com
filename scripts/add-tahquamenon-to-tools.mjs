@@ -49,7 +49,10 @@ while ((schemaMatch = schemaRe.exec(html))) {
     }
     itemList.itemListElement.forEach((entry, index) => { entry.position = index + 1; });
     itemList.numberOfItems = itemList.itemListElement.length;
-    if (collection) collection.dateModified = '2026-09-08';
+    // Replaying this addition must preserve newer directory publication dates.
+    if (collection && (!collection.dateModified || collection.dateModified < '2026-09-08')) {
+      collection.dateModified = '2026-09-08';
+    }
 
     const replacement = `<script type="application/ld+json">${JSON.stringify(data)}</script>`;
     html = html.slice(0, schemaMatch.index) + replacement + html.slice(schemaMatch.index + schemaMatch[0].length);

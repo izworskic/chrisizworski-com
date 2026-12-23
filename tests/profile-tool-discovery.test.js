@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { inspectVisibleHtml } from '../lib/creator-attribution.mjs';
 import { existingEntity } from '../scripts/generate-tool-entity-graph.mjs';
 
@@ -67,4 +71,36 @@ test('ship tools keep distinct, visible photo credits and original image URLs', 
     assert.ok(directory.includes('<img src="' + new URL(image.contentUrl).pathname + '"'));
     assert.ok(block.includes('<image:loc>' + image.contentUrl + '</image:loc>'));
   }
+});
+
+test('legacy directory additions retain the publication date, card text, images and author links through the build', t => {
+  const root = fileURLToPath(new URL('../', import.meta.url));
+  const cwd = mkdtempSync(join(tmpdir(), 'directory-build-'));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  for (const file of ['public/tools/index.html', 'public/synced-national-tools/index.html', 'benchmarks/tool-network-registry.json']) {
+    mkdirSync(dirname(join(cwd, file)), { recursive: true });
+    copyFileSync(join(root, file), join(cwd, file));
+  }
+  mkdirSync(join(cwd, 'public/assets'));
+  const built = () => nodes(readFileSync(join(cwd, 'public/tools/index.html'), 'utf8'));
+  const run = file => execFileSync(process.execPath, [join(root, 'scripts', file)], { cwd });
+  const block = read('/sitemap.xml').split('<url>').find(b => b.includes('<loc>' + collection.url + '</loc>'));
+  assert.ok(block.includes('<lastmod>' + collection.dateModified + '</lastmod>'));
+  for (const script of ['add-tahquamenon-to-tools.mjs', 'add-duluth-to-tools.mjs', 'reconcile-tools-directory.mjs']) {
+    run(script);
+    assert.equal(built().find(n => n['@id'] === collection.url).dateModified, collection.dateModified, script);
+  }
+  const publishedList = () => built().find(n => n['@id'] === list['@id']);
+  assert.deepEqual(publishedList(), list);
+  const updated = base => JSON.parse(readFileSync(join(base, 'benchmarks/tool-network-registry.json'), 'utf8')).updated;
+  assert.equal(updated(cwd), updated(root));
+
+  // Exercise an edit to an existing card with an adjacent link and replacement-string characters.
+  const file = join(cwd, 'public/tools/index.html');
+  const edited = readFileSync(file, 'utf8').replace(/(<div class="tool-desc">)[\s\S]*?<\/div>/,
+    (_, start) => start + 'Compare <b>ports</b> &amp; ships. $&amp; &lt;/script&gt;</div><a href="/tools/">More</a>');
+  writeFileSync(file, edited);
+  run('reconcile-tools-directory.mjs');
+  const [first] = publishedList().itemListElement;
+  assert.deepEqual(first.item, { ...list.itemListElement[0].item, description: 'Compare ports & ships. $& </script>' });
 });
