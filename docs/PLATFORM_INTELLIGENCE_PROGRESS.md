@@ -1,8 +1,14 @@
 # Platform intelligence work log
 
-Updated December 20, 2026. [Engineering procedure](PLATFORM_INTELLIGENCE.md) · PE-004.
+Updated December 21, 2026. [Engineering procedure](PLATFORM_INTELLIGENCE.md) · PE-004.
 
 ## Resume here
+
+### December 21 · Nub’s Nob released and first live report checked
+
+[Ski pilot #2460](https://github.com/izworskic/chrisizworski-com/pull/2460) merged at `1057e68ad63c2687df7d4fd64e678277d3a51e29`. Both Vercel checks passed. At 6:44 am Eastern the [production response](https://chrisizworski.com/api/michigan-ski) returned 18 resorts. Only Nub’s Nob had the new field. The [guide](https://chrisizworski.com/michigan-ski-hills/nubs-nob/) withheld the estimate. The [conditions table](https://www.nubsnob.com/conditions-tables/) had rolled to December 21 with a different introductory sentence before the same named shift. The source was current. The reader did not recognize the introduction.
+
+The focused follow-up recognizes that introduction while keeping the named hours anchored. Verify both daily layouts and reject a leading hold, another day, an extra schedule, a closed chair or a stale date. Run the ski checks below. After approval and deployment, check the new API response against the current table and the guide. Never infer a window from two lifts alone. Keep all other configurations and park road access under the earlier evidence requirements.
 
 ### December 20 · Released tidepool repair and offline comparisons
 

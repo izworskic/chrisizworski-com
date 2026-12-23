@@ -32,6 +32,6 @@ test('Sturgeon update is truthful and Silver Falls remains out of sitemap',()=>{
  const s=read('public/sitemap-up-waterfalls.xml');
  assert.ok(s.includes('<loc>https://chrisizworski.com/upper-peninsula-waterfalls/sturgeon-falls/</loc><lastmod>2026-12-18</lastmod>'));
  assert.ok(!s.includes('/upper-peninsula-waterfalls/silver-river-falls/'));
- for(const c of cases)assert.ok(read('public/upper-peninsula-waterfalls/'+c.id+'/index.html').includes('"dateModified":"'+(c.id==='sturgeon-falls'?'2026-12-18':'2026-11-16')+'"'));
+ for(const c of cases)assert.ok(read('public/upper-peninsula-waterfalls/'+c.id+'/index.html').includes('"dateModified":"'+(c.id==='sturgeon-falls'?'2026-12-18':'2026-12-19')+'"'));
  assert.ok(hub.includes('pagead2.googlesyndication.com'),'ads unchanged');
 });
