@@ -518,7 +518,8 @@ const committedDriftHashEntries = [
   // go back to the live snapshot.
   ["/chris-izworski-biography/", "47d75c96bbab172e03106882bdc329da1e841877584134a3973940b561ff5cd0"],
   // Oct 8 2026: feature four flagship tools and link reviewed engineering evidence.
-  ["/chris-izworski-works/", "afc83fb597513ce910567c5d35c16228032de98e90eda73ba5caa005d1ee488d"],
+  // Dec 22 2026: link the fishing, dispatch and implementation articles from their two project descriptions.
+  ["/chris-izworski-works/", "fee5b09cc3da7b0b1ef70df88344c999a1b365ade75604b3b3453a8c1307835d"],
   ["/fall-color/ann-arbor-irish-hills-fall-color/", "ee05322133166c076ca3ec0d02389524f703830e1bd5104c15de67d229490a61"],
   ["/fall-color/au-sable-river-fall-color/", "30927270360c024f9f0c63c492fe276aa9a529ad530563d6f3984edc2623b5a4"],
   ["/fall-color/mackinac-island-fall-color/", "3c7e2b336da1380a9b1501e04b5581fed9c9dbd323d94215f52bd344e802da07"],
@@ -584,8 +585,8 @@ const committedDriftHashEntries = [
   ["/great-lakes-beaches/wenonah-park/", "fe2d6383afbd88ca0249617bc1214b2caf1bae6d5d8fedf25bcca91c148a2325"],
   ["/great-lakes-beaches/whitefish-point/", "74db52b313c7f5ed7d0e48da942e2a00bcf26806cad3fcfe5e174fd1f68e9dd4"],
   ["/great-lakes-beaches/wilderness-state-park/", "5caea63bf19bea813d01fa935317acd020edfcd0c8e41357af67c1dc35c9802e"],
-  // Dec 22: outdoor photo journal and trout pages, alongside the existing photo archive.
-  ["/sitemap-reputation.xml", "ade650d1194e1774083119293409cd306a3fcbddaec764dae7f470f5e9940479"],
+  // Dec 22: preserve the outdoor journal and refresh the trout fishing page date.
+  ["/sitemap-reputation.xml", "5818d6b07fb128d718d97340d710ab10c18ed80e31fcb566e49ed5c8272179c4"],
   // Dec 9 2026: repinned after the page-specific social preview image correction; page copy is unchanged.
   ["/zone-6a-planting-calendar/", "091ce902c945734ff144c9809116b2d8e5ffdd37a4a0a4267a757c17e47d80ca"],
   ["/great-lakes-beaches/ludington-state-park/", "0bf715840798576ecf6dec3cc4cbeb5a0d895dc619f57b6160f809d31606ec5e"],
