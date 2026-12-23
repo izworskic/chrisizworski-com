@@ -56,3 +56,17 @@ for (const [route, frames] of Object.entries(examples)) {
     }
   });
 }
+
+test('the garden journal is linked from the seed jar, herb note and seed-sharing example', () => {
+  const href = 'href="https://freighterviewfarms.com/2026/12/23/cilantro-to-coriander-in-the-michigan-garden/"';
+  for (const [route, start, end] of [
+    ['chris-izworski-photos', '<figure id="frame-170"', '</figure>'],
+    ['herbs-michigan', '<section id="field-note"', '</section>'],
+    ['seed-saving-lab', '<p class="science-foot" id="seed-to-share"', '</p>'],
+  ]) {
+    const html = read(route + '/index.html');
+    const section = html.split(start)[1]?.split(end)[0];
+    assert.ok(section?.includes(href), route);
+    assert.equal(html.split(href).length - 1, 1, route);
+  }
+});
