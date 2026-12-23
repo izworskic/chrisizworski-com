@@ -59,7 +59,18 @@ async function verify(browser, width, js = true) {
     'herbs-michigan', 'michigan-garden-pest-watch', 'heirloom-tomatoes-michigan'
   ];
   for (const slug of stories) {
-    await open('/' + slug + '/');
+    // Initializing the bed or city must not strand gallery readers at the controls.
+    const fromAlbum = ['companion-planting-zone-6a', 'zone-6a-planting-calendar'].includes(slug);
+    await open('/' + slug + '/' + (fromAlbum ? '#field-note' : ''));
+    if (fromAlbum) {
+      const location = new URL(page.url());
+      assert.equal(location.hash, '#field-note', slug);
+      if (js) assert.ok(location.searchParams.get(slug === 'zone-6a-planting-calendar' ? 'city' : 'bed'), slug);
+      await page.waitForFunction(() => {
+        const rect = document.getElementById('field-note').getBoundingClientRect();
+        return rect.top < innerHeight && rect.bottom > 0;
+      }, null, { timeout: 5000 });
+    }
     const section = page.locator('.author-intro, #field-note, #carrot-harvest');
     assert.equal(await section.count(), 1, slug);
     assert.ok(await section.isVisible(), slug);

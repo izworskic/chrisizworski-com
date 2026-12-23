@@ -442,7 +442,7 @@ tr:nth-child(even) td{background:#fbfaf7}
     var c=current(),today=clock.day;
     el('calendarSeason').textContent='Calendar download: '+exportYear()+' planting season. All dated references stay in that year.';
     renderWeek(c,today);renderCrop(c,today);renderTimeline(c,today);renderTables(c);
-    if(window.history&&history.replaceState)history.replaceState(null,'',query());
+    if(window.history&&history.replaceState)history.replaceState(null,'',query()+(location.hash||''));
   }
 
   sel.addEventListener('change',function(){state.city=sel.value;clearCustom();render();document.querySelector('.farm-path a').href='/michigan-gardening/?place='+state.city+'#garden-season'});
