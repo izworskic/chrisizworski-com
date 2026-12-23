@@ -212,7 +212,7 @@
   </url>
   <url>
     <loc>https://chrisizworski.com/chris-izworski-trout-rivers/</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -446,7 +446,7 @@
   </url>
   <url>
     <loc>https://chrisizworski.com/michigan-trout-streams/</loc>
-    <lastmod>2026-08-10</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -560,7 +560,7 @@
   </url>
   <url>
     <loc>https://chrisizworski.com/michigan-paddling/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1873,4 +1873,8 @@
   <url><loc>https://chrisizworski.com/ontario-fishing-lake-finder/</loc><lastmod>2026-11-05</lastmod></url>
   <url><loc>https://chrisizworski.com/remote-trout-lake-finder/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://chrisizworski.com/tahquamenon-falls/</loc></url>
+  <url>
+    <loc>https://chrisizworski.com/outdoor-photo-journal/</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
 </urlset>

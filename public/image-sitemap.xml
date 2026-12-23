@@ -72,6 +72,9 @@
     <image:image>
       <image:loc>https://chrisizworski.com/assets/portraits/chris-izworski.webp</image:loc>
     </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-guitar-at-camp.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://chrisizworski.com/chris-izworski-bay-city/</loc>
@@ -102,6 +105,9 @@
     <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-backyard-garden-flowers-summer-saginaw-bay.jpg</image:loc></image:image>
     <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-5.jpg</image:loc></image:image>
     <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-heirloom-seed-garden-august-2024-bay-city.jpg</image:loc></image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-summer-flower-border.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://chrisizworski.com/chris-izworski-gpt-trainer-case-study/</loc>
@@ -341,6 +347,9 @@
     <image:image>
       <image:loc>https://chrisizworski.com/assets/search/chris-izworski-trout-streams.jpg</image:loc>
     </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-riverbank-catch.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://chrisizworski.com/chris-izworski-wcmu-public-radio/</loc>
@@ -545,6 +554,9 @@
     <image:image>
       <image:loc>https://chrisizworski.com/assets/search/chris-izworski-trout-streams.jpg</image:loc>
     </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-trout-below-rapids.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://chrisizworski.com/press/</loc>
@@ -643,6 +655,9 @@
     <loc>https://chrisizworski.com/michigan-paddling/</loc>
     <image:image>
       <image:loc>https://chrisizworski.com/assets/michigan-paddling/hero.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-canoe-packs.webp</image:loc>
     </image:image>
   </url>
   <url>
@@ -829,6 +844,75 @@
     <loc>https://chrisizworski.com/great-lakes-buoys/</loc>
     <image:image>
       <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-photograph.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/outdoor-photo-journal/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-riverbank-catch.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-paddle-wake.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-canoe-packs.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-wooden-paddle.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-marsh-bend.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-canoe-in-shallows.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-mountain-lake-landing.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-canoe-catch.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-trout-below-rapids.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-catfish-from-a-boat.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-waterfall-overlook.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-rocky-stream-crossing.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-split-waterfall.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-forest-trail.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-roots-across-the-trail.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-backpack-at-the-brook.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-guitar-at-camp.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-backpacking-by-water.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-colonial-michilimackinac.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-courtyard-fountain.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-summer-flower-border.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-photographer-garden-scene-may-2023-saginaw-bay.jpg</image:loc>
     </image:image>
   </url>
 </urlset>
