@@ -2110,4 +2110,34 @@
       <image:loc>https://phenology.chrisizworski.com/almanac/plates/gaylord-winter-pine-boughs.webp</image:loc>
     </image:image>
   </url>
+  <url>
+    <loc>https://chrisizworski.com/living-garden/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-heirloom-tomato-harvest-6.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/white-christmas-probability-map/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/white-christmas-probability-map/northern-snow-country.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/white-christmas-michigan/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/white-christmas-michigan/assets/visual-discovery/white-christmas-michigan-social.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/tahquamenon-falls/</loc>
+    <image:image>
+      <image:loc>https://commons.wikimedia.org/wiki/Special:Redirect/file/Tahquamenon_falls_upper.jpg?width=1600</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/isle-royale-ferry/</loc>
+    <image:image>
+      <image:loc>https://commons.wikimedia.org/wiki/Special:Redirect/file/Sea%20Hunter%20III%20-%20Isle%20Royale%20Ferry%20-%20Grand%20Portage%20%2852429753995%29.jpg?width=1280</image:loc>
+    </image:image>
+  </url>
 </urlset>
