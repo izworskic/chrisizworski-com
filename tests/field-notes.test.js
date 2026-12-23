@@ -10,6 +10,12 @@ const album = nodes(read('chris-izworski-photos/index.html')).find(n => n['@type
 const entries = album.hasPart.flatMap(c => c.image);
 const sitemap = read('image-sitemap.xml').split('<url>');
 const examples = {
+  'companion-planting-zone-6a': ['165'],
+  'zone-6a-planting-calendar': ['006'],
+  'seed-saving-lab': ['004'],
+  'herbs-michigan': ['170'],
+  'michigan-garden-pest-watch': ['171'],
+  'heirloom-tomatoes-michigan': ['172'],
   'heirloom-variety-matchmaker': ['129'],
   'great-lakes-buoys': ['100'],
   'great-lakes-birding': ['127'],
