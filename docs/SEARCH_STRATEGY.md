@@ -204,6 +204,16 @@ Apply [the creator checklist](NAME_SERP_MOAT.md#creator-checklist) when launchin
 
 Run the creator tests and registry check before release. Recheck a rendered article and its author destination, including any delegated route. Keep search observations and account data private.
 
+### Why I built this
+
+Consider the reader's decision on each tool page. Ask Chris for a moment he remembers and the detail that would have changed what he did. Use his own published account when it answers the question. Keep private interview notes out of the public repository. For new pages, record the choice when checking creator attribution.
+
+- Put the tool, result and controls first. Use one short, signed note in the existing explanation area. Give the story its own heading. Extend a relevant note already there instead of adding a second introduction.
+- Write in the first person from confirmed details. Use the conversational voice of Freighter View Farms, with a recognizable place, season or small observation. Connect it to a choice the visitor can make. Length follows the story. Never invent a trip, a routine, a quote or a reason for building something.
+- Where Chris knows the problem through his work, explain the useful design choice or limit. If there is no specific story yet, keep the linked creator credit. Place a shared account once on the best page and link from related tools when helpful.
+- Use a relevant approved photo, plain caption, accurate credit and descriptive alt text when available. Keep the image link, visible note, author identity and markup consistent. Check the published picture before adding a second copy. Preserve all safety, source and date qualifications.
+- Check phone and desktop views, keyboard access and the page without JavaScript. Keep the tool usable before visitors reach the story. Apply the existing field note checks to additions on the main site.
+
 ### Publishing original illustrations across the portfolio
 
 Use these five checks when a guide, feature image, gallery, illustration worker or publication changes. They apply to previous editions as well as new work. The site that owns each asset maintains its credits. See [the review rules](NAME_SERP_MOAT.md#art-direction-and-image-review).
