@@ -1,0 +1,856 @@
+{
+  "cycle_at": "2026-12-22T12:00:00Z",
+  "errors": [
+    {
+      "error": "HTTP Error 404: Not Found",
+      "source": "lsofs:72:inventory"
+    },
+    {
+      "error": "HTTP Error 404: Not Found",
+      "source": "lsofs:120:inventory"
+    },
+    {
+      "error": "HTTP Error 404: Not Found",
+      "source": "lmhofs:72:inventory"
+    },
+    {
+      "error": "HTTP Error 404: Not Found",
+      "source": "lmhofs:120:inventory"
+    },
+    {
+      "error": "HTTP Error 404: Not Found",
+      "source": "leofs:72:inventory"
+    },
+    {
+      "error": "HTTP Error 404: Not Found",
+      "source": "leofs:120:inventory"
+    },
+    {
+      "error": "HTTP Error 404: Not Found",
+      "source": "loofs:72:inventory"
+    },
+    {
+      "error": "HTTP Error 404: Not Found",
+      "source": "loofs:120:inventory"
+    },
+    {
+      "error": "HTTP Error 404: Not Found",
+      "source": "leofs:72:field"
+    },
+    {
+      "error": "HTTP Error 404: Not Found",
+      "source": "leofs:120:field"
+    }
+  ],
+  "finished_at": "2026-12-23T02:40:59.581466Z",
+  "mos": {
+    "captured_at": "2026-12-23T02:40:57.596810Z",
+    "coastal_proxy": true,
+    "cycle_at": "2026-12-22T12:00:00Z",
+    "lakes": {
+      "Erie": {
+        "pairs": [
+          [
+            {
+              "temperature_f": 43,
+              "valid_at": "2026-12-23T12:00:00Z",
+              "wind_kt": 12
+            },
+            {
+              "temperature_f": 61,
+              "valid_at": "2026-12-24T00:00:00Z",
+              "wind_kt": 20
+            }
+          ],
+          [
+            {
+              "temperature_f": 37,
+              "valid_at": "2026-12-24T12:00:00Z",
+              "wind_kt": 20
+            },
+            {
+              "temperature_f": 38,
+              "valid_at": "2026-12-25T00:00:00Z",
+              "wind_kt": 20
+            }
+          ],
+          [
+            {
+              "temperature_f": 24,
+              "valid_at": "2026-12-25T12:00:00Z",
+              "wind_kt": 18
+            },
+            {
+              "temperature_f": 37,
+              "valid_at": "2026-12-26T00:00:00Z",
+              "wind_kt": 23
+            }
+          ],
+          [
+            {
+              "temperature_f": 33,
+              "valid_at": "2026-12-26T12:00:00Z",
+              "wind_kt": 20
+            },
+            {
+              "temperature_f": 48,
+              "valid_at": "2026-12-27T00:00:00Z",
+              "wind_kt": 18
+            }
+          ],
+          [
+            {
+              "temperature_f": 36,
+              "valid_at": "2026-12-27T12:00:00Z",
+              "wind_kt": 11
+            },
+            {
+              "temperature_f": 44,
+              "valid_at": "2026-12-28T00:00:00Z",
+              "wind_kt": 11
+            }
+          ],
+          [
+            {
+              "temperature_f": 31,
+              "valid_at": "2026-12-28T12:00:00Z",
+              "wind_kt": 11
+            },
+            {
+              "temperature_f": 39,
+              "valid_at": "2026-12-29T00:00:00Z",
+              "wind_kt": 10
+            }
+          ],
+          [
+            {
+              "temperature_f": 29,
+              "valid_at": "2026-12-29T12:00:00Z",
+              "wind_kt": 8
+            },
+            {
+              "temperature_f": 38,
+              "valid_at": "2026-12-30T00:00:00Z",
+              "wind_kt": 10
+            }
+          ]
+        ],
+        "station": "KCLE"
+      },
+      "Huron": {
+        "pairs": [
+          [
+            {
+              "temperature_f": 40,
+              "valid_at": "2026-12-23T12:00:00Z",
+              "wind_kt": 11
+            },
+            {
+              "temperature_f": 47,
+              "valid_at": "2026-12-24T00:00:00Z",
+              "wind_kt": 14
+            }
+          ],
+          [
+            {
+              "temperature_f": 32,
+              "valid_at": "2026-12-24T12:00:00Z",
+              "wind_kt": 18
+            },
+            {
+              "temperature_f": 34,
+              "valid_at": "2026-12-25T00:00:00Z",
+              "wind_kt": 17
+            }
+          ],
+          [
+            {
+              "temperature_f": 21,
+              "valid_at": "2026-12-25T12:00:00Z",
+              "wind_kt": 13
+            },
+            {
+              "temperature_f": 32,
+              "valid_at": "2026-12-26T00:00:00Z",
+              "wind_kt": 17
+            }
+          ],
+          [
+            {
+              "temperature_f": 28,
+              "valid_at": "2026-12-26T12:00:00Z",
+              "wind_kt": 15
+            },
+            {
+              "temperature_f": 37,
+              "valid_at": "2026-12-27T00:00:00Z",
+              "wind_kt": 13
+            }
+          ],
+          [
+            {
+              "temperature_f": 27,
+              "valid_at": "2026-12-27T12:00:00Z",
+              "wind_kt": 10
+            },
+            {
+              "temperature_f": 37,
+              "valid_at": "2026-12-28T00:00:00Z",
+              "wind_kt": 8
+            }
+          ],
+          [
+            {
+              "temperature_f": 23,
+              "valid_at": "2026-12-28T12:00:00Z",
+              "wind_kt": 4
+            },
+            {
+              "temperature_f": 33,
+              "valid_at": "2026-12-29T00:00:00Z",
+              "wind_kt": 8
+            }
+          ],
+          [
+            {
+              "temperature_f": 26,
+              "valid_at": "2026-12-29T12:00:00Z",
+              "wind_kt": 10
+            },
+            {
+              "temperature_f": 30,
+              "valid_at": "2026-12-30T00:00:00Z",
+              "wind_kt": 10
+            }
+          ]
+        ],
+        "station": "KAPN"
+      },
+      "Michigan": {
+        "pairs": [
+          [
+            {
+              "temperature_f": 48,
+              "valid_at": "2026-12-23T12:00:00Z",
+              "wind_kt": 14
+            },
+            {
+              "temperature_f": 53,
+              "valid_at": "2026-12-24T00:00:00Z",
+              "wind_kt": 19
+            }
+          ],
+          [
+            {
+              "temperature_f": 29,
+              "valid_at": "2026-12-24T12:00:00Z",
+              "wind_kt": 22
+            },
+            {
+              "temperature_f": 32,
+              "valid_at": "2026-12-25T00:00:00Z",
+              "wind_kt": 22
+            }
+          ],
+          [
+            {
+              "temperature_f": 25,
+              "valid_at": "2026-12-25T12:00:00Z",
+              "wind_kt": 19
+            },
+            {
+              "temperature_f": 38,
+              "valid_at": "2026-12-26T00:00:00Z",
+              "wind_kt": 20
+            }
+          ],
+          [
+            {
+              "temperature_f": 35,
+              "valid_at": "2026-12-26T12:00:00Z",
+              "wind_kt": 21
+            },
+            {
+              "temperature_f": 42,
+              "valid_at": "2026-12-27T00:00:00Z",
+              "wind_kt": 13
+            }
+          ],
+          [
+            {
+              "temperature_f": 29,
+              "valid_at": "2026-12-27T12:00:00Z",
+              "wind_kt": 9
+            },
+            {
+              "temperature_f": 41,
+              "valid_at": "2026-12-28T00:00:00Z",
+              "wind_kt": 8
+            }
+          ],
+          [
+            {
+              "temperature_f": 27,
+              "valid_at": "2026-12-28T12:00:00Z",
+              "wind_kt": 6
+            },
+            {
+              "temperature_f": 37,
+              "valid_at": "2026-12-29T00:00:00Z",
+              "wind_kt": 10
+            }
+          ],
+          [
+            {
+              "temperature_f": 26,
+              "valid_at": "2026-12-29T12:00:00Z",
+              "wind_kt": 8
+            },
+            {
+              "temperature_f": 32,
+              "valid_at": "2026-12-30T00:00:00Z",
+              "wind_kt": 10
+            }
+          ]
+        ],
+        "station": "KMKG"
+      },
+      "Ontario": {
+        "pairs": [
+          [
+            {
+              "temperature_f": 35,
+              "valid_at": "2026-12-23T12:00:00Z",
+              "wind_kt": 10
+            },
+            {
+              "temperature_f": 57,
+              "valid_at": "2026-12-24T00:00:00Z",
+              "wind_kt": 16
+            }
+          ],
+          [
+            {
+              "temperature_f": 49,
+              "valid_at": "2026-12-24T12:00:00Z",
+              "wind_kt": 17
+            },
+            {
+              "temperature_f": 59,
+              "valid_at": "2026-12-25T00:00:00Z",
+              "wind_kt": 19
+            }
+          ],
+          [
+            {
+              "temperature_f": 29,
+              "valid_at": "2026-12-25T12:00:00Z",
+              "wind_kt": 16
+            },
+            {
+              "temperature_f": 35,
+              "valid_at": "2026-12-26T00:00:00Z",
+              "wind_kt": 23
+            }
+          ],
+          [
+            {
+              "temperature_f": 31,
+              "valid_at": "2026-12-26T12:00:00Z",
+              "wind_kt": 21
+            },
+            {
+              "temperature_f": 46,
+              "valid_at": "2026-12-27T00:00:00Z",
+              "wind_kt": 19
+            }
+          ],
+          [
+            {
+              "temperature_f": 34,
+              "valid_at": "2026-12-27T12:00:00Z",
+              "wind_kt": 13
+            },
+            {
+              "temperature_f": 42,
+              "valid_at": "2026-12-28T00:00:00Z",
+              "wind_kt": 8
+            }
+          ],
+          [
+            {
+              "temperature_f": 30,
+              "valid_at": "2026-12-28T12:00:00Z",
+              "wind_kt": 9
+            },
+            {
+              "temperature_f": 37,
+              "valid_at": "2026-12-29T00:00:00Z",
+              "wind_kt": 10
+            }
+          ],
+          [
+            {
+              "temperature_f": 27,
+              "valid_at": "2026-12-29T12:00:00Z",
+              "wind_kt": 8
+            },
+            {
+              "temperature_f": 36,
+              "valid_at": "2026-12-30T00:00:00Z",
+              "wind_kt": 13
+            }
+          ]
+        ],
+        "station": "KROC"
+      },
+      "Superior": {
+        "pairs": [
+          [
+            {
+              "temperature_f": 22,
+              "valid_at": "2026-12-23T12:00:00Z",
+              "wind_kt": 12
+            },
+            {
+              "temperature_f": 26,
+              "valid_at": "2026-12-24T00:00:00Z",
+              "wind_kt": 19
+            }
+          ],
+          [
+            {
+              "temperature_f": 12,
+              "valid_at": "2026-12-24T12:00:00Z",
+              "wind_kt": 21
+            },
+            {
+              "temperature_f": 20,
+              "valid_at": "2026-12-25T00:00:00Z",
+              "wind_kt": 21
+            }
+          ],
+          [
+            {
+              "temperature_f": 8,
+              "valid_at": "2026-12-25T12:00:00Z",
+              "wind_kt": 16
+            },
+            {
+              "temperature_f": 25,
+              "valid_at": "2026-12-26T00:00:00Z",
+              "wind_kt": 14
+            }
+          ],
+          [
+            {
+              "temperature_f": 16,
+              "valid_at": "2026-12-26T12:00:00Z",
+              "wind_kt": 15
+            },
+            {
+              "temperature_f": 28,
+              "valid_at": "2026-12-27T00:00:00Z",
+              "wind_kt": 15
+            }
+          ],
+          [
+            {
+              "temperature_f": 16,
+              "valid_at": "2026-12-27T12:00:00Z",
+              "wind_kt": 10
+            },
+            {
+              "temperature_f": 20,
+              "valid_at": "2026-12-28T00:00:00Z",
+              "wind_kt": 9
+            }
+          ],
+          [
+            {
+              "temperature_f": 4,
+              "valid_at": "2026-12-28T12:00:00Z",
+              "wind_kt": 8
+            },
+            {
+              "temperature_f": 15,
+              "valid_at": "2026-12-29T00:00:00Z",
+              "wind_kt": 9
+            }
+          ],
+          [
+            {
+              "temperature_f": 4,
+              "valid_at": "2026-12-29T12:00:00Z",
+              "wind_kt": 8
+            },
+            {
+              "temperature_f": 18,
+              "valid_at": "2026-12-30T00:00:00Z",
+              "wind_kt": 9
+            }
+          ]
+        ],
+        "station": "KDLH"
+      }
+    },
+    "model": "MEX",
+    "note": "Runtime not issuance; record actual capture. Extrema pairs extend 12h after final nominal horizon; cannot be used without explicit target alignment.",
+    "state": "CAPTURED"
+  },
+  "observations": {
+    "captured_at": "2026-12-23T02:40:46.037511Z",
+    "publication_time_verified": false,
+    "rows": {
+      "2026-11-27": {
+        "Erie": 0.0,
+        "Huron": 0.0,
+        "Michigan": 0.0,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.0,
+        "Total": 0.0
+      },
+      "2026-11-28": {
+        "Erie": 0.0,
+        "Huron": 0.0,
+        "Michigan": 0.0,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.01,
+        "Total": 0.0
+      },
+      "2026-11-29": {
+        "Erie": 0.0,
+        "Huron": 0.0,
+        "Michigan": 0.0,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.0,
+        "Total": 0.0
+      },
+      "2026-11-30": {
+        "Erie": 0.0,
+        "Huron": 0.0,
+        "Michigan": 0.0,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.0,
+        "Total": 0.0
+      },
+      "2026-12-01": {
+        "Erie": 0.0,
+        "Huron": 0.0,
+        "Michigan": 0.0,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.0,
+        "Total": 0.0
+      },
+      "2026-12-02": {
+        "Erie": 0.0,
+        "Huron": 0.0,
+        "Michigan": 0.0,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.0,
+        "Total": 0.0
+      },
+      "2026-12-03": {
+        "Erie": 0.0,
+        "Huron": 0.0,
+        "Michigan": 0.0,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.0,
+        "Total": 0.0
+      },
+      "2026-12-04": {
+        "Erie": 0.0,
+        "Huron": 0.0,
+        "Michigan": 0.0,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.0,
+        "Total": 0.0
+      },
+      "2026-12-05": {
+        "Erie": 0.0,
+        "Huron": 0.0,
+        "Michigan": 0.0,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.0,
+        "Total": 0.0
+      },
+      "2026-12-06": {
+        "Erie": 0.0,
+        "Huron": 0.0,
+        "Michigan": 0.0,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.0,
+        "Total": 0.0
+      },
+      "2026-12-07": {
+        "Erie": 0.0,
+        "Huron": 0.0,
+        "Michigan": 0.0,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.0,
+        "Total": 0.0
+      },
+      "2026-12-08": {
+        "Erie": 0.0,
+        "Huron": 0.0,
+        "Michigan": 0.0,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.0,
+        "Total": 0.0
+      },
+      "2026-12-09": {
+        "Erie": 0.0,
+        "Huron": 0.0,
+        "Michigan": 0.0,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.0,
+        "Total": 0.0
+      },
+      "2026-12-10": {
+        "Erie": 0.0,
+        "Huron": 0.0,
+        "Michigan": 0.0,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.0,
+        "Total": 0.0
+      },
+      "2026-12-11": {
+        "Erie": 0.0,
+        "Huron": 0.0,
+        "Michigan": 0.0,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.0,
+        "Total": 0.0
+      },
+      "2026-12-12": {
+        "Erie": 0.0,
+        "Huron": 0.0,
+        "Michigan": 0.0,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.01,
+        "Total": 0.0
+      },
+      "2026-12-13": {
+        "Erie": 0.0,
+        "Huron": 0.0,
+        "Michigan": 0.0,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.01,
+        "Total": 0.0
+      },
+      "2026-12-14": {
+        "Erie": 0.0,
+        "Huron": 0.0,
+        "Michigan": 0.0,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.03,
+        "Total": 0.01
+      },
+      "2026-12-15": {
+        "Erie": 0.0,
+        "Huron": 0.0,
+        "Michigan": 0.01,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.25,
+        "Total": 0.09
+      },
+      "2026-12-16": {
+        "Erie": 0.0,
+        "Huron": 0.0,
+        "Michigan": 0.06,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.23,
+        "Total": 0.1
+      },
+      "2026-12-17": {
+        "Erie": 0.0,
+        "Huron": 0.0,
+        "Michigan": 0.08,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.18,
+        "Total": 0.08
+      },
+      "2026-12-18": {
+        "Erie": 0.0,
+        "Huron": 0.06,
+        "Michigan": 0.1,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.23,
+        "Total": 0.12
+      },
+      "2026-12-19": {
+        "Erie": 0.0,
+        "Huron": 0.1,
+        "Michigan": 0.28,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.44,
+        "Total": 0.25
+      },
+      "2026-12-20": {
+        "Erie": 0.0,
+        "Huron": 0.1,
+        "Michigan": 0.14,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.41,
+        "Total": 0.2
+      },
+      "2026-12-21": {
+        "Erie": 0.0,
+        "Huron": 0.1,
+        "Michigan": 0.13,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.41,
+        "Total": 0.2
+      },
+      "2026-12-22": {
+        "Erie": 0.0,
+        "Huron": 0.09,
+        "Michigan": 0.1,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.4,
+        "Total": 0.19
+      }
+    },
+    "season": 2026,
+    "status": {
+      "age_from_utc_midnight_hours": 26.67945486416667,
+      "latest_date": "2026-12-22",
+      "state": "CURRENT_DATE_PROXY",
+      "timestamp_precision": "calendar date; actual publication time unknown",
+      "values": {
+        "Erie": 0.0,
+        "Huron": 0.09,
+        "Michigan": 0.1,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.4,
+        "Total": 0.19
+      }
+    }
+  },
+  "physical": [],
+  "receipts": [
+    {
+      "bytes": 1994,
+      "captured_at": "2026-12-23T02:40:46.037490Z",
+      "etag": "\"7ca-6634124e971fc\"",
+      "last_modified": "Tue, 22 Dec 2026 23:15:03 GMT",
+      "sha256": "8a96f50dafa2bca3aea1ea740a05e83bd8d0c87db7f6a69b289c615755f6217f",
+      "started_at": "2026-12-23T02:40:45.653571Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://apps.glerl.noaa.gov/coastwatch/webdata/statistic/ice/dat/g2026_2027_ice.dat"
+    },
+    {
+      "bytes": 9131,
+      "captured_at": "2026-12-23T02:40:57.596789Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "6074f83b7a9fe73ee5e2931a600a2b4bd389b0db93b32cbe178d4b85e4f6c62e",
+      "started_at": "2026-12-23T02:40:46.037941Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://mesonet.agron.iastate.edu/api/1/mos.txt?station=KDLH&station=KMKG&station=KAPN&station=KCLE&station=KROC&runtime=2026-12-22+12%3A00Z&model=MEX"
+    },
+    {
+      "captured_at": "2026-12-23T02:40:57.808528Z",
+      "started_at": "2026-12-23T02:40:57.602402Z",
+      "state": "UNAVAILABLE",
+      "status": 404,
+      "url": "https://noaa-nos-ofs-pds.s3.amazonaws.com/?list-type=2&max-keys=5&prefix=lsofs%2Fnetcdf%2F2026%2F12%2F22%2Flsofs.t12z.20261222.fields.f072.nc"
+    },
+    {
+      "captured_at": "2026-12-23T02:40:58.013865Z",
+      "started_at": "2026-12-23T02:40:57.808772Z",
+      "state": "UNAVAILABLE",
+      "status": 404,
+      "url": "https://noaa-nos-ofs-pds.s3.amazonaws.com/?list-type=2&max-keys=5&prefix=lsofs%2Fnetcdf%2F2026%2F12%2F22%2Flsofs.t12z.20261222.fields.f120.nc"
+    },
+    {
+      "captured_at": "2026-12-23T02:40:58.211549Z",
+      "started_at": "2026-12-23T02:40:58.014131Z",
+      "state": "UNAVAILABLE",
+      "status": 404,
+      "url": "https://noaa-nos-ofs-pds.s3.amazonaws.com/?list-type=2&max-keys=5&prefix=lmhofs%2Fnetcdf%2F2026%2F12%2F22%2Flmhofs.t12z.20261222.fields.f072.nc"
+    },
+    {
+      "captured_at": "2026-12-23T02:40:58.399108Z",
+      "started_at": "2026-12-23T02:40:58.211760Z",
+      "state": "UNAVAILABLE",
+      "status": 404,
+      "url": "https://noaa-nos-ofs-pds.s3.amazonaws.com/?list-type=2&max-keys=5&prefix=lmhofs%2Fnetcdf%2F2026%2F12%2F22%2Flmhofs.t12z.20261222.fields.f120.nc"
+    },
+    {
+      "captured_at": "2026-12-23T02:40:58.603014Z",
+      "started_at": "2026-12-23T02:40:58.399379Z",
+      "state": "UNAVAILABLE",
+      "status": 404,
+      "url": "https://noaa-nos-ofs-pds.s3.amazonaws.com/?list-type=2&max-keys=5&prefix=leofs%2Fnetcdf%2F2026%2F12%2F22%2Fleofs.t12z.20261222.fields.f072.nc"
+    },
+    {
+      "captured_at": "2026-12-23T02:40:58.811397Z",
+      "started_at": "2026-12-23T02:40:58.603260Z",
+      "state": "UNAVAILABLE",
+      "status": 404,
+      "url": "https://noaa-nos-ofs-pds.s3.amazonaws.com/?list-type=2&max-keys=5&prefix=leofs%2Fnetcdf%2F2026%2F12%2F22%2Fleofs.t12z.20261222.fields.f120.nc"
+    },
+    {
+      "captured_at": "2026-12-23T02:40:59.001702Z",
+      "started_at": "2026-12-23T02:40:58.811648Z",
+      "state": "UNAVAILABLE",
+      "status": 404,
+      "url": "https://noaa-nos-ofs-pds.s3.amazonaws.com/?list-type=2&max-keys=5&prefix=loofs%2Fnetcdf%2F2026%2F12%2F22%2Floofs.t12z.20261222.fields.f072.nc"
+    },
+    {
+      "captured_at": "2026-12-23T02:40:59.187046Z",
+      "started_at": "2026-12-23T02:40:59.001953Z",
+      "state": "UNAVAILABLE",
+      "status": 404,
+      "url": "https://noaa-nos-ofs-pds.s3.amazonaws.com/?list-type=2&max-keys=5&prefix=loofs%2Fnetcdf%2F2026%2F12%2F22%2Floofs.t12z.20261222.fields.f120.nc"
+    },
+    {
+      "captured_at": "2026-12-23T02:40:59.386343Z",
+      "started_at": "2026-12-23T02:40:59.187389Z",
+      "state": "UNAVAILABLE",
+      "status": 404,
+      "url": "https://noaa-nos-ofs-pds.s3.amazonaws.com/?list-type=2&max-keys=5&prefix=leofs%2Fnetcdf%2F2026%2F12%2F22%2Fleofs.t12z.20261222.fields.f072.nc"
+    },
+    {
+      "captured_at": "2026-12-23T02:40:59.581243Z",
+      "started_at": "2026-12-23T02:40:59.386603Z",
+      "state": "UNAVAILABLE",
+      "status": 404,
+      "url": "https://noaa-nos-ofs-pds.s3.amazonaws.com/?list-type=2&max-keys=5&prefix=leofs%2Fnetcdf%2F2026%2F12%2F22%2Fleofs.t12z.20261222.fields.f120.nc"
+    }
+  ],
+  "release_eligible": false,
+  "season": 2026,
+  "started_at": "2026-12-23T02:40:45.653550Z",
+  "state": "PARTIAL"
+}
