@@ -47,3 +47,23 @@ for (const role of profiles) {
     assert.ok(entries[0].split('</url>')[0].includes('<image:loc>' + image + '</image:loc>'));
   });
 }
+
+test('speakers and case study readers can verify the roles and try the practice call', () => {
+  for (const page of ['speaking', 'case-studies']) {
+    const html = read(page + '/index.html');
+    for (const role of ['911', 'prepared', 'prepared911']) {
+      const route = '/chris-izworski-' + role + '/';
+      const fragment = role === 'prepared911' ? '#handoff-exercise' : '';
+      assert.ok(html.includes('href="' + route + fragment + '"'), page + ' to ' + role);
+      const target = read(route.slice(1) + 'index.html');
+      assert.ok(target.includes('rel="canonical" href="' + site + route + '"'));
+      if (fragment) assert.ok(target.includes('id="handoff-exercise"'));
+    }
+  }
+  const report = read('case-studies/index.html');
+  assert.ok(read('speaking/index.html').includes('href="/case-studies/#saginaw-call-review"'));
+  assert.ok(report.includes('id="saginaw-call-review"'));
+  assert.ok(report.includes('www.wnem.com/2024/08/23/ai-answer-non-emergency-calls-saginaw-co/'));
+  assert.ok(report.includes('www.wcmu.org/local-regional-news/2025-10-15/ai-chatbots-now-taking-non-emergency-calls-in-grand-traverse-county'));
+  assert.ok(report.includes('www.apcointl.org/courses/lessons-learned-from-the-first-eccs-to-automate-non-emergency-calls-webinar-78131/'));
+});
