@@ -13,6 +13,7 @@ const examples = {
   'heirloom-variety-matchmaker': ['129'],
   'great-lakes-buoys': ['100'],
   'great-lakes-birding': ['127'],
+  'seed-catalogs': ['054'],
   'seed-starting-guide': ['027'],
   'heirloom-seed-saving-guide': ['048'],
   'michigan-gardening': ['045', '043', '147', '044'],

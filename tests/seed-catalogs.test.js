@@ -109,3 +109,12 @@ test('review guards (#2091): blocked pages stay unverified, and only main publis
   assert.match(wf, /push:\n(?:\s*#.*\n)*\s*branches: \[main\]/, 'branch pushes do not run the publishing check');
   assert.match(wf, /if: github\.ref == 'refs\/heads\/main'\n\s*uses: actions\/github-script/, 'manual runs on other refs validate only');
 });
+
+test('the catalog note follows the listings and keeps the same source when regenerated', () => {
+  const note = page.match(/<section id="field-note"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(note && page.indexOf(note) > page.indexOf('<!-- seed-catalogs:rows:end -->'));
+  const source = 'https://freighterviewfarms.com/2024/11/06/first-seed-catalog-arrives/';
+  assert.ok(note.includes('href="' + source + '"'));
+  assert.ok(page.includes('"isBasedOn": "' + source + '"'));
+  assert.ok(renderPage(page, roster).includes(note));
+});
