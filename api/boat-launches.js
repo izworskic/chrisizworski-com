@@ -8,7 +8,6 @@ const SUPPLEMENTAL = require("../data/boat-launch-supplemental.json");
  * lakes and also exposed classification gaps on Great Lakes connecting rivers.
  */
 const WHERE = [
-  "bas_type='Boating Access Site'",
   "launch_status='Open'",
   "latitude IS NOT NULL",
   "longitude IS NOT NULL",
@@ -17,7 +16,7 @@ const WHERE = [
 const CONNECTING_WATERS = ["Detroit River", "Saint Clair River", "Saint Marys River"];
 const FIELDS = [
   "OBJECTID","globalid","facilityid","legacyid","name","labelname","waterbody","waterbodytype","bas_type","descrip","condition",
-  "recpassport","rampcode_new","ownedby","dnradmin","maintby","collecttype","datasource","latitude","longitude",
+  "recpassport","rampcode_new","ownedby","administeringentity","dnradmin","maintby","collecttype","datasource","latitude","longitude",
   "nlanes","carrydown","npiers","ntrailerableparking","nvehicleonlyparking","nvaulttoilets","nflushtoilets",
   "nothertoilets","county","qaqc_1_date","qaqc_1_comments","referenceonly","gia","carrydowntype",
   "ncarrydownlaunches","flag","flagcomments","staffed","contact","phone","greatlakesaccess","parkingsurface",
@@ -26,15 +25,41 @@ const FIELDS = [
   "accessible_feat_restroom","NameCounty","WaterbodyCounty","controls_county","closures_url","last_edited_date"
 ];
 
-function queryUrl() {
-  const params = new URLSearchParams({
-    where: WHERE,
-    outFields: FIELDS.join(","),
+// DNR retired several columns (including bas_type) from this dedicated public
+// point layer. Never send retired names to ArcGIS or query unrelated layers.
+function publishedFields(metadata) {
+  if (metadata?.serviceItemId !== "3eaf9804bf6f4bafb8e03aea660c9fce" ||
+      metadata.id !== 0 || metadata.name !== "PRD Boating Access Sites" ||
+      metadata.geometryType !== "esriGeometryPoint") {
+    throw new Error("Unexpected Michigan DNR boating access layer");
+  }
+  const fields = new Set((metadata.fields || []).map(f => f.name));
+  for (const key of ["OBJECTID", "name", "launch_status", "latitude", "longitude", "waterbody", "greatlakesaccess"]) {
+    if (!fields.has(key)) throw new Error(`Michigan DNR layer is missing ${key}`);
+  }
+  return fields;
+}
+
+function sourceQuery(published, { all = false, fields = FIELDS } = {}) {
+  const where = [];
+  if (published.has("bas_type")) where.push("bas_type='Boating Access Site'");
+  if (!all) where.push(WHERE);
+  return {
+    where: where.join(" AND ") || "1=1",
+    outFields: fields.filter(name => published.has(name)).join(","),
     returnGeometry: "false",
     resultRecordCount: "2000",
     f: "json",
-  });
-  return `${DNR_LAYER}/query?${params}`;
+  };
+}
+
+function queryUrl(published) {
+  return `${DNR_LAYER}/query?${new URLSearchParams(sourceQuery(published))}`;
+}
+
+function optionalYesNo(value) {
+  const text = String(value ?? "").trim().toLowerCase();
+  return text === "yes" ? true : text === "no" ? false : null;
 }
 
 function hasValue(value) {
@@ -58,6 +83,7 @@ function sourceId(a) {
 }
 
 function reviewStatus(a = {}) {
+  if (!Object.hasOwn(a, "flag")) return "dnr-listed";
   const flag = String(a.flag || "").trim();
   if (!flag) return "source-qualified";
   if (flag === "InProgress") return "dnr-review-in-progress";
@@ -74,8 +100,10 @@ function waterScope(a = {}) {
 function eligibleAttributes(a = {}) {
   if (!hasValue(a.name)) return false;
   if (!sourceId(a)) return false;
-  if (optionalNumber(a.latitude) === null || optionalNumber(a.longitude) === null) return false;
-  if (String(a.referenceonly || "").toLowerCase() === "yes") return false;
+  const lat = optionalNumber(a.latitude), lon = optionalNumber(a.longitude);
+  if (lat === null || lon === null || lat < 41 || lat > 49 || lon < -91 || lon > -82) return false;
+  if (Object.hasOwn(a, "bas_type") && a.bas_type !== "Boating Access Site") return false;
+  if (optionalYesNo(a.referenceonly) === true) return false;
   if (reviewStatus(a) === "withhold") return false;
   return true;
 }
@@ -119,7 +147,7 @@ function bareCounty(value) {
 
 function normalizeFeature(feature, sourceUpdatedAt = null) {
   const a = feature?.attributes || {};
-  if (!eligibleAttributes(a)) return null;
+  if (a.launch_status !== "Open" || !eligibleAttributes(a)) return null;
   const identity = sourceId(a);
   const status = reviewStatus(a);
   return {
@@ -130,7 +158,7 @@ function normalizeFeature(feature, sourceUpdatedAt = null) {
     sourceUrl: DNR_LAYER,
     sourceLabel: "Michigan DNR Parks & Recreation boating access data",
     verificationStatus: status,
-    detailsUnderReview: status === "dnr-review-in-progress",
+    detailsUnderReview: status === "dnr-listed" ? null : status === "dnr-review-in-progress",
     reviewNote: status === "dnr-review-in-progress" && hasValue(a.flagcomments) ? String(a.flagcomments).trim() : null,
     facilityId: hasValue(a.facilityid) ? String(a.facilityid).trim() : null,
     globalId: hasValue(a.globalid) ? String(a.globalid).trim() : null,
@@ -153,7 +181,7 @@ function normalizeFeature(feature, sourceUpdatedAt = null) {
     lanes: optionalNumber(a.nlanes),
     trailerParking: optionalNumber(a.ntrailerableparking),
     vehicleParking: optionalNumber(a.nvehicleonlyparking),
-    carryDown: String(a.carrydown || "").toLowerCase() === "yes",
+    carryDown: optionalYesNo(a.carrydown),
     carryDownType: a.carrydowntype || null,
     piers: optionalNumber(a.npiers),
     vaultToilets: optionalNumber(a.nvaulttoilets),
@@ -161,11 +189,11 @@ function normalizeFeature(feature, sourceUpdatedAt = null) {
     otherToilets: optionalNumber(a.nothertoilets),
     fee: a.recpassport || null,
     operatingHours: a.operating_hours || null,
-    operator: a.dnradmin || a.maintby || a.ownedby || null,
+    operator: a.dnradmin || a.maintby || a.administeringentity || a.ownedby || null,
     owner: a.ownedby || null,
     seasonalStatus: null,
-    grantInAid: String(a.gia || "").toLowerCase() === "yes",
-    waterwaysConfirmed: String(a.waterwaysprogramconfirmation || "").toLowerCase() === "yes",
+    grantInAid: optionalYesNo(a.gia),
+    waterwaysConfirmed: optionalYesNo(a.waterwaysprogramconfirmation),
     coordinateCollection: optionalNumber(a.collecttype),
     coordinatePrecision: null,
     coordinateSourceUrl: null,
@@ -246,10 +274,9 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    const [query, metadata] = await Promise.all([
-      fetchJson(queryUrl()),
-      fetchJson(`${DNR_LAYER}?f=json`).catch(() => null),
-    ]);
+    const metadata = await fetchJson(`${DNR_LAYER}?f=json`);
+    const published = publishedFields(metadata);
+    const query = await fetchJson(queryUrl(published));
     const sourceUpdatedAt = metadata?.editingInfo?.lastEditDate || metadata?.lastEditDate || null;
     if (query?.exceededTransferLimit === true) {
       throw new Error("Michigan DNR truncated the result set; the inventory would be incomplete");
@@ -270,11 +297,14 @@ module.exports = async function handler(req, res) {
       fetched_at: new Date().toISOString(),
       source_updated_at: sourceUpdatedAt,
       qualification: {
-        bas_type: "Boating Access Site",
+        bas_type: published.has("bas_type") ? "Boating Access Site" : null,
+        layer: metadata.name,
         launch_status: "Open",
         statewide: true,
         stable_id: "facilityid, otherwise globalid/OBJECTID",
-        excludes_reference_only: true,
+        excludes_reference_only: published.has("referenceonly") ? true : null,
+        review_status_published: published.has("flag"),
+        dnr_listed: "Open in the public DNR layer, facility review status not published",
         source_qualified: "blank DNR facility review flag",
         review_in_progress: "DNR InProgress means facility data review is still underway; the launch remains source-reported Open",
         withheld_review_status: "DNR Review Needed and unknown flag values",
@@ -283,8 +313,8 @@ module.exports = async function handler(req, res) {
       fallback_used: false,
       count: unique.length,
       dnr_count: dnrLaunches.length,
-      source_qualified_count: unique.filter(x => x.verificationStatus === "source-qualified").length,
-      review_in_progress_count: unique.filter(x => x.verificationStatus === "dnr-review-in-progress").length,
+      source_qualified_count: published.has("flag") ? unique.filter(x => x.verificationStatus === "source-qualified").length : null,
+      review_in_progress_count: published.has("flag") ? unique.filter(x => x.verificationStatus === "dnr-review-in-progress").length : null,
       municipal_supplemental_count: unique.filter(x => x.verificationStatus === "municipal-source-qualified").length,
       great_lakes_count: unique.filter(x => x.waterScope === "great-lakes").length,
       inland_or_other_count: unique.filter(x => x.waterScope === "inland-or-other").length,
@@ -301,4 +331,5 @@ module.exports = async function handler(req, res) {
   }
 };
 
+module.exports.dnrSource = { DNR_LAYER, publishedFields, sourceQuery, normalizeFeature, normalizeSupplemental, reviewStatus };
 module.exports._test = { countyName, bareCounty, DNR_LAYER, WHERE, FIELDS, CONNECTING_WATERS, hasValue, optionalNumber, sourceId, reviewStatus, waterScope, eligibleAttributes, normalizeFeature, normalizeSupplemental, queryUrl };
