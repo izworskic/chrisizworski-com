@@ -7,7 +7,7 @@
   });
   const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
   function seasonalAccess(dateValue) {
-    if (!dateValue) return { blocked: false, reason: 'Travel date not set. Check NPS conditions before choosing roads.' };
+    if (!dateValue) return { blocked: true, reason: 'Choose your travel date to check winter road rules.' };
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dateValue)) return { blocked: true, reason: 'Choose a valid travel date in the planner first.' };
     const [year, month, day] = dateValue.split('-').map(Number);
     const date = new Date(Date.UTC(year, month - 1, day));

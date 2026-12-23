@@ -77,7 +77,7 @@ test("Duluth JSON-LD binds the Discover ImageObject to the canonical Chris Perso
   assert.equal(page.publisher["@id"], person["@id"]);
   assert.equal(page.primaryImageOfPage["@id"], image["@id"]);
   assert.equal(page.image["@id"], image["@id"]);
-  assert.equal(page.dateModified, "2026-12-11");
+  assert.equal(page.dateModified, "2026-12-15");
   assert.equal(app.image["@id"], image["@id"]);
   assert.equal(image.url, discover);
   assert.equal(image.contentUrl, discover);
@@ -159,7 +159,7 @@ test("Duluth image sitemap and content sitemap agree while the live data layer r
   const sitemap = read("public/sitemap.xml").toString("utf8");
   const entries = [...sitemap.matchAll(/<url>\s*<loc>https:\/\/chrisizworski\.com\/duluth-canal-park\/<\/loc>[\s\S]*?<\/url>/g)];
   assert.equal(entries.length, 1);
-  assert.match(entries[0][0], /<lastmod>2026-12-11<\/lastmod>/);
+  assert.match(entries[0][0], /<lastmod>2026-12-15<\/lastmod>/);
 
   for (const required of [
     'id="duluthVesselMap"',

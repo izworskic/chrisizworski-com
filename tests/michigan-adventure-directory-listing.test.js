@@ -31,9 +31,12 @@ test('Michigan Adventure Finder directory link resolves to the existing indexabl
   assert.equal((finderHtml.match(/<article class="destination"/g)||[]).length, 20);
 });
 
-test('search and in-season filtering include the featured card without changes to filter code', () => {
-  assert.match(toolsHtml, /querySelectorAll\('\.tool-card\[data-tags\]'\)/);
-  assert.match(toolsHtml, /getAttribute\('data-months'\)/);
-  assert.match(toolsHtml, /function matches\(c\)/);
-  assert.match(toolsHtml, /getAttribute\('data-inseason'\)/);
+test('the shared directory filter indexes the Adventure Finder for every month', async () => {
+  const source = await readFile(new URL('../public/assets/tools-directory.js', import.meta.url), 'utf8');
+  assert.match(toolsHtml, /<script src="\/assets\/tools-directory\.js"><\/script>/);
+  assert.match(toolsHtml, /ToolsDirectory\?\.start\(window\.HubSearch\)/);
+  assert.match(source, /querySelectorAll\('\.tool-card\[data-tags\]'\)/);
+  assert.match(source, /thisMonth\(card\.dataset\.months\)/);
+  assert.match(source, /if \(inSeason\) tags\.add\('season'\)/);
+  assert.match(source, /card\.dataset\.hubMatch/);
 });

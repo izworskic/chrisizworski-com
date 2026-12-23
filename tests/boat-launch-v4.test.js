@@ -17,8 +17,8 @@ test('statewide API accepts an inland DNR launch',()=>{
 });
 
 test('source query is statewide rather than Great-Lakes gated',()=>{
-  const decoded=decodeURIComponent(boat.queryUrl()).replace(/\+/g,' ');
-  assert.match(decoded,/bas_type='Boating Access Site'/);
+  const decoded=decodeURIComponent(boat.queryUrl(new Set(boat.FIELDS.filter(k=>k!=='bas_type')))).replace(/\+/g,' ');
+  assert.doesNotMatch(decoded,/bas_type/);
   assert.match(decoded,/launch_status='Open'/);
   assert.doesNotMatch(decoded,/greatlakesaccess LIKE 'Yes%'/);
   assert.doesNotMatch(decoded,/facilityid IS NOT NULL/);

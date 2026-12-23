@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pictured Rocks Trip Planner 2026: Map, Itinerary & Weather</title>
+<title>Pictured Rocks Trip Planner 2027: Map, Itinerary & Weather</title>
 <meta name="description" content="Plan Pictured Rocks National Lakeshore with an interactive map, current weather and access, best stops, boat vs. hike choices, and 1- or 2-day itineraries.">
 <meta name="robots" content="noindex,nofollow">
 <link rel="canonical" href="https://picturedrocks.chrisizworski.com/">
@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://a.basemaps.cartocdn.com" crossorigin>
 <link rel="stylesheet" href="/assets/leaflet-1.9.4.css?v=20260927-1">
 <link rel="stylesheet" href="/assets/pictured-rocks-planner-v3.css?v=20260927-9">
-<link rel="stylesheet" href="/assets/pictured-rocks-v5.css?v=20261013-growth-1">
+<link rel="stylesheet" href="/assets/pictured-rocks-v5.css?v=20261219-1">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://picturedrocks.chrisizworski.com/#app","name":"Pictured Rocks Trip Planner","alternateName":"Pictured Rocks National Lakeshore Trip Planner","description":"Interactive Pictured Rocks trip planner with a live map, current weather and access, boat, kayak, hike and drive comparisons, and realistic 1-day or 2-day itineraries.","applicationCategory":"TravelApplication","operatingSystem":"Any web browser","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"url":"https://picturedrocks.chrisizworski.com/","featureList":["Interactive Pictured Rocks map","Current weather and access","1-day and 2-day itinerary builder","Boat, kayak, hike and scenic-drive comparison"],"about":{"@id":"https://picturedrocks.chrisizworski.com/#destination"},"author":{"@id":"https://chrisizworski.com/#person"},"image":{"@id":"https://picturedrocks.chrisizworski.com/#primaryimage"}},{"@type":"TouristDestination","@id":"https://picturedrocks.chrisizworski.com/#destination","name":"Pictured Rocks National Lakeshore","url":"https://www.nps.gov/piro/","sameAs":"https://www.nps.gov/piro/","address":{"@type":"PostalAddress","addressRegion":"MI","addressCountry":"US"}}]}</script>
 </head>
 <body>
@@ -30,8 +30,8 @@
       <div class="hero-actions"><a class="primary link" href="#today">See today’s read</a><a class="secondary link" href="#planner">Build my trip</a></div>
     </div>
     <figure class="hero-photo">
-      <img src="https://npgallery.nps.gov/GetAsset/f09c0dd4-87b6-4ac8-9fd2-c532a8ba0d77/proxyhires.jpg" alt="Miners Castle sandstone formation viewed from Lake Superior" loading="eager" decoding="async">
-      <figcaption>Miners Castle from Lake Superior · NPS photo · public domain</figcaption>
+      <img src="/assets/circle-tour/photos/day-06-pictured-rocks.jpg" width="500" height="375" alt="Miners Castle and the turquoise water of Lake Superior seen from the overlook" loading="eager" decoding="async">
+      <figcaption>Miners Castle from the overlook · NPS photo · public domain</figcaption>
     </figure>
   </div>
 </section>
@@ -78,6 +78,8 @@
 
 <section id="planner" class="planner-card" aria-labelledby="planner-title">
   <div class="section-head"><div><p class="eyebrow">Now personalize it</p><h2 id="planner-title">Build a Pictured Rocks itinerary that fits your day.</h2><p>Every answer changes routing, timing, or what gets excluded. The result is intentionally willing to tell you what <em>not</em> to add.</p></div><button class="ghost" id="resetBtn" type="button">Reset</button></div>
+  <!-- Isolate the optional time so partial entry cannot block the itinerary form. -->
+  <form id="falls-clock" hidden><button type="submit" disabled></button></form>
   <form id="tripForm">
     <fieldset><legend>1. How much usable time do you have?</legend><div class="chips"><label><input type="radio" name="time" value="half" checked><span>3–4 hours</span></label><label><input type="radio" name="time" value="day"><span>One full day</span></label><label><input type="radio" name="time" value="two"><span>Two days</span></label></div></fieldset>
     <fieldset><legend>2. Where are you starting?</legend><div class="chips"><label><input type="radio" name="base" value="munising" checked><span>Munising / west</span></label><label><input type="radio" name="base" value="grand-marais"><span>Grand Marais / east</span></label><label><input type="radio" name="base" value="undecided"><span>Not decided</span></label></div></fieldset>
@@ -85,13 +87,50 @@
     <fieldset><legend>4. Who is coming?</legend><div class="chips"><label><input type="radio" name="party" value="adults" checked><span>Adults</span></label><label><input type="radio" name="party" value="kids"><span>Young kids</span></label><label><input type="radio" name="party" value="dog"><span>Dog</span></label><label><input type="radio" name="party" value="limited"><span>Limited walking</span></label></div></fieldset>
     <fieldset><legend>5. What would make the trip feel worth it?</legend><div class="chips"><label><input type="radio" name="priority" value="cliffs" checked><span>See the big cliffs</span></label><label><input type="radio" name="priority" value="hike"><span>Best hike</span></label><label><input type="radio" name="priority" value="quiet"><span>Avoid the crush</span></label><label><input type="radio" name="priority" value="photo"><span>Photography</span></label><label><input type="radio" name="priority" value="family"><span>Easy family day</span></label></div></fieldset>
     <fieldset><legend>6. How do you want to see the cliffs?</legend><div class="chips"><label><input type="radio" name="water" value="any" checked><span>Best fit</span></label><label><input type="radio" name="water" value="land"><span>Stay on land</span></label><label><input type="radio" name="water" value="cruise"><span>Boat cruise</span></label><label><input type="radio" name="water" value="kayak"><span>Guided kayak</span></label></div></fieldset>
-    <fieldset class="v5-dated-plan" aria-describedby="v5ScheduleState">
-      <legend>7. When is this trip — and which departure fits?</legend>
+    <fieldset id="cruise-date" class="v5-dated-plan" aria-describedby="v5ScheduleState">
+      <legend>7. Which sailing fits your trip?</legend>
       <div class="v5-control-grid">
-        <label class="v5-input-label" for="tripDate"><span>Visit date · Michigan time</span><input id="tripDate" name="tripDate" type="date" required></label>
-        <label class="v5-input-label" for="tourDeparture"><span>Published cruise departure · optional</span><select id="tourDeparture" name="tourDeparture"><option value="">Select a visit date first</option></select></label>
+        <label class="v5-input-label" for="tripDate"><span>Visit date · Eastern time</span><input id="tripDate" name="tripDate" type="date" required></label>
+        <label class="v5-input-label" for="tourDeparture"><span>Departure · optional</span><select id="tourDeparture" name="tourDeparture"><option value="">Select a visit date first</option></select></label>
       </div>
-      <p id="v5ScheduleState" role="status" aria-live="polite">Checking published operator date windows. This planner never checks seats.</p>
+      <p id="v5ScheduleState" role="status" aria-live="polite">The 2027 calendar runs May 8 through October 24.</p>
+      <button type="button" id="v5First" hidden>See May 8 departures</button>
+      <div id="v5Dock" aria-live="polite" hidden></div>
+      <details id="beforeCruise" class="falls-plan" hidden>
+        <summary>Can we fit a waterfall before the boat?</summary>
+        <p>Be at the dock by <strong id="falls-target"></strong>. Choose just one stop. We keep 10 minutes extra for delays.</p>
+        <p id="falls-short">With only 3–4 hours, the cruise and check-in may take most of your trip. This checks the time before the boat only.</p>
+        <div class="falls-start">
+          <label class="v5-input-label">Leave Munising (ET)<input type="time" autocomplete="off" id="falls-start" form="falls-clock"></label>
+          <label class="v5-input-label">Park and walk to dock (min)<input type="text" inputmode="numeric" autocomplete="off" id="falls-dock"></label>
+        </div>
+        <p>Use your own driving and parking times in minutes. Set your starting point in Maps. Allow extra time for slow walking or photos.</p>
+        <div class="falls-options">
+        <section class="falls-stop" id="falls-wagner" aria-labelledby="falls-wagner-title">
+          <h3 id="falls-wagner-title">Wagner Falls <span>30 min at the falls</span></h3>
+          <p>A short boardwalk with a few steps. The <a href="https://www.michigan.gov/recsearch/parks/wagnerfalls" target="_blank" rel="noopener noreferrer">M-94 lot</a> holds about 8–10 cars. Skip it if the lot is full.</p>
+          <div class="falls-entry">
+            <a data-route target="_blank" rel="noopener noreferrer">Check both drives via Wagner Falls ↗</a>
+            <div class="falls-legs"></div>
+            <label class="v5-cancel"><input type="checkbox" autocomplete="off" id="falls-wagner-check">I checked that the road, trail and parking work for Wagner.</label>
+          </div>
+          <div class="falls-answer" role="status" id="falls-wagner-answer"></div>
+        </section>
+        <section class="falls-stop" id="falls-miners" aria-labelledby="falls-miners-title">
+          <h3 id="falls-miners-title">Miners Falls <span>80 min at the falls</span></h3>
+          <p><a href="https://www.nps.gov/places/miners-falls.htm" target="_blank" rel="noopener noreferrer">1.2 miles round trip</a>. The park advises against taking vehicles over 32 feet to this lot. <a href="https://www.nps.gov/piro/planyourvisit/conditions.htm" target="_blank" rel="noopener noreferrer">Check park conditions ↗</a></p>
+          <div class="falls-entry">
+            <a data-route target="_blank" rel="noopener noreferrer">Check both drives via Miners Falls ↗</a>
+            <div class="falls-legs"></div>
+            <label class="v5-cancel"><input type="checkbox" autocomplete="off" id="falls-miners-check">I checked that the road, trail and parking work for Miners.</label>
+          </div>
+          <div class="falls-answer" role="status" id="falls-miners-answer"></div>
+        </section>
+        </div>
+        <p>Visit estimates include the walk back. We allow daylight from 15 minutes after sunrise to 45 minutes before sunset. Recheck access on the day. Parking and traffic can change.</p>
+      </details>
+      <p class="v5-source">Published times do not confirm seats or sailing status. <a href="https://picturedrocks.com/fares-schedule/" target="_blank" rel="noopener">Check tickets and times ↗</a></p>
+      <label class="v5-cancel"><input type="checkbox" id="v5Canceled" disabled> My cruise was canceled. Show a land plan.</label>
     </fieldset>
     <button class="primary" type="submit">Build my route</button>
   </form>
@@ -100,13 +139,14 @@
 <section id="result" class="result" aria-live="polite" hidden>
   <div class="result-top"><div><p class="eyebrow">Your best-fit plan</p><h2 id="resultTitle"></h2><p id="resultSummary" class="result-summary"></p></div><div class="fit" id="fitBadge"></div></div>
   <div class="hard-stop" id="hardStop" hidden></div>
+  <div id="fallsSummary" class="falls-answer" hidden></div>
   <div class="timeline" id="timeline"></div>
   <div class="decision-grid"><article><p class="eyebrow">The tradeoff</p><h3>Do not try to add this</h3><p id="skipText"></p></article><article><p class="eyebrow">Plan B</p><h3>If Lake Superior or access changes the day</h3><p id="fallbackText"></p></article></div>
   <div class="action-row"><a class="primary link" href="https://www.nps.gov/piro/planyourvisit/maps.htm" target="_blank" rel="noopener">Save the official map ↗</a><a class="secondary link" href="https://www.nps.gov/piro/planyourvisit/conditions.htm" target="_blank" rel="noopener">Check NPS conditions ↗</a><a class="secondary link" href="https://www.weather.gov/mqt/" target="_blank" rel="noopener">Check NWS / marine ↗</a><button class="secondary" id="printBtn" type="button">Print / save plan</button></div>
 </section>
 
 <section class="section photo-story">
-  <figure><img src="https://npgallery.nps.gov/GetAsset/f09c0dd4-87b6-4ac8-9fd2-c532a8ba0d77/proxyhires.jpg" alt="Miners Castle sandstone cliffs rising above Lake Superior" loading="lazy" decoding="async"><figcaption>NPS · public domain</figcaption></figure>
+  <figure><img src="/assets/circle-tour/photos/day-06-pictured-rocks.jpg" width="500" height="375" alt="Boats below the sandstone cliffs of Miners Castle on Lake Superior" loading="lazy" decoding="async"><figcaption>Miners Castle · NPS photo · public domain</figcaption></figure>
   <div class="copy"><p class="eyebrow">The thing first-timers miss</p><h2>The famous cliff wall faces the lake.</h2><p>You can see real cliff scenery from land, especially at Miners Castle and on the Chapel route. But the long, colored wall people picture when they hear “Pictured Rocks” is fundamentally a water-facing view. That is why a cruise, a guided kayak, and a land day are not interchangeable versions of the same itinerary.</p><p><strong>The useful choice:</strong> decide whether the cliff wall itself is the trip. If yes, anchor the day on water. If not, a land route is more flexible and can be every bit as satisfying without pretending it gives the same view.</p></div>
 </section>
 
@@ -118,7 +158,7 @@
 
 
 <section class="section growth-answers" id="pictured-rocks-answers" aria-labelledby="growth-answers-title">
-  <p class="eyebrow">Pictured Rocks planning answers · sourced for 2026</p>
+  <p class="eyebrow">Pictured Rocks planning answers</p>
   <h2 id="growth-answers-title">Pictured Rocks itinerary, map, cost and boat tours: what you need to know.</h2>
   <p class="growth-intro">The main decision is whether the colored cliff wall, a long hike or a flexible land route matters most. The answers below are readable without the interactive planner; use the <a href="#planner">trip builder</a> for a route adapted to your party, time and visit date.</p>
   <nav class="growth-jumps" aria-label="Pictured Rocks planning topics">
@@ -142,7 +182,8 @@
     </article>
     <article id="pictured-rocks-boat">
       <h3>Do I need to book a Pictured Rocks boat cruise in advance?</h3>
-      <p><strong>Reserve through the operator.</strong> Pictured Rocks Cruises departs from the Munising City Dock at 100 City Park Drive. The 2026 published season ends October 18; 2026 Spray Falls trips are about two hours and list a $56 adult fare. Timetables do not confirm seats, and marine conditions can change departures. Allow roughly 30–45 minutes at the dock before sailing. <a href="https://picturedrocks.com/fares-schedule/" target="_blank" rel="noopener">Check actual tickets, schedules and route options ↗</a>.</p>
+      <p><strong>Reserve through the operator.</strong> Pictured Rocks Cruises departs from the Munising City Dock at 100 City Park Drive. The published 2027 season runs May 8 through October 24. Adults age 13 and up are $60, children 4–12 are $23 and younger children are $1. Arrive 30–45 minutes early. Published times do not confirm seats. <a href="#cruise-date">Choose a departure and check a waterfall stop</a> or <a href="https://picturedrocks.com/fares-schedule/" target="_blank" rel="noopener">Check actual tickets, schedules and route options ↗</a>.</p>
+      <p><strong>Wagner Falls before the cruise?</strong> Allow 30 minutes at the falls. Add both drives, parking at each end and the walk to the dock. Keep 10 minutes in reserve. If the small <a href="https://www.michigan.gov/recsearch/parks/wagnerfalls" target="_blank" rel="noopener noreferrer">Wagner lot</a> is full, head back to the dock.</p>
     </article>
     <article id="pictured-rocks-fees">
       <h3>How much does it cost to visit Pictured Rocks?</h3>
@@ -165,7 +206,7 @@
       <p><strong>There is no timed-entry reservation for ordinary day visits, but an entrance pass is required.</strong> All three NPS drive-in campgrounds—Little Beaver Lake, Twelvemile Beach and Hurricane River—require advance reservations. Backcountry camping also requires a permit. Do not confuse an NPS park pass with a cruise ticket. <a href="https://www.nps.gov/piro/planyourvisit/fees.htm" target="_blank" rel="noopener">NPS fee and reservation rules ↗</a> · <a href="https://www.recreation.gov/" target="_blank" rel="noopener">Recreation.gov booking ↗</a>.</p>
     </article>
   </div>
-  <p class="growth-source-note">Information checked October 13, 2026 against NPS and the official cruise operator. Prices and seasonal schedules are historical to 2026, not promises for future visits. Live access, marine decisions and reservations must be confirmed with the responsible source.</p>
+  <p class="growth-source-note">Cruise times and fares checked December 18, 2026 for the 2027 season. Park fees reflect the October 2026 NPS review. Confirm current prices, park access and any changes directly with the operator or park.</p>
 </section>
 <section class="section field-notes"><p class="eyebrow">Before you drive H-58</p><h2>Three things worth knowing before service gets weak.</h2><div class="notes"><article><h3>Save the map</h3><p>Download the official NPS map and offline park content before leaving town. This planning map is not navigation.</p></article><article><h3>Water needs its own go/no-go</h3><p>Land weather is context, not permission to paddle Lake Superior. Use the marine forecast and an authorized guide or operator decision.</p></article><article><h3>Access can break a route</h3><p>The live layer removes known blocked stops when it can, but the NPS current-conditions page remains authoritative at departure time.</p></article></div></section>
 
@@ -173,7 +214,7 @@
   <p class="eyebrow">Before you reserve or head down H-58</p>
   <h2 id="v5-expert-title">A better Pictured Rocks day starts with three decisions.</h2>
   <div class="v5-expert-grid">
-    <article><span class="v5-kicker">01 · Water</span><h3>Reserve a departure, not a vague boat day</h3><p>Pictured Rocks Cruises departs from the Munising City Dock at 100 City Park Drive, Munising. Its published October 12–18, 2026 Spray Falls pattern includes daytime trips and a sunset trip; published times are not seat inventory. Allow 30–45 minutes at the dock before departure. The 2026 Spray Falls adult fare is $56, ages 4–12 $19, and under age 4 $1. Prices and departures require operator confirmation for other seasons.</p><a href="https://picturedrocks.com/fares-schedule/" target="_blank" rel="noopener">See published times, prices and bookings ↗</a></article>
+    <article><span class="v5-kicker">01 · Water</span><h3>How early should I reach the dock?</h3><p>For a 2 PM sailing, aim for 1:15 PM at 100 City Park Drive in Munising. Boarding begins at 1:45 PM. Allow just over two hours for the cruise and keep the next stop flexible. Published times are not seat inventory.</p><a href="https://picturedrocks.com/fares-schedule/" target="_blank" rel="noopener">See published times, prices and bookings ↗</a></article>
     <article><span class="v5-kicker">02 · Trail</span><h3>Chapel is a commitment, not a photo stop</h3><p>The roughly 10.5-mile Chapel Loop rewards a full hiking day with falls, beach and cliff views. Parking fills, trailheads are remote, and pets are not allowed on Chapel trails and beaches. Choose Chapel or a scheduled cruise as the main event; don't rush both.</p><a href="https://www.nps.gov/piro/planyourvisit/hikes.htm" target="_blank" rel="noopener">NPS hiking and access guidance ↗</a></article>
     <article><span class="v5-kicker">03 · Lake</span><h3>Shore weather does not approve kayaking</h3><p>The lake can be rough at the cliffs while Munising Bay seems calm. Recreational kayaks and canoes should not be used on Lake Superior. For most visitors, an authorized guided sea-kayak outing is the appropriate choice, subject to guide eligibility and marine conditions.</p><a href="https://www.nps.gov/piro/planyourvisit/kayak-tours.htm" target="_blank" rel="noopener">Compare NPS-listed guides ↗</a></article>
   </div>
@@ -184,7 +225,10 @@
 <footer><a href="https://picturedrocks.chrisizworski.com/">Pictured Rocks Trip Planner</a><span> · </span>Built by <a href="https://chrisizworski.com/chris-izworski/">Chris Izworski</a></footer>
 <script src="/assets/leaflet-1.9.4.js?v=20260927-1"></script>
 <script src="/assets/pictured-rocks-planner-engine.js"></script>
-<script src="/assets/pictured-rocks-planner-v3.js?v=20260927-9"></script>
-<script src="/assets/pictured-rocks-v5.js?v=20261013-1"></script>
+<script src="/assets/pictured-rocks-planner-v3.js?v=20261219-1"></script>
+<script src="/assets/daylight-core.js"></script>
+<script src="/assets/up-waterfalls-trip-access.js"></script>
+<script src="/assets/pictured-rocks-before-cruise.js?v=20261219-1"></script>
+<script src="/assets/pictured-rocks-v5.js?v=20261219-1"></script>
 </body>
 </html>

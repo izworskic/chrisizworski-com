@@ -1,13 +1,10 @@
 {
   "slug": "st-clair-river-ships",
   "title": "Port Huron & St. Clair River Ship Times | Chris Izworski",
-  "description": "When will the next freighter pass Port Huron, St. Clair, Marine City or Algonac? Live ship reports turned into tested passage windows, plus where to watch.",
-  "dateModified": "2026-12-10",
+  "description": "When will the next freighter pass Port Huron, St. Clair, Marine City or Algonac? Check ship times, river cameras and public viewing spots.",
+  "dateModified": "2026-12-15",
   "name": "St. Clair River Ship Watch",
-  "eyebrow": "Port Huron · Marysville · St. Clair · Marine City · Algonac",
   "h1": "St. Clair River Ship Watch",
-  "h1em": "When will the next freighter pass your riverbank?",
-  "lede": "Pick a town on the river. If a ship is already on its way, you get a tested window for when it should pass, worked out from its latest public position report and how fast ships really moved down and up this river in 2025.",
   "api": "/api/freighter-ais?region=st-clair-detroit",
   "breadcrumbParent": {
     "name": "Freighter Central",
@@ -23,7 +20,8 @@
       "mapUrl": "https://www.openstreetmap.org/?mlat=42.9993&mlon=-82.4237#map=17/42.9993/-82.4237",
       "googleMapsQuery": "Thomas Edison Park, Port Huron, MI",
       "source": "https://www.porthuronrec.com/parks",
-      "sourceLabel": "Port Huron parks"
+      "sourceLabel": "Port Huron parks",
+      "tip": "Look for the boardwalk below the Blue Water Bridges."
     },
     "marysville": {
       "town": "Marysville",
@@ -34,7 +32,8 @@
       "mapUrl": "https://www.openstreetmap.org/way/755919824",
       "googleMapsQuery": "Chrysler Beach, Marysville, MI",
       "source": "https://bridgetobay.org/",
-      "sourceLabel": "Bridge to Bay Trail"
+      "sourceLabel": "Bridge to Bay Trail",
+      "tip": "Walk the riverfront beside Marysville City Park."
     },
     "st-clair": {
       "town": "St. Clair",
@@ -45,7 +44,8 @@
       "mapUrl": "https://www.openstreetmap.org/way/572118013",
       "googleMapsQuery": "Palmer Park, St. Clair, MI",
       "source": "https://www.michigan.org/city/saint-clair",
-      "sourceLabel": "Pure Michigan"
+      "sourceLabel": "Pure Michigan",
+      "tip": "Follow the Freighter Walk plaques along the boardwalk."
     },
     "marine-city": {
       "town": "Marine City",
@@ -56,7 +56,8 @@
       "mapUrl": "https://www.openstreetmap.org/?mlat=42.716&mlon=-82.493#map=17/42.716/-82.493",
       "googleMapsQuery": "301 S. Water St., Marine City, MI",
       "source": "https://www.michigan.org/city/marine-city",
-      "sourceLabel": "Pure Michigan"
+      "sourceLabel": "Pure Michigan",
+      "tip": "Walk Water Street between Bridge and Pearl streets."
     },
     "algonac": {
       "town": "Algonac",
@@ -67,7 +68,20 @@
       "mapUrl": "https://www.openstreetmap.org/relation/16660231",
       "googleMapsQuery": "Algonac Riverfront Park, Algonac, MI",
       "source": "https://bridgetobay.org/",
-      "sourceLabel": "Bridge to Bay Trail"
+      "sourceLabel": "Bridge to Bay Trail",
+      "tip": "Use the half-mile boardwalk in town, south of the state park."
     }
+  },
+  "preview": {
+    "source": "shoreline.svg",
+    "creator": "Original artwork for the St. Clair River Ship Watch",
+    "rights": "Project artwork, no third-party photography. Playfair Display and Instrument Sans under the SIL OFL.",
+    "date": "2026-12-15",
+    "role": "Social card for the shared river watch, illustrative only",
+    "file": "ship-watch.jpg",
+    "width": 1200,
+    "height": 630,
+    "bytes": 114130,
+    "alt": "Illustrated Great Lakes freighter on the St. Clair River with ship times, cameras and shore views."
   }
 }

@@ -1,0 +1,37 @@
+{
+  "version": 2,
+  "prepareDays": 90,
+  "horizons": [30, 60, 90, 180],
+  "capacity": [
+    {"months":[12,1],"shares":{"winter":40,"garden":30,"freighters":15,"spring":5,"summer":0,"fall":0,"yield":10}},
+    {"months":[2],"shares":{"winter":20,"garden":35,"freighters":25,"spring":15,"summer":0,"fall":0,"yield":5}},
+    {"months":[3,4],"shares":{"winter":5,"garden":25,"freighters":35,"spring":30,"summer":0,"fall":0,"yield":5}},
+    {"months":[5],"shares":{"winter":0,"garden":25,"freighters":25,"spring":15,"summer":30,"fall":0,"yield":5}},
+    {"months":[6],"shares":{"winter":0,"garden":10,"freighters":25,"spring":5,"summer":50,"fall":5,"yield":5}},
+    {"months":[7],"shares":{"winter":0,"garden":5,"freighters":25,"spring":0,"summer":45,"fall":20,"yield":5}},
+    {"months":[8],"shares":{"winter":0,"garden":5,"freighters":20,"spring":0,"summer":30,"fall":40,"yield":5}},
+    {"months":[9],"shares":{"winter":15,"garden":5,"freighters":20,"spring":0,"summer":10,"fall":45,"yield":5}},
+    {"months":[10],"shares":{"winter":30,"garden":0,"freighters":20,"spring":0,"summer":0,"fall":45,"yield":5}},
+    {"months":[11],"shares":{"winter":40,"garden":15,"freighters":20,"spring":0,"summer":0,"fall":15,"yield":10}}
+  ],
+  "work": [
+    {"id":"G-118","area":"winter","start":"11-15","end":"04-15","paths":["/michigan-snow-totals/","/michigan-ski-hills/","/michigan-cross-country-skiing/"],"focusWindow":["11-15","01-07"]},
+    {"id":"G-007","area":"winter","start":"12-01","end":"03-31","paths":["/michigan-ice/","/snowmobile/","/michigan-ice-caves/","/frozen-lighthouses-michigan/"],"focusWindow":["01-08","03-07"]},
+    {"id":"G-119","area":"garden","start":"11-15","end":"05-31","paths":["/heirloom-tomatoes-michigan/","/heirloom-peppers-michigan/","/seed-finder/","/heirloom-variety-matchmaker/"],"focusWindow":["11-15","02-10"]},
+    {"id":"G-120","area":"garden","start":"02-01","end":"06-15","paths":["/seed-starting-guide/","/zone-6a-planting-calendar/","/when-to-plant-tomatoes-michigan/","/michigan-frost-dates/"],"focusWindow":["02-11","05-14"]},
+    {"id":"G-121","area":"freighters","start":"12-01","end":"02-28","paths":["/great-lakes-freighter-winter-layup/"],"focusWindow":["11-16","01-31"],"maritime":"M-12"},
+    {"id":"G-122","area":"freighters","start":"03-01","end":"10-31","paths":["/duluth-canal-park/","/great-lakes-freighter-tracking/","/soo-locks/","/saginaw-river-ship-watch/","/mackinac-bridge-ship-watch/"],"focusWindow":["02-01","05-15"],"maritime":"M-13"},
+    {"id":"G-123","area":"spring","start":"03-01","end":"06-30","paths":["/detroit-birding-today/","/upper-peninsula-waterfalls/","/michigan-paddling-map/","/isle-royale-map/"],"focusWindow":["03-01","06-15"]},
+    {"id":"G-034","area":"yield","start":"01-01","end":"12-31","paths":[]},
+    {"id":"G-124","area":"spring","start":"02-15","end":"04-15","paths":["/michigan-maple-sap-run/"],"focusWindow":["01-01","02-28"]},
+    {"id":"G-125","area":"garden","start":"05-01","end":"09-30","paths":["/michigan-soil-temperature/","/michigan-garden-pest-watch/"],"focusWindow":["05-15","09-15"]},
+    {"id":"G-126","area":"summer","start":"06-01","end":"09-15","paths":["/great-lakes-beaches/","/great-lakes-water-temperature/","/michigan-swimmers-itch/"],"focusWindow":["06-18","08-22"]},
+    {"id":"G-127","area":"summer","start":"05-01","end":"09-30","paths":["/michigan-boat-launches/","/manistee-river-map/","/river-tubing-float-conditions/"],"focusWindow":["05-11","06-17"]},
+    {"id":"G-128","area":"fall","start":"09-01","end":"11-10","paths":["/fall-color/"],"focusWindow":["07-15","10-21"]},
+    {"id":"G-129","area":"fall","start":"08-15","end":"12-15","paths":["/northern-lights-michigan/","/full-moon/"],"focusWindow":["10-22","11-30"]},
+    {"id":"G-130","area":"summer","start":"05-01","end":"09-30","paths":["/mackinac-island/ferry-planner/","/mackinac-bridge-live/","/lake-michigan-ferry/ss-badger/"],"focusWindow":["03-15","05-10"]},
+    {"id":"G-131","area":"winter","start":"10-15","end":"01-15","paths":["/lake-effect-snow/","/snow-storm-timeline/"],"focusWindow":["09-01","11-14"]},
+    {"id":"G-132","area":"freighters","start":"05-15","end":"09-30","paths":["/detroit-river-freighters/"],"focusWindow":["05-16","09-14"],"maritime":"M-14"},
+    {"id":"G-133","area":"freighters","start":"09-01","end":"11-30","paths":["/marquette-ore-dock/"],"focusWindow":["09-15","11-15"],"maritime":"M-15"}
+  ]
+}

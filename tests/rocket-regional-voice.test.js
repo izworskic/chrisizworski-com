@@ -29,10 +29,9 @@ for(const site of sites){
       site.name==='Florida'?'20261113-rust-florida-v1-weather-link-20261114':'20261113-rust-access-v1';
     assert.ok(html.includes(cacheVersion),site.name+' changed client copy must bust cache');
     assert.doesNotThrow(()=>new Function(js),site.name+' dynamic guide parses as JavaScript');
-    if(site.name!=='Florida'){
-      assert.ok(html.includes('"dateModified":"'+(site.name==='Vandenberg'?'2026-11-13':'2026-11-28')+'"'),site.name+' truthful structured metadata');
-      assert.ok(sitemap.includes('<loc>https://chrisizworski.com/'+site.slug+'/</loc>\n    <lastmod>'+(site.name==='Vandenberg'?'2026-11-13':'2026-11-28')+'</lastmod>'),site.name+' sitemap lastmod');
-    }
+    const modified=site.slug==='starbase-rocket-launch-viewing'?'2026-12-23':'2026-12-15';
+    assert.ok(html.includes('"dateModified":"'+modified+'"'),site.name+' truthful structured metadata');
+    assert.ok(sitemap.replace(/>\s+</g,'><').includes('<loc>https://chrisizworski.com/'+site.slug+'/</loc><lastmod>'+modified+'</lastmod>'),site.name+' sitemap lastmod');
   });
 }
 test('Florida GIS guidance remains clear about park access, public directions and forecasts',()=>{

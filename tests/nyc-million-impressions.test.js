@@ -15,9 +15,10 @@ test('NYC SERP promises match one indexable canonical intent',()=>{
  const desc=(html.match(/<meta name="description" content="([^"]+)"/)||[])[1];
  assert.ok(title&&title.length<=60,title);
  assert.ok(desc&&desc.length<=158,desc);
- assert.match(title,/NYC Bridge/);
+ assert.match(title,/NYC Tolls & Congestion Pricing Calculator/);
  assert.match(title,/Chris Izworski/);
- assert.match(title,/Toll Calculator 2026/,'Title must match the verified 2026 rate table');
+ assert.match(html,/2026 NYC bridge and tunnel tolls for cars/);
+ assert.match(html,/January 3, 2027/);
  assert.match(desc,/tolls.*congestion pricing.*live crossing times/i);
  assert.ok(html.includes('<link rel="canonical" href="https://chrisizworski.com/nyc-crossing/">'));
  assert.ok(html.includes('<meta name="robots" content="index,follow'));
@@ -27,7 +28,7 @@ test('NYC SERP promises match one indexable canonical intent',()=>{
 });
 
 test('no-script visitors receive unique crossings, credit and source explanation',()=>{
- for(const item of ['Brooklyn, Manhattan, Williamsburg','Queensboro','Lincoln, Holland, Queens','crossing credit','approach corridor','511NY']){
+ for(const item of ['Brooklyn, Manhattan, Williamsburg','Queensboro','Lincoln and Holland tunnels','crossing credit','approach corridor','511NY']){
    assert.ok(html.includes(item),'Missing crawlable answer: '+item);
  }
  for(const item of ['id="nyc-bridge-toll-guide"','href="#comparison-results"','id="comparison-results"',
@@ -52,8 +53,8 @@ test('one Person identity anchors WebPage, WebApplication and breadcrumb',()=>{
 test('mobile explainer, updated assets and truthful incident outage state',()=>{
  assert.ok(css.includes('.quick-facts{display:grid'));
  assert.ok(css.includes('@media(max-width:760px){.quick-facts{grid-template-columns:minmax(0,1fr)}'));
- assert.ok(html.includes('nyc-crossing.css?v=20261110-foundry1'));
- assert.ok(html.includes('nyc-crossing.js?v=20261110-advisory2'));
+ assert.ok(html.includes('nyc-crossing.css?v=20261219-driver'));
+ assert.ok(html.includes('nyc-crossing.js?v=20261219-driver'));
  assert.ok(js.includes('current511(info?.eventsUpdatedAt)'));
  assert.ok(js.includes('511NY incident updates are not verified right now'));
  assert.ok(js.includes('official 511NY conditions'));

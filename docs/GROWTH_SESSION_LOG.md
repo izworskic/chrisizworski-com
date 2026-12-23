@@ -1,3 +1,231 @@
+### 2026-12-22 | Notes from the garden and bay
+
+Seven professional pages use the existing profile portrait. Five field notes link to the original accounts at Freighter View Farms. Michigan Gardening follows a carrot harvest in four photographs. The image sitemap reuses the journal’s nine original files. A bay station and a southern Lake Huron station are distinguished in the buoy guide. No live observations, calculations or ad settings changed.
+
+The prior release (#2469) passed its branch workflows and Vercel deployment. This entry records work on a branch. See its PR for current checks, merge and deployment status. The two search governance checks and the focused photo and note tests passed locally. No known regression in those checks. Search Console and AdSense were not resampled, so the direction of change is unknown.
+
+Next action — compare the portrait and field-note pages against the existing images during the scheduled review.
+
+### 2026-12-22 | Garden studies and Michigan illustrations
+
+Michigan Phenology #108 merged at `7b09a14881114158e36f1a40c928f7df7dcc4ab8` and passed deployment and verification. Main site [#2468](https://github.com/izworskic/chrisizworski-com/pull/2468) connects its gallery and credits seven garden studies. The original files matched after removing the public credit block. The first build flagged eight intentional file changes including one duplicate emblem. Their new hashes are pinned individually. See the PR for final checks and deployment status. Search Console and AdSense were not sampled for this release. No change in rankings or revenue has been measured.
+
+Next action — check the two collections separately in the next scheduled image review.
+
+### 2026-12-22 | Professional portrait and dispatch practice
+
+The release adds the portrait already published on Chris’s About.me profile to the existing dispatch, Prepared career and implementation pages. The primary biography, homepage and garden collection remain unchanged. Each page uses one local image in its visible content, structured data, social previews and image sitemap. The case note distinguishes a local report from a fictional transfer exercise. Private Search Console and advertising history were available. No post-release trend was measurable at intake. Local source and sitemap checks passed. The browser workflow covers five widths and plain HTML. Git history, the PR checks and the deployment record carry release status. Next action — compare the three pages in the next scheduled image review and record missing observations separately.
+
+### 2026-12-19 | Shared decision discrepancies (PE-004)
+
+- Protection merged in #2434 at `f938af10c09d604e6cc8fb8be033fa63e9039786`. [The nine original discrepancies](PLATFORM_INTELLIGENCE.md#baseline-and-known-gaps) now pass strict local replay without exceptions. Offline browser checks covered eight pages. Git history and the repair PR carry subsequent CI and deployment status. No live repair claimed at handoff. GSC and AdSense availability unchecked, direction NOT MEASURED.
+- Next action — compare Lake Powell's modeled depth against operator notices for the exact ramp and boat class before sharing the decision.
+
+### 2026-12-19 | Shared decision regression protection (PE-004)
+
+- Source baseline `e08e65af54f70ede9e6c711487565e8ef55a3232`. [Offline replay and open discrepancies](PLATFORM_INTELLIGENCE.md#baseline-and-known-gaps) cover selected central tools. Local checks only at handoff, no release or deployment claimed. The introducing PR and Git history carry subsequent status. GSC and AdSense availability unchecked, direction NOT MEASURED. No visitor change.
+- Next action — distinguish failed and malformed alert responses from a verified empty list in FieldState and replay the dependent clients before any shared rollout.
+
+### 2026-12-19 | Mackinac Island ferry fares and service dates
+
+- On `/mackinac-island/ferry-planner/`, lead with a per-person fare and distinguish seasonal announcements, dated prices and paired boats. Keep the existing address and parking guide. Private Search Console showed a gap on price and parking queries. Sitewide AdSense context was available. Incremental page earnings remain unmeasured.
+- Follows #2428, on base `2db24027`. Local trip checks passed. This change’s PR and production deployment are pending at handoff. No known calculation regression. A direct operator timeout kept older checks intact. Unconfirmed summer fares stay unavailable.
+- Next action — compare the same page’s price and parking queries and attributable earnings across comparable in-season windows before funding more ferry work.
+
+### 2026-12-17 | Keweenaw map searches and trail notices (G-134 follow-up)
+
+- The statewide repair shipped in #2411. This follow-up asks whether riders can locate a numbered trail and check which restrictions and club dates matter before towing. Map searches lead the available private evidence. Do not infer the undisclosed queries.
+- The club's December 14 bulletin put logging before a separate seasonal list. Read [club conditions](https://www.keweenawsnowmobileclub.com/trail-conditions/) separately from Michigan DNR geometry. Match trail suffixes exactly. Surface the [club's print map](https://www.keweenawsnowmobileclub.com/maps/) alongside the interactive map. The catalog check found no need for another feed. Snow depth cannot answer the access question.
+- Keep the existing URL, title and full-page measurement. Offer a noindex regional map with a direct handoff from club sites. No outreach or placement is implied. Check the deployed embed before any invitations.
+- Compare the same Keweenaw map query and URL after 7, 28 and 56 days. Compare clicks, position and CTR separately from referrals. Account for season opening, snowfall and the pre-opening spike. Search improvement and earnings remain unmeasured.
+
+### 2026-12-17 | Snowmobile maps and towing decisions (G-134)
+
+- On the published hub a slow conditions request delayed the entire map, and missing road tiles left town dots over a blank background. The phone zoom button could cover Houghton. The repair uses a dated Michigan DNR overview, independent town links, localized segment notices and the Michigan station feed. The regional maps still use current linework for routes.
+- Private Search Console data showed a gap for season timing and Keweenaw maps. Retain existing URLs, authorship, ad settings and query-specific titles. Page earnings and post-change performance remain unmeasured.
+- Built from main `7fe7fe25e465811da9388a0cf391b1a768adfaf8`. The G-134 pull request and deployment log are authoritative for the release revision. Publication pending at handoff.
+- After verified deployment, compare the hub and regional queries separately at 7, 28 and 56 days. Check season timing and snow events alongside search results and watch for harm to existing route planning.
+
+### 2026-12-17 | Retire the town report and prioritize decision value
+
+- The owner retired My Winter because the report left the actual choice to the visitor. This is a product judgment. Search and AdSense effects remain unmeasured. Supersedes the pilot review below.
+- [Guide removal #54](https://github.com/izworskic/national-white-christmas/pull/54) deployed at accd9607fed5e715753b8b9a06495fc5acf9ffe0. Verified all five guide URLs and original actions. The main-site removal points report bookmarks to the snow timeline and retires the widget. [Sharing code](TOOL_SHARING.md) remains available. See the removal PR for deployment evidence. No known remaining guide regression.
+- Next action is to use the [decision comparison](DECISION_VALUE.md) on the next proposed investment before choosing its layout.
+
+### 2026-12-17 | My Winter and reusable sharing
+
+- IMPLEMENT on [site #2408](https://github.com/izworskic/chrisizworski-com/pull/2408). The saved-town report and ToolShareV1 ship first. The [five White Christmas guide links](https://github.com/izworskic/national-white-christmas/pull/53) follow after a public destination check. See [My Winter](MY_WINTER.md) for the reuse contract and reversal order.
+- Private search evidence guided the five-city pilot. These new journeys have no mature AdSense or search comparison. Preserve existing ad settings and the holiday answer. Corrected directory drift and used the existing noindex policy for the frame. No known unresolved product regression. This entry precedes deployment. The linked PRs carry the exact commit, checks and production handoff.
+- Next action after release is to compare the pilot and unchanged city guides after seven complete days, separating repeat visits and completed reports from search and actual revenue.
+
+### 2026-12-17 | G-136 | What to check first on the tools page
+
+- The owner requested the homepage ranking and live reports on `/tools/` and approved merging after checks. [Implementation and checks](https://github.com/izworskic/chrisizworski-com/pulls?q=is%3Apr+G-136).
+- Both pages use the same Michigan clock, seasonal windows, audience evidence and report expiry rules. Current bridge notices, snowfall, aurora, Soo traffic and water readings can change what visitors see. The directory also looks across its catalog for other timely tools with qualified evidence. Selecting another month keeps the planning calendar.
+- Confirmed the lead changed on both pages as a measured report expired. Browser checks also cover stale claims, focused links, missing feeds and month rollover. Search, saved tools, existing ads and measurement stay in place. Only the slot and approved identifiers go to the browser from the ranking endpoint.
+- Outcome NOT MEASURED. Compare visits with a tool open per eligible directory visit at 7, 28 and 56 days where coverage allows. Check repeat use, search visibility and actual revenue separately. Interpret alongside the directory changes in [#2412](https://github.com/izworskic/chrisizworski-com/pull/2412). Reverting this change restores the calendar-first directory.
+
+### 2026-12-17 | G-135 | Finding a tool on a phone
+
+- The owner requested the directory rebuild and approved release once the mobile, search, accessibility, build and GitHub checks pass. [Implementation and checks](https://github.com/izworskic/chrisizworski-com/pulls?q=is%3Apr+G-135).
+- One search now combines a place or activity with the selected filter. The first screen separates new snowfall, depth and the next storm. A skier can then check grooming or lifts. A ship watcher can open a lock, lake map or port. Month choices describe planning, with conditions left to the linked reports.
+- Reproduced incorrect first results for snow, XC ski and White Christmas. Browser checks cover these routes, saved listings, the old Manistee identifier, filter recovery and browsing without scripts. All existing tool URLs and section IDs remain. No ad or analytics configuration change.
+- Outcome NOT MEASURED. After release check the production handoffs, then compare directory visits with a tool open per eligible directory visit at 7, 28 and 56 days where event coverage permits. Check search reach and actual revenue separately. Report missing attribution as unknown.
+
+### 2026-12-16 | Michigan XC ski planning and condition checks
+
+- Keep the state guide focused on selecting a trail. Surface the map, technique-specific checks and eight distinct terrain notes. Point the weekend action to the actual forecast and link to the Midwest comparison.
+- The companion xcski release owns all condition pages and the coverage chart. No new weather or grooming source integration. No ad or tracking changes.
+- Recheck search visibility and local report use after comparable winter windows. Keep private evidence in the owner archive. Revert this guide change independently if the handoff regresses.
+
+### 2026-12-16 | Private AdSense URL channel reporting
+
+- Direct page coverage remains limited. The owner approved adding bounded reporting for directory prefixes with separate format, device and placement comparisons. No new Search Console analysis.
+- Keep URL channels apart from exact pages and independent site totals. Use approved prefixes only, never publish analytics or infer performance for absent rows. No visitor, ad delivery or identity changes.
+- Next action after release is to reconcile private channel totals and the same-date breakdowns and check the Experience OS handoff.
+
+### 2026-12-16 | Validate empty and incomplete page responses separately
+
+- The scoped private refresh after #2398 reached report validation. Site and format totals reconciled, while page evidence remained withheld by the count check. No new GSC review.
+- Distinguish absent page evidence from an incomplete set of rows. Discard count mismatches and allow only fully validated independent requests for the fixed URLs or the separately dated sample. No inferred zeros, change to ad behavior or visitor-facing edits.
+- Next action is to verify the refreshed private report and restrict any Experience OS recommendation to its measured scope.
+
+### 2026-12-16 | Scope the AdSense page request to the serving host
+
+- The private refresh after #2397 returned a request rejection even on the shorter range. Site and format evidence remained available. No new GSC review.
+- Use an exact serving host on the private AdSense for Content page request. On repeated rejection try the fixed canonical URLs directly. Preserve the existing URL checks, report dates, ownership constraint and independent site totals.
+- Next action is to check the private results against matching daily records. No visitor, ad delivery, identity, or settings change.
+
+### 2026-12-16 | Diagnose withheld page reporting
+
+- #2394 merged and deployed. The new private collection verified site and segment reports but still withheld page details. No new GSC review. No ad or visitor changes.
+- The follow-up retains the primary page result and adds a separately dated, bounded comparison within the retention period. Only fixed failure categories can reach private health. Existing scope and warning checks remain in force. No assumption that the time window caused the issue.
+- Next action after approved release is to reconcile the separate sample and its comparison dates.
+
+### 2026-12-16 | Page report product filter
+
+- #2393 merged and deployed. The first private AdSense collection reconciled site totals, formats and devices. URL detail was unavailable. No GSC analysis or ad changes. Older GA4 backfill errors remain separate from this report.
+- Follow-up branch limits the optional page breakdown to AdSense for Content without changing the owned-site filter or rejecting fewer warnings. No verified page result on this branch.
+- Next action after approved release is to verify the private page group in a fresh collection.
+
+### 2026-12-16 | Managed advertising research and visitor checks
+
+- IMPLEMENT on a review branch. The existing private collector can request a fixed additional AdSense report. Experience OS 2.1 adds task observations for placement proposals. Public layout, tags, ad settings, identity and search surfaces remain unchanged.
+- Site-level AdSense history was available privately. Recent comparison indicated fewer impressions per page. No new GSC analysis. Active View, breakdown delivery and post-release effects remain unmeasured. No known regression in targeted offline checks. No merge, deployment or live experiment at this handoff.
+- Next action after owner-approved release of both changes is to reconcile the first private report with matching AdSense dates and scope.
+
+### 2026-12-15 | G-008 Local homepage stories and reader response
+
+- Show a place, observation and time when a report supports it. Keep the cover and three related links, with a daily discovery choice among timely topics. The portfolio now spans 32 choices. Moon dates use the existing astronomy calculations for Michigan. Keep the biography, publications, name metadata, structured data and ad settings fixed.
+- Compare opens with visible choices in the same position type. Live reports have separate event keys and cannot train the ordinary rotation. Exclude unranked fallback links and expired reports held by keyboard or pointer focus until a fresh selection. The optional private GA4 report uses the existing finalized 28-day window. Small, incomplete and stale samples have no influence. Only editorial picks and the calendar slot leave the server.
+- After 7, 28 and 56 complete days, check view and open event coverage, then compare like weekdays and seasons by placement. Check onward visits and exact-URL branded search separately. Keep raw metrics private. Incremental clicks and earnings are NOT MEASURED.
+
+### 2026-12-15 | G-008 Michigan homepage rotation
+
+- The cover and three companion links use Michigan time, seasonal windows and fresh observations. Unavailable feeds keep a link. An unconfirmed crossing report, old snow report or a quiet ship map cannot create an event headline.
+- The daily growth collection can inform tools in season. Only four fixed editorial keys and a Michigan calendar slot go to the browser. Missing, mismatched or stale inputs fall back to the calendar. Site yield can weight observed onward use. Page revenue requires complete page attribution. No ad changes.
+- Compare home-cover, home-pick and home-calendar openings per homepage visit after complete weeks. Separate quiet and event days, watch name visibility and keep the results private. Incremental earnings are NOT MEASURED.
+
+### 2026-12-15 | G-008 Homepage and seasonal discovery
+
+- Keep the homepage at `/` for people looking for Chris Izworski. Ship identification opens the existing tracker, while Michigan trips, gardening and 911 work have direct links. The five condition reports have independent timestamps and plain links when a feed is unavailable.
+- The date selector changes seasonal suggestions, never observed conditions. Compare the existing tool_open placements for home-cover, home-live and home-calendar-0/30/90 with total homepage opens after 7, 28 and 56 complete days. Check exact-URL branded search separately. The private GA4 archive groups paths across hosts and lacks placement detail, so use a hostname and placement breakdown for attribution. AdSense is sitewide. Incremental traffic and revenue remain unmeasured.
+- Keep the first decision area clear if ad settings change. Consider the breaks before the creator introduction and before daily publications. No custom slots or account changes shipped.
+
+### 2026-12-15 | G-129 Michigan summer sky follow-up
+
+- The private Search Console archive for July 20 through August 31 showed local aurora queries with impressions and few clicks. Earlier summer dates were unavailable. Kept the existing URLs and search headings. Added regional answers, an evening darkness calculator, shareable drive comparisons and hourly Moon direction. National hub #137 handles meteor dusk and dawn.
+- Checked dark intervals, outages, cross-tool locations, phone and desktop layouts. Release and build evidence is in the linked pull requests. Incremental earnings are NOT MEASURED.
+- Next action is to compare page totals, disclosed regional queries and comparison use at 7, 28 and 56 complete days, separating storm days from quiet nights and keeping a like-season summer comparison.
+
+### 2026-12-15 | Great Lakes ship tracker
+
+- Improve the existing tracker for live-map and name lookup intent. Search and the map now share the opening screen. A selected report can lead to a nearby local watch.
+- [Decision, evidence and measurement](experience-briefs/freighter-tracker-20261215.md). Check exact-page clicks, impressions, CTR, rank, new relevant demand and confirmed ship selections at 7, 28 and 56 days. Keep private metrics out of the site. Search and commercial outcomes pending.
+
+### 2026-12-15 | G-129 Michigan After Dark
+
+- Main #2370 (c2ef3f22) and national hub #135 (89747f27) and #136 (2ba35cae) merged after verification. Production check in Bay City confirmed the same end of darkness on the guide and meteor page, the selected region and local moon on the aurora page, and the comparison after a six-hour delay. The existing guide, state page, Moon tool and national meteor route each retain the analytics tag. No new search landing pages.
+- The direct Moon weather request returned no cloud forecast even though regional NWS data was available. This follow-up adds a labeled regional backup. The original Moon astronomy and historical estimates remain available during an outage.
+- Private Search Console data available for November 15 through December 12 shows visibility with weak click-through on tonight queries. AdSense available for site context only. No release lift measured. Keep national meteor demand separate from Michigan. Isolate event spikes and shifts in rankings before interpreting changes.
+- Next action is a seven-complete-day check of exact page totals, disclosed “tonight” queries and michigan_sky_comparison per michigan_sky_lookup against the new interaction baseline. Review clicks and weighted position at 28 and 56 days. A missing event series is unknown.
+
+### 2026-12-15 | G-122 Duluth shipping schedule, Canal Cam and lift bridge
+
+- Reuse the established Duluth URL. Private query evidence favors answering the schedule and camera question together. Compare against the Soo and Welland by intent, without assuming their CTR can transfer. Map-first buries the forecast. Camera-first offers no timing cue. Pair the two, then let visitors inspect the timetable, choose a trip duration or find a ship.
+- Guide the visitor through estimates in Central time, the [published port forecast](https://harborlookout.com/), the [lift rule](https://www.law.cornell.edu/cfr/text/33/117.661) and recent reports without an inferred passage. The [USACE harbor map](https://lre-ops.usace.army.mil/OandM/functionalharbormaps/Duluth%20Superior%20Fully%20Functional.pdf) informed conservative geographic screens. Thresholds are heuristics, not surveyed channel boundaries or calibrated ETAs. Keep inner-bay reports visible even when a canal passage cannot be inferred.
+- Compare full days after release to matched prior periods privately at 7, 28 and 56 days. Use exact canonical Search Console totals, then disclosed schedule, camera + schedule and lift-bridge queries, CTR and weighted position. Check seasonality and overlap with the prior same-day change. Keep acquisition separate from GA4 actions. Divide duluth_watch_complete (first ship-linked map, cam request, plan or successful save) by duluth_watch_view (first usable board per document). Count camera requests separately from confirmed playback. Preserve unknowns if a report omits events. No private exports in this repository.
+
+### 2026-12-15 | Michigan snow depth and White Christmas city delivery
+
+- White Christmas #47 now preserves one shared loader across the generated city directory and guides after rebuilds. #48 compares dated station readings and Christmas estimates on the Michigan page. Shell #2362 resolves the icon filenames through the original owner. Ad delivery and earnings require separate follow-up.
+- The depth page compares measured station depth and daily snowfall, with a separate local forecast and school estimate. It reuses the town sent by Michigan Snow Totals. The modeled drive search remains a separate visitor choice. Check public station counts, a town handoff, zero versus missing observations and limited upstream service after release.
+- The Snow Totals town result follows the depth map release. Check that selecting a town displays the nearest storm report, today’s independent ground observation and the next local forecast. If street tiles fail, the simplified outline should retain report selection. Compare map visits and timeline opens on the same town searches after release.
+- After seven days check for harm to the existing trip finder. After 28 days compare the exact page with a comparable period and account for snowfall. Use snow_depth_action with town, arrival, station, reported, trip, snow-timeline and snow-day actions for the new interaction baseline. No raw locations in event parameters. Revert the depth change alone if stale readings appear as current.
+
+### 2026-12-15 | Christmas snowfall and Epic / Ikon blackout dates
+
+- The private pre-release Search Console review found search visibility with weak click-through for the snowfall question and the pass calendars. AdSense was available sitewide only. Neither page has measured post-release lift yet.
+- National White Christmas #52 merged at 8621e7b. The public forecast accepted a ZIP and kept it across question changes. A separate saved-history check failed once on main and passed on rerun. Local NWS Christmas periods are still outside the live date window and were tested with dated responses.
+- Epic and Ikon pass comparisons are on feat/pass-blackout-calendar at writing. Local phone and desktop checks verified the first-screen calendar, separate single-day choices, reservation resets and the new three-day Deer Valley rule. Production confirmation belongs in the PR release record.
+- Next action is a seven-complete-day review of the two existing URLs, splitting Christmas snowfall from snow cover and ski calendar comparisons from completed pass checks. Compare the query groups with the prior week and account for holiday demand.
+
+### 2026-12-15 | G-052 Christmas odds and G-131 Michigan snowfall
+
+- The private Search Console page and query review pointed to the current-year map, local Christmas odds, first measurable snow and yesterday’s regional reports. Preserve the existing calculator and Michigan Snow Totals search entries. Keep the historical Christmas atlas separate.
+- national-white-christmas#46 uses the same twelve requests for the current-year point map and guide list. Check the saved ZIP, city comparison and local evidence after release. The snow-depth filter now prefers the nearest qualifying depth, including zero. Check a valley and a high station separately. Watch White Christmas Result and White Christmas Map City in the existing national analytics.
+- #2361 moves Michigan’s town input into the first phone screen. December 15 records replayed at 390 × 844 moved the input from 1,216 to 605 CSS pixels from the top. A Traverse City search without a nearby observation could still open a dated forecast. The U.P. filter groups the three existing regions. The previous calendar day and reports since yesterday have separate controls.
+- Count snow_town_forecast_result with status storm or no_window per snow_town_forecast_search, then snow_town_forecast_open by destination. Compare with snow_timeline_result on the timeline. No location fields in these events. Treat the new events as a new baseline.
+- Record each actual production date before starting its clock. Check at 7, 28 and 56 days. Compare the same page and query groups in Search Console against the preceding matched period. Aim for the top five while protecting calculator clicks. Track impressions, CTR, completed decisions and revenue privately. Separate the Christmas traffic drop after December 25 from changes in search position. Roll back if stale or mismatched evidence appears.
+
+### 2026-12-15 | G-121 Winter Layup and G-007 release
+
+- Michigan Ice #2357 shipped December 15. Production returned the six water choices, matching script revision and two working data responses. Check harm on December 22, compare November 17–December 14 against December 16–January 12, then recheck February 9.
+- #2359 owns G-121 and maritime M-12. On a 390 × 844 phone the first ship search moved from 4,416 to 341 CSS pixels from the top. The before and after used the same browser and blocked external requests. The October port entry and November winter report for Cort remain separate. Anderson’s move within Toledo adds no winter arrival.
+- On the exact layup page, divide `layup_ship_resolved` by `layup_ship_lookup`. A resolution requires a dated winter record, including a reported layup or documented departure. Divide `layup_ship_linked` and `layup_ship_location_confirmed` separately by the same requests. A separately sourced movement and a verified named location answer different questions. Count an ambiguous search once, even if the visitor leaves without choosing. Use the `layup_archive_` events separately. No ship names or queries in the event parameters.
+- Start the winter review clock only on verified production release. Check at 7, 28 and 56 days. The new lookup events have no earlier baseline. Use only available private data for page comparisons and leave missing outcomes unknown. Recheck the existing seasonal queue before the next investment.
+
+### 2026-12-15 | G-007 Michigan Ice
+
+- #2357 continues the Michigan Ice hub work. The earlier layout put every water below the first phone screen. The new picker shows the chart date or the coverage gap before a tap. The station cold index and three-day change are weather evidence only. ACIS placeholders no longer advance the observation date or complete a comparison interval. Keep all six direct links, the existing sources, ads and Chris Izworski identity.
+- After verifying the live release, record its date and mark G-007 shipped. Check for harm after seven days. Compare the first 28 complete days after deployment with the previous 28 complete days, excluding the release day. Recheck days 29–56 for persistence. Use mature archive dates and account for winter onset, changing search demand and chart availability.
+- Use the private daily GA4 events report for the exact hub path. Divide ice_water_check by ice_water_pick for any visible dated evidence. For the four waters with regional analysis, divide ice_chart_seen by ice_chart_pick. A late visible chart gets chart credit once even if weather appeared first. The rates overlap and cannot be added. A saved selection showing fresh evidence counts as ice_water_revisit only. Shared links do not count as manual picks or saved returns. Check event coverage first. Missing rows are unknown and zero denominators are undefined. These events have no pre-release comparison. Visitor and revenue lift NOT MEASURED.
+- Next, check the winter layup lookup in G-121 against current demand and ownership. Keep berth confirmation distinct from past patterns.
+
+### 2026-12-15 | G-119, G-120, G-118 and G-122
+
+- Owner order followed for development. The tomato and pepper comparison, save and Michigan planting plan shipped together (#2352). Snow Totals connects a matched town to a local hill or trail (#2353). Duluth adds forecast and camera access, Central Time passage evidence and the shared My ships list (#2354). Changes are scoped to these journeys. Preserve Chris Izworski name visibility, bylines and canonical identity. No ad placement changes.
+- Use the private archive for Search Console, GA4 and site AdSense. Check harm on December 22. Compare November 17–December 14 against December 16–January 12 when complete. Check persistence January 13–February 9. Exclude launch day. Control for weather, seasonal interest and simultaneous changes. Review Duluth again at reopening. Keep site earnings separate from individual tools and property-wide GA4 separate from hostname evidence.
+- A shortcut click shows interest only. Check successful saves, completed planting plans, condition checks and watch outcomes against attempts where data permits. Keep unavailable measures unknown. Visitor lift and incremental revenue NOT MEASURED.
+- Next, review G-007 on Michigan Ice against current demand and open work before starting another winter change.
+
+### 2026-12-15 | G-001 private reporting
+
+- Production #2350 and the private collector now supply owner-authorized agents with a single [archive read path](../AGENTS.md#private-growth-data-for-agents). Verified matching publications for Search Console, GA4 and AdSense. Separate older GA4 backfill failures from the requested windows. Check the next scheduled publication before claiming ongoing reliability. Dashboard reconciliation, site lift and page revenue attribution remain unverified. Older setup notes below are historical.
+
+### 2026-12-15 | Weekly decisions across four seasons
+
+- Follow-up to #2348. Compare G-118 with G-119 now and prepare G-120 and G-122. Review the name evidence before investing. Use the annual queue every week, especially where launch, beach, fall color and snow decisions overlap. The calendar carries no proof of visitor or earnings improvements.
+
+### 2026-12-15 | G-115, G-116 and G-117 deployed
+
+- The existing-tool priority in #2342 is on main. Confirmed the season details alongside the next ship at the Soo (#2344), the open saved list on the tracker (#2345) and the map shortcut at Welland (#2343 and #2346) in production. The saved-name round trip and restored scroll position have browser regression tests. Keep the earlier shared-list launch separate.
+- Check for harm on December 22. Compare November 17–December 14 with December 16–January 12 once complete. Check persistence January 13–February 9. Exclude launch day and account for the navigation season, concurrent releases and changes in search demand. Protect Chris Izworski search visibility. Visitor outcomes and revenue lift NOT MEASURED. Keep site earnings separate from tool outcomes.
+- Next, check active winter work before selecting an unclaimed improvement. Michigan Snow Totals and White Christmas showed recurring demand. Refresh the private comparison before investing.
+
+### 2026-12-15 | Prioritize existing tools and sustained daily contribution
+
+- Selection policy on `growth/existing-tools-revenue` from `0f1772b`. Implementation and local checks only. No production, ad, identity, search metadata or visitor changes. No revenue or creative improvement claimed.
+- Reviewed archived search and usage for November 14 to December 11 versus October 17 to November 13. Recurring use at `/soo-locks/`, `/great-lakes-freighter-tracking/` and `/welland-canal/`. Seasonal closure interest rising at the Soo. Historical windows only. Current earnings and lift NOT MEASURED. Preserve the earlier saved-ship cohort for separate assessment.
+- Fixed the compact maritime planner's alternatives projection. Keep eligibility checks, private comparisons, Experience OS 2.1 and existing engineering gates separate. No new workflow.
+- Next action — G-115. Check the Soo against current USACE notices and the first phone screen. A visitor should be able to tell the normal navigation window from confirmed changes and park hours without losing the next ship.
+
+### 2026-12-15 | Winter demand and spring preparation
+
+- Seasonal planning follow-up to #2342. Leave the G-115 through G-117 release record with #2347. Review outcomes separately. This change affects work selection only.
+- Historical search interest strengthened for variety selection, snow, ice and winter layup. Site estimates weakened over the comparison despite higher search clicks. Source scope and time zones differ. Private scheduled earnings unavailable. Incremental impact NOT MEASURED.
+- Next action — G-118. Check whether a saved Snow Totals town leads to a useful, dated local hill or trail report on a phone. Preserve the G-016 baseline.
+
 ### 2026-12-14 | Experience OS 2.1 + FieldState v2.0 Differentiation Upgrade (`G-108..G-113`)
 - Upgraded the FieldState real-time backend (`lib/fieldstate/` and `api/fieldstate-live.js`, `engine: fieldstate-v2`, `maxDuration: 25`) with live NWS hazard overrides (Flood/Hydrologic on rivers, Coastal Flood/High Surf/Rip Current on drive-on beaches, Red Flag/Fire Weather/Air Quality on trails), 30-day USGS drawdown slopes and submerged concrete run geometry for boat ramps, simultaneous 3-craft safety dispatch matrices for rivers, King-Tide vs. Spring/Neap classification for tidepools, 0–100 drop quality scores for shellfish estuaries, dynamic dune-to-surf usable bench widths for 4x4 beaches, 150-mile polar bearings and exertion-tier calls for wildfire smoke, and gauge staleness downgrade guards.
 - Replaced the shared v1 FieldState CSS/JS starter shell across all six pages (`G-108` `/boat-ramp-water-level-usability/`, `G-109` `/river-tubing-float-conditions/`, `G-110` `/tidepool-minus-tide-finder/`, `G-111` `/coastal-crabbing-clamming-tide-window/`, `G-112` `/beach-driving-tide-sand-passability/`, `G-113` `/wildfire-smoke-trail-air-quality/`) with six bespoke Experience OS 2.1 architectures (`*-exp.css`, `*-app.js`, and shared client-only `fieldstate-ics.js` calendar alarm exports), six Experience Briefs (`docs/experience-briefs/`), and six 3-concept comparison SVGs (`experience-foundry/pilots/`).

@@ -69,6 +69,7 @@ async function main(){
   try{
     for(const width of widths){
       const page=await browser.newPage({viewport:{width,height:920},deviceScaleFactor:1});
+      await page.route(/googletagmanager|googlesyndication|google-analytics|doubleclick/,r=>r.abort());
       const pageErrors=[];
       page.on('pageerror',error=>pageErrors.push(String(error.message||error)));
       let holdBruceOptions=false;
@@ -102,6 +103,7 @@ async function main(){
         return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(payload(verdict))});
       });
       await page.goto(base+'/snowmobile/',{waitUntil:'domcontentloaded'});
+      await page.locator('.route-break-inline-link').click();
       await page.waitForSelector('#route-break-form');
       const decisionOrder=await page.evaluate(()=>{
         const route=document.querySelector('.route-break-tool');
@@ -207,4 +209,7 @@ async function main(){
     await browser.close();
   }
 }
-main().catch(error=>{console.error(error);process.exitCode=1;});
+main().then(async()=>{
+  // Exercise the new overview on the PR build even before it reaches production.
+  if(base==='http://127.0.0.1:4173')await require('./verify-snowmobile-atlas-browser.cjs')();
+}).catch(error=>{console.error(error);process.exitCode=1;});

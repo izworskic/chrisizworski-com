@@ -17,6 +17,12 @@ function validate(data,today){
   const model=p.modelId===null?null:Object.hasOwn(H.models,p.modelId)?H.models[p.modelId]:null;
   if(p.modelId!==null&&(!model||p.biofix!==model.biofix)||p.modelId===null&&p.biofix!==null)throw Error('Model or starting stage mismatch');
   const clean={id:p.id,crop:p.crop.trim(),bed:p.bed.trim(),siteId:p.siteId,date:p.date,packetDays:p.packetDays,modelId:p.modelId,biofix:p.biofix};
+  // Optional planning reference only. It never changes a harvest model,
+  // weather region or observation. Old exports have no guideCropId.
+  if(p.guideCropId!==undefined){
+   if(typeof p.guideCropId!=='string'||!/^[a-z][a-z0-9-]{0,48}$/.test(p.guideCropId))throw Error('Invalid crop reference');
+   clean.guideCropId=p.guideCropId;
+  }
   if(p.productivity!==undefined&&p.productivity!==null){
    const q=p.productivity,groups=['tomatoes','peppers','cucumbers','squash','beans','brassicas','potatoes','corn','leafy','roots','onions','herbs','melons','other'];
    const dimension=v=>typeof v==='number'&&Number.isFinite(v)&&v>=.1&&v<=100;

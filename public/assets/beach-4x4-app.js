@@ -23,17 +23,24 @@
   }
 
   function render(d) {
+    var alertEl = $('bxAlert');
+    var hasAlerts = Array.isArray(d.alerts) && d.alerts.length > 0;
+    var none = d.alertStatus === 'none' && Array.isArray(d.alerts) && !hasAlerts;
+    var unknown = !hasAlerts && !none;
+    alertEl.hidden = false;
+    alertEl.className = none ? 'bx-meta' : 'bx-alert';
+    alertEl.textContent = hasAlerts ? 'NWS alert — ' + d.alerts.map(function (a) { return a.event; }).join(', ')
+      : none ? 'No matching NWS coastal alerts at the last check.'
+      : 'NWS coastal alerts unavailable. ';
+    if (unknown) {
+      var link = document.createElement('a');
+      link.href = 'https://www.weather.gov/';
+      link.textContent = 'Check weather.gov';
+      alertEl.appendChild(link);
+    }
     lastData = d;
     var strict = !!STRICT_4WD[d.spotId];
     text('bxPlaceName', d.name);
-
-    var alertEl = $('bxAlert');
-    if (d.alerts && d.alerts.length) {
-      alertEl.hidden = false;
-      alertEl.textContent = 'National Weather Service alert: ' + d.alerts.map(function (a) { return a.event; }).join(', ') + '.';
-    } else {
-      alertEl.hidden = true;
-    }
 
     var warnEl = $('bxWarn');
     if (veh === '2wd' && strict) {
@@ -51,6 +58,10 @@
     var vEl = $('bxVerdict');
     vEl.setAttribute('data-level', lvl);
     vEl.textContent = d.headline;
+    if (unknown && d.status === 'GO') {
+      vEl.setAttribute('data-level', 'caution');
+      vEl.textContent = 'Check current alerts before deciding.';
+    }
 
     var anom = Number(d.anomalyFt || 0);
     var anomStr = (anom >= 0 ? '+' : '') + anom.toFixed(2) + ' ft';
@@ -62,7 +73,7 @@
     facts.appendChild(row('Exit narrow corridors by', d.mustExitBy));
     facts.appendChild(row('Live surge vs. tide chart', anomStr + (d.observedFt != null ? ' (observed ' + d.observedFt.toFixed(2) + ' ft MLLW)' : '')));
     facts.appendChild(row('Pinch / overwash thresholds', d.safeMaxFt.toFixed(1) + ' ft / ' + d.pinchMaxFt.toFixed(1) + ' ft MLLW'));
-    facts.appendChild(row('Recommended tire pressure', d.psiSpec));
+    if (!unknown && d.status !== 'NO-GO') facts.appendChild(row('Recommended tire pressure', d.psiSpec));
     facts.appendChild(row('Daylight', (d.sunrise || '—') + ' to ' + (d.sunset || '—')));
 
     var hrsEl = $('bxHours');
@@ -82,8 +93,10 @@
 
   function load(id) {
     var my = ++seq;
+    lastData = null;
+    result.hidden = true;
     status('Checking live NOAA surge and NWS alerts…');
-    fetch('/api/fieldstate-live?domain=beach-driving&id=' + encodeURIComponent(id), { cache: 'no-store' })
+    fetch('/api/fieldstate-live?domain=beach-driving&id=' + encodeURIComponent(id) + '&v=2.1', { cache: 'no-store' })
       .then(function (r) { return r.json().then(function (b) { if (!r.ok || b.error) throw new Error(b && b.error || 'Unavailable'); return b; }); })
       .then(function (d) {
         if (my !== seq) return;

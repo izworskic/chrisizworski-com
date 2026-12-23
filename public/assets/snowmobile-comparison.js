@@ -28,13 +28,13 @@
   function evaluate(region,context={},drive=null,maxHours=3){
     const route=region.route||{};
     let state='UNKNOWN',label='Verify local conditions',rank=2;
-    if(route.routeState==='ROUTE_BROKEN'||route.band==='CLOSED'){
-      state='CLOSED';label='Closure on mapped route';rank=4;
+    if(!context.fresh||region.error){
+      state='UNAVAILABLE';label='Current evidence unavailable';rank=3;
+    }else if(route.routeState==='ROUTE_BROKEN'||route.band==='CLOSED'||region.restrictions?.matchedSegments>0){
+      state='CLOSED';label='Check affected trail segments';rank=4;
     }else if(!context.active||route.band==='OFF_SEASON'){
       state='OFF_SEASON';label='Plan for the season';rank=2;
-    }else if(region.error||!context.fresh){
-      state='UNAVAILABLE';label='Current evidence unavailable';rank=3;
-    }else if(context.closuresVerified!==true||route.legalVerification!=='CURRENT_LAYER_CHECKED'){
+    }else if(region.restrictions?.complete===false||context.closuresVerified!==true||route.legalVerification!=='CURRENT_LAYER_CHECKED'){
       state='UNVERIFIED';label='Closure check incomplete';rank=3;
     }else if(Number.isFinite(route.score)&&Number.isFinite(route.confidence)&&route.confidence>=50){
       if(route.score>=72){state='CANDIDATE';label='Stronger trip candidate';rank=0;}
@@ -64,7 +64,7 @@
   // age at display time so cached data cannot prolong a report's freshness.
   function clubEvidence(data,key,now=Date.now()){
     const age=now-Date.parse(data?.checkedAt);
-    if(data?.region!==key||!Array.isArray(data.reports)||!data.reports.length||
+    if(data?.region!==key||!Array.isArray(data.reports)||!data.reports.length||data.reports.some(r=>!r||typeof r!=='object')||
       !Number.isFinite(age)||age<0||age>30*60000)return null;
     const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/Detroit',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(now));
     const part=type=>parts.find(p=>p.type===type).value;

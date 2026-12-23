@@ -1,0 +1,13 @@
+#lift-window{border-top:4px solid var(--lake);background:#fff;padding:clamp(1rem,2vw,1.5rem);margin:1rem 0}
+#lift-window h2{margin:.2rem 0;font-size:clamp(1.25rem,2.5vw,1.65rem);line-height:1.25}
+#lift-window p{margin:.35rem 0;max-width:75ch}
+#lift-answer{font-size:1.06rem;color:var(--blue);font-weight:650}
+#lift-plan{margin:.8rem 0;border-block:1px solid var(--line)}
+#lift-plan summary{font-weight:700;color:var(--blue);cursor:pointer;padding:.75rem 0}
+#lift-plan .lift-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.75rem}
+#lift-plan label{display:flex;flex-direction:column;justify-content:flex-end;font-weight:600;font-size:.94rem}
+#lift-plan :is(input,select){color:var(--ink);background:white;min-width:0;width:100%;min-height:46px;border:1px solid #60798b;border-radius:6px;padding:6px;font:inherit;font-size:1rem}
+#lift-window button{cursor:pointer;background:none;border:0;text-decoration:underline;font:inherit;color:var(--blue);min-height:44px;padding:0 .6rem}
+#lift-window a{display:inline-block;padding:10px 0;color:var(--blue);text-decoration:underline}
+#lift-window :focus-visible{outline:3px solid #076782;outline-offset:3px}
+#lift-window [hidden]{display:none}

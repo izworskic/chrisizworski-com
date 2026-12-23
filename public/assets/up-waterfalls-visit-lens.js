@@ -19,7 +19,7 @@ const sources=Object.freeze({
  munising:'https://www.nps.gov/places/munising-falls.htm'
 });
 const safeText=(value)=>String(value||'').replace(/\s+/g,' ').trim();
-const localISO=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
+const localISO=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Detroit'}).format(new Date());
 date.value=localISO();
 lensRegion.value=region.value;
 const duration=c=>{
@@ -71,6 +71,24 @@ function guidance(c,when){
  if(!materialCaution)notice.push('This could be a good stop for your day. Check the latest park trail and road notes before heading out.');
  return {excluded:false,level:materialCaution||status==='seasonal'||status==='restricted'?'extra-check':'check',notice};
 }
+// Apply road and trip-mode constraints after the Rust/JS duration and publication checks.
+function roadReview(c,when,base){
+ const id=c.dataset.id,m=when.getMonth()+1,winter=m===12||m<=3;
+ if(base.excluded)return base;
+ let reason='';
+ if(id==='horseshoe-falls'&&(m>=11||m<=4)){
+  reason='The operator lists early May to mid-October. Leave this paid attraction off the driving plan outside its season.';
+ }else if(winter&&id==='laughing-whitefish-falls'){
+  reason='Winter approach only. The DNR lists a seasonal road with no plowing or turnaround. Leave this drive off the plan.';
+ }else if(winter&&['miners-falls','elliot-falls','sable-falls','chapel-falls','mosquito-falls','bridalveil-falls','spray-falls'].includes(id)){
+  reason='Winter approach only. From December through March, unplowed park roads are closed to cars. The usual parking and walk times do not apply.';
+ }else if((m>=11||m<=4)&&['upper-hungarian-falls','middle-hungarian-falls','lower-hungarian-falls'].includes(id)){
+  reason='Golf Course Road is seasonal and unplowed in winter. Do not plan the usual drive to the trailhead.';
+ }else if((m===12||m<=5)&&id==='nonesuch-falls'){
+  reason='The usual Porkies road approach is seasonal. Check the DNR road opening before planning a drive.';
+ }
+ return reason?{...base,excluded:true,roadHold:true,notice:[reason,...base.notice.filter(v=>!v.startsWith('This could'))]}:base;
+}
 function gather(){
  const parsed=date.value?new Date(date.value+'T12:00:00'):new Date(NaN);
  const valid=Number.isFinite(parsed.valueOf());
@@ -82,10 +100,18 @@ function gather(){
  // Visitors specifically searching those names may inspect them with the explicit limitations intact.
  const searched=(document.getElementById('q')?.value||'').trim().toLowerCase();
  const explicitOnly=new Set(['scott-falls','houghton-douglass-falls']);
+ // A map listing is not always a timed stop. Keep these guides findable by name.
+ for(const c of active){
+  const kind=c.dataset.kwKind,m=when.getMonth()+1;
+  if(['hold','check','hike'].includes(kind)||(kind==='walk'&&(m>=11||m<=4))||
+    (kind==='thaw'&&(m<6||m>10)))explicitOnly.add(c.dataset.id);
+ }
+ // Keep the searchable winter guide, but don't suggest a normal drive out of season.
+ if(when.getMonth()>=10||when.getMonth()<=3)explicitOnly.add('bond-falls');
  const qualifying=active.map(c=>{
   const effort=duration(c), access=guidance(c,when);
   const p=native?.policy(c,when);
-  return {c,effort,access:p?{...access,excluded:p.excluded,level:p.level}:access};
+  return {c,effort,access:roadReview(c,when,p?{...access,excluded:p.excluded,level:p.level}:access)};
  }).filter(x=>
   (!explicitOnly.has(x.c.dataset.id)||(searched&&x.c.dataset.name.toLowerCase().includes(searched)))&&!x.access.excluded&&
  (native?native.budgetAllows(x.effort.max,limit):(Number.isFinite(limit)?x.effort.max!==null&&x.effort.max<=limit:true)));
@@ -119,6 +145,19 @@ function googleLocation(c){
 function sourceLink(c){const link=document.createElement('a');link.href=c.dataset.arrivalSource||c.dataset.url;link.rel='noopener noreferrer';link.target='_blank';link.textContent='See park and access details';return link;}
 function render(){
  const data=gather();picks.replaceChildren();
+ // Follow the selected visit, including a day restored from a shared trip.
+ for(const link of document.querySelectorAll('#western-trips a')){
+  const url=new URL(link.href,location.href);
+  if(data.valid)url.searchParams.set('day',date.value);
+  else url.searchParams.delete('day');
+  if(budget.value==='all')url.searchParams.delete('minutes');
+  else url.searchParams.set('minutes',budget.value);
+  link.href=url.href;
+ }
+ if(!data.valid){
+  verdict.textContent='Choose a date to compare seasonal access.';
+  currentSelection.textContent='';baseline.textContent='';return;
+ }
  const longRange=data.when.getFullYear()>2027||(data.when.getFullYear()===2027&&data.when.getMonth()>5);
  const preface=longRange?'Your travel date is beyond the latest access notes in this guide. Check fresh park updates. ':'';
  const singular=data.qualifying.length===1?'waterfall stop fits':'waterfall stops fit';
@@ -126,6 +165,14 @@ function render(){
  baseline.textContent=data.limit===Infinity?'Take your time at the falls; driving between U.P. regions is a separate part of the day.':
   'Allow up to '+data.limit+' minutes at each waterfall, plus time for the drive and changing weather.';
  const iso=data.valid?date.value:'your selected travel day';
+ if(lensRegion.value==='Menominee River border'){
+  baseline.textContent+=' Use Michigan for Misicot. Pemene, Quiver and Sand Portage start on the Wisconsin side. The lots are separate.';
+ }
+ if(lensRegion.value==='Eastern U.P.'&&data.active.some(c=>c.dataset.id==='tahquamenon')){
+  verdict.textContent='Upper and Lower Falls have separate entrances. Choose a visit length in the Tahquamenon planner.';
+  const a=textEl('a','Plan Tahquamenon Falls from Paradise or Newberry','pill-link');
+  a.href='/tahquamenon-falls/';picks.appendChild(a);currentSelection.textContent='';return;
+ }
  if(!data.chosen.length){
   const empty=textEl('div','No waterfall stops match those choices for '+iso+'. Try a different region or allow more time on the trail.','visit-empty');picks.appendChild(empty);
   currentSelection.textContent='Choose a waterfall to see it on the map, with trail details in its guide.';return;
@@ -134,7 +181,7 @@ function render(){
   const id=c.dataset.id,card=document.createElement('article');card.className='visit-pick';card.dataset.visitPick=id;
   if(selectedId===id)card.classList.add('is-selected');
   const head=textEl('p','WATERFALLS TO EXPLORE · '+c.dataset.region,'visit-kicker');
-  const title=document.createElement('h3');const guide=document.createElement('a');guide.href=c.dataset.url;guide.textContent=c.dataset.name;title.appendChild(guide);
+  const title=document.createElement('h3');const guide=document.createElement('a');guide.href=c.dataset.url+(window.UPTripAccess?.has(c.dataset.id)&&data.valid?'?day='+date.value+'#visitor-parking':'');guide.textContent=c.dataset.name;title.appendChild(guide);
   const time=textEl('p','On site: '+(effort.text||'published time unavailable')+' · '+safeText(c.dataset.statusLabel),'visit-meta');
   const why=textEl('p',access.notice[0],'visit-why');
   const remaining=access.notice.slice(1);
@@ -168,7 +215,7 @@ region.addEventListener('change',()=>{lensRegion.value=region.value;render();});
 for(const id of ['visit-budget','visit-date','effort','access'])document.getElementById(id)?.addEventListener('change',render);
 document.getElementById('q')?.addEventListener('input',render);
 document.addEventListener('upfall:selected',e=>{const id=e.detail?.id;if(!id||!picks.querySelector('[data-visit-pick="'+id+'"]'))return;selectedId=id;render();});
-window.UPWaterfallVisitLens={review(id){const card=cards.find(c=>c.dataset.id===id);const when=new Date((date.value||localISO())+'T12:00:00');return card?guidance(card,Number.isFinite(when.valueOf())?when:new Date()):null;},travelDate(){return date.value;},engine(){return window.UPWaterfallsRust?.current?.()?.engine||'javascript-fallback';}};
+window.UPWaterfallVisitLens={review(id){const card=cards.find(c=>c.dataset.id===id);if(!date.value&&card)return {excluded:true,roadHold:true,level:'hold',notice:['Select a date to check road access.']};const when=new Date(date.value+'T12:00:00');const whenValid=Number.isFinite(when.valueOf())?when:new Date();return card?roadReview(card,whenValid,guidance(card,whenValid)):null;},travelDate(){return date.value;},engine(){return window.UPWaterfallsRust?.current?.()?.engine||'javascript-fallback';}};
 date.addEventListener('change',()=>document.dispatchEvent(new Event('upfall:review-updated')));
 render();
 // Hydrate Rust after the HTML-first planner renders. Every card/month/time

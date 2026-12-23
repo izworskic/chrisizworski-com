@@ -38,6 +38,16 @@ if (!html.includes('data-ballard-ctr-v1="tools-links"')) {
   html = html.replace(ballardToolsAnchor, ballardToolsNav + ballardToolsAnchor);
 }
 fs.writeFileSync(file, html);
+
+// Publish only the directory fields the homepage needs. Use the same registered
+// entries as the ItemList so a new tool is searchable on its first build.
+const homeTools = cards.map(([markup, href, title]) => ({
+  href,
+  title: plain(title),
+  tags: plain(markup.match(/ data-tags="([^"]*)"/)?.[1] || ''),
+}));
+fs.writeFileSync('public/assets/home-tools.json', JSON.stringify(homeTools) + '\n');
+
 console.log(`Tools directory reconciled: ${cards.length} visible and structured entries`);
 
 function reconcileMarylandBayBridgeNationalTools() {

@@ -1,0 +1,70 @@
+[
+  {
+    "season": "2026-27", "id": "stewart-j-cort", "name": "Stewart J. Cort",
+    "harborId": "sturgeon-bay", "date": "2026-10-31", "kind": "port_entry",
+    "text": "The port log records an arrival in Sturgeon Bay. It does not identify the final cargo trip or a dock.",
+    "publisher": "Maritime Optima",
+    "source": "https://maritimeoptima.com/public/ports/pages/USSUE?country=United_States&name=Sturgeon_Bay"
+  },
+  {
+    "season": "2026-27", "id": "arthur-m-anderson", "name": "Arthur M. Anderson",
+    "harborId": "toledo", "date": "2026-12-01", "kind": "yard_move",
+    "text": "Tugs moved the Anderson within Toledo to Ironhead Marine for shipyard work. The ship was already in long-term layup.",
+    "publisher": "13abc",
+    "source": "https://www.13abc.com/2026/12/01/famous-great-lakes-freighter-begins-new-chapter-toledo-shipyard/",
+    "context": {
+      "text": "Boatnerd lists Ironhead for this winter. The move establishes a yard visit, with no new inbound voyage or final berth verified.",
+      "publisher": "Boatnerd",
+      "source": "https://www.boatnerd.com/vessel-passage/winter-layup-lists/2026-27/"
+    }
+  },
+  {
+    "season": "2025-26", "id": "american-spirit", "name": "American Spirit",
+    "harborId": "toledo", "date": "2026-01-15", "kind": "lock_passage",
+    "text": "American Spirit made the season’s last transit through the Soo Locks.",
+    "publisher": "American Maritime Officers",
+    "source": "https://www.amo-union.org/conclusion-of-great-lakes-navigation-season-highlights-need-for-icebreaking-assets/"
+  },
+  {
+    "season": "2025-26", "id": "american-spirit", "name": "American Spirit",
+    "harborId": "toledo", "date": "2026-01-21", "kind": "facility_note",
+    "text": "Boatnerd lists CSX Docks in Toledo. The arrival report does not verify the specific dock.",
+    "publisher": "Boatnerd",
+    "source": "https://www.boatnerd.com/vessel-passage/winter-layup-lists/2025-26/"
+  },
+  {
+    "season": "2025-26", "id": "john-j-boland", "name": "John J. Boland",
+    "harborId": "superior", "date": "2026-01-16", "kind": "winter_arrival",
+    "text": "The Boland entered the Duluth ship canal before sunrise for winter layup across the harbor in Superior.",
+    "publisher": "1 Long 2 Short",
+    "source": "https://www.youtube.com/watch?v=fbBckZlt2uU"
+  },
+  {
+    "season": "2025-26", "id": "honorable-james-l-oberstar", "name": "Honorable James L. Oberstar",
+    "harborId": "superior", "date": "2026-01-13", "kind": "winter_arrival",
+    "text": "The Oberstar entered the Twin Ports for winter layup at Fraser Shipyards.",
+    "publisher": "1 Long 2 Short",
+    "source": "https://www.youtube.com/watch?v=T1RugodxcBM"
+  },
+  {
+    "season": "2025-26", "id": "burns-harbor", "name": "Burns Harbor",
+    "harborId": "superior", "date": "2026-01-13", "kind": "layup_date",
+    "text": "Boatnerd lists the start of layup at Elevator M. The last inbound passage is undocumented here.",
+    "publisher": "Boatnerd",
+    "source": "https://www.boatnerd.com/vessel-passage/winter-layup-lists/2025-26/"
+  },
+  {
+    "season": "2025-26", "id": "mesabi-miner", "name": "Mesabi Miner",
+    "harborId": "superior", "date": "2026-01-10", "kind": "layup_date",
+    "text": "Boatnerd lists the start of layup at Fraser. The last inbound passage is undocumented here.",
+    "publisher": "Boatnerd",
+    "source": "https://www.boatnerd.com/vessel-passage/winter-layup-lists/2025-26/"
+  },
+  {
+    "season": "2025-26", "id": "indiana-harbor", "name": "Indiana Harbor",
+    "harborId": "superior", "date": "2026-01-05", "kind": "layup_date",
+    "text": "Boatnerd lists Lakehead Pipeline. The port’s later roster names Ogdensburg Pier. No move between them has been verified.",
+    "publisher": "Boatnerd",
+    "source": "https://www.boatnerd.com/vessel-passage/winter-layup-lists/2025-26/"
+  }
+]

@@ -41,7 +41,7 @@
       "name": "Free Seed Catalogs to Request Now",
       "description": "How to get each seed company's catalog: free print, paid print or a downloadable copy, with request pages checked every week.",
       "datePublished": "2026-12-01",
-      "dateModified": "2026-12-09",
+      "dateModified": "2026-12-23",
       "author": {
         "@id": "https://chrisizworski.com/#person"
       },
@@ -244,6 +244,43 @@
 }
 </script>
 <!-- seed-catalogs:jsonld:end -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CreativeWork",
+  "@id": "https://chrisizworski.com/seed-catalogs/#field-note",
+  "url": "https://chrisizworski.com/seed-catalogs/#field-note",
+  "name": "What’s for supper next August?",
+  "author": {
+    "@type": "Person",
+    "@id": "https://chrisizworski.com/#person",
+    "name": "Chris Izworski",
+    "url": "https://chrisizworski.com/"
+  },
+  "isPartOf": {
+    "@type": "WebPage",
+    "url": "https://chrisizworski.com/seed-catalogs/"
+  },
+  "image": [
+    {
+      "@type": "ImageObject",
+      "@id": "https://chrisizworski.com/chris-izworski-photos/#image-54",
+      "contentUrl": "https://chrisizworski.com/assets/garden/chris-izworski-seed-saving-garden-6.jpg",
+      "url": "https://chrisizworski.com/chris-izworski-photos/#frame-054",
+      "name": "Dark flower seeds behind the window of a zinnia envelope",
+      "caption": "The zinnia packet holds a surprisingly varied handful of shapes.",
+      "width": 1280,
+      "height": 963,
+      "creator": {
+        "@id": "https://chrisizworski.com/#person"
+      },
+      "creditText": "Chris Izworski · Freighter View Farms",
+      "encodingFormat": "image/jpeg"
+    }
+  ],
+  "isBasedOn": "https://freighterviewfarms.com/2024/11/06/first-seed-catalog-arrives/"
+}
+</script>
 <link rel="stylesheet" href="/assets/garden-tools/fvf-universe.css?v=20261113c">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -256,6 +293,7 @@ p{margin:0 0 14px;font-size:16px}
 .answer{font-size:18px;line-height:1.5;margin:0 0 6px}
 .answer strong{color:var(--fvfu-pine)}
 .checkline{font-size:14px;color:var(--fvfu-muted);margin:0 0 22px}
+.filters[hidden]{display:none}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px;padding:0;border:0}
 .filters legend{font-size:14px;font-weight:600;margin-bottom:8px;float:left;width:100%}
 .filters button{min-height:44px;padding:0 16px;border:1px solid var(--fvfu-line);border-radius:999px;background:#fff;color:var(--fvfu-ink);font:inherit;font-size:15px;cursor:pointer}
@@ -302,8 +340,17 @@ p{margin:0 0 14px;font-size:16px}
 }
 </style>
 <script defer src="/assets/tool-engagement.js"></script>
+<link rel="stylesheet" href="/assets/garden-tools/garden-path.css?v=20261215">
+<link rel="stylesheet" href="/assets/garden-tools/garden-notebook.css?v=20261219">
+<link rel="stylesheet" href="/assets/author-notes.css">
 </head>
 <body class="fvfu">
+<nav class="farm-path" aria-label="Michigan garden">
+ <a href="/michigan-gardening/#garden-season"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-6C12 9 9 6 2 6c0 6 4 9 10 9Zm0-3c0-8 3-14 10-14 0 6-3 9-10 9M5 21h14"/></svg>My garden</a>
+ <a href="/michigan-gardening/#garden-month-title">This month</a>
+ <a href="/michigan-gardening/#field-journal">Journal</a>
+ <a href="/michigan-gardening/#garden-tools">Find tools</a>
+</nav>
 <p class="fvfu-place">Bay City &middot; Zone 6a &middot; Saginaw Bay</p>
 <header class="site-header">
 <a class="fvfu-seal" href="/michigan-gardening/" aria-label="Freighter View Farms garden tools"><img src="/assets/garden-tools/freighter-view-farms-seal.webp" width="60" height="60" alt="" decoding="async"></a>
@@ -311,16 +358,24 @@ p{margin:0 0 14px;font-size:16px}
 <p class="fvfu-wordmark"><a href="/michigan-gardening/">Freighter View Farms</a></p>
 <p class="site-title">Garden tools by <a href="/">Chris Izworski</a></p>
 </div>
-</header>
+<details class="farm-menu"><summary>Site menu</summary>
 <nav class="site-nav">
   <a href="/michigan-gardening/">Gardening</a>
   <a href="/heirloom-variety-matchmaker/">Variety matchmaker</a>
   <a href="/seed-starting-guide/">Seed starting</a>
   <a href="https://freighterviewfarms.com" target="_blank" rel="noopener">Freighter View Farms &#x2197;</a>
 </nav>
-<main class="wrap">
-  <p class="kicker">Seed catalog season</p>
+</details>
+</header>
+<div class="gn-cover">
+ <img class="gn-photo" src="/assets/garden-notebook/seed-packets.webp" alt="" decoding="async">
+ <div class="gn-page">
   <h1>Free seed catalogs you can request now</h1>
+  <p class="gn-prompt">Try a new variety before you order your old favorites.</p>
+  <div class="gn-links"><a href="/seed-finder/">Compare seed prices</a><a href="/living-garden/">Plan a bed →</a></div>
+ </div>
+</div>
+<main class="wrap">
 <!-- seed-catalogs:answer:start -->
   <p class="answer"><strong>15 of 30</strong> seed companies here mail a free print catalog when you ask. 6 more offer print copies that are paid, limited or sent on request, and 14 link a catalog you can read online today.</p>
 <!-- seed-catalogs:answer:end -->
@@ -653,6 +708,21 @@ p{margin:0 0 14px;font-size:16px}
     <p>Some sites turn away automated checks. Those rows say the page could not be verified, not that it works; try the link yourself.</p>
   </section>
 
+  <section id="field-note" class="shore-note" aria-labelledby="field-note-title">
+    <figure>
+      <a href="/assets/garden/chris-izworski-seed-saving-garden-6.jpg"><img src="/assets/garden/chris-izworski-seed-saving-garden-6.jpg" alt="Queen Lime zinnia seeds showing through the windows of brown paper packets" width="1280" height="963" loading="lazy" decoding="async" style="max-width:100%;height:auto"></a>
+      <figcaption>Queen Lime zinnia seeds. A little room in the garden for a bouquet, too.</figcaption>
+    </figure>
+    <div class="note-text">
+      <p class="note-label">Why I built this</p>
+      <h2 id="field-note-title">What’s for supper next August?</h2>
+      <p>Here it was, early November, and I was already thinking about what to do with next year’s tomatoes. The first seed catalog had arrived.</p>
+      <p>We’d had an Italian garden one year here at Freighter View Farms. San Marzano and Roma tomatoes, Italian frying peppers and plenty of Genovese basil. This time I had a pot of ragù in mind, the kind you let simmer all afternoon.</p>
+      <p>I’ve marked the companies that mail a free catalog for those of you who enjoy paging through one as much as I do. Pick a meal you’d like to make next August and see how much of it you can grow.</p>
+      <p class="note-source"><a href="/chris-izworski/">Chris Izworski</a> · <a href="https://freighterviewfarms.com/2024/11/06/first-seed-catalog-arrives/">The first seed catalog of the season</a></p>
+    </div>
+  </section>
+
   <section class="related" aria-labelledby="related-h">
     <h2 id="related-h">Once the catalogs arrive</h2>
     <p>Already know what you want? <strong><a href="/seed-finder/" data-track-tool="seed-finder" data-placement="seed-catalogs-related">Compare seed prices</a></strong> across online seed stores instead of waiting for catalogs.</p>
@@ -665,7 +735,7 @@ p{margin:0 0 14px;font-size:16px}
     </ul>
   </section>
 
-  <p class="byline">Compiled by <a href="/">Chris Izworski</a> at Freighter View Farms in Bay City, Michigan, who orders from Johnny's, Baker Creek and a stack of others every winter. Know a seed company with a catalog worth adding? Reach out through <a href="https://freighterviewfarms.com" target="_blank" rel="noopener">Freighter View Farms</a>.</p>
+  <p class="byline">I order from Johnny's, Baker Creek and a stack of others every winter here in Bay City, Michigan. Know a seed company with a catalog worth adding? Reach out through <a href="https://freighterviewfarms.com" target="_blank" rel="noopener">Freighter View Farms</a>.</p>
 </main>
 <script src="/assets/seed-catalogs.js" defer></script>
 </body>

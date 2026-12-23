@@ -19,6 +19,11 @@ function responseFor(scope){
  const now=new Date(),v={mmsi:fakeMode==='photo'?'316009090':'316123456',name:fakeMode==='photo'?'ALGOMA EQUINOX':'TEST VESSEL — NOT REAL',lat:44.978,lon:-74.851,
   speedKnots:5.2,heading:240,course:220,shipType:70,lengthMeters:200,beamMeters:24,seen:new Date(+now-120000).toISOString(),
   regionIds:['massena'],...(shapeCases[fakeMode]||{})};
+ if(fakeMode==='at-lock'){
+   const lock=REFERENCE.locks.find(l=>l.id==='eisenhower');
+   v.lat=lock.lat;v.lon=lock.lon;
+ }
+ if(fakeMode==='stale-board')v.seen=new Date(+now-31*60000).toISOString();
  if(fakeMode==='unavailable')return{status:502,data:{ok:false,state:'unavailable'}};
  const includes=scope==='all'||scope==='massena';
  const vessels=fakeMode==='empty'||!includes?[]:[v];
@@ -46,6 +51,66 @@ const server=http.createServer((req,res)=>{
   res.end(buf);
  }catch(_){res.writeHead(404);res.end('not found');}
 });
+async function verifyLockBoard(base,browser,width){
+ const ctx=await browser.newContext({viewport:{width,height:844},reducedMotion:'reduce'});
+ const page=await ctx.newPage(),errors=[];
+ page.setDefaultTimeout(6500);
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.abort());
+ const visit=async path=>{
+   await page.goto(base+path);
+   await page.locator('[data-seaway-ready="true"]').waitFor();
+   await page.locator('#refreshReports:enabled').waitFor();
+ };
+ const click=selector=>page.locator(selector).click();
+ const text=selector=>page.locator(selector).innerText();
+ try{
+  await visit('/st-lawrence-seaway/');
+  assert.equal(await page.locator('[data-list]').count(),7);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  if(width<=390)assert.ok(await page.locator('[data-list=iroquois]').evaluate(a=>a.getBoundingClientRect().bottom<=innerHeight));
+  assert.match(await text('[data-near=eisenhower]'),/TEST VESSEL/);
+  await click('[data-board=snell]');
+  assert.match(await text('.sl-card:visible'),/different lock, Eisenhower/);
+  assert.equal(new URL(page.url()).searchParams.get('lock'),'snell');
+  if(width<=390)await page.locator('#sl-select').selectOption('eisenhower');
+  else await click('[data-board=eisenhower]');
+  assert.match(await text('.sl-card:visible'),/TEST VESSEL/);
+  await click('#visitClock summary');
+  await page.locator('#visitDay').fill('2026-12-16');
+  await page.locator('#visitTime').fill('08:00');
+  assert.match(await text('#visitResult'),/Before/);
+  await page.locator('#visitTime').fill('09:01');
+  assert.match(await text('#visitResult'),/Within regular/);
+  await page.goBack();
+  assert.equal(new URL(page.url()).searchParams.get('lock'),'snell');
+  assert.match(await text('.sl-card:visible'),/Snell Lock/);
+  if(width<=390)await click('.sl-back a');
+  await click('[data-board=iroquois]');
+  await click('[data-shore=iroquois-point]');
+  assert.match(await text('#viewingDetail'),/Iroquois Point/);
+  assert.equal(new URL(page.url()).searchParams.get('view'),'iroquois-point');
+  await visit('/eisenhower-lock/');
+  assert.match(await text('.sl-card:visible'),/Eisenhower Lock/);
+  assert.equal(await page.locator('.sl-card:visible .sl-main').getAttribute('href'),REFERENCE.officialQueue+'?LocationId=4765');
+  await click('.sl-nav .ships-jump');
+  await page.locator('#shipSearch').fill('316123456');
+  assert.match(await text('#shipList'),/TEST VESSEL/);
+  if(width===390){
+    fakeMode='stale-board';
+    await visit('/eisenhower-lock/');
+    assert.match(await text('.sl-card:visible .sl-signal'),/over 30 minutes/);
+    assert.doesNotMatch(await text('.sl-card:visible .sl-signal'),/TEST VESSEL/);
+    fakeMode='unavailable';
+    await visit('/eisenhower-lock/');
+    assert.match(await text('.sl-card:visible .sl-signal'),/unavailable/);
+    assert.ok(await page.getByRole('link',{name:/^Official lock times.*Eisenhower/}).isVisible());
+    fakeMode='recent';
+  }
+  assert.deepEqual(errors,[]);
+ }finally{await ctx.close();}
+}
+
 async function run(base,browser,width){
  const context=await browser.newContext({viewport:{width,height:width<600?840:960},reducedMotion:'reduce'});
  const page=await context.newPage(),errors=[];
@@ -105,6 +170,30 @@ async function run(base,browser,width){
  assert.equal(await panel.isVisible(),false,'different river region clears selected journey');
  assert.ok(errors.every(msg=>!msg.includes('SeawayFollow')&&!msg.includes('followFreighter')),'follow code page errors '+errors.join('; '));
  await context.close();
+}
+
+async function verifyLockLabel(base,browser,omitSymbols){
+ const ctx=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
+ try{
+   const page=await ctx.newPage(),errors=[];
+   page.on('pageerror',e=>errors.push(e.message));
+   await page.route('**/*',r=>{
+     const url=r.request().url();
+     return url.startsWith(base)&&!(omitSymbols&&url.includes('seaway-vessel-icons.js'))?r.continue():r.abort();
+   });
+   await page.goto(base+'/eisenhower-lock/');
+   const marker=page.locator('#seawayMap .seaway-ship-marker').first();
+   const number=page.locator('#seawayMap .seaway-lock-marker.is-selected').first();
+   await marker.waitFor({state:'visible',timeout:5000});
+   const ship=await marker.boundingBox(),lock=await number.boundingBox();
+   assert.ok(Math.abs(ship.y+ship.height/2-lock.y-lock.height/2)>(ship.height+lock.height)/2||
+     Math.abs(ship.x+ship.width/2-lock.x-lock.width/2)>(ship.width+lock.width)/2,'the ship cannot cover its lock number');
+   assert.equal(await number.textContent(),'6');
+   await page.locator('#shipSearch').fill('no match');
+   assert.equal(await marker.count(),0);
+   assert.equal(await number.evaluate(n=>n.style.translate),'','label returns to lock when the ship is hidden');
+   assert.deepEqual(errors,[]);
+ }finally{await ctx.close();}
 }
 
 async function verifyVesselIcon(base,browser,mode,kind,size){
@@ -183,6 +272,10 @@ async function verifyPhoto(base,browser,broken=false){
  try{
   browser=await chromium.launch({executablePath:CHROME,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
   for(const width of [360,390,768,1440])await run(base,browser,width);
+  for(const width of [360,390,768,1440])await verifyLockBoard(base,browser,width);
+  fakeMode='at-lock';
+  await verifyLockLabel(base,browser,false);
+  await verifyLockLabel(base,browser,true);
   fakeMode='empty';
   const ctx=await browser.newContext({viewport:{width:390,height:850}});
   const page=await ctx.newPage();await page.goto(base+'/st-lawrence-seaway/',{waitUntil:'domcontentloaded'});

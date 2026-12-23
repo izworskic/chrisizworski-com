@@ -29,7 +29,7 @@
         ]
       },
       "datePublished": "2026-03-11",
-      "dateModified": "2026-12-09",
+      "dateModified": "2026-12-23",
       "about": {
         "@type": "Thing",
         "name": "Companion Planting"
@@ -155,7 +155,7 @@ th{background:#f5f5f5;text-align:left;padding:10px 13px;font-weight:600;font-siz
 td{padding:10px 13px;border-bottom:1px solid #eee;color:#333;vertical-align:top;line-height:1.55}
 tr:nth-child(even) td{background:#fafafa}
 tr:last-child td{border-bottom:none}
-.pairing-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;margin:20px 0 36px}
+.pairing-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px;margin:20px 0 36px}
 .pairing{border-radius:8px;padding:20px;border:1px solid #e8e8e8}
 .pairing.works{border-top:4px solid #4caf50}
 .pairing.avoid{border-top:4px solid #f44336}
@@ -252,8 +252,55 @@ tr:last-child td{border-bottom:none}
 @media print{.site-header,.site-nav,.cp-pick,.cp-actions,.cp-share-out,.cp-room{display:none!important}.cp-tool{border:0;padding:0}}
 </style>
 <link rel="stylesheet" href="/assets/garden-tools/fvf-universe.css?v=20261113c">
+<link rel="stylesheet" href="/assets/garden-tools/garden-path.css?v=20261215">
+<link rel="stylesheet" href="/assets/garden-tools/garden-notebook.css?v=20261219">
+<link rel="stylesheet" href="/assets/author-notes.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CreativeWork",
+  "@id": "https://chrisizworski.com/companion-planting-zone-6a/#field-note",
+  "url": "https://chrisizworski.com/companion-planting-zone-6a/#field-note",
+  "name": "Twenty pounds of beans in two feet",
+  "author": {
+    "@type": "Person",
+    "@id": "https://chrisizworski.com/#person",
+    "name": "Chris Izworski",
+    "url": "https://chrisizworski.com/"
+  },
+  "isPartOf": {
+    "@type": "WebPage",
+    "url": "https://chrisizworski.com/companion-planting-zone-6a/"
+  },
+  "image": [
+    {
+      "@type": "ImageObject",
+      "@id": "https://chrisizworski.com/chris-izworski-photos/#image-165",
+      "contentUrl": "https://chrisizworski.com/assets/garden/chris-izworski-monte-gusto-pole-beans-2026.webp",
+      "url": "https://chrisizworski.com/chris-izworski-photos/#frame-165",
+      "name": "Yellow Monte Gusto pole beans spread out on a green and white kitchen towel",
+      "caption": "The Monte Gustos covered a dish towel on July 26. By the end of the season, that two-foot-wide trellis had given me 20 pounds of beans.",
+      "width": 1157,
+      "height": 1536,
+      "creator": {
+        "@id": "https://chrisizworski.com/#person"
+      },
+      "creditText": "Chris Izworski · Freighter View Farms",
+      "encodingFormat": "image/webp",
+      "dateCreated": "2026-07-26"
+    }
+  ],
+  "citation": "https://freighterviewfarms.com/2026/08/14/monte-gusto-pole-beans-pounds-per-square-foot/"
+}
+</script>
 </head>
 <body class="fvfu">
+<nav class="farm-path" aria-label="Michigan garden">
+ <a href="/michigan-gardening/#garden-season"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-6C12 9 9 6 2 6c0 6 4 9 10 9Zm0-3c0-8 3-14 10-14 0 6-3 9-10 9M5 21h14"/></svg>My garden</a>
+ <a href="/michigan-gardening/#garden-month-title">This month</a>
+ <a href="/michigan-gardening/#field-journal">Journal</a>
+ <a href="/michigan-gardening/#garden-tools">Find tools</a>
+</nav>
 <p class="fvfu-place">Bay City &middot; Zone 6a &middot; Saginaw Bay</p>
 <header class="site-header">
 <a class="fvfu-seal" href="/michigan-gardening/" aria-label="Freighter View Farms garden tools"><img src="/assets/garden-tools/freighter-view-farms-seal.webp" width="60" height="60" alt="" decoding="async"></a>
@@ -261,7 +308,7 @@ tr:last-child td{border-bottom:none}
 <p class="fvfu-wordmark"><a href="/michigan-gardening/">Freighter View Farms</a></p>
 <p class="site-title">Garden guides by <a href="/">Chris Izworski</a></p>
 </div>
-</header>
+<details class="farm-menu"><summary>Site menu</summary>
 <nav class="site-nav">
   <a href="/about/">About</a>
   <a href="/press/">Press</a>
@@ -269,10 +316,18 @@ tr:last-child td{border-bottom:none}
   <a href="/michigan-gardening/">Gardening</a>
   <a href="https://freighterviewfarms.com" target="_blank" rel="noopener">Freighter View Farms &#x2197;</a>
 </nav>
-<div class="wrap">
+</details>
+</header>
 
-<div class="label">Michigan Gardening Guide</div>
-<h1>Companion Planting Zone 6a</h1>
+<div class="gn-cover">
+ <img class="gn-photo" src="/assets/garden-notebook/garden-beds.webp" alt="" decoding="async">
+ <div class="gn-page">
+  <h1>Companion Planting Zone 6a</h1>
+  <p class="gn-prompt">Will both crops have room when they’re full grown?</p>
+  <div class="gn-links"><a href="/heirloom-variety-matchmaker/">Choose varieties</a><a href="/living-garden/">Plan a bed →</a></div>
+ </div>
+</div>
+<div class="wrap">
 <div class="byline">By <a href="https://chrisizworski.com">Chris Izworski</a>, Freighter View Farms, Bay City, Michigan, Zone 6a, Updated November 2026</div>
 
 <section class="cp-tool" id="bed-check" aria-labelledby="cp-heading">
@@ -460,6 +515,20 @@ tr:last-child td{border-bottom:none}
   </div>
 </div>
 
+<section id="field-note" class="shore-note" aria-labelledby="field-note-title">
+  <figure>
+    <a href="/assets/garden/chris-izworski-monte-gusto-pole-beans-2026.webp"><img src="/assets/garden/chris-izworski-monte-gusto-pole-beans-2026.webp" alt="Yellow Monte Gusto pole beans spread out on a green and white kitchen towel" width="1157" height="1536" loading="lazy" decoding="async" style="max-width:100%;height:auto"></a>
+    <figcaption>Monte Gusto beans on the kitchen towel, July 26, 2026. Photo by <a href="/chris-izworski/">Chris Izworski</a>.</figcaption>
+  </figure>
+  <div class="note-text">
+    <p class="note-label">Freighter View Farms · Summer 2026</p>
+    <h2 id="field-note-title">Twenty pounds of beans in two feet</h2>
+    <p>In August I figured I’d get about 16 pounds of Monte Gusto pole beans. The vines were still flowering. By the time I was done picking, I had 20 pounds off a trellis just 24 inches across.</p>
+    <p>That’s one summer here on Saginaw Bay. When you draw your bed, put the trellis in first. Then draw the shadow those seven feet of vines will cast over the next row.</p>
+    <p class="note-source"><a href="https://freighterviewfarms.com/2026/08/14/monte-gusto-pole-beans-pounds-per-square-foot/">The beans on the trellis in August</a> · <a href="/chris-izworski-photos/#frame-001">See the vines</a></p>
+  </div>
+</section>
+
 <h2>Companion Planting by Bed: Zone 6a Garden Plans</h2>
 
 <div class="beds-grid">
@@ -574,7 +643,7 @@ Sources: <a href="https://www.canr.msu.edu/news/companion_planting_tips_for_fami
   <a href="/michigan-gardening/" style="color:#2c5f2d;text-decoration:none;">&#8592; Back to Michigan Gardening</a>
 </div>
 <script src="/assets/garden-tools/garden-kit.js"></script>
-<script src="/assets/garden-tools/companion-bed-check.js?v=20261129"></script>
+<script src="/assets/garden-tools/companion-bed-check.js?v=20261223"></script>
 <script>(function(){var b=document.getElementById('cpPrint');if(b)b.addEventListener('click',function(){window.print()});})();</script>
 </body>
 </html>

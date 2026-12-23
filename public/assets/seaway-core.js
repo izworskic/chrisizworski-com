@@ -2,7 +2,7 @@
 (function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory();else root.SeawayCore=factory();})(typeof window==='object'?window:this,function(){
   'use strict';
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-  function fresh(v,now=Date.now()) {const age=now-Date.parse(v.seen);return /^\d{9}$/.test(String(v.mmsi))&&Number.isFinite(age)&&age>=-60000&&age<=1800000&&Number.isFinite(v.lat)&&Number.isFinite(v.lon);}
+  function fresh(v,now=Date.now()) {if(!v||typeof v.mmsi!=='string')return false;const age=now-Date.parse(v.seen);return /^(?!000000000)\d{9}$/.test(v.mmsi)&&Number.isFinite(age)&&age>=-60000&&age<=1800000&&Number.isFinite(v.lat)&&Number.isFinite(v.lon)&&Math.abs(v.lat)<=90&&Math.abs(v.lon)<=180;}
   function visible(vessels,region,query='',kind='all',now=Date.now()) {
     const term=query.trim().toLowerCase();
     return vessels.filter(v=>fresh(v,now)&&(region==='all'||v.regionIds?.includes(region))&&(!term||(v.name||'').toLowerCase().includes(term)||v.mmsi.includes(term))&&(kind!=='cargo'||(v.shipType>=70&&v.shipType<90)));
@@ -16,11 +16,24 @@
   function direction(v) {
     const bearing=Number.isFinite(v.heading)?v.heading:Number.isFinite(v.speedKnots)&&v.speedKnots>=.5&&Number.isFinite(v.course)?v.course:null;
     if(bearing===null)return 'Heading unreported';
-    return ['N','NE','E','SE','S','SW','W','NW'][Math.round(bearing/45)%8]+' reported heading';
+    return ['N','NE','E','SE','S','SW','W','NW'][Math.round(bearing/45)%8]+(Number.isFinite(v.heading)?' reported heading':' course over ground');
   }
   function distance(a,b) {
     const r=Math.PI/180,dlat=(b.lat-a.lat)*r,dlon=(b.lon-a.lon)*r;
     return 6371*2*Math.asin(Math.sqrt(Math.sin(dlat/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dlon/2)**2));
+  }
+  // Straight-line proximity to a reference point, never channel miles or turn order.
+  // Input is the current filtered, server-deduplicated list for the chosen stretch.
+  function lockWatch(lock,vessels,now=Date.now()) {
+    const nearby=visible(vessels,lock.region,'','all',now)
+      .map(v=>({v,km:distance(lock,v)}))
+      .filter(item=>item.km<=5)
+      .sort((a,b)=>a.km-b.km||Date.parse(b.v.seen)-Date.parse(a.v.seen));
+    return {count:nearby.length,closest:nearby[0]||null};
+  }
+  function orderLink(base,lock){
+    if(!Number.isInteger(lock?.orderLocation))return base;
+    return base+'?LocationId='+lock.orderLocation;
   }
   function fit(length,beam) {
     if(!Number.isFinite(length)||!Number.isFinite(beam)||length<=0||beam<=0||length>500||beam>100)return null;
@@ -92,5 +105,5 @@
     });
   }
 
-  return {fresh,visible,groupMapReports,emptyReportState,motion,direction,distance,fit,monthly,lockFrame,clamp,journeyContext,CORRIDOR};
+  return {fresh,visible,lockWatch,orderLink,groupMapReports,emptyReportState,motion,direction,distance,fit,monthly,lockFrame,clamp,journeyContext,CORRIDOR};
 });

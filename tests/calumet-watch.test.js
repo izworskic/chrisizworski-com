@@ -69,8 +69,8 @@ test('duplicates do not inflate the number of ships and ship-size markers are no
  assert.equal(core.vesselVisual(report.vessels[0]).size,'large');
  assert.equal(core.vesselVisual(report.vessels[1]).illustrative,true);
 });
-test('noindex route and inherited site contracts are preserved without touching existing boat tools',()=>{
- assert.match(html,/name="robots" content="noindex,follow"/);
+test('indexable Calumet route and inherited site contracts are preserved without touching existing boat tools',()=>{
+ assert.match(html,/name="robots" content="index,follow,max-image-preview:large"/);
  assert.match(html,/rel="canonical" href="https:\/\/chrisizworski\.com\/calumet-freighter-watch\/"/);
  assert.match(html,/#person/);
  assert.match(html,/© 2026 Chris Izworski/);

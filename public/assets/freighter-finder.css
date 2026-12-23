@@ -1,0 +1,191 @@
+/* Dedicated live tracker. The directory and the regional maps share only the base styles. */
+:root{--deep:#0b3042;--harbor:#075f6a;--foam:#e7f3f2;--brass:#ffd189;--hair:#cbdcde}
+body{background:#f6f7f4;color:var(--deep)}
+.site-header{background:var(--deep);border:0}
+.site-header-inner,.main{max-width:1312px;padding-inline:clamp(14px,3vw,36px)}
+.site-header-inner{padding-block:0;flex-direction:row;gap:12px;align-items:center;justify-content:space-between}
+.site-header a{color:white;display:flex;align-items:center;min-height:48px}
+.site-header a:hover{color:var(--brass)}
+.site-name a{gap:10px;font-size:20px}
+.site-nav{gap:0 20px;flex-wrap:wrap}
+.site-nav a{font-size:14px;color:#d2e3e7}
+[data-analytics-page] .main{padding-block:20px 36px}
+.finder-intro{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:15px}
+.finder-intro h1{font:normal clamp(31px,3.5vw,49px)/1.1 Georgia,serif;margin:0;letter-spacing:-.037em}
+#freighter-tracker-answer{font-size:15px;line-height:1.4;margin:5px 0 0;color:#395664}
+.tracker-nav{display:flex;align-items:center;gap:15px;flex-shrink:0}
+.tracker-nav a,.finder-jump{display:inline-flex;align-items:center;justify-content:center;min-height:44px;color:var(--harbor);font-size:14px;font-weight:700}
+.tracker-nav a:last-child{background:#fff2d6;color:#774112;padding:0 13px;border:1px solid #dfba75;border-radius:8px;text-decoration:none}
+.tracker-nav a:last-child::after{content:' →';margin-left:6px}
+.finder-readable{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#my-ships{margin:0 0 10px;border-color:var(--hair)}
+#my-ships summary{background:#e6f0ee;font-size:15px;line-height:22px}
+#my-ships summary::marker{color:var(--harbor)}
+#my-ships summary span{font-size:14px}
+.tracker-shell{border:1px solid #bbd1d3;box-shadow:0 6px 26px #153c4710;border-radius:13px}
+.vessel-search{margin:0;padding:13px 16px 9px;border:0;border-radius:0;background:white}
+.vessel-search-controls{display:flex;gap:10px;align-items:center}
+.finder-query{position:relative;flex:1;min-width:0}
+.finder-query svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--harbor);pointer-events:none}
+#freighterNameSearch{display:block;width:100%;min-height:49px;padding:6px 64px 6px 43px;border:1px solid #8daeb2;background:#f7fbfa;color:var(--deep);font:inherit;font-size:17px;border-radius:8px}
+#freighterNameSearch::-webkit-search-cancel-button{display:none}
+#freighterNameSearch::placeholder{color:#486470}
+#freighterClearSearch{position:absolute;inset:2px 2px 2px auto;border:0;background:transparent;font-size:14px;padding:5px 10px}
+#freighterSearchAll{min-height:47px;background:var(--harbor);color:white;border:1px solid var(--harbor);font-size:14px}
+#freighterSearchAll:hover{background:var(--deep)}
+.vessel-search-controls .finder-kind{margin:0;display:flex;gap:8px;align-items:center;font-size:14px;color:#3b5661}
+.finder-kind select{min-height:47px;border:1px solid #8daeb2;padding:5px 14px;border-radius:7px;font:inherit;font-size:15px;color:var(--deep);background:#fff}
+.vessel-search-status{line-height:1.45;margin:7px 0 0;font-size:14px}
+.finder-jump{display:none}
+.tracker-top{background:var(--deep);padding:10px 14px 12px}
+.tracker-title-row{margin:0 0 9px;display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}
+.tracker-top .map-state{font:600 13px/1.4 system-ui,sans-serif;color:#edf8fa;white-space:normal;overflow-wrap:anywhere}
+[data-analytics-page] .tracker-top .tracker-view-label{font-size:14px;color:#bdd8de}
+[data-analytics-page] .tracker-top .view-tabs{gap:6px}
+[data-analytics-page] .view-tab{border-radius:6px;font-size:14px;padding:6px 3px;min-width:0}
+.view-tab[aria-selected="true"]{background:var(--brass);color:#192f36;border-color:var(--brass)}
+.finder-layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,31%,420px);--chart:clamp(410px,53vh,580px)}
+.finder-layout>*{min-width:0}
+.finder-chart{background:#eef4f4;position:relative}
+.finder-chart #freighterMap,.finder-chart .map-stage{height:var(--chart);min-height:0}
+.finder-chart .map-stage.map-stage-unavailable{height:auto;min-height:0}
+.finder-chart .map-stage.map-stage-unavailable #freighterMap{height:auto;min-height:0;padding:8px 14px;font-size:14px;line-height:1.4}
+.finder-chart .map-stage-unavailable .map-tools{position:static;padding:0 14px 10px}
+.finder-chart .map-stage-unavailable :is(#finder-expand,#finder-frame){display:none}
+.finder-chart .map-tools{top:auto;bottom:24px;right:10px;left:auto;max-width:calc(100% - 16px);gap:6px}
+.finder-chart .map-tool{padding:7px 12px;border-radius:7px;min-height:44px;font-size:13px;background:white;color:var(--deep);border-color:#96abaf}
+.finder-chart .map-tool:hover{background:var(--foam)}
+.finder-chart .map-tool:disabled{opacity:.8}
+.finder-chart #finder-expand{background:#0b4151;color:white}
+.finder-chart #finder-expand:hover{background:#096278}
+.finder-chart .map-key{display:flex;gap:8px 20px;flex-wrap:wrap;align-items:center;background:#fff;font-size:13px!important;line-height:1.35}
+.map-key span{display:inline-flex;align-items:center;gap:6px}
+.map-key span:before{content:'';border-radius:50%;width:10px;height:10px;background:#08789b}
+.map-key span:nth-child(2):before{background:#a36415}
+.map-key span:last-child:before{background:#64727a}
+.finder-chart .shore-watch a:not([hidden]){font-size:15px;line-height:1.4;padding:11px 15px}
+.finder-rail{border-left:1px solid var(--hair);background:white;max-height:calc(var(--chart) + 82px);overflow-y:auto;scrollbar-width:thin;scroll-padding-top:6px}
+.finder-rail .vessel-results{padding:0}
+.finder-rail .vessel-results ul{display:block;list-style:none;max-height:none;margin:0;overflow:visible}
+.finder-list-head{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:14px 15px 0}
+.finder-list-head h3,.finder-rail .ship-inspector h3{font:normal 24px/1.15 Georgia,serif;margin:0;color:var(--deep)}
+.finder-help{padding:0 15px;font-size:14px}
+.finder-help summary{color:#13566b;font-weight:bold;cursor:pointer;line-height:22px;padding:10px 0}
+.finder-rail .vessel-results li{padding:12px 14px;border:0;border-bottom:1px solid #d9e4e5;border-radius:0;position:relative;font:14px/1.45 system-ui,sans-serif;background:white}
+.finder-rail .vessel-results li:first-child{border-top:1px solid var(--hair)}
+.finder-rail .vessel-results li:has(button):hover,.finder-rail .vessel-results li:focus-within{background:#f0f7f7}
+.finder-rail .vessel-results li.is-chosen{background:#fff4dc;box-shadow:inset 4px 0 #b66b18}
+.finder-rail .vessel-results li button{display:block;font:750 15px/1.3 system-ui,sans-serif;text-decoration:none;text-align:left;color:#0c4a5b;max-width:100%;padding:0 18px 0 0;overflow-wrap:anywhere}
+.finder-rail .vessel-results li button:after{content:'';position:absolute;inset:0}
+.finder-rail .vessel-results li:has(button):before{content:'';position:absolute;right:15px;top:calc(50% - 4px);width:7px;height:7px;border-top:2px solid #247286;border-right:2px solid #247286;transform:rotate(45deg)}
+.finder-rail .vessel-results li span{font-size:13px;color:#48616d;margin-top:4px;padding-right:14px}
+.finder-rail .vessel-results li .finder-row-label{color:#225869;font-size:13px;font-weight:650}
+.finder-rail .vessel-results li.is-underway .finder-row-label{color:#006982}
+.finder-rail .vessel-results li.is-slow .finder-row-label{color:#874a0f}
+.finder-rail #freighterCredits,.finder-rail #freighterInitialCheck{padding:8px 15px;color:#435f68}
+.finder-rail .ship-inspector{margin:0;padding:14px;background:#e9f3f3;border:0;border-top:4px solid #09818a;border-radius:0;overflow-wrap:anywhere}
+.finder-rail .ship-inspector-top{gap:5px;display:grid;grid-template-columns:1fr auto;align-items:start}
+.finder-rail .ship-inspector-top h3{font:750 19px/1.2 system-ui,sans-serif}
+.finder-rail .ship-inspector-top .activity-kicker{font-size:11px;color:var(--harbor);margin-bottom:6px}
+.finder-rail .ship-inspector-top button{padding:4px 7px;min-height:44px;font-size:13px}
+#finder-location{font-size:15px;line-height:1.4;color:#164b59;margin:8px 0 10px}
+.finder-ship-actions{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap}
+.finder-ship-actions .context-link{min-height:44px;font-size:14px;background:#fff}
+.finder-ship-actions [hidden]{display:none}
+#ship-inspector-status,.finder-rail .ship-inspector-note{font-size:13px;line-height:1.5;color:#415760;margin:10px 0}
+.finder-rail .ship-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:10px 0}
+.finder-rail .ship-facts div{padding:9px;background:#fff;border-radius:5px}
+.finder-rail .ship-facts dt{font-size:12px;color:#445966}
+.finder-rail .ship-facts dd{font-size:14px}
+.finder-rail .ship-story{display:block;margin:12px 0;padding:0}
+.finder-rail .ship-story[hidden]{display:none}
+.finder-rail .ship-story figure{max-width:100%}
+.finder-rail .ship-story figure img{max-height:190px;object-fit:cover}
+.finder-chart .tracker-ship-marker svg{transition:transform .12s}
+#freighterMap.finder-wide .tracker-ship-marker:not(.is-finder-choice) svg{transform:scale(.63)}
+#freighterMap .is-finder-choice:not(.mackinac-harbor-symbol){z-index:1400!important}
+#freighterMap .is-finder-choice:not(.mackinac-harbor-symbol) .ship-hull{fill:#b54116}
+#freighterMap .is-finder-choice:not(.mackinac-harbor-symbol) svg{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 1px 3px #842e0d)}
+#finder-layout.expanded{grid-template-columns:1fr;--chart:clamp(430px,76dvh,920px)}
+#finder-layout.expanded .finder-rail{max-height:440px}
+#finder-layout:has(.map-stage-unavailable){grid-template-columns:1fr}
+[data-analytics-page] .breadcrumb{margin:18px 0}
+.finder-story{display:grid;align-items:center;grid-template-columns:1fr 1.2fr;gap:28px;margin:18px 0}
+.finder-story .shore-photo{display:block}
+.finder-story .shore-photo img{width:100%;height:auto;border-radius:9px}
+.finder-story .shore-photo figcaption{font-size:13px;color:#415963}
+.finder-story h3{margin:10px 0 4px}
+.finder-story p{margin:0 0 12px}
+.finder-layout :focus-visible,.vessel-search :focus-visible{outline:3px solid #ac540e;outline-offset:-3px}
+@media(max-width:900px){
+  .finder-layout{grid-template-columns:1fr;--chart:clamp(340px,45dvh,430px)}
+  .finder-rail{border:0;max-height:unset;overflow:visible}
+  .finder-rail .vessel-results ul{max-height:405px;overflow-y:auto}
+  .finder-list-head{padding:5px 14px 0}
+  .finder-jump{display:inline-flex}
+  .finder-layout.has-query:not(.has-selection):not(.expanded) .finder-rail{grid-row:1}
+  .finder-layout.has-query:not(.has-selection) .vessel-results ul{max-height:230px}
+  .tracker-nav{display:none}
+  .finder-story{display:block}
+  .site-header .site-nav{gap:12px}
+}
+@media(max-width:700px){
+  .site-header-inner{padding:0 12px;gap:8px}
+  .site-name a{font-size:17px}
+  .site-nav a{font-size:13px}
+  .site-nav a:first-child,.site-nav a:last-child{display:none}
+  [data-analytics-page] .main{padding:12px 10px 34px}
+  .finder-intro{margin:0 2px 10px}
+  .finder-intro h1{font-size:clamp(26px,7.8vw,35px)}
+  #freighter-tracker-answer{margin-top:4px;font-size:13px}
+  #my-ships{margin-bottom:8px}
+  #my-ships summary{padding:11px 12px}
+  .vessel-search{padding:9px 10px 5px}
+  .vessel-search-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 6px}
+  .finder-query{grid-column:1/-1}
+  .vessel-search-controls .finder-kind{font-size:0;gap:0;grid-area:2/1}
+  .finder-kind select{font-size:14px;min-height:44px;width:100%;padding-inline:8px}
+  .finder-jump{padding-inline:6px;font-size:13px}
+  #freighterSearchAll{grid-column:1/-1;min-height:44px}
+  .vessel-search-status{font-size:13px;margin:4px 0}
+  .tracker-top{padding:8px!important}
+  .tracker-title-row{margin-bottom:7px}
+  [data-analytics-page] .tracker-top .view-tab{font-size:12px;padding:3px;min-height:44px}
+  .finder-chart .map-tools{right:7px;bottom:22px;gap:4px}
+  .finder-chart .map-tool{font-size:12px;padding:6px 9px}
+  [data-analytics-page] .finder-chart .map-key{padding:9px;gap:6px 10px;font-size:12px!important}
+  .finder-chart .shore-watch a:not([hidden]){font-size:14px;padding:9px 12px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.finder-chart .tracker-ship-marker svg{transition:none}}
+
+/* Avoid a wall of overlapping ship silhouettes at lake scale. */
+#freighterMap.basin-scale{background-color:#f1f0e5;background-image:linear-gradient(#7b9e9e1c 1px,transparent 1px),linear-gradient(90deg,#7b9e9e1c 1px,transparent 1px);background-size:44px 44px}
+#freighterMap .basin-caption{pointer-events:none;text-align:center;text-transform:uppercase;letter-spacing:.13em;font:650 10px/18px system-ui;color:#405654;text-shadow:0 1px 2px #fff,0 0 4px #fff}
+#freighterMap .report-group{display:grid;place-items:center}
+#freighterMap .report-group span{display:grid;place-items:center;width:29px;height:29px;background:#0c4153;color:white;font:750 14px/1 system-ui;border-radius:50%;box-shadow:0 0 0 2px #fff,0 2px 7px #173a4560}
+#freighterMap .report-group:is(:hover,:focus-visible) span{background:#9c4110}
+#freighterMap .report-group:focus-visible{outline:3px solid #9c4110;border-radius:50%}
+[data-analytics-page] :is(#stationSource,.condition-metric .condition-name,#conditionTime,.map-disclaimer,.breadcrumb,.seo-author-credit a){color:#425b64}
+.tracker-top .map-state{margin-top:0;max-width:none}
+.vessel-search [hidden]{display:none}
+@media(max-width:700px){
+  .tracker-top .map-state{font-size:12px}
+  #freighterMap .basin-caption{font-size:9px;letter-spacing:.05em}
+}
+body[data-analytics-page] .seo-author-credit a{color:#e3f3f5!important}
+#finder-tile-note{position:absolute;z-index:451;top:6px;left:54px;right:8px;max-width:400px;margin:0;padding:6px 10px;border-radius:6px;background:#fff6dd;color:#624505;font:600 13px/1.35 system-ui;pointer-events:none}
+
+/* Leave room for the collapsed watch list and the first search message. */
+@media (scripting: enabled) {
+  .finder-intro:has(+ #my-ships[hidden]) {margin-bottom:71px}
+  .vessel-search:has(#freighterSearchStatus[hidden])::after {content:""; display:block; height:27px}
+}
+@media (scripting: enabled) and (max-width:700px) {
+  .finder-intro:has(+ #my-ships[hidden]) {margin-bottom:64px}
+  /* The status is only shown after a filter or search. Do not insert
+     an empty row above the map on a phone. */
+  .vessel-search:has(#freighterSearchStatus[hidden])::after {display:none}
+  [data-analytics-page] .site-header-inner{padding-block:0}
+  .site-nav{column-gap:12px}
+  #freighterOpening:not(:empty) + .opening-help{display:none}
+}

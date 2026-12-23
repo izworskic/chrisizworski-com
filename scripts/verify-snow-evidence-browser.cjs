@@ -19,6 +19,8 @@ const rows=[row('Herman','Baraga','keweenaw',6.4,46.7,-88.4),row('Example zero',
 const historical=row('Historical fixture','Baraga','keweenaw',3,46.7,-88.4,240);
 const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lZkAAAAASUVORK5CYII=','base64');
 function payload(mode){
+ if(mode==='snapshot'||mode==='bulk')return {...payload('current'),degraded:true,reportSource:'bulk',
+  generatedAt:new Date(now-3600000).toISOString(),snapshot:mode==='snapshot'};
  const reports=mode==='quiet'?[]:rows;
  const generatedAt=new Date(now-(mode==='stale'?3:0)*3600000).toISOString();
  return {ok:mode!=='failed',generatedAt,degraded:false,reports:mode==='failed'?[]:reports,windows:Object.fromEntries(C.WINDOWS.map(w=>[w,{placeCount:C.rowsFor(reports,w,now).length}])),alerts:[],offices:[],lastSnow:mode==='quiet'?{latest:historical,reportedAt:historical.reportedAt,sameDay:[historical]}:null};
@@ -104,6 +106,24 @@ function stationPayload(mode){
    assert.deepEqual(errors,[]);
    report.cases.push({width,state:'current-empty-recovery',result:'PASS'});await ctx.close();
   }
+  for(const mode of ['bulk','snapshot']){
+   const {ctx,page,errors}=await pageFor(390,mode,false,true,null,true);
+   await ready(page);
+   const summary=page.locator('#snowSummary');
+   assert.match(await page.locator('#snowStamp').innerText(),/backup export/);
+   assert.match(await summary.innerText(),/Herman/);
+   if(mode==='snapshot'){
+    assert.match(await summary.innerText(),/Saved reports from/);
+    await select(page,'eastern-up');
+    assert.match(await summary.innerText(),/Newer reports may be missing/);
+    assert.equal(await summary.getByRole('button',{name:'Refresh reports'}).count(),1);
+    await page.clock.fastForward(3600000+1000);
+    assert.match(await summary.innerText(),/rankings are paused/);
+    assert.doesNotMatch(await summary.innerText(),/Herman|Saved reports/);
+   }else assert.doesNotMatch(await summary.innerText(),/Saved reports/);
+   await noOverflow(page);assert.deepEqual(errors,[]);
+   report.cases.push({width:390,state:mode,result:'PASS'});await ctx.close();
+  }
   for(const mode of ['quiet','stale','failed']){
    const {ctx,page,errors}=await pageFor(390,mode);
    const summary=page.locator('#snowSummary');
@@ -122,10 +142,40 @@ function stationPayload(mode){
     await page.locator('#townSearch').fill('Marquette');
     await page.getByRole('button',{name:'Find',exact:true}).click();
     await page.locator('#townResult').getByText(/Current snow reports are not available/).waitFor();
+    await page.locator('#townSearch').fill('Grayling');
+    await page.getByRole('button',{name:'Find',exact:true}).click();
+    await page.locator('#townResult a[href*="/trails/hanson/"]').waitFor({timeout:5000});
+    assert.match(await page.locator('#townResult [data-ski-check="hill"]').getAttribute('href'),/hill=treetops#myHills/);
+    assert.equal(await page.locator('#townResult .since-last,#townResult .near').count(),0);
+    assert.ok(await page.evaluate(()=>JSON.parse(localStorage.getItem('ciz:michigan-snow-totals:towns:v1')).every(row=>!row.lastCheckedAt)));
+    await screenshot(page,'town-ski-'+mode,'#townResult');
+    await page.reload({waitUntil:'domcontentloaded'});
+    await page.locator('#townResult a[href*="/trails/hanson/"]').waitFor({timeout:5000});
+    await page.locator('#townResult').getByText(/Current snow reports are not available/).waitFor();
+    await page.locator('#townSearch').fill('Unknown town');
+    await page.getByRole('button',{name:'Find',exact:true}).click();
+    await page.locator('#townResult .town-ski').waitFor({state:'detached',timeout:5000});
     assert.equal(await page.locator('#shareBtn').isVisible(),false);
    }
    assert.deepEqual(errors,[]);await noOverflow(page);await screenshot(page,'after-390-'+mode,'.snow-answer');
    report.cases.push({width:390,state:mode,result:'PASS'});await ctx.close();
+  }
+  // The town is useful before any reports arrive, even if the request later fails.
+  {
+   const {ctx,page,errors}=await pageFor(390);
+   await ready(page);
+   let release;
+   const pending=new Promise(resolve=>{release=resolve;});
+   await page.route(origin+'/api/michigan-snow-totals',async route=>{await pending;await route.abort();});
+   await page.goto(url+'&town=Grayling',{waitUntil:'domcontentloaded'});
+   await page.locator('#townResult a[href*="/trails/hanson/"]').waitFor({timeout:5000});
+   assert.match(await page.locator('#townResult').innerText(),/Checking for current snow reports/);
+   release();
+   await page.locator('#townResult').getByText(/Current snow reports are not available/).waitFor({timeout:5000});
+   assert.equal(await page.locator('#townResult [data-ski-check]').count(),2);
+   assert.equal(await page.locator('#shareBtn').isVisible(),false);
+   await noOverflow(page);assert.deepEqual(errors,[]);await ctx.close();
+   report.cases.push({width:390,state:'town links independent of report request',result:'PASS'});
   }
   // A partial tile failure must not remove the map; a complete failure offers a retry.
   const partial=await pageFor(390,'current',false,true,'fresh-season',false,'partial');
@@ -145,6 +195,30 @@ function stationPayload(mode){
   assert.equal(down.requestCount(),beforeRetry,'map retry does not refetch NWS observations');
   assert.deepEqual(down.errors,[]);await down.ctx.close();
   report.cases.push({width:390,state:'partial-tile-failure-and-total-outage-recovery',result:'PASS'});
+  for(const width of [360,390,768,1280,1440]){
+   const {page,ctx,errors}=await pageFor(width);
+   await ready(page);
+   async function lookup(name){
+    await page.locator('#townSearch').fill(name);
+    await page.getByRole('button',{name:'Find',exact:true}).click();
+    await page.locator('#townResult').getByText(name,{exact:true}).first().waitFor({timeout:5000});
+   }
+   if(width<=390){
+    await page.locator('.town-jump').click();
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'townSearch');
+   }
+   await lookup('Grayling');
+   const xc=page.locator('#townResult [data-ski-check="xc"]');
+   assert.match(await xc.getAttribute('href'),/\/trails\/hanson\/$/);
+   await lookup('Gaylord');
+   assert.match(await xc.getAttribute('href'),/\/trails\/aspen\/$/);
+   assert.match(await page.locator('[data-ski-check="hill"]').getAttribute('href'),/hill=treetops#myHills/);
+   await page.locator('[data-my-town]').filter({hasText:'Grayling'}).click();
+   await page.locator('[href*="/trails/hanson/"]').waitFor({timeout:5000});
+   await noOverflow(page);
+   await screenshot(page,'town-ski-'+width,'#townResult');
+   assert.deepEqual(errors,[]);await ctx.close();
+  }
   // Same town, same report fixture, same season packet, pinned previous renderer.
   async function searchStation(page){
    await ready(page);

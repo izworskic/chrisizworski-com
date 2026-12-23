@@ -44,44 +44,48 @@
   </url>
   <url>
     <loc>https://chrisizworski.com/chris-izworski/</loc>
-    <image:image>
-      <image:loc>https://chrisizworski.com/assets/search/chris-izworski-profile.png</image:loc>
-    </image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-zone-6a-garden-september-2023-bay-city.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-fresh-harvested-tomatoes.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-bees-pollinating-flowers-in-the-garden.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-photograph.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://chrisizworski.com/chris-izworski-911/</loc>
     <image:image>
-      <image:loc>https://chrisizworski.com/assets/search/chris-izworski-public-safety.png</image:loc>
+      <image:loc>https://chrisizworski.com/assets/portraits/chris-izworski.webp</image:loc>
     </image:image>
   </url>
   <url>
     <loc>https://chrisizworski.com/chris-izworski-ai-911/</loc>
     <image:image>
-      <image:loc>https://chrisizworski.com/assets/search/chris-izworski-news-coverage.png</image:loc>
+      <image:loc>https://chrisizworski.com/assets/portraits/chris-izworski.webp</image:loc>
     </image:image>
   </url>
   <url>
     <loc>https://chrisizworski.com/chris-izworski-apco/</loc>
     <image:image>
-      <image:loc>https://chrisizworski.com/assets/search/chris-izworski-news-coverage.png</image:loc>
+      <image:loc>https://chrisizworski.com/assets/portraits/chris-izworski.webp</image:loc>
     </image:image>
   </url>
   <url>
     <loc>https://chrisizworski.com/chris-izworski-author/</loc>
     <image:image>
-      <image:loc>https://chrisizworski.com/assets/search/chris-izworski-profile.png</image:loc>
+      <image:loc>https://chrisizworski.com/assets/portraits/chris-izworski.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-guitar-at-camp.webp</image:loc>
     </image:image>
   </url>
   <url>
     <loc>https://chrisizworski.com/chris-izworski-bay-city/</loc>
     <image:image>
-      <image:loc>https://chrisizworski.com/assets/search/chris-izworski-great-lakes.jpg</image:loc>
+      <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-heirloom-seed-garden-august-2024-bay-city.jpg</image:loc>
     </image:image>
   </url>
   <url>
     <loc>https://chrisizworski.com/chris-izworski-biography/</loc>
     <image:image>
-      <image:loc>https://chrisizworski.com/assets/search/chris-izworski-public-safety.png</image:loc>
+      <image:loc>https://chrisizworski.com/assets/portraits/chris-izworski.webp</image:loc>
     </image:image>
   </url>
   <url>
@@ -93,13 +97,16 @@
   <url>
     <loc>https://chrisizworski.com/chris-izworski-emergency-management/</loc>
     <image:image>
-      <image:loc>https://chrisizworski.com/assets/search/chris-izworski-public-safety.png</image:loc>
+      <image:loc>https://chrisizworski.com/assets/portraits/chris-izworski.webp</image:loc>
     </image:image>
   </url>
   <url>
     <loc>https://chrisizworski.com/chris-izworski-freighter-view-farms/</loc>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-backyard-garden-flowers-summer-saginaw-bay.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-5.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-heirloom-seed-garden-august-2024-bay-city.jpg</image:loc></image:image>
     <image:image>
-      <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-backyard-garden-flowers-summer-saginaw-bay.jpg</image:loc>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-summer-flower-border.webp</image:loc>
     </image:image>
   </url>
   <url>
@@ -111,7 +118,7 @@
   <url>
     <loc>https://chrisizworski.com/chris-izworski-michigan-911-committee/</loc>
     <image:image>
-      <image:loc>https://chrisizworski.com/assets/search/chris-izworski-public-safety.png</image:loc>
+      <image:loc>https://chrisizworski.com/assets/portraits/chris-izworski.webp</image:loc>
     </image:image>
   </url>
   <url>
@@ -123,7 +130,7 @@
   <url>
     <loc>https://chrisizworski.com/chris-izworski-nena-the-call/</loc>
     <image:image>
-      <image:loc>https://chrisizworski.com/assets/search/chris-izworski-news-coverage.png</image:loc>
+      <image:loc>https://chrisizworski.com/assets/portraits/chris-izworski.webp</image:loc>
     </image:image>
   </url>
   <url>
@@ -134,187 +141,189 @@
   </url>
   <url>
     <loc>https://chrisizworski.com/chris-izworski-photos/</loc>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-monte-gusto-pole-bean-trellis.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-monte-gusto-beans-on-the-vine.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-monte-gusto-yellow-bean-harvest.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-zucchini-squash-counter.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-zucchini-bread-cooling-rack.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-onion-harvest-curing-tray.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-herb-butter-cubes-ice-tray.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-bay-city-michigan-photography.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-photograph-saginaw-bay.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-scene.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-photograph-bay-city-michigan.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-tending-heirloom-vegetables.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-seed-saving-garden.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-red-amaryllis-blooming-on-valentines-day.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-botanical-art-sunflower-illustration-seed-collection.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-botanical-art-watermelon-illustration-garden.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-fresh-basil-growing-in-the-garden-saginaw.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-bees-pollinating-flowers-in-the-garden.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-fresh-bread-ingredients-in-a-bowl-kitchen.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-fresh-homemade-bread-loaf-kitchen-bay-city.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-morning-breakfast-board-with-garden-ingredients.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-farm-to-table-breakfast-spread-saginaw-bay.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-capillary-mat-seedlings.png</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-capillary-mat-close-up.png</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-colorful-garden-flowers.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-homemade-cookies-from-the-kitchen.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-dillseeds-mp-saginaw-bay.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-dried-herbs-in-mason-jars-from-the.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-tomato-tomato-food-green-natural-foods-tomato.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-early-season-garden-photograph-bay-city-michigan.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-early-season-garden.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-photograph-saginaw-bay-michigan.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-saginaw-bay-garden-august-2024-bay-city.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-photography-bay-city-michigan.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-scene-2.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-blooms.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-photography.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-photograph-saginaw-bay-2.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-saginaw-bay-michigan-photography.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-2.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-tomato-tomato-food-produce-natural-foods-green.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-saginaw-bay-photography.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-tomato-tomato-green-produce-natural-foods-food.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-photography-2.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-scene-saginaw-bay.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-3.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-saginaw-bay-michigan.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-photography-bay-city-michigan-2.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-blooms-2.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-photograph-saginaw-bay-3.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-photograph-saginaw-bay-4.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-blooms-3.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-photography-saginaw-bay.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-scene-3.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-scene-4.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-photograph-saginaw-bay-michigan-2.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-4.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-photography-saginaw-bay-2.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-5.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-produce-august-2024-saginaw-bay-shoreline.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-photograph.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-photographer-garden-scene-august-2024-saginaw-bay.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-heirloom-seed-garden-august-2024-bay-city.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-6.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-7.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-summer-garden-photograph.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-landscape.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-plants.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-photograph-saginaw-bay-5.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-scene-5.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-photography-3.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-freshly-baked-herb-bread-loaf-kitchen.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-photograph-bay-city-michigan-2.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-scene-6.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-bay-city-michigan.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-heirloom-seed-garden-august-2024-bay-city.png</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-produce-august-2024-saginaw-bay-shoreline.png</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-homemade-pretzels-from-garden-ingredients-kitchen.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden.png</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-2.png</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-3.png</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-4.png</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-5.png</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-heirloom-tomato-harvest.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-seedlings.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-photographer-garden-scene-may-2023-saginaw-bay.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-zone-6a-garden-june-2023-bay-city.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-seed-saving-garden-2.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-tending-heirloom-vegetables-2.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-summer-flowers-blooming-august-2023-saginaw-bay.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-zone-6a-garden-september-2023-bay-city.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-zone-6a-garden-september-2023-bay-city-2.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-tending-heirloom-vegetables-3.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-seed-saving-garden-3.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-heirloom-tomato-harvest-2.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-autumn-garden-harvest.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-seed-saving-garden-4.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-tending-heirloom-vegetables-4.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-tending-heirloom-vegetables-5.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-small-scale-heirloom-farm-august-2024-bay.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-heirloom-tomato-harvest-3.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-small-scale-heirloom-farm-august-2024-bay-2.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-car-fruit-tree-produce-flowerpot-houseplant.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-autumn-garden-harvest-2.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-heirloom-tomato-harvest-4.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-zone-6a-garden-august-2024-bay-city.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-saginaw-bay-garden-august-2024-bay-city-2.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-zone-6a-garden-september-2024-bay-city.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-heirloom-tomato-harvest-5.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-summer-flowers-blooming-september-2024-saginaw-bay.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-saginaw-bay-garden-september-2024-bay-city.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-small-scale-heirloom-farm-september-2024-bay.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-seedlings-2.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-heirloom-seed-garden-september-2024-bay-city.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-produce-september-2024-saginaw-bay-shoreline.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-photographer-garden-scene-september-2024-saginaw-bay.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-small-scale-heirloom-farm-september-2024-bay-2.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-saginaw-bay-garden-september-2024-bay-city-2.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-autumn-garden-harvest-3.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-summer-flowers-blooming-september-2024-saginaw-bay-2.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-seedlings-3.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-autumn-garden-harvest-4.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-summer-flowers-blooming-october-2024-saginaw-bay.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-seedlings-4.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-produce-october-2024-saginaw-bay-shoreline.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-photographer-garden-scene-october-2024-saginaw-bay.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-heirloom-seed-garden-october-2024-bay-city.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-heirloom-tomato-harvest-6.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-zone-6a-garden-october-2024-bay-city.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-small-scale-heirloom-farm-october-2024-bay.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-seed-saving-garden-5.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-tending-heirloom-vegetables-6.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-photographer-garden-scene-october-2024-saginaw-bay-2.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-saginaw-bay-garden-october-2024-bay-city.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-heirloom-seed-garden-october-2024-bay-city-2.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-produce-october-2024-saginaw-bay-shoreline-2.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-seedlings-5.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-summer-flowers-blooming-october-2024-saginaw-bay-2.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-autumn-garden-harvest-5.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-photographer-garden-scene-november-2024-saginaw-bay.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-zone-6a-garden-november-2024-bay-city.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-saginaw-bay-garden-november-2024-bay-city.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-small-scale-heirloom-farm-november-2024-bay.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-tending-heirloom-vegetables-7.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-seed-saving-garden-6.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-heirloom-seed-garden-november-2024-bay-city.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-produce-november-2024-saginaw-bay-shoreline.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-summer-flowers-blooming-november-2024-saginaw-bay.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-seedlings-6.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-seed-saving-garden-7.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-heirloom-tomato-harvest-7.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-autumn-garden-harvest-6.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-flowerpot-soil-compost-houseplant.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-soil-plantation-compost-gardening.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-flowerpot-flowerpot-soil-compost-houseplant.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-soil-agriculture-plantation-compost.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-soil-agriculture-plantation-gardening.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-lush-green-garden-groundcover.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-backyard-garden-flowers-summer-saginaw-bay.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-yellow-garden-blooms-close-up.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-fresh-harvested-tomatoes.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-potted-leafy-greens-container-garden.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-vase-pumpkin-pumpkin-calabaza-winter-squash-produce.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-seeds-sprouting-garden-bay-city-michigan.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-vegetable-seedlings-under-grow-lights-bay-city.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-shishito-peppers-harvested-from-the-garden.jpg</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-slicing-tomato-seed-collage.png</image:loc></image:image>
-      <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-tomoato-seed-packets.jpg</image:loc></image:image>
-    
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-monte-gusto-pole-bean-trellis.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-monte-gusto-beans-on-the-vine.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-monte-gusto-yellow-bean-harvest.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-zucchini-squash-counter.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-zucchini-bread-cooling-rack.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-onion-harvest-curing-tray.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-herb-butter-cubes-ice-tray.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-red-amaryllis-blooming-on-valentines-day.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-capillary-mat-close-up.png</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-capillary-mat-seedlings.png</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-slicing-tomato-seed-collage.png</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-fresh-bread-ingredients-in-a-bowl-kitchen.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-dried-herbs-in-mason-jars-from-the.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-freshly-baked-herb-bread-loaf-kitchen.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-botanical-art-sunflower-illustration-seed-collection.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-botanical-art-watermelon-illustration-garden.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-backyard-garden-flowers-summer-saginaw-bay.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-lush-green-garden-groundcover.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-yellow-garden-blooms-close-up.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-potted-leafy-greens-container-garden.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-fresh-harvested-tomatoes.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-vase-pumpkin-pumpkin-calabaza-winter-squash-produce.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-soil-agriculture-plantation-compost.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-soil-agriculture-plantation-gardening.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-flowerpot-soil-compost-houseplant.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-soil-plantation-compost-gardening.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-flowerpot-flowerpot-soil-compost-houseplant.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-vegetable-seedlings-under-grow-lights-bay-city.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-car-fruit-tree-produce-flowerpot-houseplant.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-tomoato-seed-packets.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-tomato-tomato-food-produce-natural-foods-green.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-tomato-tomato-food-green-natural-foods-tomato.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-tomato-tomato-green-produce-natural-foods-food.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-fresh-basil-growing-in-the-garden-saginaw.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-homemade-pretzels-from-garden-ingredients-kitchen.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-fresh-homemade-bread-loaf-kitchen-bay-city.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-tending-heirloom-vegetables-5.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-farm-to-table-breakfast-spread-saginaw-bay.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-homemade-cookies-from-the-kitchen.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-morning-breakfast-board-with-garden-ingredients.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-seed-saving-garden-7.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-zone-6a-garden-november-2024-bay-city.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-heirloom-tomato-harvest-7.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-autumn-garden-harvest-6.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-summer-flowers-blooming-november-2024-saginaw-bay.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-seedlings-6.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-shishito-peppers-harvested-from-the-garden.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-produce-november-2024-saginaw-bay-shoreline.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-heirloom-seed-garden-november-2024-bay-city.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-photographer-garden-scene-november-2024-saginaw-bay.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-saginaw-bay-garden-november-2024-bay-city.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-small-scale-heirloom-farm-november-2024-bay.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-tending-heirloom-vegetables-7.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-seed-saving-garden-6.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-zone-6a-garden-september-2024-bay-city.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-heirloom-tomato-harvest-5.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-autumn-garden-harvest-5.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-summer-flowers-blooming-october-2024-saginaw-bay-2.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-seedlings-5.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-produce-october-2024-saginaw-bay-shoreline-2.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-heirloom-seed-garden-october-2024-bay-city-2.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-photographer-garden-scene-october-2024-saginaw-bay-2.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-saginaw-bay-garden-october-2024-bay-city.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-small-scale-heirloom-farm-october-2024-bay.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-tending-heirloom-vegetables-6.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-seed-saving-garden-5.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-zone-6a-garden-october-2024-bay-city.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-heirloom-tomato-harvest-6.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-autumn-garden-harvest-4.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-summer-flowers-blooming-october-2024-saginaw-bay.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-seedlings-4.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-produce-october-2024-saginaw-bay-shoreline.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-heirloom-seed-garden-october-2024-bay-city.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-photographer-garden-scene-october-2024-saginaw-bay.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-seeds-sprouting-garden-bay-city-michigan.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-photography-3.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-scene-5.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-photograph-saginaw-bay-5.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-landscape.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-plants.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-photography.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-photograph-saginaw-bay-michigan.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-saginaw-bay-garden-august-2024-bay-city-2.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-small-scale-heirloom-farm-august-2024-bay.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-tending-heirloom-vegetables-4.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-seed-saving-garden-2.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-zone-6a-garden-june-2023-bay-city.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-heirloom-tomato-harvest.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-6.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-summer-garden-photograph.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-blooms.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-bees-pollinating-flowers-in-the-garden.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-early-season-garden.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-autumn-garden-harvest-3.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-summer-flowers-blooming-september-2024-saginaw-bay-2.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-seedlings-3.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-photograph-bay-city-michigan-2.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-scene-6.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-bay-city-michigan.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-photograph.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-produce-august-2024-saginaw-bay-shoreline.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-heirloom-seed-garden-august-2024-bay-city.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-photographer-garden-scene-august-2024-saginaw-bay.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-saginaw-bay-photography.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-3.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-scene-saginaw-bay.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-photography-2.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-photograph-saginaw-bay-3.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-blooms-2.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-saginaw-bay-michigan.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-scene-4.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-photography-bay-city-michigan-2.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-photograph-saginaw-bay-2.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-saginaw-bay-garden-august-2024-bay-city.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-scene-2.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-saginaw-bay-michigan-photography.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-2.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-photograph-saginaw-bay-4.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-blooms-3.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-photography-saginaw-bay.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-scene-3.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-photograph-saginaw-bay-michigan-2.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-4.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-photography-saginaw-bay-2.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-small-scale-heirloom-farm-august-2024-bay-2.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-photograph-bay-city-michigan.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-5.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-tending-heirloom-vegetables-2.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-seed-saving-garden-4.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-zone-6a-garden-august-2024-bay-city.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-heirloom-tomato-harvest-4.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-autumn-garden-harvest-2.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-summer-flowers-blooming-september-2024-saginaw-bay.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-seedlings-2.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-produce-september-2024-saginaw-bay-shoreline.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-heirloom-seed-garden-september-2024-bay-city.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-photographer-garden-scene-september-2024-saginaw-bay.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-saginaw-bay-garden-september-2024-bay-city-2.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-small-scale-heirloom-farm-september-2024-bay-2.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-tending-heirloom-vegetables.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-seed-saving-garden.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-photograph-saginaw-bay.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-scene.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-bay-city-michigan-photography.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-dillseeds-mp-saginaw-bay.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-zone-6a-garden-september-2023-bay-city.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-heirloom-tomato-harvest-3.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-autumn-garden-harvest.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-summer-flowers-blooming-august-2023-saginaw-bay.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-seedlings.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-early-season-garden-photograph-bay-city-michigan.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-produce-august-2024-saginaw-bay-shoreline.png</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-heirloom-seed-garden-august-2024-bay-city.png</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-colorful-garden-flowers.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-photographer-garden-scene-may-2023-saginaw-bay.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-saginaw-bay-garden-september-2024-bay-city.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-photography-bay-city-michigan.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-7.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-small-scale-heirloom-farm-september-2024-bay.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-tending-heirloom-vegetables-3.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-seed-saving-garden-3.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-zone-6a-garden-september-2023-bay-city-2.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-heirloom-tomato-harvest-2.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-monte-gusto-pole-beans-2026.webp</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-yellow-wax-bean-salad-2026.webp</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-cucumbers-bean-salad-2026.webp</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-coriander-seeds-mesh-2026.webp</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-coriander-strainer-2026.webp</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-coriander-seed-jar-2026.webp</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-striped-caterpillar-dill-2026.webp</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-fresh-garden-salsa-2026.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://chrisizworski.com/chris-izworski-prepared/</loc>
     <image:image>
-      <image:loc>https://chrisizworski.com/assets/search/chris-izworski-public-safety.png</image:loc>
+      <image:loc>https://chrisizworski.com/assets/portraits/chris-izworski.webp</image:loc>
     </image:image>
   </url>
   <url>
     <loc>https://chrisizworski.com/chris-izworski-prepared911/</loc>
     <image:image>
-      <image:loc>https://chrisizworski.com/assets/search/chris-izworski-public-safety.png</image:loc>
+      <image:loc>https://chrisizworski.com/assets/portraits/chris-izworski.webp</image:loc>
     </image:image>
   </url>
   <url>
@@ -326,7 +335,7 @@
   <url>
     <loc>https://chrisizworski.com/chris-izworski-publications/</loc>
     <image:image>
-      <image:loc>https://chrisizworski.com/assets/search/chris-izworski-verified-sources.png</image:loc>
+      <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-photograph-bay-city-michigan.jpg</image:loc>
     </image:image>
   </url>
   <url>
@@ -346,6 +355,9 @@
     <image:image>
       <image:loc>https://chrisizworski.com/assets/search/chris-izworski-trout-streams.jpg</image:loc>
     </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-riverbank-catch.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://chrisizworski.com/chris-izworski-wcmu-public-radio/</loc>
@@ -361,9 +373,8 @@
   </url>
   <url>
     <loc>https://chrisizworski.com/chris-izworski-works/</loc>
-    <image:image>
-      <image:loc>https://chrisizworski.com/assets/search/chris-izworski-verified-sources.png</image:loc>
-    </image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/search/chris-izworski-verified-sources.png</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://chrisizworski.com/citations/</loc>
@@ -376,6 +387,7 @@
     <image:image>
       <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-bees-pollinating-flowers-in-the-garden.jpg</image:loc>
     </image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-monte-gusto-pole-beans-2026.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://chrisizworski.com/connect/</loc>
@@ -393,6 +405,9 @@
     <loc>https://chrisizworski.com/great-lakes-birding/</loc>
     <image:image>
       <image:loc>https://chrisizworski.com/assets/search/chris-izworski-birding.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-photograph-bay-city-michigan.jpg</image:loc>
     </image:image>
   </url>
   <url>
@@ -412,11 +427,17 @@
     <image:image>
       <image:loc>https://chrisizworski.com/assets/search/chris-izworski-great-lakes.jpg</image:loc>
     </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-photographer-garden-scene-august-2024-saginaw-bay.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://chrisizworski.com/great-lakes-lighthouses/</loc>
     <image:image>
       <image:loc>https://chrisizworski.com/assets/search/chris-izworski-great-lakes.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/lighthouses.jpg</image:loc>
     </image:image>
   </url>
   <url>
@@ -430,6 +451,9 @@
     <image:image>
       <image:loc>https://chrisizworski.com/assets/search/chris-izworski-great-lakes.jpg</image:loc>
     </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/shipwrecks.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://chrisizworski.com/guides/</loc>
@@ -441,6 +465,9 @@
     <loc>https://chrisizworski.com/heirloom-seed-saving-guide/</loc>
     <image:image>
       <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-seed-saving-garden-3.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-produce-november-2024-saginaw-bay-shoreline.jpg</image:loc>
     </image:image>
   </url>
   <url>
@@ -460,6 +487,7 @@
     <image:image>
       <image:loc>https://chrisizworski.com/assets/visual-discovery/heirloom-tomatoes-michigan-social.jpg</image:loc>
     </image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-fresh-garden-salsa-2026.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://chrisizworski.com/heirloom-vs-hybrid-seeds/</loc>
@@ -472,23 +500,28 @@
     <image:image>
       <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-fresh-basil-growing-in-the-garden-saginaw.jpg</image:loc>
     </image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-coriander-seed-jar-2026.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://chrisizworski.com/</loc>
-    <image:image>
-      <image:loc>https://chrisizworski.com/assets/search/chris-izworski-profile.png</image:loc>
-    </image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-zone-6a-garden-september-2023-bay-city.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-tomato-tomato-food-produce-natural-foods-green.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-photography.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-heirloom-seed-garden-august-2024-bay-city.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://chrisizworski.com/lake-superior-circle-tour/</loc>
     <image:image>
       <image:loc>https://chrisizworski.com/assets/search/chris-izworski-great-lakes.jpg</image:loc>
     </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/search/lake-superior-circle-tour-map.png</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://chrisizworski.com/media/</loc>
     <image:image>
-      <image:loc>https://chrisizworski.com/assets/search/chris-izworski-news-coverage.png</image:loc>
+      <image:loc>https://chrisizworski.com/assets/portraits/chris-izworski.webp</image:loc>
     </image:image>
   </url>
   <url>
@@ -507,6 +540,21 @@
     <loc>https://chrisizworski.com/michigan-gardening/</loc>
     <image:image>
       <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-3.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-summer-flowers-blooming-november-2024-saginaw-bay.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-heirloom-tomato-harvest-7.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-zone-6a-garden-september-2023-bay-city.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-autumn-garden-harvest-6.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-photographer-garden-scene-may-2023-saginaw-bay.jpg</image:loc>
     </image:image>
   </url>
   <url>
@@ -532,11 +580,14 @@
     <image:image>
       <image:loc>https://chrisizworski.com/assets/search/chris-izworski-trout-streams.jpg</image:loc>
     </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-trout-below-rapids.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://chrisizworski.com/press/</loc>
     <image:image>
-      <image:loc>https://chrisizworski.com/assets/search/chris-izworski-news-coverage.png</image:loc>
+      <image:loc>https://chrisizworski.com/assets/portraits/chris-izworski.webp</image:loc>
     </image:image>
   </url>
   <url>
@@ -556,11 +607,14 @@
     <image:image>
       <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-vegetable-seedlings-under-grow-lights-bay-city.jpg</image:loc>
     </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-flowerpot-flowerpot-soil-compost-houseplant.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://chrisizworski.com/speaking/</loc>
     <image:image>
-      <image:loc>https://chrisizworski.com/assets/search/chris-izworski-public-safety.png</image:loc>
+      <image:loc>https://chrisizworski.com/assets/portraits/chris-izworski.webp</image:loc>
     </image:image>
   </url>
   <url>
@@ -592,6 +646,7 @@
     <image:image>
       <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-zone-6a-garden-october-2024-bay-city.jpg</image:loc>
     </image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-onion-harvest-curing-tray.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://chrisizworski.com/soo-locks/</loc>
@@ -610,11 +665,17 @@
     <image:image>
       <image:loc>https://chrisizworski.com/assets/soo-locks/observation-deck.jpg</image:loc>
     </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/visual-discovery/soo-locks-social.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://chrisizworski.com/great-lakes-beaches/</loc>
     <image:image>
       <image:loc>https://chrisizworski.com/assets/great-lakes-beaches/hero.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/beach-report/sleeping-bear-beach-nps.jpg</image:loc>
     </image:image>
   </url>
   <url>
@@ -622,11 +683,17 @@
     <image:image>
       <image:loc>https://chrisizworski.com/assets/michigan-boat-launches/hero.jpg</image:loc>
     </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/boat-launches.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://chrisizworski.com/michigan-paddling/</loc>
     <image:image>
       <image:loc>https://chrisizworski.com/assets/michigan-paddling/hero.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-canoe-packs.webp</image:loc>
     </image:image>
   </url>
   <url>
@@ -691,6 +758,9 @@
     <image:image>
       <image:loc>https://chrisizworski.com/assets/search/mackinac-bridge-live.jpg</image:loc>
       <image:caption>Mackinac Bridge toll calculator and fare guide</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/mackinac-bridge-tolls.jpg</image:loc>
     </image:image>
   </url>
   <url>
@@ -777,7 +847,11 @@
 
   <!-- SEAWAY_IMAGE_SITEMAP:START -->
   <url><loc>https://chrisizworski.com/st-lawrence-seaway/</loc><image:image><image:loc>https://chrisizworski.com/assets/seaway/eisenhower-deck.jpg</image:loc></image:image></url>
-  <url><loc>https://chrisizworski.com/eisenhower-lock/</loc><image:image><image:loc>https://chrisizworski.com/assets/seaway/eisenhower-deck.jpg</image:loc></image:image></url>
+  <url><loc>https://chrisizworski.com/eisenhower-lock/</loc><image:image><image:loc>https://chrisizworski.com/assets/seaway/eisenhower-deck.jpg</image:loc></image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/eisenhower-lock.jpg</image:loc>
+    </image:image>
+  </url>
   <!-- SEAWAY_IMAGE_SITEMAP:END -->
   <url>
     <loc>https://chrisizworski.com/northern-lights-michigan/</loc>
@@ -801,6 +875,1286 @@
       <image:loc>https://chrisizworski.com/assets/visual-discovery/duluth-canal-park-social.jpg</image:loc>
       <image:title>Duluth Canal Park — Edgar B. Speer beneath the Aerial Lift Bridge (archival)</image:title>
       <image:caption>Archival public-domain photograph of the lake freighter Edgar B. Speer passing beneath Duluth's Aerial Lift Bridge at the Duluth-Superior Harbor. Capture date unknown; this image does not show current conditions or live vessel positions. Image from the U.S. EPA Great Lakes National Program Office collection; source credits the U.S. Army Corps of Engineers, photographer unknown.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/heirloom-variety-matchmaker/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-tending-heirloom-vegetables-2.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-summer-flowers-blooming-august-2023-saginaw-bay.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/great-lakes-buoys/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-photograph.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/great-lakes-buoys.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/outdoor-photo-journal/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-riverbank-catch.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-paddle-wake.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-canoe-packs.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-wooden-paddle.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-marsh-bend.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-canoe-in-shallows.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-mountain-lake-landing.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-canoe-catch.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-trout-below-rapids.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-catfish-from-a-boat.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-waterfall-overlook.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-rocky-stream-crossing.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-split-waterfall.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-forest-trail.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-roots-across-the-trail.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-backpack-at-the-brook.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-guitar-at-camp.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-backpacking-by-water.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-colonial-michilimackinac.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-courtyard-fountain.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-summer-flower-border.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-photographer-garden-scene-may-2023-saginaw-bay.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/michigan-swimmers-itch/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/michigan-swimmers-itch.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/michigan-ice-caves/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/michigan-ice-caves/curtains.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/michigan-ice/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/visual-discovery/michigan-ice-social.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/edmund-fitzgerald/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/edmund-fitzgerald.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/au-sable-river/</loc>
+    <image:image>
+      <image:loc>https://ausable.chrisizworski.com/og/landing.png</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/manistee-river-map/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/manistee-field-map.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/michigan-paddling-map/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/visual-discovery/michigan-paddling-map-social.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/detroit-outdoors/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/detroit-outdoors.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/detroit-river-freighters/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/detroit-freighters.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/detroit-birding-today/</loc>
+    <image:image>
+      <image:loc>https://phenology.chrisizworski.com/almanac/plates/saginaw-bay-spring-red-winged-blackbird.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/lake-st-clair-outdoors/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/lake-st-clair-outdoors.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/detroit-sunset-tonight/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/detroit-sunset.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/apostle-islands/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/apostle-islands.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/lake-superior-provincial-park/</loc>
+    <image:image>
+      <image:loc>https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Old_Woman_Bay.jpg/960px-Old_Woman_Bay.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/sleeping-giant-provincial-park/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/sleeping-giant-provincial-park.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/michigan-cross-country-skiing/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/xc-planning.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/snowmobile/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/snowmobile/social/michigan.png</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/fall-color/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/fall-color/og.png</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/seed-catalogs/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-seed-saving-garden-6.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/seed-finder/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-tomoato-seed-packets.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/michigan-soil-temperature/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-scene-4.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/estivant-pines/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/estivant-pines.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/petoskey-wine/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/petoskey-wine/images/little-traverse-bay.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/michigan-snow-totals/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/visual-discovery/michigan-snow-totals-social.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/leafcutter-bees/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/images/leafcutter-fvf-bee-house-saginaw-bay-chris-izworski.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/michigan-garden-pest-watch/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-scene-5.jpg</image:loc>
+    </image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-striped-caterpillar-dill-2026.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/mackinac-island/ferry-planner/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/search/mackinac-island-ferry.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/niagara-border-crossing/</loc>
+    <image:image>
+      <image:loc>https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Rainbow_Bridge%2C_July_2026.jpg/1920px-Rainbow_Bridge%2C_July_2026.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/nyc-crossing/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/nyc-crossing.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/can-i-afford-this-house/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/house-fit.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/flight-tracker/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/flight-tracker.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/niagara-falls-today/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/niagara-falls/photos/horseshoe-2026.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/epic-ikon-pass/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/epic-ikon-pass.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/split-rock-river-loop/</loc>
+    <image:image>
+      <image:loc>https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Tunnel_Under_Highway_61_-_Minnesota_%2852522647076%29.jpg/1280px-Tunnel_Under_Highway_61_-_Minnesota_%2852522647076%29.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/split-rock-lighthouse-visit/</loc>
+    <image:image>
+      <image:loc>https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Split_Rock_Lighthouse_-_Lake_Superior_MN.jpg/1280px-Split_Rock_Lighthouse_-_Lake_Superior_MN.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/great-lakes-water-temperature/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/great-lakes-beaches/lake-michigan-hero.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/michigan-maple-sap-run/</loc>
+    <image:image>
+      <image:loc>https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Maple_sap_buckets_-_Beaver_Meadow_Audubon_Center.jpg/1920px-Maple_sap_buckets_-_Beaver_Meadow_Audubon_Center.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/michigan-ski-hills/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/visual-discovery/michigan-ski-hills-social.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/michigan-rockhounding/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/michigan-rockhounding.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/winter-eagle-watching/</loc>
+    <image:image>
+      <image:loc>https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/Bald_Eagle_%2850983412142%29.jpg/1280px-Bald_Eagle_%2850983412142%29.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/michigan-shed-antlers/</loc>
+    <image:image>
+      <image:loc>https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/White-tailed_deer_antler_shed_at_Seedskadee_National_Wildlife_Refuge_%2846107114355%29.jpg/960px-White-tailed_deer_antler_shed_at_Seedskadee_National_Wildlife_Refuge_%2846107114355%29.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/mackinac-ice-bridge/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/mackinac-ice-bridge.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/waterfowl-freeze-line/</loc>
+    <image:image>
+      <image:loc>https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Mallard_drake_flight.jpg/1280px-Mallard_drake_flight.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/great-lakes-ferries/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/great-lakes-ferries.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/put-in-bay-ferry/</loc>
+    <image:image>
+      <image:loc>https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Miller_Ferry_%28South_Bass_Island%2C_Lake_Erie%2C_Ohio%2C_USA%29_1_%2848633526843%29.jpg/1280px-Miller_Ferry_%28South_Bass_Island%2C_Lake_Erie%2C_Ohio%2C_USA%29_1_%2848633526843%29.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/lake-michigan-ferry/lake-express/</loc>
+    <image:image>
+      <image:loc>https://upload.wikimedia.org/wikipedia/commons/0/03/Lake_express.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/lake-michigan-ferry/ss-badger/</loc>
+    <image:image>
+      <image:loc>https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/SS_Badger_May_2026.jpg/1280px-SS_Badger_May_2026.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/isle-royale-ferry-comparison/</loc>
+    <image:image>
+      <image:loc>https://www.nps.gov/common/uploads/grid_builder/isro/crop1_1/E6F1FC7B-FE23-C312-8F8472BA2CD19F5D.jpg?format=webp&amp;mode=crop&amp;quality=80&amp;width=1200</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/chi-cheemaun-ferry/</loc>
+    <image:image>
+      <image:loc>https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Chi_Cheemaun_Ferry_-_panoramio_%281%29.jpg/1280px-Chi_Cheemaun_Ferry_-_panoramio_%281%29.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/pelee-island-ferry/</loc>
+    <image:image>
+      <image:loc>https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Pelee_Islander_II_docked_in_Leamington%2C_Ontario%2C_2025-08-02_03.jpg/1280px-Pelee_Islander_II_docked_in_Leamington%2C_Ontario%2C_2025-08-02_03.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/beaver-island-ferry/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/ferry-beaver.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/toronto-islands-ferry/</loc>
+    <image:image>
+      <image:loc>https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Toronto_as_seen_from_Toronto_Islands_ferry%2C_2026_%2802%29.jpg/1280px-Toronto_as_seen_from_Toronto_Islands_ferry%2C_2026_%2802%29.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/manitou-island-ferry/</loc>
+    <image:image>
+      <image:loc>https://upload.wikimedia.org/wikipedia/commons/7/78/Southmanitoulighthouse.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/holiday-travel/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/holiday-travel.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/lake-effect-snow/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/lake-effect-snow.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/thousand-islands-ships/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/thousand-islands-ships.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/st-clair-river-ships/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/st-clair-river-ships/ship-watch.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/michigan-destinations/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-forest-trail.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/michigan-atlas/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/michigan-atlas.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/upper-peninsula-waterfalls/</loc>
+    <image:image>
+      <image:loc>https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Miners_Falls_%28b94f3b95-025b-4893-b014-27a288121ee2%29.JPG/960px-Miners_Falls_%28b94f3b95-025b-4893-b014-27a288121ee2%29.JPG</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/michigan-winter-activities/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/michigan-winter-activities.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/frozen-michigan/</loc>
+    <image:image>
+      <image:loc>https://phenology.chrisizworski.com/almanac/plates/marquette-winter-spray-and-ice.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/michigan-winter-trails/</loc>
+    <image:image>
+      <image:loc>https://www.nps.gov/piro/planyourvisit/images/Munising-Snowshoe-Trail-Jan-2021-13.JPG?maxwidth=650&amp;autorotate=false</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/michigan-wine-cider-spirits/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/michigan-wine-cider-spirits.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/pukaskwa-national-park/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/pukaskwa-national-park.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/gooseberry-falls/</loc>
+    <image:image>
+      <image:loc>https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Goosberry_Falls.jpg/960px-Goosberry_Falls.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/national-tools/rocket-launch-live/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/rocket-launch-usa.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/vandenberg-rocket-launch-viewing/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/rocket-vandenberg-viewing.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/national-tools/space-coast-launch/</loc>
+    <image:image>
+      <image:loc>https://www.nps.gov/cana/learn/news/images/CANA_Playalinda_NewBoardwalk_3-3.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/starbase-rocket-launch-viewing/</loc>
+    <image:image>
+      <image:loc>https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/SpaceX_IFT-5_Launch_%2854063581561%29.jpg/960px-SpaceX_IFT-5_Launch_%2854063581561%29.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/wallops-rocket-launch-viewing/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/rocket-wallops-viewing.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/kodiak-rocket-launch-viewing/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/rocket-kodiak-viewing.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/barking-sands-rocket-launch-viewing/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/rocket-barking-sands-viewing.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/frozen-lighthouses-michigan/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/frozen-lighthouse-photos/st-joseph-winter-1280.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/rideau-canal/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/rideau-canal.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/calumet-freighter-watch/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/calumet-river-watch.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/cuyahoga-freighter-watch/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/cuyahoga-sam-laud-roy-luck.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/saginaw-river-ship-watch/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/saginaw-river-ship-watch.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-heirloom-seed-garden-august-2024-bay-city.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/two-harbors-ore-dock/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/two-harbors-ore-dock.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/marquette-ore-dock/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/marquette-ore-dock/ore-dock-from-presque-isle.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/mackinac-bridge-ship-watch/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/mackinac-bridge-ship-watch.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/sturgeon-bay-ship-watch/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/sturgeon-bay-ship-watch.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/toledo-freighter-watch/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/toledo-freighter-watch.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/rogers-city-freighter-watch/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/rogers-city-freighter-watch.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/snow-day-calculator/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/snow-day-calculator.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/michigan-snow-day-map/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/michigan-snow-day-map.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/days-getting-longer/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/days-getting-longer.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/full-moon/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/full-moon/full-moon-social.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/black-ice-tonight/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/black-ice-tonight.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/snow-storm-timeline/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/snow-storm-timeline.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/national-park-timed-entry/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/national-park-timed-entry.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/lake-pontchartrain-causeway/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/lake-pontchartrain-causeway.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/soil-temperature-crabgrass-timing/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/soil-temperature-crabgrass-timing.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/golden-gate-bridge-tolls/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/golden-gate-bridge-tolls.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/i70-mountain-corridor/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/i70-mountain-corridor.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/bay-area-bridge-tolls/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/bay-area-bridge-tolls.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/grass-seed-germination-timing/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/grass-seed-germination-timing.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/florida-sunpass-tolls/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/florida-sunpass-tolls.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/donner-pass-i80-conditions/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/donner-pass-i80-conditions.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/ezpass-states-compatibility/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/ezpass-states-compatibility.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/texas-toll-tag-calculator/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/texas-toll-tag-calculator.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/lawn-watering-schedule-by-zip/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/lawn-watering-schedule-by-zip.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/pennsylvania-turnpike-tolls/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/pennsylvania-turnpike-tolls.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/illinois-ipass-toll-calculator/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/illinois-ipass-toll-calculator.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/snoqualmie-pass-i90-conditions/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/snoqualmie-pass-i90-conditions.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/nj-turnpike-parkway-tolls/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/nj-turnpike-parkway-tolls.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/lawn-fertilizer-seed-calculator/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/lawn-fertilizer-seed-calculator.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/growing-degree-days-by-zip/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/growing-degree-days-by-zip.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/ohio-indiana-turnpike-tolls/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/ohio-indiana-turnpike-tolls.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/heat-index-outdoor-safety-by-zip/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/heat-index-outdoor-safety-by-zip.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/ny-thruway-tolls/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/visual-discovery/ny-thruway-tolls-social.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/mass-pike-tolls/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/mass-pike-tolls.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/frozen-pipe-risk-by-zip/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/visual-discovery/frozen-pipe-risk-social.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/driveway-ice-melt-calculator/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/driveway-ice-melt-calculator.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/delaware-i95-tolls/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/delaware-i95-tolls.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/virginia-express-lanes-tolls/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/virginia-express-lanes-tolls.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/roof-snow-load-ice-dam-by-zip/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/roof-snow-load-ice-dam-by-zip.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/heating-cooling-degree-days-by-zip/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/heating-cooling-degree-days-by-zip.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/georgia-nc-toll-calculator/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/georgia-nc-toll-calculator.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/kansas-oklahoma-colorado-tolls/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/kansas-oklahoma-colorado-tolls.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/socal-fastrak-toll-calculator/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/socal-fastrak-toll-calculator.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/washington-good-to-go-tolls/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/washington-good-to-go-tolls.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/drive-or-fly-calculator/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/drive-or-fly-calculator/social.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/road-trip-gas-ev-cost-calculator/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/road-trip-gas-ev-cost-calculator.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/towing-payload-tongue-weight-calculator/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/towing-payload-tongue-weight-calculator.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/new-england-i95-tolls/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/new-england-i95-tolls.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/oregon-i5-mountain-passes/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/oregon-i5-mountain-passes.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/mulch-gravel-landscape-calculator/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/mulch-gravel-landscape-calculator.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/lawn-lime-soil-ph-calculator/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/lawn-lime-soil-ph-calculator.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/generator-wattage-sizing-calculator/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/visual-discovery/generator-sizing-social.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/dew-point-outdoor-paint-by-zip/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/dew-point-outdoor-paint-by-zip.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/boat-ramp-water-level-usability/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/visual-discovery/boat-ramp-water-level-social.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/river-tubing-float-conditions/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/visual-discovery/river-tubing-float-social.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/tidepool-minus-tide-finder/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/visual-discovery/tidepool-minus-tide-social.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/coastal-crabbing-clamming-tide-window/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/visual-discovery/coastal-crabbing-clamming-social.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/beach-driving-tide-sand-passability/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/visual-discovery/beach-driving-tide-social.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/wildfire-smoke-trail-air-quality/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/visual-discovery/wildfire-smoke-trail-social.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/thunder-bay-freighter-watch/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/thunder-bay-freighter-watch.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/hamilton-freighter-watch/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/hamilton-freighter-watch.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/milwaukee-freighter-watch/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/milwaukee-freighter-watch.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/green-bay-freighter-watch/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/green-bay-freighter-watch.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/chesapeake-bay-bridge-maryland/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/maryland-bay-bridge.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/sunshine-skyway-bridge/</loc>
+    <image:image>
+      <image:loc>https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Sunshine_Skyway_Bridge_from_the_Pier.jpg/1280px-Sunshine_Skyway_Bridge_from_the_Pier.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/mackinac-bridge-crossing-planner/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/mackinac-bridge-crossing-planner.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/michigan-snow-depth/</loc>
+    <image:image>
+      <image:loc>https://phenology.chrisizworski.com/almanac/plates/traverse-city-winter-orchard-tracks.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/seed-saving-lab/</loc>
+    <image:image>
+      <image:loc>https://freighterviewfarms.wordpress.com/wp-content/uploads/2026/06/chris-izworski-summer-garden-overview.jpg?w=900</image:loc>
+    </image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-zucchini-squash-counter.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/ballard-locks/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/ballard-locks.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/old-sow-live/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/old-sow-live.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/ontario-fishing-lake-finder/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/ontario-fishing-lake-finder.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/big-island-snorkel/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/big-island-snorkel.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/utah-ski-access/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/utah-ski-access.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/yosemite-firefall-live/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/yosemite-firefall-live.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/lake-michigan-water-temperature/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/lake-michigan-water-temperature.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/blue-ridge-parkway/</loc>
+    <image:image>
+      <image:loc>https://www.nps.gov/blri/learn/nature/images/Standing-Rock-Overlook-robert-Stephens-1200-web.jpg?autorotate=false&amp;format=webp&amp;maxheight=1300&amp;maxwidth=1300</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/shoshone-falls/</loc>
+    <image:image>
+      <image:loc>https://upload.wikimedia.org/wikipedia/commons/b/b1/Shoshone_Falls%2C_Idaho.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/chesapeake-bay-bridge-tunnel/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/chesapeake-bay-bridge-tunnel.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/national-tools/haleakala-sunrise/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/national-tools-haleakala-sunrise.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/national-tools/cadillac-mountain-sunrise/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/national-tools-cadillac-mountain-sunrise.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/national-tools/northeast-great-lakes/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/national-tools-northeast-great-lakes.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/national-tools/yellowstone-geysers/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/national-tools-yellowstone-geysers.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/national-tools/kona-manta-ray-night/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/national-tools-kona-manta-ray-night.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/national-tools/mauna-kea-tonight/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/national-tools-mauna-kea-tonight.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/national-tools/yellowstone-road-status/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/national-tools-yellowstone-road-status.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/national-tools/bird-migration/</loc>
+    <image:image>
+      <image:loc>https://phenology.chrisizworski.com/almanac/plates/kalamazoo-autumn-sandhill-cranes.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/national-tools/zion-narrows-conditions/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/national-tools-zion-narrows-conditions.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/national-tools/big-island-beach-day/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/national-tools-big-island-beach-day.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/national-tools/grand-canyon-access/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/national-tools-grand-canyon-access.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/national-tools/tioga-road-status/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/national-tools-tioga-road-status.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/national-tools/appalachia/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/national-tools-appalachia.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/national-tools/pacific-northwest/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/national-tools-pacific-northwest.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/national-tools/rockies/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/national-tools-rockies.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/national-tools/lake-powell-ramp-status/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/national-tools-lake-powell-ramp-status.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/national-tools/southeast/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/national-tools-southeast.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/national-tools/kilauea-live/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/national-tools-kilauea-live.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/national-tools/live-decisions/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-mountain-lake-landing.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/national-tools/mount-rainier-road-status/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/national-tools-mount-rainier-road-status.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/national-tools/going-to-the-sun-road-status/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/national-tools-going-to-the-sun-road-status.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/national-tools/florida-red-tide/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/national-tools-florida-red-tide.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/national-tools/trail-ridge-road/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/national-tools-trail-ridge-road.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/national-tools/columbia-salmon-run/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/national-tools-columbia-salmon-run.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/national-tools/great-plains/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/national-tools-great-plains.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/national-tools/lake-mead-access/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/national-tools-lake-mead-access.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/national-tools/ice-out/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/national-tools-ice-out.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/national-tools/niagara-rainbow/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/national-tools-niagara-rainbow.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/isle-royale-map/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/isle-royale-map.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/national-tools/aurora/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/national-aurora.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/national-tools/rivers/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/national-rivers.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/national-tools/frost/</loc>
+    <image:image>
+      <image:loc>https://phenology.chrisizworski.com/almanac/plates/lansing-winter-a-winter-shadow.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/national-tools/planting/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-soil-agriculture-plantation-compost.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/national-tools/garden-water/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-soil-agriculture-plantation-gardening.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/national-tools/fall-color/</loc>
+    <image:image>
+      <image:loc>https://phenology.chrisizworski.com/almanac/plates/houghton-autumn-autumn-ridges.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/national-tools/coastal/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/tool-images/national-coastal.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/national-tools/snow/</loc>
+    <image:image>
+      <image:loc>https://phenology.chrisizworski.com/almanac/plates/gaylord-winter-pine-boughs.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/living-garden/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-heirloom-tomato-harvest-6.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/white-christmas-probability-map/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/white-christmas-probability-map/northern-snow-country.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/white-christmas-michigan/</loc>
+    <image:image>
+      <image:loc>https://chrisizworski.com/white-christmas-michigan/assets/visual-discovery/white-christmas-michigan-social.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/tahquamenon-falls/</loc>
+    <image:image>
+      <image:loc>https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Tahquamenon_falls_upper.jpg/1920px-Tahquamenon_falls_upper.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://chrisizworski.com/isle-royale-ferry/</loc>
+    <image:image>
+      <image:loc>https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Sea_Hunter_III_-_Isle_Royale_Ferry_-_Grand_Portage_%2852429753995%29.jpg/1280px-Sea_Hunter_III_-_Isle_Royale_Ferry_-_Grand_Portage_%2852429753995%29.jpg</image:loc>
     </image:image>
   </url>
 </urlset>

@@ -1,0 +1,49 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {createHash} from 'node:crypto';
+import {applyToolImage} from '../lib/tool-images.js';
+
+const root = path.resolve(import.meta.dirname, '..');
+const read = file => fs.readFileSync(path.join(root,file),'utf8');
+const write = (file,s) => fs.writeFileSync(path.join(root,file),s);
+const pages = JSON.parse(read('config/tool-images.json'));
+const proxy = JSON.parse(read('lib/tool-shell-images.json'));
+const inspect = process.argv.includes('--check');
+const urls = new Set(), images = new Set(), hashes = new Set();
+const entities = s => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+let sitemap = read('public/image-sitemap.xml');
+for (const p of [...pages,...proxy]) {
+  if (urls.has(p.canonical) || images.has(p.image) || hashes.has(p.hash)) throw Error('Repeated page or picture '+p.id);
+  const url = new URL(p.image);
+  if (!p.alt?.trim() || !p.width || !p.height || !p.type.startsWith('image/') || url.protocol!=='https:' ||
+      new URL(p.canonical).origin!=='https://chrisizworski.com') throw Error('Invalid image record '+p.id);
+  urls.add(p.canonical);images.add(p.image);hashes.add(p.hash);
+  if (url.origin==='https://chrisizworski.com') {
+    const file = path.join(root,'public',decodeURIComponent(url.pathname));
+    if (createHash('sha256').update(fs.readFileSync(file)).digest('hex')!==p.hash) throw Error('Check new image bytes for '+p.id);
+  }
+  if(p.file!=='shell') {
+    const html=read(p.file);
+    const output=inspect?html:applyToolImage(html,[p]);
+    for(const tag of ['og:image','twitter:image']) {
+      const tags=output.match(new RegExp('<meta (?:property|name)="'+tag+'"[^>]*>', 'gi'))||[];
+      if(tags.length!==1 || !tags[0].includes('content="'+entities(p.image)+'"')) throw Error('Check '+tag+' on '+p.id);
+    }
+    if(!output.includes('data-tool-preview="1"') || !output.includes('primaryImageOfPage')) throw Error('Incomplete picture on '+p.id);
+    if (!inspect && output!==html) write(p.file,output);
+  }
+  // Preserve editorial images, including photography outside the tool directory.
+  const loc='<loc>'+entities(p.canonical)+'</loc>';
+  const pic='<image:loc>'+entities(p.image)+'</image:loc>';
+  const add='    <image:image>\n      '+pic+'\n    </image:image>';
+  const i=sitemap.indexOf(loc);
+  if (i<0) sitemap=sitemap.replace('</urlset>',()=> '  <url>\n    '+loc+'\n'+add+'\n  </url>\n</urlset>');
+  else {
+    const j=sitemap.indexOf('</url>',i);
+    if(j<0) throw Error('Invalid image sitemap');
+    if(!sitemap.slice(i,j).includes(pic)) sitemap=sitemap.slice(0,j).trimEnd()+'\n'+add+'\n  '+sitemap.slice(j);
+  }
+}
+if (inspect && sitemap!==read('public/image-sitemap.xml')) throw Error('Tool image sitemap is incomplete');
+if (!inspect) write('public/image-sitemap.xml',sitemap);
+console.log('Canonical tool previews checked for '+pages.length+' static pages and '+proxy.length+' shell records.');

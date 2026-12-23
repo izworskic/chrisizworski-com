@@ -232,13 +232,39 @@ let rewritten = 0;
 let skippedNoHistory = 0;
 const unstamped = [];
 
+// These published mirrors do not supply dateModified. Track their actual last
+// content commit in the sitemap instead of dating them on every site build.
+// A source-provided stamp takes precedence. All other pages still require one.
+const trackedExports = new Set([
+  "/national-tools/elk-rut/",
+  "/ontario-fishing-lake-finder/",
+  "/remote-trout-lake-finder/",
+  "/synced-national-tools/appalachia/",
+  "/synced-national-tools/bird-migration/",
+  "/synced-national-tools/columbia-salmon-run/",
+  "/synced-national-tools/florida-red-tide/",
+  "/synced-national-tools/great-plains/",
+  "/synced-national-tools/northeast-great-lakes/",
+  "/synced-national-tools/pacific-northwest/",
+  "/synced-national-tools/rockies/",
+  "/synced-national-tools/southeast/",
+  "/synced-national-tools/space-coast-launch/",
+]);
+
 for (const file of files) {
   const html = await readFile(file, "utf8");
   const match = html.match(/"dateModified"\s*:\s*"(\d{4}-\d{2}-\d{2})/);
   if (!match) {
     // A page with no stamp can never be "behind", so it silently left the freshness system
     // entirely. That is how /connect/ sat 14 days stale and unreported. Record it and fail below.
-    unstamped.push("/" + path.relative(publicRoot, file).replace(/\\/g, "/").replace(/index\.html$/, ""));
+    const route = "/" + path.relative(publicRoot, file).replace(/\\/g, "/").replace(/index\.html$/, "");
+    const exported = trackedExports.has(route) && lastCommitDate(file);
+    if (exported) {
+      dateByRoute.set(route, exported);
+      if (inScope(file)) scopedRoutes.add(route);
+    } else {
+      unstamped.push(route);
+    }
     continue;
   }
   const claimed = match[1];

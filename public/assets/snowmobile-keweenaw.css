@@ -1,0 +1,47 @@
+/* Preserve the map and the club's own dated notice in the first screen. */
+#keweenaw .crumb{margin:2px 0 5px}
+#keweenaw>.eyebrow{display:none}
+#keweenaw h1{font-size:clamp(28px,5.6vw,45px);margin:5px 0}
+#keweenaw>.lede{margin:3px 0;color:#395661;font:15px/1.4 system-ui,sans-serif}
+#keweenaw .grid{margin-top:10px}
+#keweenaw #keweenawFieldCheck{background:transparent;box-shadow:none;border:0;margin:0;padding:0 0 0 14px;position:relative;font:15px/1.42 system-ui,sans-serif}
+#keweenawFieldCheck::before{content:"";position:absolute;inset:52px auto 4px 0;border-left:4px solid #b54c1a}
+#keweenawFieldCheck .k-links{display:flex;gap:4px 20px;flex-wrap:wrap;margin-left:-14px}
+#keweenaw .k-links a,#keweenaw summary,#keweenaw .k-share a{min-height:44px;line-height:1.35;padding:12px 0;cursor:pointer;font-size:14px;font-weight:700;color:#114b42;text-underline-offset:3px}
+#keweenaw #keweenaw-field-title{font:700 16px/1.35 system-ui,sans-serif;margin:5px 0 3px;text-underline-offset:3px}
+#keweenaw #keweenawNotice{margin:3px 0 0;max-width:80ch}
+#keweenaw details>p{max-width:72ch}
+#keweenaw .k-tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding-bottom:9px;font-size:14px}
+#keweenaw .k-tools label{font-weight:650;margin-right:auto}
+#keweenaw .k-tools button,#keweenaw .k-tools select{min-height:44px;max-width:100%;padding:6px 9px;border:1px solid #72938b;background:#fff;color:#134539;font:700 14px/1.25 system-ui,sans-serif;border-radius:5px;cursor:pointer}
+#keweenaw .k-tools button[aria-pressed=true],#keweenaw .k-tools select{background:#154c43;color:white}
+#keweenaw .k-tools [hidden]{display:none}
+#keweenaw .k-tools #restriction-label{flex-basis:100%}
+#keweenaw .lg.unknown{background:#486f73}
+#keweenaw #map{background:#d8ebef;scroll-margin-top:138px}
+#keweenaw :focus-visible{outline:3px solid #b44710;outline-offset:2px}
+#keweenaw .k-share{border-block:1px solid #d0dcd7}
+#keweenaw .k-share textarea{display:block;width:100%;font-size:14px}
+#keweenaw .k-share a{display:inline-block}
+@media(max-width:720px){
+  #keweenaw.shell{padding:9px 12px}
+  #keweenaw .crumb{font-size:12px}
+  #keweenaw #routePlanner{padding:9px}
+  #keweenaw .k-tools button,#keweenaw .k-tools select{padding:5px 7px;font-size:13px}
+  #keweenaw .k-tools label span{display:none}
+  #keweenaw .k-tools #toggleSnowDepth{order:2;flex:auto}
+  #keweenaw .k-tools #map-reset{order:3}
+  #keweenaw .k-tools #mapMoveToggle{flex:auto}
+  #keweenaw #map{height:clamp(310px,42svh,415px);scroll-margin-top:165px}
+  #keweenawFieldCheck .k-links{gap:0 13px}
+  #keweenaw .k-links a{font-size:13px}
+  #keweenaw #keweenawFieldCheck{font-size:14px}
+}
+#keweenaw .k-tools select{width:184px}
+#keweenaw #k-selection{font-size:14px;padding:3px 0 9px;color:#213b64}
+#keweenaw #map .sled-place{pointer-events:none}
+@media(max-width:520px){
+  #keweenaw .k-tools select{width:clamp(138px,45vw,182px)}
+  #keweenaw #map .sled-place{font-size:11px}
+}
+#map .sled-number{pointer-events:none;display:grid;place-items:center;border:1px solid #f9f5de;border-radius:6px;background:#153d55;color:white;font:700 11px/1 system-ui,sans-serif;box-shadow:0 1px 3px #122f4266}

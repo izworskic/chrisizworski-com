@@ -45,3 +45,56 @@
 .growth-source-note{font-size:.77rem;color:#5f7176;margin:14px 0 0}
 @media(max-width:730px){.growth-card-grid{grid-template-columns:1fr}.growth-card-grid article{padding:14px}}
 @media print{.growth-jumps{display:none}}
+
+.v5-dated-plan{min-width:0;scroll-margin-top:24px}
+.v5-dated-plan .v5-input-label,.v5-dated-plan input,.v5-dated-plan select{min-width:0;box-sizing:border-box}
+.v5-dated-plan #v5First{background:#155961;color:white;border:0;margin-top:10px;padding:10px 14px;min-height:44px;border-radius:7px;font-size:.92rem}
+.v5-dated-plan .v5-source{font-size:.88rem;line-height:1.5;color:#355357;margin:10px 0 5px}
+.v5-source a{color:#075860;font-weight:750;text-underline-offset:3px}
+.v5-dated-plan .v5-cancel{display:flex;align-items:center;min-height:44px;gap:10px;line-height:1.35;font-size:.9rem;cursor:pointer}
+.v5-cancel input{width:20px;height:20px;flex:none;accent-color:#155961}
+#v5Dock{margin-top:12px;padding:12px;border-left:4px solid #13727a;background:white;color:#173b3e}
+#v5Dock p{margin:7px 0 0;font-size:.88rem;line-height:1.45}
+#v5Dock .v5-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;gap:7px}
+#v5Dock .v5-metrics span{border:0;border-radius:0;padding:0;font-size:.78rem}
+#v5Dock strong{font-variant-numeric:tabular-nums;color:#114c51}
+#v5First:focus-visible,.v5-cancel input:focus-visible{outline:3px solid #965005;outline-offset:3px}
+@media(max-width:430px){
+ #v5Dock .v5-metrics{grid-template-columns:1fr}
+ #v5Dock .v5-metrics span{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+}
+
+/* Keep the appointment visible above an optional, local comparison. */
+.falls-plan{container-type:inline-size;margin-top:12px;padding:0 14px;background:#fff;border:1px solid #9dbbb6;border-radius:10px;scroll-margin-top:20px}
+.falls-plan summary{padding:14px 0;color:#0d5057;font-weight:800;cursor:pointer;line-height:1.35}
+.falls-plan summary::marker{color:#237367}
+.falls-plan summary:focus-visible,.falls-plan a:focus-visible,#fallsSummary a:focus-visible{outline:3px solid #965005;outline-offset:2px}
+.falls-plan p,.falls-answer p{margin:0 0 10px;color:#364f52;font-size:.92rem;line-height:1.5}
+.falls-plan a,.falls-answer a{font-weight:750;color:#075860;text-decoration:underline;text-underline-offset:3px}
+.falls-start,.falls-legs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0;align-items:end}
+.falls-legs{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:4px}
+.falls-stop{border-top:1px solid #bcceca;margin:14px 0;padding-top:13px}
+.falls-stop h3{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 10px;font:600 1.3rem/1.15 Georgia,serif;color:#153e41;margin:0 0 9px}
+.falls-stop h3 span{font:700 .85rem/1.4 system-ui,sans-serif;color:#35605d}
+.falls-entry{font-size:.9rem}
+.falls-answer{background:#f1f5f4;color:#294f54;font-size:.9rem;padding:12px 14px;border-left:4px solid #769995;line-height:1.5;margin-top:7px;font-variant-numeric:tabular-nums}
+.falls-answer strong{display:block;font-weight:650}
+.falls-answer[data-state=fits],#fallsSummary{border-color:#187567;background:#e7f5f0;color:#114d45}
+.falls-answer[data-state=fits] strong{font-size:1.06rem}
+.falls-answer[data-state=late],.falls-answer[data-state=past]{border-color:#a15129;background:#fff3e6;color:#803d1c}
+.falls-answer p{margin:5px 0;color:inherit}
+#fallsSummary{margin:15px 0;break-inside:avoid}
+@container (min-width:780px){
+ .falls-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+ .falls-stop{border-top:3px solid #78a79f}
+ .falls-stop>p{min-height:4.5em}
+ .falls-start{max-width:680px}
+}
+@media(max-width:460px){.falls-plan{padding:0 10px}}
+@container (max-width:390px){
+ .falls-legs,.falls-start{gap:6px}
+ .falls-start .v5-input-label,.falls-legs .v5-input-label{font-size:.82rem;line-height:1.3;overflow-wrap:anywhere}
+ .falls-plan .v5-input-label input{padding:6px 4px}
+}
+.growth-card-grid #pictured-rocks-boat p+p{margin-top:10px}
+@media print{#fallsSummary a{display:none}}

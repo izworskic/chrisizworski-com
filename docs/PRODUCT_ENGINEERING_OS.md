@@ -12,54 +12,44 @@ Status: ACTIVE v2.0, 2026-11-30, owner-directed. **Part A** sets the goal and de
 
 ## The goal
 
-**$300 a day in ad revenue from chrisizworski.com.** Every task is chosen by how much it moves that number, without breaking the site, the facts, the ads policy or Chris's name in search.
+**First reach $20 a day in site ad revenue.** Grow from there toward $30, $50, $100 and $300 a day. Improve the published inventory first. A working tool that earns another useful visit is more valuable than another URL that serves the same decision.
 
-Revenue is a chain. Know which link a change pulls:
-
-```text
-revenue      = pageviews × RPM (earnings per 1,000 pageviews)
-pageviews    = visits × pages per visit
-search visits = impressions × CTR
-impressions  = demand we target × how high we rank
-RPM          = ad network and ad layout
-```
-
-$300 a day is about $9,000 a month. At $10 RPM that takes about 900,000 pageviews a month; at $30 RPM, about 300,000. Public network ranges put AdSense well below premium managed networks, so moving to a premium network (Raptive, Mediavine) is a milestone, not an afterthought. These are planning numbers, not site figures.
+AdSense site revenue per day = AdSense page views per day × weighted site page RPM / 1,000. Use site estimates for planning and identify finalized payments separately. Search visibility, GA4 views, session depth and ad events are diagnostic signals only.
 
 ## Milestones
 
-Work toward them in order. Targets may be written in the repository; measured figures may not (see Data).
+Check two adjacent, complete, mature 28-day windows. At $20/day the first window totals at least $560. Confirm the level when **both** windows meet it. Apply the same rule at each later milestone. Report the gap against the latest average separately from confirmation. A single strong day cannot establish a milestone. Keep measured figures private.
 
-| # | Milestone | Done when | Why it matters |
-| --- | --- | --- | --- |
-| M0 | Agents can see the numbers | `view=agent` returns 200 with `stale: false`, and GSC, GA4 and AdSense all show connected | Work is ranked by evidence instead of guesses |
-| M1 | Page one for what already ranks | The top impression pages sit at an average position of 10 or better | Cheapest clicks available: same impressions, many more clicks |
-| M2 | 100,000 impressions per 28 days | Search Console, Web, comparable window | First proof the plays compound |
-| M3 | Premium ad network | Eligible and approved (Mediavine Journey first if sooner; Raptive at its published 25,000 monthly pageview minimum with mostly US traffic) | Several times the revenue per pageview on the same traffic |
-| M4 | $50 a day | Measured earnings, 28-day average | |
-| M5 | $100 a day | Measured earnings, 28-day average | |
-| M6 | $300 a day and 1,000,000 impressions per 28 days | Measured earnings, 28-day average | The goal |
+Keep the original milestone references for reporting. They can advance in parallel. Check current network requirements directly before a proposed application.
 
-Check network requirements on the network's own site when applying; they change.
+| ID | Milestone | Evidence |
+| --- | --- | --- |
+| M0 | Private measurement coverage | Fresh, complete, reconciled search, usage and earnings records |
+| M1 | Page one for existing demand | Priority pages at an average position of 10 or better |
+| M2 | 100,000 impressions per 28 days | Comparable Search Console Web windows |
+| M3 | Premium ad network | Eligibility and actual approval, subject to the visitor and advertising rules |
+| M4 | $50/day after $20/day and $30/day | Confirm each level across both windows |
+| M5 | $100/day | Same confirmation rule |
+| M6 | $300/day and 1,000,000 impressions per 28 days | Track revenue and discovery independently |
 
 ## The weekly loop
 
 Every growth session, by any agent, any size:
 
-1. **Measure.** Read the private summary where authorized (see Data). Note stale or unavailable sources. Without access, ask the owner once for the Search Console Performance screenshot (last 28 days, Pages tab) and the AdSense overview; otherwise mark NOT MEASURED and work only on items whose evidence does not need the numbers (Protect, Season, items already in the queue).
-2. **Pick.** Take the highest unclaimed item in [`docs/GROWTH_QUEUE.md`](GROWTH_QUEUE.md), or add a better one with its evidence. Use the order in *Choosing what to work on*.
+1. **Measure.** Use authorized private evidence (see Data). Validate collection date, coverage and publication before using it. Read identity protections first. Label gaps NOT MEASURED and continue bounded work on supported evidence.
+2. **Pick.** Run `node scripts/growth-next.cjs` for this week’s needs and the next season. Re-rank eligible unclaimed items in [the growth queue](GROWTH_QUEUE.md) using the rule below. Include useful new evidence. The file order is a starting point.
 3. **Claim.** Run `change-intake`, then open a draft PR titled `[G-###] short description` before building. The open PR is the lock.
 4. **Ship.** The smallest change that moves the item's metric. One page or tool per PR. All Part B gates apply.
 5. **Verify live.** After merge, open the changed page on the live site in a real browser and confirm the change is visible and working. A passing static test is not proof (see Guards).
-6. **Record.** In the same PR, set the queue row to `shipped` with the PR number and a review date of merge + 28 days. Add one session-log line with direction only.
-7. **Review.** When a review date arrives, read the summary for those pages and mark the row `won`, `no-effect` or `hurt`. A win: look for the same play on similar pages. A hurt: fix or revert first.
+6. **Record.** Capture the verified deployment date and cohort, update the queue and add one direction-only session handoff. Keep unverified delivery pending.
+7. **Review.** Check early harm after 7 days. Compare complete 28-day windows before and after launch, excluding launch day. Check persistence through day 56. Separate the visitor outcome per opportunity from site revenue movement. Account for season, rank, coverage, other releases and changes in yield. Fix harm first. Replicate a win only with evidence. Leave unmeasured results pending.
 
 ## The eight plays
 
 | Play | Use when | Typical change | Moves |
 | --- | --- | --- | --- |
 | **PROTECT** | Anything losing traffic or trust: falling pages (`fallers`), 404s, red deploys, broken links, stale feeds, index drops | Fix it and leave a guard | Everything |
-| **SEASON** | A page whose demand peaks within about 8 weeks (Season calendar) | Refresh dates and answers for this season, title and description phrasing for this year, links in from evergreen pages; land 4 to 6 weeks before the peak | Impressions, CTR |
+| **SEASON** | A current decision or an upcoming demand window within 90 days (Season calendar) | Refresh dates and answers for this season, title and description phrasing for this year, links in from evergreen pages; land 4 to 6 weeks before the peak | Impressions, CTR |
 | **CTR** | Many impressions, fewer clicks than its position should earn (`ctrGaps`) | Title, description and first answer; add timeframe words (tonight, this weekend, today) and the alternate name searchers use; respect pinned titles and name rules | CTR |
 | **RANK** | Impressions at an average position of about 5 to 20 (`topImpressions`) | Make it the best answer for its main query: answer first, cover the missing sub-questions, fresh data, internal links from strong pages. No new URL | Position, then CTR |
 | **DEPTH** | A strong landing page where visitors leave after one page | Situational handoffs to the next owned decision, carrying place and date (`tool-handoffs`) | Pages per visit |
@@ -69,9 +59,15 @@ Every growth session, by any agent, any size:
 
 ## Choosing what to work on
 
-Default order: **PROTECT, then SEASON inside its window, then CTR and RANK on the top impression pages, then DEPTH and RETURN on the top landing pages, then YIELD when a threshold is met, then EXPAND.**
+**Product value (owner direction, 2026-12-17).** Apply [decision value](DECISION_VALUE.md) to every tool, site and guide. State which real choice the combined evidence resolves, what the strongest existing option leaves unresolved and how a change in evidence changes the action. Test that claim before funding a new experience. Rework proposals that merely collect readings or links. For repairs, name and restore the affected decision.
 
-Within a tier, prefer the item with the largest expected monthly pageview gain × confidence ÷ effort. Write the reasoning in the PR in words and directions, never the private figures.
+**Commercial priority among useful investments (2026-12-15).** Maximize sustained incremental daily revenue from improving existing tools. Fix active breakage, material inaccuracies and irreversible losses first. Honor a specified owner task. For discretionary work, compare the plays together.
+
+1. **Identify a decision.** Name the existing canonical tool, observed friction, smallest useful fix and outcome per opportunity. Examples include locating a ship per eligible lookup, returning to a saved place or completing a relevant second planning task. Check active releases and avoid counting the same benefit twice.
+2. **Keep quality independent.** For substantial visitor work apply Experience OS 2.1, EVS >=90, each dimension >=85, all vetoes cleared, rendered evidence and separate engineering acceptance. Small changes keep their proportionate checks. No score excuses lost first answers, slower or inaccessible journeys, unsupported facts, ad interference, forced navigation, artificial reloads, or identity and privacy regressions.
+3. **Compare privately against doing nothing.** Use six consecutive 30-day blocks starting now. Include lead time to build and earn search visibility, peak and off-season demand, displacement, downtime and repeat utility. For each block use the lower incremental daily site revenue at the two observed 28-day site volume and page RPM pairs. Discount only upside by evidence-based confidence. Subtract operating and amortized cash cost. Review cumulative means at days 30, 60, 90 and 180. Rank by the lower of the 180-day mean and the best sustained pair (the highest minimum across adjacent blocks). Require positive value, check downside and break ties by lower effort. This counts a delayed spring return, charges for idle months and rejects a one-block windfall. Never add overlapping cases or multiply dollars by a budget share.
+4. **Handle missing evidence.** With insufficient revenue or intervention evidence, report dollars NOT MEASURED. Investigate established use over both windows, specific unmet intent and a measurable visitor problem. Include high-CTR tools and timely seasonal needs. Use a bounded improvement to learn. Never price GA4 views or search clicks, assign aggregate revenue to a URL or hold all development for a data repair.
+5. **Expand by exception.** Show the unmet decision, why an existing tool cannot cover it and why expansion beats the strongest eligible improvement. Apply the usual EXPAND and ownership rules. Keep other ideas in the backlog. No automatic release.
 
 Stop rules:
 
@@ -82,7 +78,31 @@ Stop rules:
 
 ## Season calendar
 
-Land each window's work 4 to 6 weeks before it starts.
+Run `node scripts/growth-next.cjs` each week and when local conditions change. Start substantial work **60–90 days before demand** and aim to land it 4–6 weeks early. The [planning windows](../benchmarks/seasonal-investment.json) repeat every year. They are working assumptions about demand. Always verify actual local conditions, schedules and source coverage.
+
+1. **Serve current visitors.** Inspect `weekly.current` and upcoming changes through the next six days. Check the live decision on mobile. Repair incidents first. In the last 14 days of a window, favor small repairs and record what to revisit. A shipped item can appear under `revisit` for a new season without reopening the PR.
+2. **Prepare the next decision.** Compare `weekly.prepare` with current demand. Look at `startNow` for windows 60–90 days away. Between 43 and 59 days continue preparation. Finish 28–42 days ahead, then check readiness. An empty list leaves effort available for other evidence. For example, finish fall color while beach comparisons are still in use. Start snow work while people are choosing fall drives.
+3. **Recheck timing.** At each review, check local notices, field evidence, recent releases and weekly search and usage. A warm fall or late thaw can change the decision at one location. Let two corroborating weeks change research order. Treat a single spike as a reason to inspect current service. Keep private comparisons private. A confirmed incident, name risk or a stronger supported revenue case takes precedence.
+4. **Choose one improvement.** Verify the live owner and open PRs. Preserve the outcome measure from the queue. Reassess at the next weekly review, even within the same month. Continue an active change unless the evidence justifies moving it.
+
+| Discretionary effort | Winter | Gardening | Freighters | Spring | Summer | Fall | Revenue measurement and yield |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| December–January | 40% | 30% | 15% | 5% | 0% | 0% | 10% |
+| February | 20% | 35% | 25% | 15% | 0% | 0% | 5% |
+| March–April | 5% | 25% | 35% | 30% | 0% | 0% | 5% |
+| May | 0% | 25% | 25% | 15% | 30% | 0% | 5% |
+| June | 0% | 10% | 25% | 5% | 50% | 5% | 5% |
+| July | 0% | 5% | 25% | 0% | 45% | 20% | 5% |
+| August | 0% | 5% | 20% | 0% | 30% | 40% | 5% |
+| September | 15% | 5% | 20% | 0% | 10% | 45% | 5% |
+| October | 30% | 0% | 20% | 0% | 0% | 45% | 5% |
+| November | 40% | 15% | 20% | 0% | 0% | 15% | 10% |
+
+These starting shares guide effort across a month. They do not reserve staff, predict revenue or establish eligibility. Review them monthly. For example, `node scripts/growth-next.cjs 2026-12-15 '{"winter":3,"garden":1}'` accounts for effort days already spent this month. The largest shortfall after one more day leads research. With no effort input the largest available share leads. Within a group, the focus window can shift the decision mid-month. Ignore claimed, completed and blocked work. Verify live ownership. Use the full inventory for exceptions and new evidence.
+
+Within an area, compare actual visitor friction, existing authority and differentiation, strength of evidence, implementation lead time and repeat-use potential. A stronger supported site contribution can change the order. If monetary evidence is missing, compare seasonal leads with the recurring-use and search lists. Inspect exact page and query over both periods by device, compare other URLs for that query, then check the live answer. Require persistent loss before treating overlap as harm. Near the end of a season, favor a small repair or reusable improvement. Limit late Christmas work to such cases. Never transfer a peak to future months.
+
+**Winter into spring.** Keep current snow, ice and trail decisions useful while gardeners select varieties and plan seed starts. Prioritize final passages and confirmed winter berths through January. Move spring readiness ahead of layup work in February. Prepare each port separately for a **March 1 readiness target**, including reliable arrivals, saved vessels and source gaps. Start migration, morels, trout, runoff, paddling and Isle Royale preparation in January and February. Use each owning repository. Preserve Chris Izworski's first result, independent coverage, linked bylines and Person identity before and after work. Track completed decisions per opportunity and return use separately from site AdSense earnings, views, coverage and page RPM.
 
 | Window | Demand | Pages |
 | --- | --- | --- |
@@ -121,21 +141,13 @@ Initial qualification: [NASA source catalogue and dated imagery checks](https://
 
 ## Data: read it, never commit it
 
-- **Read.** An agent with `GROWTH_AGENT_TOKEN` in its environment reads `GET https://chrisizworski.com/api/growth-command-center?view=agent` with `Authorization: Bearer $GROWTH_AGENT_TOKEN`, under the authorization rules in AGENTS.md *Private growth data for agents*. Today that means an owner-authorized measurement task; the owner may extend it to every growth task by changing AGENTS.md. It reads the stored daily snapshot and never calls Google. Map its fields to plays: `fallers` to PROTECT, `ctrGaps` to CTR, `topImpressions` to RANK and SEASON, `topEarners` to PROTECT and DEPTH, `risers` to more of what worked.
-- **Monthly reports by email (works today, no setup).** Google already emails the owner a monthly Search Console performance report, an AdSense earnings snapshot, a GA4 performance report, and indexing alerts as they happen. A Claude session with the owner's Gmail connector reads them (owner permission, 2026-11-30). They cover sitewide totals and top pages only; per-page daily ranking still needs the agent summary.
-- **Never commit figures.** Clicks, impressions, CTR, position, earnings, RPM, pageviews, sessions and users stay in the private session, as AGENTS.md *Private growth data for agents* requires. The repository gets page paths and directions: rising, falling, flat, top earner, CTR gap, NOT MEASURED. Never print, log or commit the token.
-- **Owner setup for M0** (details in `ops/growth-command-center/AUTO_INGESTION.md`):
-  1. Generate a random token on your own computer and add it as `GROWTH_AGENT_TOKEN` to the hub's Vercel project, Production, marked Sensitive.
-  2. Add the same value to the Codex environment for this repository, with internet access allowed for `chrisizworski.com`, GET only.
-  3. Add it to the Claude Code environment used for this repository, with network access to `chrisizworski.com`.
-  4. Connect GA4 and AdSense with the variables listed in the ingestion guide.
-  5. Check: after the next daily collection, an agent request returns 200 with `stale: false` and all three sources connected.
+For Search Console, GA4 and AdSense, follow [the private archive instructions](../AGENTS.md#private-growth-data-for-agents) under the authorization rules in AGENTS.md. Read `health/latest.json` first in `izworskic/portfolio-analytics` on main. Check the requested source and period. Review identity, sustained milestones and the existing-tool shortlist in the matching private revenue report. Treat search opportunities as research. Keep dollar estimates separate from traffic. Only paths and direction belong in this public repository.
 
 ## Two agents, one queue
 
 ChatGPT/Codex and Claude work from the same entry point (AGENTS.md, then this document), the same queue and the same rules.
 
-- Whoever is running takes the highest unclaimed queue item. Check open PRs first; an item with an open `[G-###]` PR is taken.
+- Use the highest-value eligible unclaimed improvement after re-ranking. Check open PRs first; an item with an open `[G-###]` PR is taken.
 - Never push to another agent's branch without the owner's approval. Comment on its PR with the fix instead.
 - Either agent may review the other's PR under Part B's provider-neutral review. The PR's author fixes its failing checks unless the owner says otherwise.
 - Merge only when the owner says merge, after checks pass; then verify live.
@@ -148,7 +160,8 @@ Add this to the PR body. It replaces the long operating record for small growth 
 ```text
 Growth item: G-### (PLAY)
 Pages:
-Expected effect: metric, direction, review date (merge + 28 days)
+Decision and baseline, evidence combined, what changed the action, unresolved cases
+Visitor outcome and denominator, revenue mechanism, evidence limits, review dates from deployment
 Evidence: summary fields used, as direction only, or NOT MEASURED
 Guard left behind:
 Live check after merge:
@@ -195,6 +208,8 @@ Record one sentence: visitor/owner goal, actual tool/owning repo, task mode and 
 | SKILL GOVERNANCE | skill-eval, inventory, lint, paired behavioral evaluation | Activation by declaration or wholesale skill rewrites |
 | RELEASE | Existing exact-head CI and owner release contract; explicit merge approval required | New design scope, red-gate bypass, conflating merge with deployment |
 
+For new visitor tools and substantial redesigns use the [tool design workflow](TOOL_DESIGN_WORKFLOW.md) for evidence, owner interview, private specification, interactive HTML, agent handoff and iteration within the existing execution loop.
+
 For substantial new visitor tools or reworks, Experience Investment and Experience OS lead; return-visit-design is the existing additional lens. For substantial existing-tool investment, use Foundry improve/assess/prove; small changes use the lighter proof in **Proportionality** below. For analytical work, follow Python Intelligence OS, even when the correct implementation is JavaScript or precomputed data. For a credible C++ or WASM computational challenger, evaluate `cpp-wasm-engineering` as a supporting candidate; benchmark before migration and retain domain-science authority. Significant changed interfaces require Playwright; add relevant web-quality checks. Plain-voice is for copy, not a factual rewrite. A request for "all skills" means screen the catalog for relevance, not execute every skill. Explicit-only tools remain explicit-only. Candidate intelligence skills may inform research but must not be claimed validated or adopted without their existing behavioral gates.
 
 ### Proportionality: size the process to the change
@@ -208,7 +223,7 @@ Hard gates never shrink. Owner CI (`verify:all`), freshness, name-SERP/creator i
 ### Decision routing
 
 - Is the next new tool undecided? Opportunity-scout first, using the network registry scoring; search-demand supplies demand evidence. For a chosen tool whose visitor decision is unclear, Experience Investment leads, not animation or layout.
-- Which existing page or tool deserves the next fix? Use Part A: pick from `docs/GROWTH_QUEUE.md`, using the private growth summary where AGENTS.md authorizes it. Without the token or a fresh snapshot, the evidence is NOT MEASURED; do not guess.
+- Which existing page or tool deserves the next fix? Use Part A: pick from `docs/GROWTH_QUEUE.md`, using the private archive where AGENTS.md authorizes it. Without fresh authorized evidence, mark affected metrics NOT MEASURED.
 - Is the answer scientifically wrong or missing? Fix the engine or source contract first, select the matching intelligence skill and compare an actual baseline.
 - Is the answer correct but hard to use? Select experience/design methods, reuse verified components, inspect the first phone screen and prove the changed journey.
 - Is there meaningful changing state that would bring someone back? Apply the return contract. "No return contract" is valid. No push notifications of any kind.
@@ -229,6 +244,8 @@ Resume from the first missing or failed requirement. Read the existing PR once, 
 Sentinel remains the operational watchdog, not a routine second build loop. Link existing exact contract/owner coverage when reused; check the actual visitor route and data semantics. Do not register duplicate probes, force a new full sweep for unchanged coverage, or treat an old sweep as proof of a changed feed. New/changed coverage still uses the existing owning-repo review and actual production probe until a validated contract discovery mechanism is separately adopted. After merge use the existing changed-route production audit and Sentinel evidence where applicable, supplement only missing scope. Distinguish deployment, changed-route behavior and monitored freshness; do not claim completion when applicable evidence is absent. No new scheduler or service.
 
 ## 3. One execution loop
+
+**Every new tool and every existing-tool improvement.** Before choosing sources or design, consult the [outdoor source catalog](outdoor-sources/README.md). Run `node docs/outdoor-sources/lookup.cjs "visitor decision"` (add `--tool <registry-id>` for existing tools), or read the catalog directly. Record the useful source IDs or why current data suffice in the existing plan. Check gaps and contribute reusable discoveries. A match never authorizes a feed. For separate owners, consult this central resource and keep implementation in the owning repository.
 
 1. Locate: authoritative source, canonical, generated outputs, open PRs, existing engines/components, source age, main verification and scope.
 2. Diagnose: visitor question, first useful answer, observed friction, baseline and uncertainty; distinguish bug, design debt, source failure and opportunity.
@@ -252,6 +269,8 @@ Apply the existing authoritative name-SERP and search governance to **every** pr
 For each Wave Two release and later portfolio investment, add a short identity/search evidence line in the existing PR record. A no-change result is valid if verified. A separate name-SERP repair, identity surface update or external profile action requires its own appropriate scope and approval.
 
 ## 4. Shared craftsmanship: one platform, many products
+
+**Shared decision logic (PE-004).** Apply [platform intelligence](PLATFORM_INTELLIGENCE.md) at intake, before introducing a second implementation or changing evidence used by another tool. Record the owner, input contract, affected routes, replay, failure behavior and reversal in the operating record. Compare the old and candidate answers on identical inputs. Resolve the affected migration holds before enabling a consumer and carry the same scenario through Experience OS and the existing Sentinel acceptance process.
 
 Four candidate families from the Production Design Standard:
 - Live intelligence: freighters, locks, aurora, weather and ice. Lead with dated evidence and the next useful action; preserve distinctions among observation, forecast, inference, simulation and unknown.

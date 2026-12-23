@@ -63,11 +63,12 @@ export function mapboxDiagnostics(data) {
 // A provider may route around a temporarily unusable bridge. The engine must
 // reject an overlong alternate route instead of publishing its ETA. That is
 // degraded source coverage, not a broken live-traffic parser, but only when the
-// other four pinned probes are demonstrably healthy.
+// other crossings have a valid routing estimate or official observation.
 export function isSafelyRejectedQueensboroDetour(data) {
   if (data.mapboxState !== 'PARTIAL') return false;
   const reason = String(data.mapboxReason || '');
-  if (!reason.startsWith('4 of 5 fixed crossing probes returned usable live-traffic routes.')) return false;
+  const counts = /^(\d+) of (\d+) fixed crossing probes returned usable live-traffic routes\./.exec(reason);
+  if (!counts || +counts[1] + 1 !== +counts[2] || +counts[2] > FALLBACK_IDS.length) return false;
   const match = /queensboro: Mapbox route-distance sanity failure: crossing probe failed sanity checks \(distance ([\d.]+) m; allowed ([\d]+)–([\d]+) m\)/.exec(reason);
   if (!match || (reason.match(/route-distance sanity failure/g) || []).length !== 1) return false;
   const [, rawDistance, rawMin, rawMax] = match;
@@ -79,10 +80,14 @@ export function isSafelyRejectedQueensboroDetour(data) {
   const queensboro = data.routes?.find(route => route.id === 'queensboro');
   if (!queensboro || queensboro.etaState === 'LIVE' || queensboro.etaMinutes != null ||
       !/Mapbox/.test(queensboro.trafficPending || '')) return false;
+  if ((reason.match(/: LIVE \(/g) || []).length !== +counts[1]) return false;
   return FALLBACK_IDS.filter(id => id !== 'queensboro').every(id => {
     const route = data.routes?.find(item => item.id === id);
-    return reason.includes(`${id}: LIVE (`) && route?.etaState === 'LIVE' &&
-      ['Mapbox live traffic routing', 'NYC DOT Traffic Management Center', 'Port Authority'].includes(route.trafficSourceName);
+    if (route?.etaState !== 'LIVE' || !Number.isFinite(route.etaMinutes) || route.etaMinutes <= 0) return false;
+    if (route.trafficSourceName === 'NYC DOT Traffic Management Center') {
+      return Object.values(traffic.NYCDOT_LINKS).some(link => link.crossingId === id);
+    }
+    return route.trafficSourceName === 'Mapbox live traffic routing' && reason.includes(id + ': LIVE (');
   });
 }
 
@@ -102,7 +107,8 @@ export function evaluateMapboxHealth(data) {
       assert(Number.isFinite(route.etaMinutes) && route.etaMinutes > 0, `${id} Mapbox ETA invalid`);
       assert(route.baselineKind === 'MAPBOX_TYPICAL_TRAFFIC', `${id} Mapbox typical baseline missing`);
       assert(Number.isFinite(route.baselineMinutes) && route.baselineMinutes > 0, `${id} Mapbox baseline invalid`);
-      const { minDistanceMeters: min, maxDistanceMeters: max } = traffic.MAPBOX_PROBES[id];
+      const { minDistanceMeters: min, maxDistanceMeters: max, scope } = traffic.MAPBOX_PROBES[id];
+      assert(route.etaScope === scope, id + ' fallback segment mislabeled');
       assert(Number.isFinite(route.probeDistanceMeters) && route.probeDistanceMeters >= min && route.probeDistanceMeters <= max, `${id} Mapbox probe distance invalid`);
     } else if (route.etaState === 'LIVE' && ['Port Authority', 'NYC DOT Traffic Management Center'].includes(route.trafficSourceName)) {
       // Official evidence may still outrank a working Mapbox fallback.
@@ -161,8 +167,7 @@ async function verifyOnce(attempt) {
   assert(data.routes.length === EXPECTED_IDS.length, `expected ${EXPECTED_IDS.length} crossings, got ${data.routes.length}`);
   const ids = data.routes.map(route => route.id);
   for (const id of EXPECTED_IDS) assert(ids.includes(id), `missing crossing ${id}`);
-  // NYC DOT tunnel links have no verified Mapbox probe. When their official
-  // measurements are missing, the visitor still needs an explicit explanation.
+  // Missing tunnel estimates must leave the official-source explanation intact.
   for (const id of ['queens-midtown', 'hugh-carey']) {
     const route = data.routes.find(item => item.id === id);
     if (route.etaState !== 'LIVE') {

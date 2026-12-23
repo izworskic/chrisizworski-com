@@ -16,7 +16,11 @@
   let store=null;
   try{const t='__ciz_probe';localStorage.setItem(t,'1');localStorage.removeItem(t);store=localStorage;}catch{store=null;}
   if(!store||!list)return;
-  const read=()=>{try{const v=JSON.parse(store.getItem(KEY)||'[]');return Array.isArray(v)?v.filter(x=>typeof x==='string').slice(0,40):[];}catch{return[];}};
+  // A retired duplicate may have been starred under a second id. Fold it
+  // into the canonical listing on read, without dropping other hubs' stars.
+  const aliases=new Map([...document.querySelectorAll('[data-legacy-star][data-tool-id]')]
+    .map(card=>[card.dataset.legacyStar,card.dataset.toolId]));
+  const read=()=>{try{const v=JSON.parse(store.getItem(KEY)||'[]');return Array.isArray(v)?[...new Set(v.filter(x=>typeof x==='string').map(id=>aliases.get(id)||id))].slice(0,40):[];}catch{return[];}};
   const write=ids=>{try{store.setItem(KEY,JSON.stringify(ids));}catch{}};
   const cards=()=>[...document.querySelectorAll(cardSel)];
   // data-id="href" keys cards without a tool id by their link (e.g. garden guide cards).

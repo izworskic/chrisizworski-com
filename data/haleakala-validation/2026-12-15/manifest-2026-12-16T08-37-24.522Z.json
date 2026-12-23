@@ -1,0 +1,186 @@
+{
+  "schema_version": 2,
+  "case_date_hst": "2026-12-15",
+  "captured_at_utc": "2026-12-16T08:37:24.522Z",
+  "site": {
+    "code": "ogg",
+    "lat": 20.7069,
+    "lon": -156.2565,
+    "name": "LCO OGG Haleakala"
+  },
+  "sunrise": {
+    "utc": "2026-12-15T16:53:48.000Z",
+    "source": "https://api.sunrise-sunset.org/json?lat=20.7069&lng=-156.2565&date=2026-12-15&formatted=0"
+  },
+  "truth_window": {
+    "start_utc": "2026-12-15T16:23:48.000Z",
+    "end_utc": "2026-12-15T17:13:48.000Z",
+    "minutes_before": 30,
+    "minutes_after": 20
+  },
+  "errors": [],
+  "sources": {
+    "allsky": {
+      "archive_url": "https://lco.global/camera/ogg/allsky/archive/",
+      "frames": [
+        {
+          "timestamp_utc": "2026-12-15T16:25:41.000Z",
+          "file": "allsky/20261215-162541.jpg",
+          "bytes": 294764,
+          "sha256": "969ecf90eed11020e61398860438b7211f54e96d9bc32887fc2712340b7bc5aa",
+          "source_url": "https://s3.us-west-2.amazonaws.com/cameraview.lco.global/ogg/allsky/20261215-162541.jpg?AWSAccessKeyId=AKIA6FT4CXR4XGJMTB5P&Signature=kVaxRVhg6USlUDBqDDwML9HcXYM%3D&Expires=1797496645",
+          "final_url": "https://s3.us-west-2.amazonaws.com/cameraview.lco.global/ogg/allsky/20261215-162541.jpg?AWSAccessKeyId=AKIA6FT4CXR4XGJMTB5P&Signature=kVaxRVhg6USlUDBqDDwML9HcXYM%3D&Expires=1797496645"
+        },
+        {
+          "timestamp_utc": "2026-12-15T16:29:40.000Z",
+          "file": "allsky/20261215-162940.jpg",
+          "bytes": 289461,
+          "sha256": "a28353ed3cd45f57f167b0eb1b55402c40bd8c846bbe939154a82360cbcff077",
+          "source_url": "https://s3.us-west-2.amazonaws.com/cameraview.lco.global/ogg/allsky/20261215-162940.jpg?AWSAccessKeyId=AKIA6FT4CXR4XGJMTB5P&Signature=IDRb%2FDQkS2XHjVYh6g0%2FQMLfWT8%3D&Expires=1797496645",
+          "final_url": "https://s3.us-west-2.amazonaws.com/cameraview.lco.global/ogg/allsky/20261215-162940.jpg?AWSAccessKeyId=AKIA6FT4CXR4XGJMTB5P&Signature=IDRb%2FDQkS2XHjVYh6g0%2FQMLfWT8%3D&Expires=1797496645"
+        },
+        {
+          "timestamp_utc": "2026-12-15T16:33:39.000Z",
+          "file": "allsky/20261215-163339.jpg",
+          "bytes": 272916,
+          "sha256": "25da56ba240b71dfa57b3e8d85c5fec31134d0148d339b0b5b1a78034eef37a2",
+          "source_url": "https://s3.us-west-2.amazonaws.com/cameraview.lco.global/ogg/allsky/20261215-163339.jpg?AWSAccessKeyId=AKIA6FT4CXR4XGJMTB5P&Signature=qNDAXHQ4uZ106SfMYNagKk6rgIM%3D&Expires=1797496645",
+          "final_url": "https://s3.us-west-2.amazonaws.com/cameraview.lco.global/ogg/allsky/20261215-163339.jpg?AWSAccessKeyId=AKIA6FT4CXR4XGJMTB5P&Signature=qNDAXHQ4uZ106SfMYNagKk6rgIM%3D&Expires=1797496645"
+        },
+        {
+          "timestamp_utc": "2026-12-15T16:37:41.000Z",
+          "file": "allsky/20261215-163741.jpg",
+          "bytes": 217473,
+          "sha256": "420c5d12398ac4c213afb594b8b326f89221f60ab675840ba0edaec6758c8b9e",
+          "source_url": "https://s3.us-west-2.amazonaws.com/cameraview.lco.global/ogg/allsky/20261215-163741.jpg?AWSAccessKeyId=AKIA6FT4CXR4XGJMTB5P&Signature=ggLSdCkkbIpKs3Nn%2FbUwo%2BtS5vg%3D&Expires=1797496645",
+          "final_url": "https://s3.us-west-2.amazonaws.com/cameraview.lco.global/ogg/allsky/20261215-163741.jpg?AWSAccessKeyId=AKIA6FT4CXR4XGJMTB5P&Signature=ggLSdCkkbIpKs3Nn%2FbUwo%2BtS5vg%3D&Expires=1797496645"
+        },
+        {
+          "timestamp_utc": "2026-12-15T16:41:41.000Z",
+          "file": "allsky/20261215-164141.jpg",
+          "bytes": 154144,
+          "sha256": "2d35115843a8db906026857a39809db4ec8fc1faf44f4d846052f0964a071874",
+          "source_url": "https://s3.us-west-2.amazonaws.com/cameraview.lco.global/ogg/allsky/20261215-164141.jpg?AWSAccessKeyId=AKIA6FT4CXR4XGJMTB5P&Signature=14Sa01dp4wqCMqcqgPGdo2EUNxk%3D&Expires=1797496645",
+          "final_url": "https://s3.us-west-2.amazonaws.com/cameraview.lco.global/ogg/allsky/20261215-164141.jpg?AWSAccessKeyId=AKIA6FT4CXR4XGJMTB5P&Signature=14Sa01dp4wqCMqcqgPGdo2EUNxk%3D&Expires=1797496645"
+        },
+        {
+          "timestamp_utc": "2026-12-15T16:45:42.000Z",
+          "file": "allsky/20261215-164542.jpg",
+          "bytes": 127139,
+          "sha256": "624febc30a3dcf5c06c9ec29906560d733391f0443ec4d262ea2e24ba087679b",
+          "source_url": "https://s3.us-west-2.amazonaws.com/cameraview.lco.global/ogg/allsky/20261215-164542.jpg?AWSAccessKeyId=AKIA6FT4CXR4XGJMTB5P&Signature=c0KhAT1XbxrwgZsBTrh%2FFOgx%2F8g%3D&Expires=1797496645",
+          "final_url": "https://s3.us-west-2.amazonaws.com/cameraview.lco.global/ogg/allsky/20261215-164542.jpg?AWSAccessKeyId=AKIA6FT4CXR4XGJMTB5P&Signature=c0KhAT1XbxrwgZsBTrh%2FFOgx%2F8g%3D&Expires=1797496645"
+        },
+        {
+          "timestamp_utc": "2026-12-15T16:49:44.000Z",
+          "file": "allsky/20261215-164944.jpg",
+          "bytes": 106203,
+          "sha256": "4cddc898dee6715d168e2a743013d888e826766a80d124b990ea1a44dc3df379",
+          "source_url": "https://s3.us-west-2.amazonaws.com/cameraview.lco.global/ogg/allsky/20261215-164944.jpg?AWSAccessKeyId=AKIA6FT4CXR4XGJMTB5P&Signature=htNnG2vrtLQUQqm7gopPgqFGdzY%3D&Expires=1797496645",
+          "final_url": "https://s3.us-west-2.amazonaws.com/cameraview.lco.global/ogg/allsky/20261215-164944.jpg?AWSAccessKeyId=AKIA6FT4CXR4XGJMTB5P&Signature=htNnG2vrtLQUQqm7gopPgqFGdzY%3D&Expires=1797496645"
+        },
+        {
+          "timestamp_utc": "2026-12-15T16:53:40.000Z",
+          "file": "allsky/20261215-165340.jpg",
+          "bytes": 120303,
+          "sha256": "adace067d4346ada20c958467b87d7487db6c7fe97c3ed2cbcb6f391a39805a1",
+          "source_url": "https://s3.us-west-2.amazonaws.com/cameraview.lco.global/ogg/allsky/20261215-165340.jpg?AWSAccessKeyId=AKIA6FT4CXR4XGJMTB5P&Signature=EHBasYE9L1sM93eBrWLhapgxjUk%3D&Expires=1797496645",
+          "final_url": "https://s3.us-west-2.amazonaws.com/cameraview.lco.global/ogg/allsky/20261215-165340.jpg?AWSAccessKeyId=AKIA6FT4CXR4XGJMTB5P&Signature=EHBasYE9L1sM93eBrWLhapgxjUk%3D&Expires=1797496645"
+        },
+        {
+          "timestamp_utc": "2026-12-15T16:57:43.000Z",
+          "file": "allsky/20261215-165743.jpg",
+          "bytes": 110409,
+          "sha256": "e022625ca830bd081509cfb60f1f20e74f95d105ebd62970582296294c559c87",
+          "source_url": "https://s3.us-west-2.amazonaws.com/cameraview.lco.global/ogg/allsky/20261215-165743.jpg?AWSAccessKeyId=AKIA6FT4CXR4XGJMTB5P&Signature=JGZwjhB7hZWyoWyZcIzw1O4OPdY%3D&Expires=1797496645",
+          "final_url": "https://s3.us-west-2.amazonaws.com/cameraview.lco.global/ogg/allsky/20261215-165743.jpg?AWSAccessKeyId=AKIA6FT4CXR4XGJMTB5P&Signature=JGZwjhB7hZWyoWyZcIzw1O4OPdY%3D&Expires=1797496645"
+        },
+        {
+          "timestamp_utc": "2026-12-15T17:01:42.000Z",
+          "file": "allsky/20261215-170142.jpg",
+          "bytes": 104890,
+          "sha256": "f989e2904fa583c957e51bdd24aecb012125d162e8da9a19278648f34b674e70",
+          "source_url": "https://s3.us-west-2.amazonaws.com/cameraview.lco.global/ogg/allsky/20261215-170142.jpg?AWSAccessKeyId=AKIA6FT4CXR4XGJMTB5P&Signature=QIuCWuGx2QD7PmQKHw6Pm%2BmlITs%3D&Expires=1797496645",
+          "final_url": "https://s3.us-west-2.amazonaws.com/cameraview.lco.global/ogg/allsky/20261215-170142.jpg?AWSAccessKeyId=AKIA6FT4CXR4XGJMTB5P&Signature=QIuCWuGx2QD7PmQKHw6Pm%2BmlITs%3D&Expires=1797496645"
+        },
+        {
+          "timestamp_utc": "2026-12-15T17:05:42.000Z",
+          "file": "allsky/20261215-170542.jpg",
+          "bytes": 100022,
+          "sha256": "eb91026817ac40cc0021768996093b61fd9c28597199721cff7e5a8ed19e7aa4",
+          "source_url": "https://s3.us-west-2.amazonaws.com/cameraview.lco.global/ogg/allsky/20261215-170542.jpg?AWSAccessKeyId=AKIA6FT4CXR4XGJMTB5P&Signature=OB2Q9E4M%2BBAnKfTeYBwiv%2FmvBOk%3D&Expires=1797496645",
+          "final_url": "https://s3.us-west-2.amazonaws.com/cameraview.lco.global/ogg/allsky/20261215-170542.jpg?AWSAccessKeyId=AKIA6FT4CXR4XGJMTB5P&Signature=OB2Q9E4M%2BBAnKfTeYBwiv%2FmvBOk%3D&Expires=1797496645"
+        },
+        {
+          "timestamp_utc": "2026-12-15T17:09:44.000Z",
+          "file": "allsky/20261215-170944.jpg",
+          "bytes": 119211,
+          "sha256": "12cfc8c71a7d3cd2b6ebfac3588f91bd735bd8b38742a670b6d6ba26be1df2c7",
+          "source_url": "https://s3.us-west-2.amazonaws.com/cameraview.lco.global/ogg/allsky/20261215-170944.jpg?AWSAccessKeyId=AKIA6FT4CXR4XGJMTB5P&Signature=TcJxtAzAGTm849wVK26aH%2FrfU3A%3D&Expires=1797496645",
+          "final_url": "https://s3.us-west-2.amazonaws.com/cameraview.lco.global/ogg/allsky/20261215-170944.jpg?AWSAccessKeyId=AKIA6FT4CXR4XGJMTB5P&Signature=TcJxtAzAGTm849wVK26aH%2FrfU3A%3D&Expires=1797496645"
+        },
+        {
+          "timestamp_utc": "2026-12-15T17:13:42.000Z",
+          "file": "allsky/20261215-171342.jpg",
+          "bytes": 112043,
+          "sha256": "cf6b09d4d2ff5f83134e1d7308a8489fe42534d9292b385b382a79df27969ef2",
+          "source_url": "https://s3.us-west-2.amazonaws.com/cameraview.lco.global/ogg/allsky/20261215-171342.jpg?AWSAccessKeyId=AKIA6FT4CXR4XGJMTB5P&Signature=g6mWnGXyAnaxX9jeYhbwruSl0nc%3D&Expires=1797496645",
+          "final_url": "https://s3.us-west-2.amazonaws.com/cameraview.lco.global/ogg/allsky/20261215-171342.jpg?AWSAccessKeyId=AKIA6FT4CXR4XGJMTB5P&Signature=g6mWnGXyAnaxX9jeYhbwruSl0nc%3D&Expires=1797496645"
+        }
+      ]
+    },
+    "boltwood-sky-minus-ambient-temperature": {
+      "file": "weather/boltwood-sky-minus-ambient-temperature.json",
+      "source_url": "https://weather-api.lco.global/query?site=ogg&datumname=Boltwood+Sky+Minus+Ambient+Temperature&start=2026-12-15T16%3A23%3A48Z&end=2026-12-15T17%3A13%3A48Z",
+      "observations": 4,
+      "sha256": "495146cae29806733691404cdd38dc3c662d1f8fada63cc87118c4c7d9f53bdd"
+    },
+    "weather-humidity-value": {
+      "file": "weather/weather-humidity-value.json",
+      "source_url": "https://weather-api.lco.global/query?site=ogg&datumname=Weather+Humidity+Value&start=2026-12-15T16%3A23%3A48Z&end=2026-12-15T17%3A13%3A48Z",
+      "observations": 4,
+      "sha256": "3190b400b1f994a9f047c7a12a204cacbaae5a8778b61887e456ce8d4063cc3f"
+    },
+    "weather-wind-speed-value": {
+      "file": "weather/weather-wind-speed-value.json",
+      "source_url": "https://weather-api.lco.global/query?site=ogg&datumname=Weather+Wind+Speed+Value&start=2026-12-15T16%3A23%3A48Z&end=2026-12-15T17%3A13%3A48Z",
+      "observations": 4,
+      "sha256": "470f5f91b80d1725bccf0df433d268b0b01e295e1cd734a1e2da548de1aa43e2"
+    },
+    "weather-wind-direction-value": {
+      "file": "weather/weather-wind-direction-value.json",
+      "source_url": "https://weather-api.lco.global/query?site=ogg&datumname=Weather+Wind+Direction+Value&start=2026-12-15T16%3A23%3A48Z&end=2026-12-15T17%3A13%3A48Z",
+      "observations": 4,
+      "sha256": "c1882505d711a5fe8e9c32334d764f90b38f881b6d10425606524ca766c077a0"
+    },
+    "weather-air-temperature-value": {
+      "file": "weather/weather-air-temperature-value.json",
+      "source_url": "https://weather-api.lco.global/query?site=ogg&datumname=Weather+Air+Temperature+Value&start=2026-12-15T16%3A23%3A48Z&end=2026-12-15T17%3A13%3A48Z",
+      "observations": 4,
+      "sha256": "f6af0bfd8a29c7c36e77e5b73070e2a8f5814492d6fd61246b1682073e4d21ec"
+    },
+    "weather-barometric-pressure-value": {
+      "file": "weather/weather-barometric-pressure-value.json",
+      "source_url": "https://weather-api.lco.global/query?site=ogg&datumname=Weather+Barometric+Pressure+Value&start=2026-12-15T16%3A23%3A48Z&end=2026-12-15T17%3A13%3A48Z",
+      "observations": 4,
+      "sha256": "737cdbfac116ba42a9e13b71fc13384bd387e9c17e80f6bcf591176acc53b617"
+    },
+    "weather-sky-brightness-value": {
+      "file": "weather/weather-sky-brightness-value.json",
+      "source_url": "https://weather-api.lco.global/query?site=ogg&datumname=Weather+Sky+Brightness+Value&start=2026-12-15T16%3A23%3A48Z&end=2026-12-15T17%3A13%3A48Z",
+      "observations": 4,
+      "sha256": "7bba181f661619a1158b0d9853b0d0ba8a83d2bbff292da182290eea3c16424c"
+    },
+    "telescope_states": {
+      "file": "state/telescope-states.json",
+      "source_url": "https://observe.lco.global/api/telescope_states/?site=ogg&start=2026-12-15T16%3A23%3A48Z&end=2026-12-15T17%3A13%3A48Z",
+      "sha256": "29f9381ceb896974dde34e85db5afd7a577c1b6ec6c7d8141492d71c7a6f0346"
+    }
+  },
+  "completeness": {
+    "allsky_frames": 13,
+    "weather_datums": 7,
+    "telescope_state": true
+  },
+  "validation_ready": true
+}

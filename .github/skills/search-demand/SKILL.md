@@ -9,8 +9,8 @@ The owner's search targets (MILLION_IMPRESSIONS_PLAYBOOK.md) are targets, not ac
 
 ## 1. Get the evidence, read-only
 
-- Source (owner-confirmed 2026-11-25): Google Search Console (search type Web, the property that owns the URL) via the **existing native read-only GSC service-account pipeline and private stored daily snapshot** (`GET https://chrisizworski.com/api/growth-command-center?view=agent` with `Authorization: Bearer $GROWTH_AGENT_TOKEN` for an explicitly authorized private measurement session, per `ops/growth-command-center/AUTO_INGESTION.md`), or an owner-supplied CSV/JSON export when the token is absent. Do not set up or require a BigQuery export unless the owner separately requests it. Never invent, estimate or back-fill numbers; a missing window is NOT MEASURED, not zero.
-- Do not connect agents to a Search Console tool that can submit or delete sitemaps or load remote instructions at run time. Never print, log or commit `GROWTH_AGENT_TOKEN`.
+- For authorized Search Console work follow [the private archive instructions](../../../AGENTS.md#private-growth-data-for-agents). Open `izworskic/portfolio-analytics` on GitHub. Check `health/latest.json` on main, then use `agent/gsc.json` for weekly site totals or the matching daily `data/gsc/` records for page and query detail. Check dates, freshness and limits before ranking.
+- Keep read access separate from tools that can submit or delete sitemaps. If access is unavailable, report that specific gap. Never request, print or save tokens. Do not create a BigQuery export unless separately requested. Mark missing demand NOT MEASURED.
 - Compare equal windows (28 days against the previous 28, or the same 28 days last year for seasonal tools). Record the dates and the property.
 - Read `docs/SEARCH_STRATEGY.md`, `docs/GROWTH_SESSION_LOG.md` and the tool network registry (`benchmarks/tool-network-registry.json`) before proposing anything.
 

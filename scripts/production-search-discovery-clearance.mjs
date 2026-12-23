@@ -24,7 +24,7 @@ export function inspectPage(url, response, html) {
   const head = html.replace(/<!--[\s\S]*?-->|<script\b[\s\S]*?<\/script>/gi, '').split(/<\/head\s*>/i)[0];
   const tags = [...head.matchAll(/<(?:meta|link)\b[^>]*>/gi)].map(x => attrs(x[0]));
   const canonicals = tags.filter(t => (t.rel || '').toLowerCase().split(/\s+/).includes('canonical')).map(t => t.href || '');
-  const robots = tags.filter(t => /^(robots|googlebot)$/i.test(t.name || '')).map(t => t.content || '');
+  const robots = tags.filter(t => /^(robots|bingbot|googlebot)$/i.test(t.name || '')).map(t => t.content || '');
   const problems = [];
   if (canonicals.length !== 1 || canonicals[0] !== url) problems.push('CANONICAL_MISMATCH');
   if (noindex(xrobots) || robots.some(noindex)) problems.push('NOINDEX');
@@ -84,22 +84,44 @@ export async function auditProduction(fetcher = fetch) {
   }
   const probes = [...new Set([...pages.keys(), ...ALERT_ROUTES.map(path => ORIGIN + path)])];
   const results = [];
+  const directoryTools = new Set();
   for (let i = 0; i < probes.length; i += 6) {
     results.push(...await Promise.all(probes.slice(i, i + 6).map(async url => {
       const submittedIn = pages.get(url) || [];
       try {
         const response = await get(fetcher, url);
         const html = response.status === 200 ? await response.text() : '';
+        if (url === ORIGIN + '/tools/' || url === ORIGIN + '/national-tools/') {
+          // Check the actual cards as well as the files that have made it into
+          // the sitemap. The two directories use different markup.
+          const cards = url === ORIGIN + '/tools/'
+            ? /class="tool-title">\s*(<a\b[^>]*>)/gi
+            : /(<a\b[^>]*class="primary-action"[^>]*>)/gi;
+          const matches = [...html.matchAll(cards)];
+          if (!matches.length) issues.push({url, problem:'NO_DIRECTORY_CARDS'});
+          for (const [, tag] of matches) {
+            const href = attrs(tag).href;
+            if (!href) { issues.push({url, problem:'EMPTY_TOOL_LINK'}); continue; }
+            const target = new URL(href, url);
+            if (target.origin === ORIGIN) directoryTools.add(target.href);
+          }
+        }
         return { ...inspectPage(url, response, html), submittedIn };
       } catch (error) { return { url, submittedIn, problems:['FETCH_UNVERIFIED'], error:String(error) }; }
     })));
+  }
+  // Melvin Price's national entry uses an intentional alias. Confirm its
+  // canonical is in the sitemap, without submitting the alias itself.
+  for (const url of directoryTools) {
+    const owner = url === ORIGIN + '/national-tools/melvin-price-live/' ? ORIGIN + '/melvin-price/' : url;
+    if (!pages.has(owner)) issues.push({ url, problem: 'TOOL_MISSING_FROM_SITEMAPS' });
   }
   // A redirect on a known alias outside the submitted inventory is an observation,
   // not a submitted-canonical error. Never certify Google indexing from HTTP alone.
   const submittedProblems = results.filter(x => x.submittedIn.length && x.problems.length);
   return { observedAt: new Date().toISOString(), maps, uniqueRootPages: pages.size,
     excludedExternalMaps: [...new Set(excludedExternalMaps)], issues, results,
-    submittedProblems, googleIndexing: 'NOT_VERIFIED',
+    submittedProblems, directoryTools: directoryTools.size, bingIndexing: 'NOT_VERIFIED', googleIndexing: 'NOT_VERIFIED',
     clearance: issues.length || submittedProblems.length ? 'BLOCKED' : 'HTTP_CHECKS_ONLY' };
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

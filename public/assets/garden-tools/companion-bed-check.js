@@ -229,7 +229,7 @@
     drawWeb(res);
     var params = new URLSearchParams(); params.set('bed', res.bed.join(',')); if (roomyNow()) params.set('space', 'roomy');
     shareUrl = root.location.origin + root.location.pathname + '?' + params.toString();
-    if (root.history && root.history.replaceState) root.history.replaceState(null, '', '?' + params.toString());
+    if (root.history && root.history.replaceState) root.history.replaceState(null, '', '?' + params.toString() + (root.location.hash || ''));
   }
   var shareUrl = '';
   pick.addEventListener('change', render);

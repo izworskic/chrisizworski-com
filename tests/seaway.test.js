@@ -50,7 +50,8 @@ test('all-source failure is an unavailable 502, never an empty success',async()=
 test('stale display filtering, region matching and cargo filters retain their meanings',()=>{
   const v=assess(collection([feature(316000001,{type:70}),feature(316000002,{type:60})]),'massena',now).vessels;
   assert.equal(C.visible(v,'massena','', 'cargo',now).length,1);assert.equal(C.visible(v,'iroquois','', 'all',now).length,0);assert.equal(C.visible(v,'all','', 'all',now+1800000).length,0);
-  assert.equal(C.direction({speedKnots:0,course:90,heading:null}),'Heading unreported');assert.equal(C.direction({speedKnots:4,course:90}),'E reported heading');
+  assert.equal(C.direction({speedKnots:0,course:90,heading:null}),'Heading unreported');assert.equal(C.direction({speedKnots:4,course:90}),'E course over ground');
+  assert.equal(C.direction({heading:90,course:45}),'E reported heading');
 });
 test('lock sequence closes both gates during water change and reverses the downbound journey',()=>{
   for(const down of [false,true])for(let p=35;p<70;p++){
@@ -200,7 +201,7 @@ test('Python Intelligence OS seasonal passage lens is static, source-backed and 
   assert.match(html,/id="seawaySeasonalReadout"/);
   assert.match(html,/Read the 2022–2024 comparison as a table/);
   assert.match(html,/not a prediction of ships at an individual lock/i);
-  assert.match(html,/seaway\.js\?v=20261108i/);
+  assert.match(html,/seaway\.js\?v=20261216a/);
   const raw=html.match(/<script type="application\/json" id="seawaySeasonalData">([\s\S]*?)<\/script>/);
   assert.ok(raw,'Seasonal data must exist as an embedded artifact with no client fetch');
   const data=JSON.parse(raw[1]);

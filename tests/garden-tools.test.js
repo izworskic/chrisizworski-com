@@ -353,3 +353,14 @@ test('soil chart shows isolated station observations without bridging missing da
  assert.equal(p.document.querySelectorAll('.sl-meas-isolated').length,3);
  assert.equal(p.text('soilBadge'),'Check again');
 });
+
+test('an explicit calendar station survives sharing when the town resolves to a different station', () => {
+  const at = search => loadTool(f('michigan-gardening'), { today:'2026-12-15', search });
+  const garden = at('?from=calendar&seasonCrop=tomatoes&place=alpena');
+  assert.match(garden.text('sp-answer'), /May 15/);
+  garden.click('pnShare');
+  const shared = new URL(garden.$('pnShareOut').value);
+  assert.equal(shared.searchParams.get('place'), 'alpena');
+  assert.match(at(shared.search).text('sp-answer'), /May 15/);
+  assert.match(at('?place=alpena-wso').text('sp-answer'), /Jun 8/);
+});

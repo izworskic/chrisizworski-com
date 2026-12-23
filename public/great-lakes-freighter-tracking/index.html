@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Great Lakes Ship Tracker Live Now | Chris Izworski</title>
-<meta name="description" content="Live Great Lakes freighter map from AIS. Find any ship by name and watch traffic at the Soo Locks, Mackinac, Port Huron, the Detroit River and Duluth.">
+<title>Great Lakes Ship Tracker Live Map | Chris Izworski</title>
+<meta name="description" content="Where is that freighter? Search the live Great Lakes ship map by name or MMSI. See its last AIS position, report time, speed and nearby places to watch.">
 <link rel="canonical" href="https://chrisizworski.com/great-lakes-freighter-tracking/">
 <!-- Visual Discovery image contract: social 1200x630; Discover primary ImageObject 1200x675. Archival photo date unknown; this is not live AIS. -->
 <meta name="robots" content="max-image-preview:large">
-<meta property="og:title" content="Great Lakes Ship Tracker Live: Freighters &amp; AIS Map">
-<meta property="og:description" content="Live Great Lakes freighter map from AIS. Find any ship by name and watch traffic at the Soo Locks, Mackinac, Port Huron, the Detroit River and Duluth.">
+<meta property="og:title" content="Great Lakes Ship Tracker Live Map">
+<meta property="og:description" content="Where is that freighter? Search the live Great Lakes ship map by name or MMSI. See its last AIS position, report time, speed and nearby places to watch.">
 <meta property="og:url" content="https://chrisizworski.com/great-lakes-freighter-tracking/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://chrisizworski.com/assets/visual-discovery/great-lakes-freighter-tracking-social.jpg">
@@ -19,8 +19,8 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Archival photograph of the Great Lakes freighter Edgar B. Speer passing beneath Duluth's Aerial Lift Bridge, beside a Great Lakes Basin reference map; photo date unknown, no live vessel positions shown.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Great Lakes Ship Tracker Live">
-<meta name="twitter:description" content="Live Great Lakes freighter map from AIS. Find any ship by name and watch traffic at the Soo Locks, Mackinac, Port Huron, the Detroit River and Duluth.">
+<meta name="twitter:title" content="Great Lakes Ship Tracker Live Map">
+<meta name="twitter:description" content="Where is that freighter? Search the live Great Lakes ship map by name or MMSI. See its last AIS position, report time, speed and nearby places to watch.">
 <meta name="twitter:image" content="https://chrisizworski.com/assets/visual-discovery/great-lakes-freighter-tracking-social.jpg">
 <meta name="twitter:image:alt" content="Archival photograph of the Great Lakes freighter Edgar B. Speer passing beneath Duluth's Aerial Lift Bridge, beside a Great Lakes Basin reference map; photo date unknown, no live vessel positions shown.">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -28,7 +28,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="stylesheet" href="/assets/soo-vessel-icons.css">
-<link rel="stylesheet" href="/assets/freighter-tracker.css?v=20261213-locks">
+<link rel="stylesheet" href="/assets/freighter-tracker.css?v=20261215-finder">
 <link rel="stylesheet" href="/assets/gazette-latest.css">
 <script type="application/ld+json">{
   "@context": "https://schema.org",
@@ -48,13 +48,13 @@
     {
       "@type": "WebApplication",
       "@id": "https://chrisizworski.com/great-lakes-freighter-tracking/#app",
-      "name": "Great Lakes Ship Tracker Live",
+      "name": "Great Lakes Ship Tracker Live Map",
       "url": "https://chrisizworski.com/great-lakes-freighter-tracking/",
       "description": "Interactive Great Lakes AIS vessel map with quick views for the Soo Locks, Straits of Mackinac, Duluth-Superior, Port Huron, Detroit River, and Saginaw Bay, plus nearby NOAA observations.",
       "applicationCategory": "TravelApplication",
       "operatingSystem": "Any web browser",
       "isAccessibleForFree": true,
-      "dateModified": "2026-12-13",
+      "dateModified": "2026-12-22",
       "inLanguage": "en-US",
       "author": {
         "@id": "https://chrisizworski.com/#person"
@@ -97,7 +97,7 @@
         {
           "@type": "ListItem",
           "position": 3,
-          "name": "Great Lakes Ship Tracker Live",
+          "name": "Great Lakes Ship Tracker Live Map",
           "item": "https://chrisizworski.com/great-lakes-freighter-tracking/"
         }
       ]
@@ -143,10 +143,10 @@
       "@type": "WebPage",
       "@id": "https://chrisizworski.com/great-lakes-freighter-tracking/#webpage",
       "url": "https://chrisizworski.com/great-lakes-freighter-tracking/",
-      "name": "Great Lakes Ship Tracker Live: Freighters & AIS Map",
-      "description": "Live Great Lakes freighter map from AIS. Find any ship by name and watch traffic at the Soo Locks, Mackinac, Port Huron, the Detroit River and Duluth.",
+      "name": "Great Lakes Ship Tracker Live Map",
+      "description": "Where is that freighter? Search the live Great Lakes ship map by name or MMSI. See its last AIS position, report time, speed and nearby places to watch.",
       "inLanguage": "en-US",
-      "dateModified": "2026-12-11",
+      "dateModified": "2026-12-22",
       "isPartOf": {
         "@id": "https://chrisizworski.com/#website"
       },
@@ -217,14 +217,16 @@
 <script defer src="/assets/seaway-vessel-icons.js?v=20261108a"></script>
 <script defer src="/assets/ciz-memory.js"></script>
 <script defer src="/assets/soo-watchlist-engine.js"></script>
-<script defer src="/assets/freighter-watch.js?v=20261213-locks"></script>
-<script defer src="/assets/freighter-tracker.js?v=20261213-locks"></script>
+<script defer src="/assets/freighter-watch.js?v=20261215-finder"></script>
+<script defer src="/assets/freighter-basin.js?v=20261215"></script>
+<script defer src="/assets/freighter-tracker.js?v=20261222-position"></script>
 <script defer src="/assets/gazette-latest.js?v=20260920"></script>
 <link rel="stylesheet" href="/assets/detroit-network-teaser.css?v=20260921a">
 <script defer src="/assets/detroit-network-teaser.js?v=20260921a"></script>
 <meta property="og:site_name" content="Chris Izworski">
-<noscript><style>body[data-analytics-page="great-lakes-freighter-tracker"] :is(.map-stage,.map-key,.tracker-top,.vessel-search){display:none}</style></noscript>
-<link rel="stylesheet" href="/assets/freighter-watch.css?v=20261213-locks">
+<noscript><style>body[data-analytics-page="great-lakes-freighter-tracker"] :is(.map-stage,.map-key,.tracker-top,.vessel-search,.finder-tabs,.finder-jump,.finder-tools,.tracker-nav){display:none}</style></noscript>
+<link rel="stylesheet" href="/assets/freighter-watch.css?v=20261215-finder">
+<link rel="stylesheet" href="/assets/freighter-finder.css?v=20261222-position">
 </head>
 <body data-analytics-page="great-lakes-freighter-tracker">
 <header class="site-header">
@@ -240,41 +242,18 @@
   </div>
 </header>
 
-<div class="live-strip">
-  <div class="live-strip-inner">
-    <span class="live-dot" aria-hidden="true"></span>
-    <strong>Live Great Lakes AIS map</strong>
-    <span class="live-strip-sep" aria-hidden="true">|</span>
-    <span>No account required</span>
-    <span class="live-strip-sep" aria-hidden="true">|</span>
-    <span>Positions can be delayed or incomplete</span>
-  </div>
-</div>
-
-<section class="hero">
-  <div class="hero-inner">
-    <div>
-      <p class="eyebrow">Great Lakes ship tracker</p>
-      <h1>Track Great Lakes Freighters Live</h1>
-      <p class="hero-lead">Find a ship’s last report or choose a corridor to watch from shore.</p>
-      <div class="hero-actions">
-        <a class="primary-button" href="#live-map" data-growth-cta="freighter-hero-map">Live map</a>
-        <a class="secondary-button" href="#freighterNameSearch" data-growth-cta="freighter-hero-name-search">Find a ship</a>
-        <a class="secondary-button" href="/soo-locks/" data-track-tool="soo-locks" data-placement="freighter-hero">Soo Locks today</a>
-      </div>
-    <aside class="first-answer" id="freighter-tracker-answer" aria-label="Quick answer">
-      <p class="first-answer-label">Quick answer</p>
-      <p><strong>Search by ship name or MMSI.</strong> AIS reports may be delayed or incomplete. Never use public AIS for navigation.</p>
-    </aside>
-    </div>
-    <figure class="shore-photo">
-      <img src="/assets/visual-discovery/duluth-canal-park-source.webp" width="1600" height="900" alt="Edgar B. Speer beneath Duluth’s Aerial Lift Bridge">
-      <figcaption>Duluth · Archive photo, date unknown · USACE via U.S. EPA GLNPO</figcaption>
-    </figure>
-  </div>
-</section>
-
 <main class="main">
+  <div class="finder-intro">
+    <div>
+      <h1>Great Lakes Ship Tracker</h1>
+      <p id="freighter-tracker-answer">Search by ship name or MMSI. AIS reports may be delayed or incomplete.</p>
+    </div>
+    <nav class="tracker-nav" aria-label="Ship tracker shortcuts">
+      <a href="#live-map" data-growth-cta="freighter-hero-map">Live map</a>
+      <a href="#freighterNameSearch" data-growth-cta="freighter-hero-name-search">Find a ship</a>
+      <a href="/soo-locks/" data-track-tool="soo-locks" data-placement="freighter-hero">Soo Locks today</a>
+    </nav>
+  </div>
   <details id="my-ships" class="fleet" hidden data-no-ads>
     <summary>My ships <span id="fleet-count"></span></summary>
     <div class="fleet-body">
@@ -292,17 +271,34 @@
       <button type="button" id="fleet-clear" hidden>Clear watch list</button>
     </div>
   </details>
-  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <a href="/great-lakes/">Great Lakes</a> &rsaquo; <a href="/freighters/">Freighter Central</a> &rsaquo; Ship Tracker Live</nav>
-
   <section id="live-map" aria-labelledby="live-map-title">
-    <h2 class="section-heading" id="live-map-title">Live Great Lakes Ship Map</h2>
+    <h2 class="finder-readable" id="live-map-title">Live Great Lakes ship map</h2>
 
     <div class="tracker-shell">
+      <div class="vessel-search" role="search" aria-label="Search recent vessel reports">
+        <label for="freighterNameSearch" class="finder-readable">Ship name or MMSI</label>
+        <div class="vessel-search-controls">
+          <div class="finder-query">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg>
+            <input id="freighterNameSearch" type="search" placeholder="Ship name or MMSI" autocomplete="off" spellcheck="false" maxlength="96" aria-controls="freighterVessels">
+            <button type="button" id="freighterClearSearch" hidden>Clear</button>
+          </div>
+          <button type="button" id="freighterSearchAll" hidden>Search all five lakes</button>
+          <label class="finder-kind">Show
+            <select id="finder-type" aria-label="Vessel type">
+              <option value="all">All ships</option><option value="cargo">Cargo</option><option value="tanker">Tankers</option>
+              <option value="tug">Tugs</option><option value="passenger">Passenger</option><option value="fishing">Fishing</option><option value="other">Other</option>
+            </select>
+          </label>
+          <a class="finder-jump" href="#vessel-list-heading">Ship list ↓</a>
+        </div>
+        <p id="freighterSearchStatus" hidden class="vessel-search-status" role="status" aria-live="polite">Checking recent AIS reports across all five lakes…</p>
+      </div>
+
       <div class="tracker-top">
         <div class="tracker-title-row">
           <div>
-            <p class="tracker-kicker">AIS vessel positions</p>
-            <p class="tracker-view-label">Choose a corridor</p>
+            <p class="tracker-view-label">Choose a waterway</p>
           </div>
           <div class="map-state" role="status" aria-live="polite">
             <span class="map-state-dot" id="mapStatusDot" aria-hidden="true"></span>
@@ -320,15 +316,6 @@
         </div>
       </div>
 
-      <nav class="shore-watch" aria-label="Watch from shore" aria-live="polite">
-        <a data-shore="overview" href="/great-lakes-ship-watching-spots/" data-track-tool="great-lakes-ship-watching-spots" data-placement="tracker-shore"><span>Where can I see ships from shore?</span><strong>Compare viewing spots <span aria-hidden="true">→</span></strong></a>
-        <a data-shore="soo" href="/soo-locks/" data-track-tool="soo-locks" data-placement="tracker-shore" hidden><span>Is a ship approaching the locks?</span><strong>Check Soo approaches <span aria-hidden="true">→</span></strong></a>
-        <a data-shore="mackinac" href="/mackinac-bridge-ship-watch/" data-track-tool="mackinac-bridge-ship-watch" data-placement="tracker-shore" hidden><span>Which side of the bridge should I watch?</span><strong>Explore Straits viewpoints <span aria-hidden="true">→</span></strong></a>
-        <a data-shore="duluth" href="/duluth-canal-park/" data-track-tool="duluth-canal-park" data-placement="tracker-shore" hidden><span>Is a ship lining up with the canal?</span><strong>Check Duluth cameras <span aria-hidden="true">→</span></strong></a>
-        <a data-shore="port-huron" href="/st-clair-river-ships/" data-track-tool="st-clair-river-ships" data-placement="tracker-shore" hidden><span>Where will it pass along the river?</span><strong>Follow ships by town <span aria-hidden="true">→</span></strong></a>
-        <a data-shore="detroit" href="/detroit-river-freighters/" data-track-tool="detroit-river-freighters" data-placement="tracker-shore" hidden><span>What’s passing Detroit’s riverfront?</span><strong>Open Detroit River watch <span aria-hidden="true">→</span></strong></a>
-        <a data-shore="saginaw" href="/saginaw-river-ship-watch/" data-track-tool="saginaw-river-ship-watch" data-placement="tracker-shore" hidden><span>Will it reach downtown Bay City?</span><strong>Check the river bridges <span aria-hidden="true">→</span></strong></a>
-      </nav>
       <section id="mackinac-ship-window" class="mast-watch" aria-labelledby="mast-watch-title" hidden>
         <div class="mast-watch-heading">
           <div><p class="activity-kicker">STRAITS OF MACKINAC · SHORE WATCH</p>
@@ -347,13 +334,51 @@
           <button class="context-link mast-watch-button" id="mast-vessel-map" type="button" aria-label="Show ship on map" hidden>Ship on map</button>
         </div>
       </section>
+      <div class="finder-layout" id="finder-layout">
+      <div class="finder-chart">
       <div class="map-stage">
-        <div id="freighterMap" role="region" aria-label="Live Great Lakes vessel map"></div>
+        <div id="freighterMap" tabindex="-1" role="region" aria-label="Live Great Lakes vessel map"></div>
+        <p id="finder-tile-note" hidden role="status">Street map incomplete. Use the ship report or switch to All Great Lakes.</p>
         <div class="map-tools">
-          <button class="map-tool" id="mapRefresh" type="button">Refresh vessels</button>
+          <button class="map-tool" id="finder-frame" type="button">Fit ships</button>
+          <button class="map-tool" id="finder-expand" type="button" aria-pressed="false">Expand map</button>
+          <button class="map-tool" id="mapRefresh" type="button" aria-label="Refresh vessels">Refresh</button>
         </div>
       </div>
 
+      <div class="map-key" aria-label="AIS movement key">
+        <span>Moving</span><span>Slow or stopped</span><span>Unknown speed</span>
+      </div>
+      <nav class="shore-watch" aria-label="Watch from shore" aria-live="polite">
+        <a data-shore="overview" href="/great-lakes-ship-watching-spots/" data-track-tool="great-lakes-ship-watching-spots" data-placement="tracker-shore"><span>Where can I see ships from shore?</span><strong>Compare viewing spots <span aria-hidden="true">→</span></strong></a>
+        <a data-shore="soo" href="/soo-locks/" data-track-tool="soo-locks" data-placement="tracker-shore" hidden><span>Is a ship approaching the locks?</span><strong>Check Soo approaches <span aria-hidden="true">→</span></strong></a>
+        <a data-shore="mackinac" href="/mackinac-bridge-ship-watch/" data-track-tool="mackinac-bridge-ship-watch" data-placement="tracker-shore" hidden><span>Which side of the bridge should I watch?</span><strong>Explore Straits viewpoints <span aria-hidden="true">→</span></strong></a>
+        <a data-shore="duluth" href="/duluth-canal-park/" data-track-tool="duluth-canal-park" data-placement="tracker-shore" hidden><span>Is a ship lining up with the canal?</span><strong>Check Duluth cameras <span aria-hidden="true">→</span></strong></a>
+        <a data-shore="port-huron" href="/st-clair-river-ships/" data-track-tool="st-clair-river-ships" data-placement="tracker-shore" hidden><span>Where will it pass along the river?</span><strong>Follow ships by town <span aria-hidden="true">→</span></strong></a>
+        <a data-shore="detroit" href="/detroit-river-freighters/" data-track-tool="detroit-river-freighters" data-placement="tracker-shore" hidden><span>What’s passing Detroit’s riverfront?</span><strong>Open Detroit River watch <span aria-hidden="true">→</span></strong></a>
+        <a data-shore="saginaw" href="/saginaw-river-ship-watch/" data-track-tool="saginaw-river-ship-watch" data-placement="tracker-shore" hidden><span>Will it reach downtown Bay City?</span><strong>Check the river bridges <span aria-hidden="true">→</span></strong></a>
+      </nav>
+      </div>
+      <div class="finder-rail">
+      <section class="ship-inspector" id="ship-inspector" aria-labelledby="ship-inspector-title" hidden>
+        <div class="ship-inspector-top"><div><p class="activity-kicker">SHIP REPORT</p><h3 id="ship-inspector-title" tabindex="-1">Selected vessel</h3></div><button type="button" id="ship-inspector-close">Close details</button></div>
+        <p id="finder-location"></p>
+        <div class="finder-ship-actions">
+        <button id="watch-selected" type="button" hidden>Watch this ship</button>
+        <a id="finder-local" class="context-link" data-placement="tracker-selected-ship" hidden></a>
+        </div>
+        <span id="watch-feedback" role="status"></span>
+        <p id="ship-inspector-status" role="status"></p><dl class="ship-facts" id="ship-inspector-facts"></dl>
+        <a id="ship-winter-link" class="layup-handoff-link" href="/great-lakes-freighter-winter-layup/" hidden>Check winter records →</a>
+        <div class="ship-story" id="ship-story" hidden></div>
+        <p class="ship-inspector-note">AIS is a reported position, not a confirmed arrival. Destination and vessel dimensions may be missing or outdated; never use this map for navigation.</p>
+      </section>
+      <section class="vessel-results" aria-labelledby="vessel-list-heading"><div class="finder-list-head"><h3 id="vessel-list-heading" tabindex="-1">Ship reports</h3><a href="#freighterMap" class="finder-jump">View map ↑</a></div>
+        <details class="finder-help"><summary>How to read ship reports</summary><p>Tap a number to zoom in on a group of ship reports. Overview shorelines are generalized from <a href="https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-lakes/">Natural Earth</a>. </p><p>Search the latest available AIS vessel reports by ship name or MMSI, or choose a corridor above. Tap a name to find that ship on the map. Ship shapes show broad reported vessel types, with size based on reported length when available; they are not scale models or direction indicators. Blue = reporting movement; amber = little or no movement; gray = speed unavailable. Only reports less than 30 minutes old appear. A missing ship does not prove empty water.</p></details>
+        <noscript><p>The reports below are a timestamped snapshot. Reload for newer reports. Enable JavaScript to search, select a ship, or use the map.</p></noscript><ul id="freighterVessels"><li>Waiting for vessel reports…</li></ul><p id="freighterCredits"></p></section>
+
+      </div>
+      </div>
       <section class="mast-watch mast-shore-actions" id="mast-shore-actions" aria-labelledby="mast-shore-title" hidden>
         <div class="mast-shore-intro"><p class="activity-kicker">BOTH SHORES</p><h3 id="mast-shore-title">Where to watch ships in the Straits</h3><p class="mast-watch-note">Choose a shore you can reach without crossing the bridge. These are public park reference points, not surveyed parking entrances or guaranteed sightlines. Check each park’s access before going.</p></div>
         <div class="mast-park-list" aria-label="Public viewing parks">
@@ -398,15 +423,6 @@
         <p class="map-disclaimer">JavaScript is required for corridor switching. You can still use the <a href="https://ais.boatnerd.com/">BoatNerd Great Lakes map</a> or <a href="https://www.myshiptracking.com/">MyShipTracking</a>. For Mackinac, see <a href="https://www.mackinacbridge.org/fares-traffic/bridge-cam/">the official bridge cameras</a>.</p>
       </noscript>
 
-      <p class="map-key"><strong>Map key:</strong> Blue = reporting movement; amber = little or no movement; gray = speed unavailable.</p>
-      <section class="ship-inspector" id="ship-inspector" aria-labelledby="ship-inspector-title" hidden>
-        <div class="ship-inspector-top"><div><p class="activity-kicker">SELECTED AIS REPORT</p><h3 id="ship-inspector-title">Selected vessel</h3></div><button type="button" id="ship-inspector-close">Close details</button></div>
-        <button id="watch-selected" type="button" hidden>Watch this ship</button>
-        <span id="watch-feedback" role="status"></span>
-        <p id="ship-inspector-status" role="status"></p><dl class="ship-facts" id="ship-inspector-facts"></dl>
-        <div class="ship-story" id="ship-story" hidden></div>
-        <p class="ship-inspector-note">AIS is a reported position, not a confirmed arrival. Destination and vessel dimensions may be missing or outdated; never use this map for navigation.</p>
-      </section>
       <nav class="watch-handoff" aria-label="Local ship-watching tools">
         <p><strong>Watching from shore?</strong> Open the local view for the next passage, cameras and places to watch.</p>
         <div class="context-actions">
@@ -417,9 +433,6 @@
           <a class="context-link" href="/detroit-river-freighters/" data-track-tool="detroit-freighters" data-placement="tracker-map-watch">Detroit River: freighters today</a>
         </div>
       </nav>
-
-      <div class="vessel-search" role="search" aria-label="Search recent vessel reports"><label for="freighterNameSearch">Ship name or MMSI</label><div class="vessel-search-controls"><input id="freighterNameSearch" type="search" placeholder="e.g., a vessel name or MMSI" autocomplete="off" spellcheck="false"><button type="button" id="freighterSearchAll">Search all five lakes</button><button type="button" id="freighterClearSearch">Clear</button></div><p id="freighterSearchStatus" class="vessel-search-status" role="status" aria-live="polite">Search recent AIS reports; no vessel positions are guaranteed.</p></div>
-      <section class="vessel-results" aria-labelledby="vessel-list-heading"><h3 id="vessel-list-heading">Find a Great Lakes freighter by name</h3><p>Search the latest available AIS vessel reports by ship name or MMSI, or choose a corridor above. Tap a name to find that ship on the map. Ship shapes show broad reported vessel types, with size based on reported length when available; they are not scale models or direction indicators. Blue means reported movement, amber means little or no movement, and gray means speed unavailable. Only reports less than 30 minutes old appear. A missing ship does not prove empty water.</p><noscript><p>The reports below are a timestamped snapshot. Reload for newer reports. Enable JavaScript to search, select a ship, or use the map.</p></noscript><ul id="freighterVessels"><li>Waiting for vessel reports…</li></ul><p id="freighterCredits"></p></section>
 
       <section class="activity-desk" aria-labelledby="activity-title">
         <div class="activity-head"><div><p class="activity-kicker">THE SHIPPING DESK</p><h3 id="activity-title">Where are ships reporting?</h3></div><span id="activity-checked" role="status">Waiting for recent AIS reports</span></div>
@@ -455,12 +468,9 @@
       <p class="map-disclaimer">AIS positions are informational, may be delayed or incomplete, and must not be used for navigation. Vessel reports provided through <a href="https://openwaters.io/ais/" target="_blank" rel="noopener">Open Waters AIS</a>, with upstream source credits below. Passage links open <a href="https://ais.boatnerd.com/" target="_blank" rel="noopener">BoatNerd AIS</a>. NOAA observations are nearby context, not conditions aboard a vessel.</p>
     </div>
 
-    <div class="trust-row" aria-label="Data and privacy notes">
-      <div class="trust-item"><strong>No AIS key exposed</strong><span>Vessel reports load through this site's server; any provider credential stays private.</span></div>
-      <div class="trust-item"><strong>No copied ship schedule</strong><span>Named passage lists remain with BoatNerd instead of being scraped or republished here.</span></div>
-      <div class="trust-item"><strong>Useful if live data fails</strong><span>Corridor explanations, watching locations, and source links remain crawlable and available.</span></div>
-    </div>
   </section>
+
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <a href="/great-lakes/">Great Lakes</a> &rsaquo; <a href="/freighters/">Freighter Central</a> &rsaquo; Ship Tracker Live</nav>
 
   <!-- freighter-weekly:paused -->
 
@@ -486,7 +496,21 @@
   </section>
 
   <section class="content-section" aria-labelledby="how-to-track">
-    <h2 class="section-heading" id="how-to-track">How to Find a Freighter</h2>
+    <h2 class="section-heading" id="how-to-track">How to find a freighter on the Great Lakes</h2>
+    <div class="finder-story">
+    <figure class="shore-photo">
+      <img src="/assets/visual-discovery/duluth-canal-park-source.webp" loading="lazy" width="1600" height="900" alt="Edgar B. Speer beneath Duluth’s Aerial Lift Bridge">
+      <figcaption>Duluth · Archive photo, date unknown · USACE via U.S. EPA GLNPO</figcaption>
+    </figure>
+      <div>
+        <h3>Which ship am I seeing from shore?</h3>
+        <p>Choose a nearby waterway, then tap a ship on the map. Match the name on the hull to the report, check its age and compare the course with the direction you see. The ship icons face sideways for readability.</p>
+        <h3>Where is my ship now?</h3>
+        <p>Search part of its name or enter its nine-digit MMSI, the radio identifier. If names are similar, compare the numbers. Choose <strong>Watch this ship</strong> to keep the name in My ships on this device.</p>
+        <h3>Why is a freighter missing?</h3>
+        <p>Reset the vessel type and search all five lakes. Only positions from the past 30 minutes appear. Reception gaps happen. A gap alone cannot establish a winter berth or a completed passage.</p>
+      </div>
+    </div>
     <p class="section-intro">The fastest workflow uses the map for location and the passage list for confirmation.</p>
     <div class="steps">
       <article class="step"><span class="step-num">1</span><h3>Choose the likely corridor</h3><p>Use the Soo, Mackinac, Duluth, Port Huron, Detroit, or Saginaw shortcut. If you only know the vessel name, begin with the lake-wide view.</p></article>

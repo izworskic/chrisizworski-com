@@ -109,6 +109,11 @@
     var out = document.getElementById('need-result'), count = document.getElementById('need-count');
     var state = parseHash(location.hash);
     ['home', 'age', 'where'].forEach(function (k) { var el = form.elements[k]; if (el) el.value = state[k]; });
+    var printButton = document.getElementById('need-print');
+    if (printButton && typeof window.print === 'function') {
+      printButton.hidden = false;
+      printButton.addEventListener('click', function () { window.print(); });
+    }
     function render() {
       var items = checklist(state, F);
       out.textContent = '';

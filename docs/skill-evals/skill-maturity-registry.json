@@ -410,7 +410,7 @@
       "routing": "Automatic for major visitor work",
       "authorization": "relevant-authorized-task",
       "documentedState": "documented",
-      "auditedSkillBlob": "1aa17e3ef5d9726d81eac7d21639cc0c07a6ccc2",
+      "auditedSkillBlob": "eb76d79b6e798eab510a21a3bbd39803f953e6b8",
       "mirrors": [
         ".agents/skills/experience-investment/SKILL.md",
         ".claude/skills/experience-investment/SKILL.md"
@@ -429,8 +429,8 @@
           "note": "Duluth scoped pilot; no causal skill comparison."
         }
       ],
-      "previousAuditedSkillBlob": "a38add1693acf34f450a948af2be6c3ead31f70f",
-      "auditNote": "2026-12-08 structural reconciliation of owner-authorized creative acceptance policy; actual fresh-context behavior remains NOT_VERIFIED."
+      "previousAuditedSkillBlob": "1aa17e3ef5d9726d81eac7d21639cc0c07a6ccc2",
+      "auditNote": "2026-12-17 reviewed both matching copies for the owner-directed decision standard. Invocation, permissions and release rules are unchanged. Behavior remains NOT_VERIFIED."
     },
     {
       "id": "freshness-watch",
@@ -938,7 +938,7 @@
       "routing": "When search demand, 404s or sitemap health is in question",
       "authorization": "relevant-authorized-task",
       "documentedState": "documented",
-      "auditedSkillBlob": "b25c828058e313bab82772f7d674bf6e85074c8c",
+      "auditedSkillBlob": "eb7505805f5775a8cc10aac7f708fc229b4ab1d1",
       "mirrors": [
         ".agents/skills/search-demand/SKILL.md",
         ".claude/skills/search-demand/SKILL.md",

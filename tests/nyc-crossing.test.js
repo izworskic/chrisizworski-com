@@ -176,43 +176,34 @@ test('Mapbox fallback gives normal provider latency an eight-second budget',()=>
 test('Mapbox bridge probes are pinned through the intended crossings',()=>{
   assert.equal(MAPBOX_PROBES.queensboro.coordinates.length,3);
   assert.equal(MAPBOX_PROBES.williamsburg.coordinates.length,3);
-  assert.equal(MAPBOX_PROBES.queensboro.scope,'CROSSING_APPROACH');
+  assert.equal(MAPBOX_PROBES.queensboro.scope,'CROSSING_ONLY');
   assert.equal(MAPBOX_PROBES.williamsburg.scope,'CROSSING_APPROACH');
 });
 
-const queensboroGeojson={type:'LineString',coordinates:[
-  [-73.944306,40.752111],[-73.950,40.7549],[-73.954700,40.756900],
-  [-73.958,40.7585],[-73.963800,40.760300]
-]};
-
+const { routeBody, idFor }=require('./nyc-crossing-fixtures.cjs');
 test('Mapbox traffic response exposes current, typical and delay minutes',()=>{
-  const route=normalizeMapboxResponse('queensboro',{
-    code:'Ok',
-    waypoints:[{distance:4},{distance:2},{distance:5}],
-    routes:[{
-      duration:480,
-      duration_typical:300,
-      distance:5261.227,
-      geometry:queensboroGeojson,
-      legs:[{incidents:[{description:'Lane restriction'}]},{incidents:[]}]
-    }]
-  },new Date('2026-10-06T23:00:00Z'));
+  const body=routeBody();
+  body.routes[0].legs=[{incidents:[{description:'Lane restriction'}]},{incidents:[]}];
+  const route=normalizeMapboxResponse('queensboro',body,new Date('2026-10-06T23:00:00Z'));
   assert.equal(route.crossingId,'queensboro');
   assert.equal(route.etaMinutes,8);
   assert.equal(route.baselineMinutes,5);
   assert.equal(route.delayMinutes,3);
   assert.equal(route.baselineKind,'MAPBOX_TYPICAL_TRAFFIC');
   assert.equal(route.sourceName,'Mapbox live traffic routing');
-  assert.equal(route.mapboxDistanceMeters,5261);
+  assert.equal(route.mapboxDistanceMeters,1545);
   assert.equal(route.incident,'Lane restriction');
 });
 
-test('Queensboro slightly longer one-way approach is accepted only when bridge path is proven',()=>{
-  assert.equal(MAPBOX_PROBES.queensboro.maxDistanceMeters,5800);
-  const base={code:'Ok',waypoints:[{distance:2},{distance:2},{distance:2}],routes:[{
-    duration:600,duration_typical:540,distance:5261.227,geometry:queensboroGeojson,legs:[]
-  }]};
-  assert.equal(normalizeMapboxResponse('queensboro',base).mapboxDistanceMeters,5261);
+test('Queensboro stays on the inbound span and rejects the old one-way loop',()=>{
+  assert.equal(MAPBOX_PROBES.queensboro.maxDistanceMeters,1850);
+  const base=routeBody();
+  assert.equal(normalizeMapboxResponse('queensboro',base).mapboxDistanceMeters,1545);
+  for (const distance of [5261.227,9761.855]){
+    assert.throws(()=>normalizeMapboxResponse('queensboro',{
+      ...base,routes:[{...base.routes[0],distance}]
+    }),/route-distance sanity failure/);
+  }
   assert.throws(()=>normalizeMapboxResponse('queensboro',{
     ...base,routes:[{...base.routes[0],geometry:undefined}]
   }),/geometry sanity failure/);
@@ -242,11 +233,7 @@ test('Mapbox accepts the repo-standard MAPBOX_TOKEN environment variable',async(
     if(String(url).includes('api.mapbox.com')){
       return {
         ok:true,
-        json:async()=>({
-          code:'Ok',
-          waypoints:[{distance:1},{distance:1},{distance:1}],
-          routes:[{duration:300,duration_typical:360,distance:2400,geometry:queensboroGeojson,legs:[]}]
-        })
+        json:async()=>routeBody(idFor(url))
       };
     }
     return {ok:true,json:async()=>({result:null})};
@@ -257,7 +244,7 @@ test('Mapbox accepts the repo-standard MAPBOX_TOKEN environment variable',async(
     now:new Date('2026-10-06T23:00:00Z')
   });
   assert.ok(calls.some(url=>url.includes('access_token=repo-standard-token')));
-  const qUrl=calls.find(url=>url.includes('queensboro')||url.includes('-73.944306,40.752111'));
+  const qUrl=calls.find(url=>idFor(url)==='queensboro');
   assert.ok(qUrl,'Queensboro request not made');
   assert.match(qUrl,/overview=full/);
   assert.match(qUrl,/geometries=geojson/);
@@ -272,11 +259,7 @@ test('Mapbox accepts MAPBOX_KEY used by the Vercel project',async()=>{
     if(String(url).includes('api.mapbox.com')){
       return {
         ok:true,
-        json:async()=>({
-          code:'Ok',
-          waypoints:[{distance:1},{distance:1},{distance:1}],
-          routes:[{duration:300,duration_typical:360,distance:2400,geometry:queensboroGeojson,legs:[]}]
-        })
+        json:async()=>routeBody(idFor(url))
       };
     }
     return {ok:true,json:async()=>({result:null})};

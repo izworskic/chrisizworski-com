@@ -13,6 +13,8 @@
 
 Who arrives, what precise real-world decision do they need to make, and what is the **first useful answer** above the fold? Why is the site uniquely suited to answer it?
 
+**Prove [decision value](../../../docs/DECISION_VALUE.md).** Which choice does the strongest alternative leave open? What relationship changes it? Give a paired example, a changed input, an unknown case and the first action the interface makes possible.
+
 ## 2. Inputs, evidence and data contracts
 
 | Input or displayed claim | Primary source URL and rights | Observed/forecast/editorial | Issued/checked time, timezone and max valid age | Unavailable/uncertain behavior |
@@ -62,6 +64,8 @@ Relevant EXPERIENCE_OS_V1 pattern IDs: [P02, P06]; local system: [FIELD_GUIDE_V1
 ### v1.2 selection/units/photo/failure contract
 
 Stable selected ID; preference versus explicit choice; every linked answer surface; A→B→A and native control; source units versus rendered units; photography authorship/credit/loading/race/failure; truthful unverified-map status; first-screen answer placement. Complete [`STATE_MATRIX.md`](STATE_MATRIX.md) for substantial multi-surface interactions.
+
+**Advertising, when relevant.** Identify the first answer, protected controls, reading pause and exclusion selectors. Link the [visitor task review](../docs/ADVERTISING_REVIEW.md) and identify the rollback. Keep account measurements private.
 
 ## 7. Technical decision
 

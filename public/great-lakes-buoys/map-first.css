@@ -156,10 +156,20 @@
   .map-first-head select {min-height:40px;padding:8px 10px}
 }
 
-/* When Leaflet or the map provider fails, avoid a full-height blank map.
-   The station picker, dossier and full reporting list remain usable. */
-.water-desk .map-wrap.map-unavailable {height:auto!important;min-height:0!important;box-shadow:none}
-.water-desk .map-wrap.map-unavailable #buoyMap {height:auto!important;min-height:0!important}
+/* The station list uses the map's footprint if Leaflet is unavailable. */
+.water-desk .map-wrap.map-unavailable #buoyMap {overflow:auto;scroll-padding:8px}
+/* A sparse feed should never leave a tall, mostly empty panel. */
+.water-desk .map-wrap.map-unavailable:not(:has(.map-alternatives button:nth-child(4))) {height:auto}
+.water-desk .map-wrap.map-unavailable:not(:has(.map-alternatives button:nth-child(4))) #buoyMap {height:auto;max-height:196px}
+.map-alt .map-alternatives {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:7px;margin-top:14px}
+.map-alt button {font:600 14px/1.4 system-ui;color:#133848;background:white;border:1px solid #9dbbb9;border-radius:6px;min-height:44px;text-align:left;overflow-wrap:anywhere;padding:8px;cursor:pointer}
+#liveStrip {min-height:74px;align-content:center}
+@media (min-width:1100px) {
+  #liveStrip {min-height:48px}
+}
+@media (max-width:620px) {
+  #buoySensorCoverage {flex-basis:100%}
+}
 .water-desk .map-wrap.map-unavailable .map-legend {display:none}
 
 /* Near-me results remain legible and keyboard-usable without map tiles. */

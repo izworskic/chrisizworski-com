@@ -61,7 +61,7 @@ test('Welland map uses Duluth-style freighter SVG markers rather than anonymous 
   assert.match(script,/L\.marker\(\[v\.lat,v\.lon\],\{icon:shipIcon\(v\)/);
   assert.match(script,/class="ship-glyph"/);
   assert.match(script,/class="ship-hull"/);
-  assert.match(script,/marker\.bindTooltip\(name,\{direction:'top'\}\)/);
+  assert.match(script,/marker\.bindTooltip\(el\('span',name\),\{direction:'top'\}\)/);
   assert.match(script,/marker\.on\('click',\(\)=>focusVessel\(v\.mmsi,true\)\)/);
   assert.doesNotMatch(script,/\.bindPopup\(pop\)/);
   assert.match(style,/\.welland-ship-marker\.is-stopped \.ship-hull\{fill:#8a6a42\}/);
@@ -485,4 +485,20 @@ test('All lock choices share a below-map briefing with continuous navigation',()
  assert.ok(css.includes('.map-lock-preview__steps{grid-column:1 / -1'));
  assert.ok(css.includes('width:29px;height:29px'));
  assert.ok(js.includes('const hit=44'));
+});
+
+test('Welland map shortcuts reach the lock picker beside the map, preserving older section links',()=>{
+  const html=require('node:fs').readFileSync(require('node:path').join(__dirname,'../public/welland-canal/index.html'),'utf8');
+  const links=[...html.matchAll(/<a\b[^>]*href="(#[^"]+)"[^>]*>([^<]+)<\/a>/g)];
+  for(const label of ['Skip to canal map','Explore the ship map ↓','Live ships','Return to map and choose any numbered lock ↑','Welland Canal live ship map','Check recent ship positions ↑']){
+    assert.equal(links.find(m=>m[2]===label)?.[1],'#canal-map',label);
+  }
+  assert.equal(html.split('id="canal-map"').length,2);
+  assert.match(html,/<div class="lock-quick-select" id="canal-map" tabindex="-1"/);
+  // The lock rail now leads directly to the report board and map.
+  for(const [first,second] of [['canal-map','trafficBrief'],['trafficBrief','shipMap'],['shipMap','shoreWatch']]){
+    assert.ok(html.indexOf('id="'+first+'"')>0 && html.indexOf('id="'+first+'"')<html.indexOf('id="'+second+'"'));
+  }
+  assert.ok(html.indexOf('id="canal-map"')<html.indexOf('id="lockRail"'));
+  assert.ok(html.includes('id="ship-watch"')&&html.includes('id="main"'));
 });

@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Michigan After Dark: Dark-Sky Preserves &amp; Aurora Guide</title>
-<meta name="description" content="12 audited Michigan dark-sky preserves and Lake Superior beaches with horizon azimuth compasses, Bortle ratings, and smartphone night-mode camera settings.">
+<title>Stargazing in Michigan Tonight | Michigan After Dark</title>
+<meta name="description" content="What can you see in Michigan tonight? Compare clouds, northern lights, meteors and moonlight by hour, then explore 12 stargazing spots across Michigan.">
 <link rel="canonical" href="https://chrisizworski.com/michigan-dark-sky-field-guide/">
 <meta property="og:title" content="Michigan After Dark: Northern Lights, Dark-Sky Preserves &amp; Meteor Shower Field Guide">
-<meta property="og:description" content="12 audited Michigan dark-sky beaches and preserves with horizon azimuth compasses, Bortle ratings, 24/7 gate access rules, and smartphone astrophotography cheat sheets.">
+<meta property="og:description" content="What can you see in Michigan tonight? Compare clouds, northern lights, meteors and moonlight by hour, then explore 12 stargazing spots across Michigan.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://chrisizworski.com/michigan-dark-sky-field-guide/">
 <meta property="og:image" content="https://chrisizworski.com/assets/beach-report/sleeping-bear-beach-nps.jpg">
@@ -15,7 +15,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Michigan After Dark: Northern Lights, Dark-Sky Preserves &amp; Meteor Shower Field Guide">
-<meta name="twitter:description" content="12 audited Michigan dark-sky beaches and preserves with horizon azimuth compasses, Bortle ratings, 24/7 gate access rules, and smartphone astrophotography cheat sheets.">
+<meta name="twitter:description" content="What can you see in Michigan tonight? Compare clouds, northern lights, meteors and moonlight by hour, then explore 12 stargazing spots across Michigan.">
 <meta name="twitter:image" content="https://chrisizworski.com/assets/beach-report/sleeping-bear-beach-nps.jpg">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
@@ -50,10 +50,10 @@
       "@id": "https://chrisizworski.com/michigan-dark-sky-field-guide/#page",
       "url": "https://chrisizworski.com/michigan-dark-sky-field-guide/",
       "name": "Michigan After Dark: The Northern Lights, Dark-Sky Preserves & Meteor Shower Field Guide",
-      "description": "12 audited Michigan dark-sky preserves and unobstructed Great Lakes shorelines with horizon azimuth compasses, Bortle ratings, 24/7 gate access rules, and smartphone astrophotography cheat sheets.",
+      "description": "12 audited Michigan dark-sky preserves and unobstructed Great Lakes shorelines with horizon azimuth compasses, Bortle ratings, seasonal access guidance, and smartphone astrophotography cheat sheets.",
       "inLanguage": "en-US",
       "datePublished": "2026-10-30",
-      "dateModified": "2026-11-18",
+      "dateModified": "2026-12-15",
       "isPartOf": {
         "@id": "https://chrisizworski.com/#website"
       },
@@ -170,7 +170,7 @@
           "name": "Are Michigan State Park Dark Sky Preserves open all night?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. While standard Michigan State Park day-use areas close at 10:00 PM, state law and Michigan DNR operational orders explicitly permit 24-hour access for visitors actively stargazing and observing the night sky in designated state dark-sky preserves (such as Port Crescent, Wilderness, Negwegon, Thompson's Harbor, and Rockport), provided vehicles display a valid Michigan Recreation Passport. Pitching unauthorized tents or overnight camping in day-use parking lots remains strictly prohibited."
+            "text": "Michigan DNR lists six designated dark sky preserves with 24-hour access. The designation applies to those areas. Check the specific lot, season, road conditions and Recreation Passport requirements before leaving. Some approaches are not plowed in winter."
           }
         },
         {
@@ -226,6 +226,11 @@
   ]
 }
 </script>
+<script defer src="/assets/vendor/astronomy-engine-2.1.19.min.js"></script>
+<script defer src="/assets/moon-core.js?v=20261215-b"></script>
+<script defer src="/assets/michigan-night.js?v=20261215-c"></script>
+<script defer src="/assets/michigan-night-ui.js?v=20261215-c"></script>
+<link rel="stylesheet" href="/assets/michigan-night.css?v=20261215-c">
 </head>
 <body class="ds-page">
 
@@ -233,7 +238,6 @@
   <div class="hm-shell hm-masthead__inner">
     <div class="hm-brand-group">
       <a href="/" aria-label="Chris Izworski Home">
-        <img class="hm-brand-avatar" src="/assets/search/chris-izworski-profile.png" alt="Chris Izworski" width="42" height="42">
         <span class="hm-brand-name">Chris Izworski</span>
       </a>
     </div>
@@ -251,106 +255,79 @@
     <a href="/">Home</a> &middot; <a href="/guides/">Guides</a> &middot; <span>Michigan After Dark Field Guide</span>
   </nav>
 
-  <article class="ds-hero">
-    <div class="ds-kicker">Field Guide &middot; Shoreline Astronomy &amp; Night Sky Corridors</div>
-    <h1 class="ds-page-title">Michigan After Dark: The Northern Lights, Dark-Sky Preserves &amp; Meteor Shower Field Guide</h1>
-    <p class="ds-subtitle">12 Unobstructed Great Lakes Shorelines, IDA Preserves &amp; Horizon Azimuths for Kp 4+ Auroras, Meteor Showers &amp; the Summer Milky Way</p>
-
-    <div class="ds-badge-bar">
-      <span class="ds-pill primary">12 Audited Night Sky Bases</span>
-      <span class="ds-pill">Bortle 1 to Bortle 3 Darkness</span>
-      <span class="ds-pill milkyway">Summer Milky Way &middot; Jun&ndash;Sep</span>
-      <span class="ds-pill primary">Peak Aurora Equinoxes &middot; Sep&ndash;Apr</span>
-      <span class="ds-pill meteor">Perseids &middot; Aug 11&ndash;13</span>
-      <span class="ds-pill">24/7 Gate Access Rules Audited</span>
+  <section class="ns-desk" id="nightDesk" data-no-ads aria-labelledby="nightTitle">
+    <div class="ns-intro">
+      <div class="ns-eyebrow">Great Lakes · Night sky</div>
+      <h1 id="nightTitle">Michigan After Dark</h1>
+      <p>What can I see tonight? Pick a region to compare northern lights, meteors, moonlight and stargazing.</p>
+      <span class="ns-credit">Archive photo · R. &amp; R. Primmer, USFWS</span>
     </div>
-
-    <div class="ds-lead-copy">
-      <p><strong>Good evening, skywatchers, and welcome to the night shift across the Great Lakes.</strong> If you pull up a space-weather monitor right now, you are looking at a living cosmic forecast: 93 million miles away on the solar surface, magnetic loops twist, snap, and fire a Coronal Mass Ejection into deep space. When that billion-ton cloud of magnetized plasma barrels past NOAA's DSCOVR satellite at 500 kilometers per second and slams into Earth's magnetosphere, our upper atmosphere 60 to 150 miles overhead behaves like a colossal neon tube. Solar electrons energize atmospheric oxygen, releasing brilliant bursts of emerald green photons, while ionized nitrogen glows electric violet. That is the Northern Lights—not a trick of the clouds, but the physical breath of our sun interacting with the air we breathe.</p>
-      <p>Here is your boots-on-the-ground reality from the ranger station: you can have a textbook Kp 5.0 storm lighting up space-weather feeds, but if you drive to a south-facing beach, pull off under a gas station light-dome, or let white headlights flash across your eyes, you won't see a thing. At Michigan latitudes, moderate auroral ribbons hover right on the deck—just 5 to 15 degrees above the northern waterline. If there are coastal pine bluffs or suburban sprawl between you and Canada, the show is hidden. That is why we built this field guide: pairing real-time <strong>Horizon Azimuths</strong>, <strong>Bortle darkness metrics</strong>, <strong>24-hour DNR gate exemptions</strong>, <strong>retinal rhodopsin protocols</strong>, and <strong>smartphone night-mode camera formulas</strong> across 12 audited Michigan dark-sky sanctuaries.</p>
+    <div id="nightOptions" hidden>
+      <div class="ns-controls">
+        <label for="nightPlace">Your region</label><select id="nightPlace"></select>
+        <span>Dark hours · <strong id="nightWhen"></strong></span>
+      </div>
+      <details id="nightDrive">
+        <summary>Is it worth the drive?</summary>
+        <p>Include driving and setup time. Compare the same dark hour in both places, plus your best chance at home. Reopening a link checks the latest forecast.</p>
+        <div class="ns-fields">
+          <label>What to see<select id="tripGoal"><option value="aurora">Northern lights</option><option value="meteors">Meteors</option><option value="moon">Moon</option><option value="stars">Stars</option></select></label>
+          <label>Compare with<select id="nightAway"><option value="">Choose a region</option></select></label>
+          <label>Ready to watch in<select id="nightArrival"><option value="0">No delay</option><option value="30">30 minutes</option><option selected value="60">1 hour</option><option value="120">2 hours</option><option value="180">3 hours</option><option value="240">4 hours</option><option value="360">6 hours</option><option value="480">8 hours</option></select></label>
+        </div>
+        <div id="nightResult" role="status"></div>
+        <div id="nightAccess" hidden></div>
+        <div class="trip-links">
+          <button type="button" id="copyNight" hidden>Copy comparison link</button>
+          <span id="copyState" role="status"></span>
+        </div>
+        <a id="nightVisit" hidden></a>
+      </details>
+      <div class="ns-body">
+        <div class="ns-choices" role="group" aria-label="What do you want to see?">
+          <button type="button" data-night-target="all">Tonight’s pick</button>
+          <button type="button" data-night-target="aurora"><span>Northern lights</span><small></small></button>
+          <button type="button" data-night-target="meteors"><span>Meteors</span><small></small></button>
+          <button type="button" data-night-target="moon"><span>Moon</span><small></small></button>
+          <button type="button" data-night-target="stars"><span>Stars</span><small></small></button>
+        </div>
+        <div class="ns-story">
+          <div role="status" aria-atomic="true">
+            <h2 id="nightAnswer">Comparing the hours after dark…</h2>
+            <p id="nightReason"></p>
+          </div>
+          <div id="homeAccess" hidden></div>
+          <a id="nightDetail" href="#dark-sky-filters">Explore the viewing sites →</a>
+          <div class="ns-strip" id="nightStrip" hidden>
+      <div class="ns-cap"><strong>Cloud cover by hour</strong><span>ET · Tap an hour</span></div>
+      <div class="ns-hours" role="group" aria-label="Forecast cloud cover during darkness"></div>
+      <output aria-live="polite"></output>
     </div>
-
-    <div class="ds-hero-actions">
-      <a class="ds-action-btn primary" href="/northern-lights-michigan/">Check Tonight's Michigan Aurora Kp Forecast ↗</a>
-      <a class="ds-action-btn" href="/national-tools/meteor-shower/">Open Meteor Shower Tonight Tracker ↗</a>
-      <a class="ds-action-btn" href="/national-tools/dark-sky/michigan/">Michigan Dark-Sky Parks Directory ↗</a>
-      <a class="ds-action-btn" href="/great-lakes-buoys/">Great Lakes Wave Buoys ↗</a>
+        </div>
+      </div>
+      <div class="ns-foot"><span id="nightSource"></span><button type="button" id="nightRefresh">Refresh</button></div>
+      <details>
+        <summary>How we choose an hour</summary>
+        <p>We compare time left in full darkness, when the sun is at least 18° below the horizon. Times are Eastern. The moon’s direction, height and light are calculated for the middle of each interval at the regional reference point. Terrain, local light and clouds along the horizon can change what you see.</p>
+        <p>These are planning rules, not sighting odds. We favor less than 50% forecast cloud cover and avoid recommending hours at 75% or more. NOAA’s three-hour Kp outlook is compared with the regional guide on the aurora page. The meteor forecast uses a separate National Weather Service grid and favors a high radiant and little moonlight. A bright moon makes faint stars harder to see.</p>
+        <p>Tonight’s pick looks for favorable conditions for northern lights, then meteors, the moon and stars, in that order. Choose any target to put it first. The drive comparison favors staying home unless the destination offers a favorable window and home does not, or the destination ranks higher with at least 20 percentage points less cloud cover than the best home option.</p>
+        <p>Check the <a href="https://www.spaceweather.gov/products/aurora-30-minute-forecast">NOAA short-term aurora forecast</a> close to departure. Check current access with the park before traveling.</p>
+      </details>
     </div>
-  </article>
-
-  <!-- Science Explainer Section -->
-  <section class="ds-explainer-grid" aria-labelledby="science-heading">
-    <div class="ds-explainer-card">
-      <h2 id="science-heading">The Horizon Azimuth Rule: Water Horizon vs. Light Dome</h2>
-      <p>In weather forecasting, we teach people to look upwind; in night-sky observation, you must look <em>down-azimuth</em>. At Michigan latitudes (from 41.7&deg;N along the Ohio border up to 47.4&deg;N on the Keweenaw tip), the auroral oval during G1 and G2 geomagnetic storms does not sit directly overhead—it hovers hundreds of miles to our north over Ontario and Hudson Bay. That means the glowing auroral arc sits between <strong>5&deg; and 18&deg; above the northern horizon</strong>—right where even a gentle treeline can hide it entirely.</p>
-      <ul>
-        <li><strong>True North Water Horizons (330&deg; to 030&deg;):</strong> Essential for low-Kp auroras. Lake Superior shorelines (Brockway Mountain, Whitefish Point, Miners Beach) look across 150 miles of pitch-black, uninhabited water with zero light domes down to the waves.</li>
-        <li><strong>South/Zenith Horizons (150&deg; to 210&deg;):</strong> Essential for the summer Milky Way Galactic Core (Sagittarius and Scorpius). Stops like Negwegon State Park look South over dark Lake Huron, exposing cosmic interstellar dust lanes and the heart of our home galaxy 26,000 light-years away.</li>
-        <li><strong>360&deg; Open Cosmic Domes:</strong> Summit overlooks (Brockway Mountain) and glacial sand amphitheatres (Sleeping Bear Dune Climb) provide wall-to-wall sky domes for meteor radiants like the August Perseids and December Geminids.</li>
-      </ul>
-    </div>
-
-    <div class="ds-explainer-card">
-      <h2>The Red-Headlamp &amp; Dark-Adaptation Code of Honor</h2>
-      <p>Human retinas are biological marvels, but they take time to tune into the cosmos. Your eye's scotopic (low-light) vision relies on rod cells powered by a chemical photopigment called <strong>rhodopsin (visual purple)</strong>. Synthesizing full rhodopsin takes <strong>20 to 30 continuous minutes in total darkness</strong>. Once your eyes are dark-adapted, your sensitivity multiplies by up to 10,000 times—suddenly revealing faint auroral ribbons, delicate airglow, and deep-sky nebulae invisible to casual eyes.</p>
-      <ul>
-        <li><strong>The Instant Bleach:</strong> A single 1-second pulse from a white LED flashlight, smartphone screen, or car headlight instantly bleaches retinal rhodopsin down to zero, wiping out 30 minutes of biological dark adaptation in a flash.</li>
-        <li><strong>The Physics of Red Light (&gt;620nm):</strong> Human rod cells are virtually blind to deep red wavelengths above 620 nanometers. Using dim red headlamps lets you read trail signs, adjust camera dials, and hike rocky beaches without resetting your night-vision chemistry.</li>
-        <li><strong>Ranger Trail Etiquette:</strong> Click your headlamp to red <em>before</em> cracking your car door. Dim your dashboard instrument clusters, keep vehicle interior lights turned off, and never sweep any light beam horizontally toward the water or fellow observers' long-exposure cameras.</li>
-      </ul>
-    </div>
-
-    <div class="ds-explainer-card">
-      <h2>24-Hour Gate Access &amp; Michigan State Park Rules</h2>
-      <p>If you've ever arrived at a state park gate at 10:15 PM and turned around because the sign said "Closed at 10:00 PM," here is the ranger secret that unlocks Michigan's night skies: <strong>designated State Dark Sky Preserves carry a legally protected 24-hour stargazing exemption under Michigan DNR operational orders</strong>.</p>
-      <ul>
-        <li><strong>Official Stargazing Exemption:</strong> Designated Michigan State Dark Sky Preserves (Port Crescent, Wilderness, Negwegon, Thompson's Harbor, Rockport) allow <strong>24-hour public access</strong> for visitors actively observing the night sky, provided their vehicle displays a valid Michigan Recreation Passport.</li>
-        <li><strong>What Rangers Look For:</strong> When conservation officers patrol day-use lots after midnight, active observers with reclining lawn chairs, red headlamps, binoculars, telescopes, or camera tripods are fully permitted. Unauthorized tent camping, sleeping inside vehicles, or lighting beach bonfires in day-use zones remains strictly prohibited.</li>
-        <li><strong>National Lakeshore Corridors:</strong> Pictured Rocks and Sleeping Bear Dunes beaches are open 24 hours year-round with a standard federal park entrance pass.</li>
-      </ul>
-    </div>
+    <noscript><p>Use the park map and guide below. Check local clouds and NOAA before leaving. Hourly comparisons require JavaScript.</p></noscript>
+    <nav class="ns-tours" aria-label="Michigan night sky resources">
+      <a href="#dark-sky-filters">12 stargazing spots</a>
+      <a href="/national-tools/dark-sky/michigan/">Compare parks</a>
+      <a data-tour="aurora" href="/northern-lights-michigan/">Northern lights</a>
+      <a data-tour="meteors" href="/national-tools/meteor-shower/">Meteor showers</a>
+      <a data-tour="moon" href="/full-moon/">Moonrise</a>
+      <a href="#faq">Q&amp;A</a>
+    </nav>
   </section>
 
-  <!-- Smartphone Camera Cheat Sheet -->
-  <section class="ds-cheat-sheet" aria-labelledby="cheat-heading">
-    <h2 id="cheat-heading">Smartphone Night-Mode Astrophotography Cheat Sheet</h2>
-    <p>Here is good news from the field desk: you do not need a \$3,000 camera rig to capture breathtaking auroras and Milky Way clouds. The smartphone in your pocket has a high-ISO computational sensor that gathers faint green photons and cosmic dust lanes your naked eye perceives as silver mist. Here is your pocket cheat sheet:</p>
-    <div class="ds-cheat-grid">
-      <div class="ds-phone-card">
-        <h3>Apple iPhone (11 Pro through 16 Pro)</h3>
-        <p>1. Mount phone to a rigid tripod or wedge firmly between beach rocks.<br>
-        2. Open Camera, select <strong>1x wide lens</strong> (largest aperture, maximum light intake).<br>
-        3. Tap the yellow <strong>Night Mode</strong> moon icon in the corner.<br>
-        4. Drag the duration slider from Auto to <strong>Max (30 seconds)</strong>. Note: 30s only unlocks when internal gyroscopes detect zero hand tremor.<br>
-        5. Set a 3-second self-timer so your finger tap does not vibrate the shot.</p>
-        <span class="ds-phone-badge">Max 30s Exposure &middot; 1x Lens</span>
-      </div>
-
-      <div class="ds-phone-card">
-        <h3>Google Pixel (Pixel 4 through 9 Pro)</h3>
-        <p>1. Open Google Camera and swipe to <strong>Night Sight</strong>.<br>
-        2. Clamp phone to a tripod facing your target horizon.<br>
-        3. Keep the device completely still for 3 seconds until the shutter button automatically morphs into a <strong>Star Icon (Astrophotography Mode)</strong>.<br>
-        4. Press shutter; the camera will capture and stack exposures for 2.5 to 4 minutes, outputting both a pristine high-resolution still and a 1-second motion timelapse.</p>
-        <span class="ds-phone-badge">Auto-Stacking &middot; 4-Min Computational</span>
-      </div>
-
-      <div class="ds-phone-card">
-        <h3>Samsung Galaxy &amp; Android Pro Mode</h3>
-        <p>1. Open Camera &rarr; More &rarr; <strong>Expert RAW or Pro Mode</strong>.<br>
-        2. Set <strong>ISO to 1600 or 3200</strong>.<br>
-        3. Set Shutter Speed to <strong>15s or 20s</strong> (longer than 25s causes Earth's rotation to trail stars).<br>
-        4. Set Manual Focus (MF) slider to 0.9 (just a hair before infinity to keep pinpoint stars razor-sharp).<br>
-        5. Set White Balance (WB) to <strong>4000K&ndash;4300K</strong> to prevent orange ambient light wash.</p>
-        <span class="ds-phone-badge">Manual ISO 3200 &middot; 20s Shutter</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- Interactive Filter Toolbar -->
   <section class="ds-filter-panel" id="dark-sky-filters" aria-labelledby="filter-heading">
     <div class="ds-filter-header">
-      <h2 id="filter-heading">Filter 12 Michigan Dark-Sky Destinations</h2>
+      <h2 id="filter-heading">12 Michigan Dark-Sky Preserves &amp; Shoreline Destinations</h2>
       <span class="ds-filter-count" id="ds-results-count">Showing 12 of 12 audited night-sky bases</span>
     </div>
 
@@ -456,7 +433,7 @@
         </div>
 
         <div class="wf-story-actions">
-          <a class="wf-btn primary" href="/northern-lights-michigan/">Check Straits Aurora Forecast ↗</a>
+          <a class="wf-btn primary" href="/northern-lights-michigan/mackinaw-city/">Check Straits Aurora Forecast ↗</a>
           <a class="wf-btn" href="/mackinac-bridge-live/">Check Mackinac Bridge Conditions ↗</a>
           <a class="wf-btn" href="https://maps.google.com/?q=45.7766,-84.7865" target="_blank" rel="noopener">View on Google Maps &middot; area only ↗</a>
         </div>
@@ -500,7 +477,7 @@
         <div class="ds-intel-grid">
           <div class="ds-intel-item">
             <span>Night Gate Access</span>
-            <strong>Brockway Mountain Drive Open 24/7 (May&ndash;Nov)</strong>
+            <strong>Check seasonal road access before driving</strong>
           </div>
           <div class="ds-intel-item">
             <span>Primary Targets</span>
@@ -529,7 +506,7 @@
         </div>
 
         <div class="wf-story-actions">
-          <a class="wf-btn primary" href="/northern-lights-michigan/">Check Keweenaw Aurora Forecast ↗</a>
+          <a class="wf-btn primary" href="/northern-lights-michigan/keweenaw/">Check Keweenaw Aurora Forecast ↗</a>
           <a class="wf-btn" href="/national-tools/meteor-shower/">Check Meteor Shower Radiants ↗</a>
           <a class="wf-btn" href="https://maps.google.com/?q=47.4665,-87.9048" target="_blank" rel="noopener">View on Google Maps &middot; area only ↗</a>
         </div>
@@ -548,7 +525,7 @@
         <div class="wf-story-badges">
           <span class="wf-bortle-badge bortle-1">Bortle 1 &middot; SQM 21.92</span>
           <span class="ds-pill primary">Shoreline Reflection King</span>
-          <span class="ds-pill">24/7 Roadside Pull-Offs</span>
+          <span class="ds-pill">Check parking signs</span>
           <span class="ds-pill primary">Yooperlite UV Corridor</span>
         </div>
 
@@ -573,7 +550,7 @@
         <div class="ds-intel-grid">
           <div class="ds-intel-item">
             <span>Night Gate Access</span>
-            <strong>24/7 Roadside MDOT Pull-Offs &middot; No Gates</strong>
+            <strong>Use posted public parking only. Confirm nighttime access.</strong>
           </div>
           <div class="ds-intel-item">
             <span>Primary Targets</span>
@@ -585,7 +562,7 @@
           </div>
           <div class="ds-intel-item">
             <span>Red-Light Protocol</span>
-            <strong>Use red lights on beach; dim vehicle lights when parking</strong>
+            <strong>Use red lights on beach; dim lights once parked</strong>
           </div>
         </div>
       </div>
@@ -603,7 +580,7 @@
 
         <div class="wf-story-actions">
           <a class="wf-btn primary" href="/great-lakes-rockhounding-field-guide/">Open Rockhound Field Guide (Yooperlite Specs) ↗</a>
-          <a class="wf-btn" href="/northern-lights-michigan/">Check Keweenaw Aurora ↗</a>
+          <a class="wf-btn" href="/northern-lights-michigan/keweenaw/">Check Keweenaw Aurora ↗</a>
           <a class="wf-btn" href="https://maps.google.com/?q=47.4332,-88.2435" target="_blank" rel="noopener">View on Google Maps &middot; area only ↗</a>
         </div>
       </div>
@@ -621,7 +598,7 @@
         <div class="wf-story-badges">
           <span class="wf-bortle-badge bortle-2">Bortle 2 &middot; SQM 21.82</span>
           <span class="ds-pill primary">National Lakeshore</span>
-          <span class="ds-pill">24/7 Park Access</span>
+          <span class="ds-pill">Seasonal road closures</span>
           <span class="ds-pill meteor">Perseids Sand Amphitheatre</span>
         </div>
 
@@ -646,7 +623,7 @@
         <div class="ds-intel-grid">
           <div class="ds-intel-item">
             <span>Night Gate Access</span>
-            <strong>Open 24/7 &middot; NPS Entrance Pass Required</strong>
+            <strong>Lakeshore open 24 hours &middot; Check road closures and entrance fees</strong>
           </div>
           <div class="ds-intel-item">
             <span>Primary Targets</span>
@@ -675,7 +652,7 @@
         </div>
 
         <div class="wf-story-actions">
-          <a class="wf-btn primary" href="/northern-lights-michigan/">Check Munising Aurora Forecast ↗</a>
+          <a class="wf-btn primary" href="/northern-lights-michigan/munising/">Check Munising Aurora Forecast ↗</a>
           <a class="wf-btn" href="/great-lakes-buoys/">Check Lake Superior Wave Buoys ↗</a>
           <a class="wf-btn" href="https://maps.google.com/?q=46.4962,-86.5368" target="_blank" rel="noopener">View on Google Maps &middot; area only ↗</a>
         </div>
@@ -694,13 +671,13 @@
         <div class="wf-story-badges">
           <span class="wf-bortle-badge bortle-2">Bortle 2 &middot; SQM 21.85</span>
           <span class="ds-pill primary">Maritime Landmark</span>
-          <span class="ds-pill">24/7 Public Beach Boardwalk</span>
+          <span class="ds-pill">Check nighttime access</span>
           <span class="ds-pill primary">Edmund Fitzgerald Corridor</span>
         </div>
 
         <div class="wf-story-narrative">
-          <p>Jutting like a spearhead into eastern Lake Superior at the entrance to Whitefish Bay, Whitefish Point is sacred ground in Great Lakes maritime lore. Seventeen miles to the northwest in 530 feet of icy water rests the hull of the SS Edmund Fitzgerald. By day, it is a bustling maritime sanctuary; by night, it transforms into one of the most hauntingly beautiful and atmospherically pristine dark-sky outposts on the continent.</p>
-          <p>The skeletal iron tower of Whitefish Point Light—first illuminated in 1861—stands stark and silent against a vast, ink-black sky dome. The public beach boardwalk lets you set your tripod low on the cobble strand, framing the historic beacon against dancing emerald auroral pillars or the brilliant spray of the Perseid meteor stream. Because you are gazing out over 160 miles of open Canadian lake wilderness, the horizon is totally light-free down to the wave crests.</p>
+          <p>Whitefish Point looks north over Lake Superior. The lighthouse and beach are easy to recognize, but a view on a daytime visit does not establish nighttime access.</p>
+          <p>The <a href="https://wpbo.org/visit/">Whitefish Point Bird Observatory</a> opens its outdoor areas from dawn to dusk. Do not plan on using its grounds or parking for a night watch. Confirm independent beach access and parking before making a trip.</p>
         </div>
 
         <!-- Compass Widget -->
@@ -712,14 +689,14 @@
           <div class="ds-azimuth-data">
             <span class="ds-azimuth-title">Horizon Azimuth &amp; Light Dome</span>
             <div class="ds-azimuth-bearing">350&deg; N &middot; Open Lake Superior to Ontario Wilderness</div>
-            <div class="ds-azimuth-desc">Completely unobstructed water horizon. Zero Canadian light pollution. The lighthouse lens flash has an automated land-side baffle that minimizes beach glare.</div>
+            <div class="ds-azimuth-desc">Lake Superior lies to the north. Local lights and obstructions vary with your position.</div>
           </div>
         </div>
 
         <div class="ds-intel-grid">
           <div class="ds-intel-item">
             <span>Night Gate Access</span>
-            <strong>Public Beach Access Open 24/7 &middot; Free Parking</strong>
+            <strong>Observatory grounds close at dusk</strong>
           </div>
           <div class="ds-intel-item">
             <span>Primary Targets</span>
@@ -727,7 +704,7 @@
           </div>
           <div class="ds-intel-item">
             <span>Facilities &amp; Terrain</span>
-            <strong>Paved Parking Outside Gate, Wooden Beach Boardwalk</strong>
+            <strong>Verify separate nighttime parking and beach access</strong>
           </div>
           <div class="ds-intel-item">
             <span>Red-Light Protocol</span>
@@ -748,7 +725,7 @@
         </div>
 
         <div class="wf-story-actions">
-          <a class="wf-btn primary" href="/northern-lights-michigan/">Check Whitefish Point Aurora ↗</a>
+          <a class="wf-btn primary" href="/northern-lights-michigan/paradise-whitefish-point/">Check Whitefish Point Aurora ↗</a>
           <a class="wf-btn" href="/edmund-fitzgerald/">Edmund Fitzgerald Memorial Coordinates ↗</a>
           <a class="wf-btn" href="https://maps.google.com/?q=46.7705,-84.9542" target="_blank" rel="noopener">View on Google Maps &middot; area only ↗</a>
         </div>
@@ -767,7 +744,7 @@
         <div class="wf-story-badges">
           <span class="wf-bortle-badge bortle-1">Bortle 1 &middot; SQM 21.96</span>
           <span class="ds-pill primary">State's Darkest Sky</span>
-          <span class="ds-pill">24/7 Day-Use Stargazing</span>
+          <span class="ds-pill">Verify day-use hours</span>
           <span class="ds-pill milkyway">Deep Space Galactic Core</span>
         </div>
 
@@ -792,7 +769,7 @@
         <div class="ds-intel-grid">
           <div class="ds-intel-item">
             <span>Night Gate Access</span>
-            <strong>24-Hour Stargazing Access &middot; Recreation Passport</strong>
+            <strong>Check posted hours &middot; Recreation Passport</strong>
           </div>
           <div class="ds-intel-item">
             <span>Primary Targets</span>
@@ -821,7 +798,7 @@
         </div>
 
         <div class="wf-story-actions">
-          <a class="wf-btn primary" href="/northern-lights-michigan/">Check Western U.P. Aurora ↗</a>
+          <a class="wf-btn primary" href="/northern-lights-michigan/#areaForecasts">Compare U.P. regions ↗</a>
           <a class="wf-btn" href="/upper-peninsula-waterfalls/">Explore Porkies Waterfalls Guide ↗</a>
           <a class="wf-btn" href="https://maps.google.com/?q=46.8202,-89.6277" target="_blank" rel="noopener">View on Google Maps &middot; area only ↗</a>
         </div>
@@ -840,7 +817,7 @@
         <div class="wf-story-badges">
           <span class="wf-bortle-badge bortle-3">Bortle 3 &middot; SQM 21.55</span>
           <span class="ds-pill primary">National Lakeshore</span>
-          <span class="ds-pill">24/7 Stargazing Bowl</span>
+          <span class="ds-pill">Check the Dune Climb approach</span>
           <span class="ds-pill meteor">Perseids Premier Site</span>
         </div>
 
@@ -865,7 +842,7 @@
         <div class="ds-intel-grid">
           <div class="ds-intel-item">
             <span>Night Gate Access</span>
-            <strong>Open 24/7 &middot; NPS Entrance Pass Required</strong>
+            <strong>Lakeshore open 24 hours &middot; Check road closures and entrance fees</strong>
           </div>
           <div class="ds-intel-item">
             <span>Primary Targets</span>
@@ -967,7 +944,7 @@
         </div>
 
         <div class="wf-story-actions">
-          <a class="wf-btn primary" href="/northern-lights-michigan/">Check Northern Lower Aurora ↗</a>
+          <a class="wf-btn primary" href="/northern-lights-michigan/?region=mackinaw-city">Check Northern Lower Aurora ↗</a>
           <a class="wf-btn" href="/national-tools/dark-sky/michigan/">Michigan Dark-Sky Directory ↗</a>
           <a class="wf-btn" href="https://maps.google.com/?q=45.7483,-84.9125" target="_blank" rel="noopener">View on Google Maps &middot; area only ↗</a>
         </div>
@@ -1023,7 +1000,7 @@
           </div>
           <div class="ds-intel-item">
             <span>Red-Light Protocol</span>
-            <strong>Red Headlamp Protocol &middot; Turn headlights off on arrival</strong>
+            <strong>Dim lights only after parking</strong>
           </div>
         </div>
       </div>
@@ -1040,7 +1017,7 @@
         </div>
 
         <div class="wf-story-actions">
-          <a class="wf-btn primary" href="/northern-lights-michigan/">Check Saginaw Bay Aurora ↗</a>
+          <a class="wf-btn primary" href="/northern-lights-michigan/?region=bay-city">Check Saginaw Bay Aurora ↗</a>
           <a class="wf-btn" href="/great-lakes-beaches/saginaw-bay/">Saginaw Bay Beaches Guide ↗</a>
           <a class="wf-btn" href="https://maps.google.com/?q=44.0048,-83.0722" target="_blank" rel="noopener">View on Google Maps &middot; area only ↗</a>
         </div>
@@ -1084,7 +1061,7 @@
         <div class="ds-intel-grid">
           <div class="ds-intel-item">
             <span>Night Gate Access</span>
-            <strong>24-Hour Stargazing Access &middot; Recreation Passport</strong>
+            <strong>Check posted hours &middot; Recreation Passport</strong>
           </div>
           <div class="ds-intel-item">
             <span>Primary Targets</span>
@@ -1186,7 +1163,7 @@
         </div>
 
         <div class="wf-story-actions">
-          <a class="wf-btn primary" href="/northern-lights-michigan/">Check Northern Huron Aurora ↗</a>
+          <a class="wf-btn primary" href="/northern-lights-michigan/#areaForecasts">Compare Michigan regions ↗</a>
           <a class="wf-btn" href="/great-lakes-lighthouses/">Presque Isle Lighthouses Guide ↗</a>
           <a class="wf-btn" href="https://maps.google.com/?q=45.3375,-83.6012" target="_blank" rel="noopener">View on Google Maps &middot; area only ↗</a>
         </div>
@@ -1259,7 +1236,7 @@
         </div>
 
         <div class="wf-story-actions">
-          <a class="wf-btn primary" href="/northern-lights-michigan/">Check Alpena Aurora Forecast ↗</a>
+          <a class="wf-btn primary" href="/northern-lights-michigan/#areaForecasts">Compare Michigan regions ↗</a>
           <a class="wf-btn" href="/great-lakes-shipwreck-viewing-field-guide/">Shipwreck Viewing Field Guide (Alpena Wrecks) ↗</a>
           <a class="wf-btn" href="https://maps.google.com/?q=45.2038,-83.3855" target="_blank" rel="noopener">View on Google Maps &middot; area only ↗</a>
         </div>
@@ -1273,7 +1250,7 @@
     <h2>Dark-Sky Ranger Golden Rules: Night Vision &amp; Leave No Trace</h2>
     <p>Preserving world-class darkness on Michigan's coastlines requires disciplined, community-minded etiquette. Follow these four non-negotiable rules whenever visiting a state preserve or lakeshore:</p>
     <ul>
-      <li><strong>1. Vehicle Arrival Protocol:</strong> When pulling into an active dark-sky parking lot after twilight, switch your headlights to parking lights (amber running lights) before coming to a stop. Turn your headlights off completely before putting the vehicle in park. Never leave headlights idling toward the beach.</li>
+      <li><strong>Arriving by car</strong> Use headlights while driving. After parking, turn off unnecessary lights and avoid shining them toward other observers.</li>
       <li><strong>2. Red Light Discipline:</strong> Equip your headlamps with dedicated red LED filters before arriving. If you must use your smartphone to check a space-weather alert or star chart, invert your screen colors, activate iOS/Android red color tint accessibility filters, and set brightness to minimum.</li>
       <li><strong>3. Tripod Spatial Etiquette:</strong> Always set up tripods at least 15 feet apart on beaches. Keep all camera indicator LEDs taped over with dark gaffer's tape so flashing red/green write lights do not ruin adjacent long-exposure frames.</li>
       <li><strong>4. 100% Pack-In, Pack-Out:</strong> Never leave trash, hand warmer packets, camera lens caps, or glow sticks on public beaches. Lake Superior and Lake Huron shoreline ecosystems are fragile habitat corridors.</li>
@@ -1281,12 +1258,87 @@
   </section>
 
   <!-- Frequently Asked Questions -->
+  <!-- Science Explainer Section -->
+  <section class="ds-explainer-grid" aria-labelledby="science-heading">
+    <div class="ds-explainer-card">
+      <h2 id="science-heading">The Horizon Azimuth Rule: Water Horizon vs. Light Dome</h2>
+      <p>In weather forecasting, we teach people to look upwind; in night-sky observation, you must look <em>down-azimuth</em>. At Michigan latitudes (from 41.7&deg;N along the Ohio border up to 47.4&deg;N on the Keweenaw tip), the auroral oval during G1 and G2 geomagnetic storms does not sit directly overhead—it hovers hundreds of miles to our north over Ontario and Hudson Bay. That means the glowing auroral arc sits between <strong>5&deg; and 18&deg; above the northern horizon</strong>—right where even a gentle treeline can hide it entirely.</p>
+      <ul>
+        <li><strong>True North Water Horizons (330&deg; to 030&deg;):</strong> Essential for low-Kp auroras. Lake Superior shorelines (Brockway Mountain, Whitefish Point, Miners Beach) look across 150 miles of pitch-black, uninhabited water with zero light domes down to the waves.</li>
+        <li><strong>South/Zenith Horizons (150&deg; to 210&deg;):</strong> Essential for the summer Milky Way Galactic Core (Sagittarius and Scorpius). Stops like Negwegon State Park look South over dark Lake Huron, exposing cosmic interstellar dust lanes and the heart of our home galaxy 26,000 light-years away.</li>
+        <li><strong>360&deg; Open Cosmic Domes:</strong> Summit overlooks (Brockway Mountain) and glacial sand amphitheatres (Sleeping Bear Dune Climb) provide wall-to-wall sky domes for meteor radiants like the August Perseids and December Geminids.</li>
+      </ul>
+    </div>
+
+    <div class="ds-explainer-card">
+      <h2>The Red-Headlamp &amp; Dark-Adaptation Code of Honor</h2>
+      <p>Human retinas are biological marvels, but they take time to tune into the cosmos. Your eye's scotopic (low-light) vision relies on rod cells powered by a chemical photopigment called <strong>rhodopsin (visual purple)</strong>. Synthesizing full rhodopsin takes <strong>20 to 30 continuous minutes in total darkness</strong>. Once your eyes are dark-adapted, your sensitivity multiplies by up to 10,000 times—suddenly revealing faint auroral ribbons, delicate airglow, and deep-sky nebulae invisible to casual eyes.</p>
+      <ul>
+        <li><strong>The Instant Bleach:</strong> A single 1-second pulse from a white LED flashlight, smartphone screen, or car headlight instantly bleaches retinal rhodopsin down to zero, wiping out 30 minutes of biological dark adaptation in a flash.</li>
+        <li><strong>The Physics of Red Light (&gt;620nm):</strong> Human rod cells are virtually blind to deep red wavelengths above 620 nanometers. Using dim red headlamps lets you read trail signs, adjust camera dials, and hike rocky beaches without resetting your night-vision chemistry.</li>
+        <li><strong>Ranger Trail Etiquette:</strong> Click your headlamp to red <em>before</em> cracking your car door. Dim your dashboard instrument clusters, keep vehicle interior lights turned off, and never sweep any light beam horizontally toward the water or fellow observers' long-exposure cameras.</li>
+      </ul>
+    </div>
+
+    <div class="ds-explainer-card">
+      <h2>24-Hour Gate Access and seasonal closures</h2>
+      <p>Check the exact viewing area and approach road. A park can be open while a gate, road or parking lot is closed.</p>
+      <ul>
+        <li><a href="https://www.michigan.gov/dnr/places/state-parks/Dark-sky-events">Michigan DNR</a> lists six designated state dark sky preserves with 24-hour access. Negwegon and Port Crescent lack winter plowing. Check your Recreation Passport and current notices.</li>
+        <li><a href="https://www.nps.gov/piro/planyourvisit/basicinfo.htm">Pictured Rocks</a> is open year-round, but Sand Point Road is the only park road plowed in winter. Check current closures.</li>
+        <li><a href="https://www.nps.gov/slbe/planyourvisit/conditions.htm">Sleeping Bear Dunes</a> has seasonal vehicle restrictions at Pierce Stocking Scenic Drive. Verify your entrance and parking before leaving.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Smartphone Camera Cheat Sheet -->
+  <section class="ds-cheat-sheet" aria-labelledby="cheat-heading">
+    <h2 id="cheat-heading">Smartphone Night-Mode Astrophotography Cheat Sheet</h2>
+    <p>Here is good news from the field desk: you do not need a \$3,000 camera rig to capture breathtaking auroras and Milky Way clouds. The smartphone in your pocket has a high-ISO computational sensor that gathers faint green photons and cosmic dust lanes your naked eye perceives as silver mist. Here is your pocket cheat sheet:</p>
+    <div class="ds-cheat-grid">
+      <div class="ds-phone-card">
+        <h3>Apple iPhone (11 Pro through 16 Pro)</h3>
+        <p>1. Mount phone to a rigid tripod or wedge firmly between beach rocks.<br>
+        2. Open Camera, select <strong>1x wide lens</strong> (largest aperture, maximum light intake).<br>
+        3. Tap the yellow <strong>Night Mode</strong> moon icon in the corner.<br>
+        4. Drag the duration slider from Auto to <strong>Max (30 seconds)</strong>. Note: 30s only unlocks when internal gyroscopes detect zero hand tremor.<br>
+        5. Set a 3-second self-timer so your finger tap does not vibrate the shot.</p>
+        <span class="ds-phone-badge">Max 30s Exposure &middot; 1x Lens</span>
+      </div>
+
+      <div class="ds-phone-card">
+        <h3>Google Pixel (Pixel 4 through 9 Pro)</h3>
+        <p>1. Open Google Camera and swipe to <strong>Night Sight</strong>.<br>
+        2. Clamp phone to a tripod facing your target horizon.<br>
+        3. Keep the device completely still for 3 seconds until the shutter button automatically morphs into a <strong>Star Icon (Astrophotography Mode)</strong>.<br>
+        4. Press shutter; the camera will capture and stack exposures for 2.5 to 4 minutes, outputting both a pristine high-resolution still and a 1-second motion timelapse.</p>
+        <span class="ds-phone-badge">Auto-Stacking &middot; 4-Min Computational</span>
+      </div>
+
+      <div class="ds-phone-card">
+        <h3>Samsung Galaxy &amp; Android Pro Mode</h3>
+        <p>1. Open Camera &rarr; More &rarr; <strong>Expert RAW or Pro Mode</strong>.<br>
+        2. Set <strong>ISO to 1600 or 3200</strong>.<br>
+        3. Set Shutter Speed to <strong>15s or 20s</strong> (longer than 25s causes Earth's rotation to trail stars).<br>
+        4. Set Manual Focus (MF) slider to 0.9 (just a hair before infinity to keep pinpoint stars razor-sharp).<br>
+        5. Set White Balance (WB) to <strong>4000K&ndash;4300K</strong> to prevent orange ambient light wash.</p>
+        <span class="ds-phone-badge">Manual ISO 3200 &middot; 20s Shutter</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Filter Toolbar -->
   <section class="ds-faq-section" id="faq">
     <h2>Frequently Asked Questions: Michigan Night Skies &amp; Auroras</h2>
 
     <div class="ds-faq-item">
+      <h3>Is it worth driving north for a clear sky tonight?</h3>
+      <p>Choose your region, then open <a href="#nightDrive">Is it worth the drive?</a> Add another region and the time until you could be set up. Compare the same dark hours at both places and the best remaining hour at home. If the skies clear near home later, you may be able to wait out the clouds.</p>
+    </div>
+
+    <div class="ds-faq-item">
       <h3>What Kp index is required to see the northern lights in Michigan?</h3>
-      <p>At northern Lake Superior shorelines like the Keweenaw Peninsula, Whitefish Point, or Pictured Rocks (46.5&deg;N to 47.5&deg;N), a photographic green arc or faint naked-eye auroral band is regularly visible on an open water horizon at Kp 4.0 to Kp 4.5. Overhead auroral curtains with distinct purples and dancing pillars typically require Kp 5.5 to Kp 6.0 in the Upper Peninsula, and Kp 6.5 to Kp 7.0 in Southern Lower Michigan.</p>
+      <p>There is no guaranteed Kp for seeing the lights. We start checking around Kp 4 near Marquette and Munising, 5 at the Straits, 6 around Traverse City and 7 near Bay City and Detroit. A dark view north, cloud breaks and the current position of the aurora all matter. <a data-tour="aurora" href="/northern-lights-michigan/">Check your local forecast</a>.</p>
     </div>
 
     <div class="ds-faq-item">
@@ -1296,7 +1348,7 @@
 
     <div class="ds-faq-item">
       <h3>Are Michigan State Park Dark Sky Preserves open all night?</h3>
-      <p>Yes. While standard Michigan State Park day-use areas close at 10:00 PM, state law and Michigan DNR operational orders explicitly permit 24-hour access for visitors actively stargazing and observing the night sky in designated state dark-sky preserves (such as Port Crescent, Wilderness, Negwegon, Thompson's Harbor, and Rockport), provided vehicles display a valid Michigan Recreation Passport. Pitching unauthorized tents or overnight camping in day-use parking lots remains strictly prohibited.</p>
+      <p>Michigan DNR lists six designated dark sky preserves with 24-hour access. The designation applies to those areas. Check the specific lot, season, road conditions and Recreation Passport requirements before leaving. Some approaches are not plowed in winter.</p>
     </div>
 
     <div class="ds-faq-item">
@@ -1320,7 +1372,6 @@
   <div class="hm-shell hm-footer__inner">
     <div class="hm-footer__col">
       <div class="hm-brand-group">
-        <img class="hm-brand-avatar" src="/assets/search/chris-izworski-profile.png" alt="Chris Izworski" width="42" height="42">
         <span class="hm-brand-name">Chris Izworski</span>
       </div>
       <p class="hm-footer__bio">Independent digital publication and field research desk covering Michigan, the Great Lakes, public safety systems, and astronomy.</p>

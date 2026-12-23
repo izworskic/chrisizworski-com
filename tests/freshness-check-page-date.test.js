@@ -27,6 +27,27 @@ test('freshness check compares sitemap to the actual page date within the allowe
     const mismatched = run(process.execPath, ['scripts/stamp-freshness.mjs', '--check']);
     assert.equal(mismatched.status, 1);
     assert.match(mismatched.stdout + mismatched.stderr, /sitemap lastmod entries disagree/);
+
+    // A pinned mirror without its own stamp must match its content commit.
+    // This fallback never applies to an ordinary page missing dateModified.
+    mkdirSync(path.join(root, 'public/synced-national-tools/bird-migration'), { recursive: true });
+    writeFileSync(path.join(root, 'public/synced-national-tools/bird-migration/index.html'), '<h1>Birds</h1>');
+    writeFileSync(path.join(root, 'vercel.json'), JSON.stringify({rewrites: [
+      {source:'/national-tools/bird-migration/',destination:'/synced-national-tools/bird-migration/index.html'}
+    ]}));
+    assert.equal(run('git', ['add', '.']).status, 0);
+    assert.equal(run('git', ['commit', '-qm', 'mirror'], env).status, 0);
+    const check = () => run(process.execPath, ['scripts/stamp-freshness.mjs', '--check']);
+    for (const [date, status] of [['2026-10-25', 1], ['2026-10-29', 0]]) {
+      writeFileSync(path.join(root, 'public/sitemap.xml'), map(date).replace('.com/', '.com/national-tools/bird-migration/'));
+      const result = check();
+      assert.equal(result.status, status, result.stdout + result.stderr);
+    }
+    writeFileSync(path.join(root, 'public/index.html'), '<h1>Missing date</h1>');
+    writeFileSync(path.join(root, 'public/sitemap.xml'), map('2026-10-29'));
+    const absent = check();
+    assert.equal(absent.status, 1);
+    assert.match(absent.stderr, /carry no dateModified/);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

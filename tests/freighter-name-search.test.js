@@ -16,7 +16,7 @@ test('ship tracker offers live vessel search without changing its canonical or s
   assert.match(html,/aria-live="polite"/);
   assert.match(html,/missing ship does not prove empty water/i);
   assert.match(html,/<link rel="canonical" href="https:\/\/chrisizworski\.com\/great-lakes-freighter-tracking\/">/);
-  assert.match(html,/Great Lakes Ship Tracker Live Now/);
+  assert.match(html,/Great Lakes Ship Tracker Live Map/);
   assert.match(css,/\.vessel-search-controls/);
 });
 

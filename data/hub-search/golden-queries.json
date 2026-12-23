@@ -549,5 +549,53 @@
       "frog-chorus"
     ],
     "top": 1
+  },
+  {
+    "page": "tools",
+    "q": "xc ski",
+    "expect": [
+      "xc-planning"
+    ],
+    "top": 1
+  },
+  {
+    "page": "tools",
+    "q": "nordic",
+    "expect": [
+      "xc-planning"
+    ],
+    "top": 1
+  },
+  {
+    "page": "tools",
+    "q": "white christmas",
+    "expect": [
+      "white-christmas-michigan"
+    ],
+    "top": 1
+  },
+  {
+    "page": "tools",
+    "q": "freighter layup",
+    "expect": [
+      "winter-layup"
+    ],
+    "top": 1
+  },
+  {
+    "page": "tools",
+    "q": "saginaw bay ice",
+    "expect": [
+      "michigan-ice"
+    ],
+    "top": 1
+  },
+  {
+    "page": "tools",
+    "q": "snow depth",
+    "expect": [
+      "michigan-snow-totals"
+    ],
+    "top": 1
   }
 ]

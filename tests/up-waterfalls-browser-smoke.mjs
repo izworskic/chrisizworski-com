@@ -42,6 +42,14 @@ try{
       assert.ok(ids.length<=3&&!ids.includes('munising-falls'));
       const road=page.locator('[data-adventure-plan]').first();
       assert.match(await road.locator('.upfall-adventure-light').innerText(),/buffered daylight/i);
+      const trips=await page.locator('#adventure-results a.parking-trip').evaluateAll(links=>links.map(link=>link.href));
+      assert.equal(trips.length,2,'both July Munising choices reach actual parking');
+      for(const [i,url] of trips.entries()){
+        const u=new URL(url);
+        assert.equal(u.origin,'https://www.google.com');
+        assert.equal(u.searchParams.get('origin'),u.searchParams.get('destination'));
+        assert.equal(u.searchParams.get('waypoints'),i===0?'46.388944,-86.648995|46.474010,-86.542860':'46.382215,-87.077335');
+      }
       const manual=road.locator('.adventure-road-minutes');
       await manual.fill('720');
       assert.equal(await road.getByRole('button',{name:'Add these stops to my day'}).isDisabled(),true);
@@ -60,6 +68,10 @@ try{
       await page.locator('#adventure-build').click();
       assert.match(await page.locator('#adventure-status').innerText(),/held outside June through September/);
       assert.equal(await page.locator('[data-adventure-plan]').count(),0);
+      assert.equal(await page.locator('#adventure-results a.parking-trip').count(),0);
+      for(const id of ['miners-falls','chapel-falls','laughing-whitefish-falls']){
+        assert.equal(await page.evaluate(k=>window.UPWaterfallArrivalDesk.parkingDirections(k),id),null);
+      }
       await page.screenshot({path:screenshots+'/adventure-mobile.png',fullPage:false});
     }finally{
       await page.locator('#clear-list').click();
@@ -493,6 +505,32 @@ try{
     }finally{await detail.close();}
   });
 
+  await run('Keweenaw road, daylight and shared trailhead on a phone',async()=>{
+    const view=await browser.newPage({viewport:{width:390,height:844},timezoneId:'America/Los_Angeles'});
+    try{
+      await view.route('**/*',r=>new URL(r.request().url()).origin===new URL(base).origin?r.continue():r.abort());
+      await view.goto(base+'/upper-peninsula-waterfalls/#kw-tamarack',{waitUntil:'domcontentloaded'});
+      await view.locator('#kw-form').waitFor();
+      assert.equal(await view.locator('#kw-route').inputValue(),'tamarack');
+      await view.locator('#visit-region').selectOption('Keweenaw Peninsula');
+      assert.equal(await view.locator('[data-fall]:not([hidden])').count(),12);
+      await view.locator('#kw-day').fill('2027-07-10');
+      await view.locator('#kw-start').fill('19:30');
+      assert.deepEqual(await view.locator('#kw-list .kw-match:visible').evaluateAll(rows=>rows.map(r=>r.dataset.kwStop)),['upper-hungarian-falls']);
+      await view.locator('#kw-list .kw-match button').click();
+      await view.locator('#kw-list .kw-match .kw-open').click();
+      await view.locator('.day-sheet-stop').waitFor();
+      assert.equal(await view.locator('.day-sheet-stop a[href*="/maps/dir/"]').count(),1);
+      await view.locator('#kw-day').fill('2027-01-07');
+      assert.equal(await view.locator('#visit-date').inputValue(),'2027-01-07');
+      assert.equal(await view.locator('#kw-list button:visible').count(),0);
+      assert.equal(await view.locator('.day-sheet-stop a[href*="/maps/dir/"]').count(),0);
+      await view.locator('#kw-start').fill('');
+      await view.locator('#kw-route').selectOption('copper');
+      assert.equal(await view.locator('#kw-list button:visible').count(),0);
+      assert.ok(await view.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    }finally{await view.close();}
+  });
   await run('B83: Keweenaw easy parks versus conditional Manganese gorge on mobile',async()=>{
     await page.locator('#clear-list').click();
     await page.locator('#visit-date').fill('2027-01-22');
@@ -542,6 +580,76 @@ try{
     assert.equal(await page.locator('[data-visit-pick="munising-falls"]').count(),0);
     assert.equal(await page.locator('[data-visit-pick="chapel-falls"]').count(),0);
     assert.match(await page.locator('#visit-baseline').innerText(),/up to 30 minutes at each waterfall/i);
+  });
+  await run('Munising return time: adapt the walk and clear stale routes on a missed deadline',async()=>{
+    const trip=await browser.newPage({viewport:{width:390,height:844},timezoneId:'America/Los_Angeles'});
+    try{
+      await trip.route('**/*',route=>new URL(route.request().url()).origin===new URL(base).origin?route.continue():route.abort());
+      await trip.goto(base+'/upper-peninsula-waterfalls/munising-falls/?day=2027-07-10#walks',{waitUntil:'domcontentloaded'});
+      await trip.locator('#mu-timed').click();
+      assert.equal(await trip.locator('#mu-save').getAttribute('href'),null);
+      await trip.locator('#mu-leave').fill('09:00');
+      await trip.locator('#mu-back').fill('13:00');
+      await trip.locator('#mu-minutes').fill('120');
+      assert.equal(await trip.locator('#mu-finish').innerText(),'12:50 PM');
+      assert.match(await trip.locator('#mu-drive').getAttribute('href'),/waypoints=/);
+      await trip.locator('#mu-style').selectOption('pair');
+      await trip.locator('#mu-back').fill('12:49');
+      assert.equal(await trip.locator('#mu-times').isVisible(),false);
+      assert.equal(await trip.locator('#mu-drive').getAttribute('href'),null);
+      assert.equal(await trip.locator('#mu-save').getAttribute('href'),null);
+      await trip.locator('#mu-instead').click();
+      assert.equal(await trip.locator('#mu-finish').innerText(),'12:20 PM');
+      assert.equal(await trip.locator('[data-walk="miners"]').isVisible(),true);
+      await trip.locator('#spring-a').fill('2028-04-22');
+      await trip.locator('#spring-bars a').first().click();
+      assert.equal(await trip.locator('#mu-day').inputValue(),'2028-04-22');
+      assert.equal(await trip.locator('#mu-back').inputValue(),'12:49');
+      assert.equal(await trip.locator('#mu-finish').innerText(),'11:30 AM');
+      assert.equal(await trip.locator('#mu-drive').getAttribute('href'),null);
+      assert.ok(await trip.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      await trip.locator('#mu-duration').click();
+      assert.equal(await trip.locator('#mu-total').isVisible(),true);
+    }finally{await trip.close();}
+  });
+  await run('Munising winter car choices agree with the guide, the shared day and private season',async()=>{
+    const trip=await browser.newPage({viewport:{width:390,height:844}});
+    try{
+      await trip.route('**/*',route=>new URL(route.request().url()).origin===new URL(base).origin?route.continue():route.abort());
+      await trip.goto(base+'/upper-peninsula-waterfalls/munising-falls/?day=2027-03-31',{waitUntil:'domcontentloaded'});
+      assert.equal(await trip.locator('[data-walk]:visible').count(),1);
+      assert.equal(await trip.locator('[data-walk="wagner"]').isVisible(),true);
+      await trip.locator('#mu-style').selectOption('pair');
+      assert.equal(await trip.locator('#mu-save').isVisible(),false);
+      await trip.locator('#mu-total').selectOption('240');
+      // Follow the chosen spring across years until either comparison date is edited.
+      await trip.locator('#mu-day').fill('2028-04-22');
+      assert.equal(await trip.locator('#spring-a').inputValue(),'2028-04-22');
+      assert.equal(await trip.locator('#spring-b').inputValue(),'2028-06-10');
+      assert.match(await trip.locator('#spring-bars a').last().getAttribute('href'),/day=2028-06-10/);
+      await trip.locator('#mu-day').fill('2029-06-09');
+      assert.equal(await trip.locator('#spring-b').inputValue(),'2029-04-21');
+      await trip.locator('#spring-b').fill('2029-05-05');
+      await trip.locator('#mu-day').fill('2030-05-18');
+      assert.equal(await trip.locator('#spring-a').inputValue(),'2029-06-09');
+      assert.equal(await trip.locator('#spring-b').inputValue(),'2029-05-05');
+      await trip.locator('#mu-day').fill('2027-07-10');
+      await trip.locator('#mu-save').click();
+      await trip.locator('#upfall-day-sheet').waitFor();
+      assert.equal(await trip.locator('#visit-date').inputValue(),'2027-07-10');
+      assert.equal(await trip.locator('#adventure-day').inputValue(),'2027-07-10');
+      assert.equal(await trip.locator('#upfall-day-sheet .day-sheet-stop').count(),2);
+      await trip.locator('#visit-date').fill('2027-01-05');
+      await trip.locator('#visit-region').selectOption('Pictured Rocks / Munising');
+      await trip.locator('#visit-budget').selectOption('90');
+      assert.deepEqual(await trip.locator('[data-visit-pick]').evaluateAll(xs=>xs.map(x=>x.dataset.visitPick)),['wagner-falls']);
+      assert.match(await trip.locator('#upfall-day-sheet').innerText(),/unplowed park roads/i);
+      await trip.locator('#arrival-choice').selectOption('miners-falls');
+      await trip.locator('#arrival-water').click();
+      await trip.locator('#river-visit-context').waitFor({state:'visible'});
+      assert.match(await trip.locator('#river-visit-context').innerText(),/Miners Falls/);
+      assert.equal(await trip.locator('#arrival-actions a[href*="/maps/dir/"]').count(),0);
+    }finally{await trip.close();}
   });
   await run('visit lens: winter Bond source caution and reversibility',async()=>{
     await page.locator('#visit-region').selectOption('Western U.P.');

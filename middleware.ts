@@ -9,6 +9,7 @@ const FORT_MADISON_PATH = '/national-tools/fort-madison-live';
 const FORT_MADISON_UPSTREAM = 'https://fort-madison-live.vercel.app';
 const PRIMARY_SITE_URL = 'https://chrisizworski.com';
 const PICTURED_ROCKS_HOST = 'picturedrocks.chrisizworski.com';
+const NYC_CROSSING_ALIASES = new Set(['/nyc-crossing', '/nyc-crossing/', '/nyc-crossing/index.html']);
 const MACKINAC_TOLL_CANONICAL_PATH = '/mackinac-bridge-tolls/';
 const MACKINAC_TOLL_DUPLICATE_PATHS = new Set(['/mackinac-bridge-tolls', '/mackinac-bridge-tolls/', '/mackinac-bridge-tolls/index.html']);
 const MICHIGAN_WHITE_CHRISTMAS_CANONICAL_PATH = '/white-christmas-michigan/';
@@ -27,11 +28,12 @@ const PICTURED_ROCKS_SITE_URL = 'https://picturedrocks.chrisizworski.com/';
 const PICTURED_ROCKS_SITE_NAME = 'Pictured Rocks Trip Planner';
 const PICTURED_ROCKS_AUTHOR_URL = 'https://chrisizworski.com/chris-izworski/';
 const PICTURED_ROCKS_INDEXABLE_ROBOTS = '<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1">';
-const PICTURED_ROCKS_TITLE = 'Pictured Rocks Trip Planner 2026: Map, Itinerary & Weather';
+const PICTURED_ROCKS_TITLE = 'Pictured Rocks Trip Planner 2027: Map, Itinerary & Weather';
 const PICTURED_ROCKS_DESCRIPTION = 'Plan Pictured Rocks National Lakeshore with an interactive map, current weather and access, best stops, boat vs. hike choices, and 1- or 2-day itineraries.';
 const PICTURED_ROCKS_H1 = 'Pictured Rocks National Lakeshore Trip Planner';
 const PICTURED_ROCKS_SOCIAL_IMAGE = 'https://www.nps.gov/common/uploads/structured_data/683601AF-F157-7262-38F31A30A2EA6224.jpg?maxHeight=800&maxWidth=1200&quality=90';
 const PICTURED_ROCKS_MAIN_SITE_PREFIXES = [
+  '/upper-peninsula-waterfalls',
   '/northern-lights-michigan',
   '/soo-locks',
   '/st-lawrence-seaway',
@@ -88,7 +90,7 @@ const PICTURED_ROCKS_SEARCH_SCHEMA = `<script type="application/ld+json">${JSON.
       description: PICTURED_ROCKS_DESCRIPTION,
       keywords: 'Pictured Rocks trip planner, Pictured Rocks map, Pictured Rocks itinerary, Pictured Rocks weather, Pictured Rocks hiking, Pictured Rocks boat cruise',
       inLanguage: 'en-US',
-      dateModified: '2026-10-13',
+      dateModified: '2026-12-19',
       isPartOf: { '@id': 'https://picturedrocks.chrisizworski.com/#website' },
       author: { '@id': 'https://chrisizworski.com/#person' },
       mainEntity: { '@id': 'https://picturedrocks.chrisizworski.com/#app' },
@@ -221,6 +223,7 @@ async function withNetworkAds(response: Response, request: Request) {
 
 export const config = {
   matcher: [
+    '/upper-peninsula-waterfalls/:path*',
     '/',
     '/index.html',
     '/northern-lights-michigan/:path*',
@@ -229,6 +232,9 @@ export const config = {
     '/eisenhower-lock/:path*',
     '/fall-color/:path*',
     '/mackinac-bridge-live/:path*',
+    '/nyc-crossing',
+    '/nyc-crossing/',
+    '/nyc-crossing/index.html',
     '/mackinac-bridge-tolls',
     '/mackinac-bridge-tolls/',
     '/mackinac-bridge-tolls/index.html',
@@ -243,6 +249,8 @@ export const config = {
     '/michigan-winter-weekends/',
     '/michigan-winter-weekends/index.html',
     '/great-lakes-beaches/:path*',
+    '/duluth-canal-park/:path*',
+    '/sunshine-skyway-bridge/:path*',
     '/great-lakes-freighter-tracking/:path*',
     '/michigan-ice/:path*',
     '/great-lakes-buoys/:path*',
@@ -370,6 +378,11 @@ export default async function middleware(request: Request) {
   }
 
   if (host === PICTURED_ROCKS_HOST) {
+    if (NYC_CROSSING_ALIASES.has(url.pathname)) {
+      const canonical = new URL('/nyc-crossing/', PRIMARY_SITE_URL);
+      canonical.search = url.search;
+      return Response.redirect(canonical, 308);
+    }
     const canonicalPath = MACKINAC_TOLL_DUPLICATE_PATHS.has(url.pathname)
       ? MACKINAC_TOLL_CANONICAL_PATH
       : MICHIGAN_WHITE_CHRISTMAS_DUPLICATE_PATHS.has(url.pathname)
@@ -389,6 +402,21 @@ export default async function middleware(request: Request) {
 
   // Middleware runs before static-file resolution. A vercel.json rewrite alone
   // loses to the existing public/.../index.html, bypassing the rendered reports.
+  // Serve the same initial observation to people and crawlers. A shared
+  // statewide snapshot would be misleading on a link to a filtered town.
+  if (host !== PICTURED_ROCKS_HOST && ['GET', 'HEAD'].includes(request.method)) {
+    const path = url.pathname.replace(/\/$/, '');
+    const tool = path === '/duluth-canal-park' ? 'duluth' :
+      path === '/sunshine-skyway-bridge' ? 'skyway' :
+      path === '/michigan-snow-totals' ? 'snow' : '';
+    const filtered = tool === 'snow' && ['town','region','window'].some(key => url.searchParams.has(key));
+    if (tool && !filtered) {
+      url.pathname = '/api/tool-snapshot';
+      url.search = '?tool=' + tool;
+      return new Response(null, { headers: { 'x-middleware-rewrite': url.href } });
+    }
+  }
+
   if (url.pathname === '/great-lakes-freighter-tracking' ||
       url.pathname === '/great-lakes-freighter-tracking/') {
     url.pathname = '/api/freighter-page';
@@ -409,11 +437,6 @@ export default async function middleware(request: Request) {
 
   if (url.pathname === GRAND_COULEE_PATH) {
     url.pathname = `${GRAND_COULEE_PATH}/`;
-    return Response.redirect(url, 308);
-  }
-
-  if (url.pathname === PLATTE_CRANE_PATH) {
-    url.pathname = `${PLATTE_CRANE_PATH}/`;
     return Response.redirect(url, 308);
   }
 
@@ -448,7 +471,10 @@ export default async function middleware(request: Request) {
     return fetch(new Request(upstream, request));
   }
 
-  if (url.pathname.startsWith(`${PLATTE_CRANE_PATH}/`)) {
+  // The page declares the slashless public URL. Its Next.js origin serves the
+  // slash form. Keep that distinction internal and preserve existing slash links.
+  if (url.pathname === PLATTE_CRANE_PATH || url.pathname.startsWith(`${PLATTE_CRANE_PATH}/`)) {
+    if (url.pathname === PLATTE_CRANE_PATH) url.pathname += '/';
     const upstream = new URL(`${url.pathname}${url.search}`, PLATTE_CRANE_UPSTREAM);
     return withNetworkAds(await fetch(new Request(upstream, request)), request);
   }

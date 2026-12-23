@@ -46,6 +46,75 @@
       ],
       "next": "Complete exact-head browser and branch verification; review mobile/desktop evidence; return to program value function.",
       "reason": "Visitor redesign followed the predictive hold. Attempts and approximate elapsed minutes are cumulative for M-04; no forecast activation or score claim."
+    },
+    {
+      "id": "m11-soo-season-2026-12-15",
+      "itemId": "M-11",
+      "pr": 2344,
+      "head": "9f68886379c24e572590a3133355015b3d825a1e",
+      "asOf": "2026-12-15",
+      "phase": "done",
+      "attempts": 1,
+      "minutes": 20,
+      "evidence": [
+        "public/assets/soo-lock-watch-season.js",
+        "tests/soo-lock-watch.test.js"
+      ],
+      "next": "Check G-115 visitor outcomes separately from saved ships.",
+      "reason": "One merged PR. Approximate minutes from opening to merge. Cumulative main deployment succeeded. No claim of measured lift."
+    },
+    {
+      "id": "m13-duluth-watch-2026-12-15",
+      "itemId": "M-13",
+      "pr": 2354,
+      "head": "8ff2b8c54e1187091d0041e11c13aa35002c7a8e",
+      "asOf": "2026-12-15",
+      "phase": "done",
+      "attempts": 2,
+      "minutes": 5,
+      "evidence": [
+        "public/assets/duluth-canal.js",
+        "scripts/verify-duluth-product-pilot.cjs",
+        "docs/GROWTH_SESSION_LOG.md"
+      ],
+      "next": "Recheck Duluth at reopening. Distinguish completed watches from shortcut clicks.",
+      "reason": "One port. Five browser widths with simulated AIS, map failure and saved-list tests. Approximate elapsed minutes from PR opening. No measured commercial lift or change to the passage model."
+    },
+    {
+      "id": "m12-winter-passage-2026-12-15",
+      "itemId": "M-12",
+      "pr": 2359,
+      "head": "b52a765183d01303f4c3315fb7f47e121c352364",
+      "asOf": "2026-12-15",
+      "phase": "verification",
+      "attempts": 2,
+      "minutes": 18,
+      "evidence": [
+        "public/assets/freighter-layup-passages.json",
+        "tests/freighter-layup-passage.test.js",
+        "tests/freighter-layup-browser.cjs",
+        "docs/GROWTH_SESSION_LOG.md"
+      ],
+      "next": "Check the final PR revision, then verify the production release after owner approval. Measure current and archived lookups separately.",
+      "reason": "A 390px phone shows name search on the first screen. Tested a reported yard, an in-port transfer, a historical confirmed facility and a missing ledger. No change to inventory or evidence weights. Commercial outcome unknown. Approximate elapsed development time."
+    },
+    {
+      "id": "m16-shore-replay-2026-12-15",
+      "itemId": "M-16",
+      "pr": 2381,
+      "head": "4777570abd8131cb771bad69d0e3166e0ecb2553",
+      "asOf": "2026-12-15",
+      "phase": "done",
+      "attempts": 2,
+      "minutes": 10,
+      "evidence": [
+        "docs/programs/great-lakes-maritime/M01_SHORE_REPLAY_20261215.md",
+        "lib/shore-passage-study.cjs",
+        "scripts/replay-shore-passage.cjs",
+        "tests/shore-passage-study.test.js"
+      ],
+      "next": "Replay independent recorded St. Clair and Detroit voyages and compare to the existing corridor rules before considering any live use.",
+      "reason": "Shared offline research only. The larger archive reproduced 274 of 276 intervals, withholding two slow Smith Park comparisons. Synthetic transfer at seven other viewpoints does not validate arrival times."
     }
   ]
 }

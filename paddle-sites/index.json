@@ -1,51 +1,52 @@
 {
   "schema": "paddle-sites/v1",
-  "generatedAt": "2026-12-15T08:24:19.054Z",
-  "buildSeconds": 1583,
+  "generatedAt": "2026-12-23T17:02:30.219Z",
+  "buildSeconds": 609,
   "osm": {
-    "stale": false
+    "stale": true,
+    "reusedFrom": "2026-12-15T08:24:19.054Z"
   },
   "inputs": {
-    "dnrLaunches": 1153,
-    "osmAccessPoints": 3005,
+    "dnrLaunches": 1166,
+    "osmAccessPoints": 1715,
     "usgsStreamSites": 7875,
-    "usgsFlowSeries": 803
+    "usgsFlowSeries": 804
   },
   "summary": {
-    "sites": 2868,
+    "sites": 2877,
     "bySource": {
-      "dnr+osm": 1025,
-      "dnr": 128,
-      "osm": 1715
+      "dnr": 1162,
+      "dnr+osm": 4,
+      "osm": 1711
     },
     "byKind": {
-      "ramp": 2273,
-      "carry-down": 181,
+      "ramp": 2277,
+      "carry-down": 186,
       "put-in-take-out": 350,
       "put-in": 64
     },
     "byWater": {
-      "great-lake": 273,
-      "lake": 1661,
-      "river": 921,
+      "lake": 1665,
+      "river": 925,
+      "great-lake": 274,
       "unknown": 13
     },
     "byPublicAccess": {
-      "yes": 1442,
-      "unknown": 1397,
+      "yes": 1455,
+      "unknown": 1393,
       "customers": 29
     },
-    "riverSitesWithGauge": 664,
-    "riverSites": 921,
-    "osmFoldedIntoDnr": 1206,
-    "osmPrivateDropped": 84,
+    "riverSitesWithGauge": 667,
+    "riverSites": 925,
+    "osmFoldedIntoDnr": 4,
+    "osmPrivateDropped": 0,
     "hazards": 911,
     "hazardsByKind": {
       "weir": 191,
       "dam": 580,
       "waterfall": 140
     },
-    "gauges": 311,
+    "gauges": 312,
     "waterTrails": 45,
     "waterTrailNames": [
       "Blueways Island Loop Water Trail",
@@ -63,186 +64,22 @@
       "Upper Grand River Water Trail"
     ],
     "gaugesWithNormals": 223,
-    "gaugesWithoutNormals": 88,
+    "gaugesWithoutNormals": 89,
     "floats": {
-      "riverSource": "overpass",
-      "riverNames": 205,
-      "missedRivers": 160,
-      "riverEdges": 67997,
-      "sitesPlaced": 109,
-      "hazardsPlaced": 73,
-      "putInsWithTakeOuts": 61,
-      "legs": 181,
-      "tracedPutIns": 61,
-      "carriedFromLastRun": 492,
-      "carriedOldest": "2026-12-15T02:23:09.650Z"
+      "riverSource": "geofabrik",
+      "riverNames": 206,
+      "missedRivers": 0,
+      "riverEdges": 283330,
+      "sitesPlaced": 795,
+      "hazardsPlaced": 302,
+      "putInsWithTakeOuts": 566,
+      "legs": 4415,
+      "tracedPutIns": 566
     }
   },
   "floats": {
     "available": true,
-    "stale": false,
-    "missedRivers": [
-      "Anna River",
-      "Argo Cascades",
-      "Au Gres River",
-      "Au Gres River - East Branch",
-      "Au Sable River",
-      "Au Sable River - North Branch",
-      "Au Sable River - South Branch",
-      "Au Train River",
-      "Bad River",
-      "Bad River - South Branch",
-      "Baldwin River",
-      "Battle Creek",
-      "Bear Creek",
-      "Bear River",
-      "Betsie River",
-      "Cheboygan River",
-      "Chippewa River",
-      "Chocolay River",
-      "Christiana Creek",
-      "Clam River",
-      "Clear Creek",
-      "Cleveland Creek",
-      "Clinton River",
-      "Coldwater River",
-      "Crooked River",
-      "Crystal River",
-      "Dead River",
-      "Deer Creek",
-      "Detroit River",
-      "Devils River",
-      "Friend Brook",
-      "Galien River",
-      "Gamble Creek",
-      "Goodman Brook",
-      "Grand River",
-      "Grass River",
-      "Green Creek",
-      "Halfway Creek",
-      "Hazel Creek",
-      "Hazen Creek",
-      "Huntington Creek",
-      "Huron River",
-      "Indian River",
-      "Intermediate River",
-      "Jordan River",
-      "Kalamazoo River",
-      "Kawkawlin River",
-      "Klacking Creek",
-      "Knowles Creek",
-      "Kolke Creek",
-      "Kurtz Creek",
-      "La Plaisance Creek",
-      "Laughing Whitefish River",
-      "Little Black River",
-      "Little Bull Diversion Canal",
-      "Little Elm River",
-      "Little Finger Stream",
-      "Little Fishdam River",
-      "Little Gratiot River",
-      "Little Manistee River",
-      "Little Muskegon River",
-      "Little Pigeon River",
-      "Little River",
-      "Little Sturgeon River",
-      "Lloyd's Bayou",
-      "Looking Glass River",
-      "Lower Black River",
-      "Lower River Rouge",
-      "Macatawa River",
-      "Manistee River",
-      "Manistique River",
-      "Manistique River - West Branch",
-      "Maple River",
-      "Marion Creek",
-      "Marsh Creek",
-      "Nashua Canal",
-      "Net River",
-      "Newton Creek",
-      "North Branch Au Sable River",
-      "North Branch Kalamazoo River",
-      "North Branch Platte River",
-      "Nottawa Creek",
-      "Ocqueoc River",
-      "Omans Creek",
-      "Ontonagon River",
-      "Ontonagon River - South Branch",
-      "Orangeville Creek",
-      "Otter Creek",
-      "Paint River",
-      "Paulding Creek",
-      "Paw Paw River",
-      "Pendleton Creek",
-      "Pere Marquette River",
-      "Pettibone Creek",
-      "Pigeon River",
-      "Pine River",
-      "Platte River",
-      "Portage River",
-      "Quanicassee River",
-      "Rabbit River",
-      "Red Cedar River",
-      "Remey Chandler Drain",
-      "Rifle River",
-      "River Raisin",
-      "River Rouge",
-      "Rogue River",
-      "Saginaw River",
-      "Saint Clair River",
-      "Saint Joseph River",
-      "Saint Marys River",
-      "Salt River",
-      "Sand River",
-      "Sandy Creek",
-      "Sawmill Creek",
-      "Sebewaing River",
-      "Shiawasee River",
-      "Shiawassee River",
-      "Silver Creek",
-      "Silver River",
-      "Siskiwit River",
-      "South Branch Au Sable River",
-      "South Branch Kalamazoo River",
-      "South Ore Creek",
-      "Spencer Creek",
-      "Spring Creek",
-      "St. Joseph River",
-      "St. Marys River",
-      "Stony Creek",
-      "Sturgeon River",
-      "Sturgeon River - West Branch",
-      "Swan Creek",
-      "Swartz Creek",
-      "Sycamore Creek",
-      "Tahquamenon River",
-      "Tahquamenon River - East Branch",
-      "Tawas River",
-      "The Cut",
-      "Thornapple River",
-      "Thread Creek",
-      "Thunder Bay River",
-      "Thunder Bay River - Lower South Branch",
-      "Tittabawassee River",
-      "Torch River",
-      "Traverse River",
-      "Two Hearted River",
-      "Underwood Drain",
-      "Upper Black River",
-      "Upper Millecoquins River",
-      "Van Etten Creek",
-      "Victoria Creek",
-      "Walton River",
-      "West Branch Escanaba River",
-      "West Branch Firesteel River",
-      "West Branch Presque Isle River",
-      "White River",
-      "White River (South Branch)",
-      "White River - South Branch",
-      "Whitefish River - West Branch",
-      "Whitewood Creek",
-      "Willow Run"
-    ]
+    "stale": false
   },
   "floors": {
     "ok": true
@@ -332,189 +169,9 @@
     ],
     "knownRiverMatches": [
       {
-        "site": "Keystone Landing State Forest Campground",
-        "river": "Au Sable River",
-        "gauge": "04136000 AU SABLE RIVER NEAR RED OAK, MI (26.1 km)"
-      },
-      {
-        "site": "Hole in the Wall",
+        "site": "Harvey Bridge",
         "river": "Manistee River",
-        "gauge": "04123500 MANISTEE RIVER NEAR GRAYLING, MI (3.5 km)"
-      },
-      {
-        "site": "Kent Lake Dam Portage",
-        "river": "Huron River",
-        "gauge": "04172000 HURON RIVER NEAR HAMBURG, MI (11.4 km)"
-      },
-      {
-        "site": "Sand Banks",
-        "river": "Manistee River",
-        "gauge": "04123500 MANISTEE RIVER NEAR GRAYLING, MI (28.8 km)"
-      },
-      {
-        "site": "3 Mile Bend",
-        "river": "Manistee River",
-        "gauge": "04123500 MANISTEE RIVER NEAR GRAYLING, MI (17.8 km)"
-      },
-      {
-        "site": "Stephans Bridge",
-        "river": "Au Sable River",
-        "gauge": "04136000 AU SABLE RIVER NEAR RED OAK, MI (22.2 km)"
-      },
-      {
-        "site": "Weavers",
-        "river": "Pere Marquette River",
-        "gauge": "04122500 PERE MARQUETTE RIVER AT SCOTTVILLE, MI (36.4 km)"
-      },
-      {
-        "site": "Baxter Bridge",
-        "river": "Manistee River",
-        "gauge": "04124000 MANISTEE RIVER NEAR SHERMAN, MI (14.9 km)"
-      },
-      {
-        "site": "The Forks",
-        "river": "Pere Marquette River",
-        "gauge": "04122500 PERE MARQUETTE RIVER AT SCOTTVILLE, MI (36.5 km)"
-      },
-      {
-        "site": "Huron River Fishing Site",
-        "river": "Huron River",
-        "gauge": "04172000 HURON RIVER NEAR HAMBURG, MI (9.6 km)"
-      },
-      {
-        "site": "Parmalee Bridge State Forest Campground",
-        "river": "Au Sable River",
-        "gauge": "04136000 AU SABLE RIVER NEAR RED OAK, MI (0.2 km)"
-      },
-      {
-        "site": "US-131 Roadside Park",
-        "river": "Manistee River",
-        "gauge": "04124000 MANISTEE RIVER NEAR SHERMAN, MI (24 km)"
-      },
-      {
-        "site": "Smithville",
-        "river": "Manistee River",
-        "gauge": "04123500 MANISTEE RIVER NEAR GRAYLING, MI (32.4 km)"
-      },
-      {
-        "site": "Tree Farm",
-        "river": "Manistee River",
-        "gauge": "04123500 MANISTEE RIVER NEAR GRAYLING, MI (5 km)"
-      },
-      {
-        "site": "CCC Bridge State Forest Campground",
-        "river": "Manistee River",
-        "gauge": "04123500 MANISTEE RIVER NEAR GRAYLING, MI (14.4 km)"
-      },
-      {
-        "site": "M-37 Bridge",
-        "river": "Pere Marquette River",
-        "gauge": "04122500 PERE MARQUETTE RIVER AT SCOTTVILLE, MI (35.7 km)"
-      },
-      {
-        "site": "Lower Foote Dam",
-        "river": "Au Sable River",
-        "gauge": "04137500 AU SABLE RIVER NEAR AU SABLE, MI (0 km)"
-      },
-      {
-        "site": "Burtons Landing State Forest Campground",
-        "river": "Au Sable River",
-        "gauge": "04136000 AU SABLE RIVER NEAR RED OAK, MI (28.1 km)"
-      },
-      {
-        "site": "Placeway",
-        "river": "Huron River",
-        "gauge": "04172000 HURON RIVER NEAR HAMBURG, MI (6.4 km)"
-      },
-      {
-        "site": "Comins Flats",
-        "river": "Au Sable River",
-        "gauge": "04136500 AU SABLE RIVER AT MIO, MI (7 km)"
-      },
-      {
-        "site": "Yellow Trees Landing",
-        "river": "Manistee River",
-        "gauge": "04123500 MANISTEE RIVER NEAR GRAYLING, MI (8.4 km)"
-      },
-      {
-        "site": "Silver Creek State Forest Campground",
-        "river": "Pine River",
-        "gauge": "04125460 PINE RIVER AT HIGH SCHOOL BRIDGE NR HOXEYVILLE, MI (10.9 km)"
-      },
-      {
-        "site": "Rainbow Jim Bridge",
-        "river": "Manistee River",
-        "gauge": "04124000 MANISTEE RIVER NEAR SHERMAN, MI (35.1 km)"
-      },
-      {
-        "site": "Hole in the Fence",
-        "river": "Manistee River",
-        "gauge": "04123500 MANISTEE RIVER NEAR GRAYLING, MI (4.5 km)"
-      },
-      {
-        "site": "Loggers Landing",
-        "river": "Manistee River",
-        "gauge": "04123500 MANISTEE RIVER NEAR GRAYLING, MI (5.7 km)"
-      },
-      {
-        "site": "M-72",
-        "river": "Manistee River",
-        "gauge": "04123500 MANISTEE RIVER NEAR GRAYLING, MI (0.1 km)"
-      },
-      {
-        "site": "Walhalla Road Bridge",
-        "river": "Pere Marquette River",
-        "gauge": "04122500 PERE MARQUETTE RIVER AT SCOTTVILLE, MI (13.1 km)"
-      },
-      {
-        "site": "Roller Bridge",
-        "river": "Pere Marquette River",
-        "gauge": "04122500 PERE MARQUETTE RIVER AT SCOTTVILLE, MI (42 km)"
-      },
-      {
-        "site": "Burnt Cabin",
-        "river": "Manistee River",
-        "gauge": "04123500 MANISTEE RIVER NEAR GRAYLING, MI (12.2 km)"
-      },
-      {
-        "site": "M-33 Roadside Park",
-        "river": "Au Sable River",
-        "gauge": "04136500 AU SABLE RIVER AT MIO, MI (0.3 km)"
-      },
-      {
-        "site": "Skookum - North Bank",
-        "river": "Pine River",
-        "gauge": "04125460 PINE RIVER AT HIGH SCHOOL BRIDGE NR HOXEYVILLE, MI (15.7 km)"
-      },
-      {
-        "site": "McMasters Bridge",
-        "river": "Au Sable River",
-        "gauge": "04136000 AU SABLE RIVER NEAR RED OAK, MI (8.4 km)"
-      },
-      {
-        "site": "Big Eric's Bridge State Forest Campground",
-        "river": "Huron River",
-        "gauge": null
-      },
-      {
-        "site": "Tin Can",
-        "river": "Manistee River",
-        "gauge": "04123500 MANISTEE RIVER NEAR GRAYLING, MI (26.9 km)"
-      },
-      {
-        "site": "Connors Flats",
-        "river": "Au Sable River",
-        "gauge": "04136000 AU SABLE RIVER NEAR RED OAK, MI (11.6 km)"
-      },
-      {
-        "site": "Old US-131 SFCG",
-        "river": "Manistee River",
-        "gauge": "04124000 MANISTEE RIVER NEAR SHERMAN, MI (22.8 km)"
-      },
-      {
-        "site": "Whirlpool",
-        "river": "Au Sable River",
-        "gauge": "04136000 AU SABLE RIVER NEAR RED OAK, MI (4.1 km)"
+        "gauge": "04124000 MANISTEE RIVER NEAR SHERMAN, MI (4.5 km)"
       },
       {
         "site": "Skookum - South Bank",
@@ -522,19 +179,199 @@
         "gauge": "04125460 PINE RIVER AT HIGH SCHOOL BRIDGE NR HOXEYVILLE, MI (15.4 km)"
       },
       {
+        "site": "Scottville Riverside Park",
+        "river": "Pere Marquette River",
+        "gauge": "04122500 PERE MARQUETTE RIVER AT SCOTTVILLE, MI (0.3 km)"
+      },
+      {
+        "site": "M-33 Roadside Park",
+        "river": "Au Sable River",
+        "gauge": "04136500 AU SABLE RIVER AT MIO, MI (0.3 km)"
+      },
+      {
+        "site": "Whirlpool",
+        "river": "Au Sable River",
+        "gauge": "04136000 AU SABLE RIVER NEAR RED OAK, MI (4.1 km)"
+      },
+      {
+        "site": "Hole in the Wall",
+        "river": "Manistee River",
+        "gauge": "04123500 MANISTEE RIVER NEAR GRAYLING, MI (3.5 km)"
+      },
+      {
+        "site": "Big Eric's Bridge State Forest Campground",
+        "river": "Huron River",
+        "gauge": null
+      },
+      {
+        "site": "Skookum - North Bank",
+        "river": "Pine River",
+        "gauge": "04125460 PINE RIVER AT HIGH SCHOOL BRIDGE NR HOXEYVILLE, MI (15.7 km)"
+      },
+      {
         "site": "Bridge Street",
         "river": "Manistee River",
         "gauge": "04125550 MANISTEE RIVER NEAR WELLSTON, MI (28.8 km)"
       },
       {
+        "site": "West Sharon Road",
+        "river": "Manistee River",
+        "gauge": "04123500 MANISTEE RIVER NEAR GRAYLING, MI (22.6 km)"
+      },
+      {
+        "site": "3 Mile Bend",
+        "river": "Manistee River",
+        "gauge": "04123500 MANISTEE RIVER NEAR GRAYLING, MI (17.8 km)"
+      },
+      {
+        "site": "Burtons Landing State Forest Campground",
+        "river": "Au Sable River",
+        "gauge": "04136000 AU SABLE RIVER NEAR RED OAK, MI (28.1 km)"
+      },
+      {
+        "site": "Rainbow Jim Bridge",
+        "river": "Manistee River",
+        "gauge": "04124000 MANISTEE RIVER NEAR SHERMAN, MI (35.1 km)"
+      },
+      {
+        "site": "Huron",
+        "river": "Huron River",
+        "gauge": "04172000 HURON RIVER NEAR HAMBURG, MI (23.1 km)"
+      },
+      {
+        "site": "Tin Can",
+        "river": "Manistee River",
+        "gauge": "04123500 MANISTEE RIVER NEAR GRAYLING, MI (26.9 km)"
+      },
+      {
+        "site": "Lower Foote Dam",
+        "river": "Au Sable River",
+        "gauge": "04137500 AU SABLE RIVER NEAR AU SABLE, MI (0 km)"
+      },
+      {
+        "site": "Stephans Bridge",
+        "river": "Au Sable River",
+        "gauge": "04136000 AU SABLE RIVER NEAR RED OAK, MI (22.2 km)"
+      },
+      {
+        "site": "M-37 Bridge",
+        "river": "Pere Marquette River",
+        "gauge": "04122500 PERE MARQUETTE RIVER AT SCOTTVILLE, MI (35.7 km)"
+      },
+      {
+        "site": "The Forks",
+        "river": "Pere Marquette River",
+        "gauge": "04122500 PERE MARQUETTE RIVER AT SCOTTVILLE, MI (36.5 km)"
+      },
+      {
+        "site": "Comins Flats",
+        "river": "Au Sable River",
+        "gauge": "04136500 AU SABLE RIVER AT MIO, MI (7 km)"
+      },
+      {
+        "site": "Pine River",
+        "river": "Pine River",
+        "gauge": "04127917 PINE RIVER NEAR RUDYARD, MI (14.9 km)"
+      },
+      {
+        "site": "Smithville",
+        "river": "Manistee River",
+        "gauge": "04123500 MANISTEE RIVER NEAR GRAYLING, MI (32.4 km)"
+      },
+      {
+        "site": "Yellow Trees Landing",
+        "river": "Manistee River",
+        "gauge": "04123500 MANISTEE RIVER NEAR GRAYLING, MI (8.4 km)"
+      },
+      {
+        "site": "Tree Farm",
+        "river": "Manistee River",
+        "gauge": "04123500 MANISTEE RIVER NEAR GRAYLING, MI (5 km)"
+      },
+      {
+        "site": "Sulak - Upper Branch",
+        "river": "Pere Marquette River",
+        "gauge": "04122500 PERE MARQUETTE RIVER AT SCOTTVILLE, MI (22 km)"
+      },
+      {
+        "site": "M-72",
+        "river": "Manistee River",
+        "gauge": "04123500 MANISTEE RIVER NEAR GRAYLING, MI (0.1 km)"
+      },
+      {
+        "site": "US-31",
+        "river": "Pere Marquette River",
+        "gauge": "04122500 PERE MARQUETTE RIVER AT SCOTTVILLE, MI (11.2 km)"
+      },
+      {
+        "site": "Old US-131 SFCG",
+        "river": "Manistee River",
+        "gauge": "04124000 MANISTEE RIVER NEAR SHERMAN, MI (22.8 km)"
+      },
+      {
         "site": "4 Mile Bend",
         "river": "Manistee River",
         "gauge": "04123500 MANISTEE RIVER NEAR GRAYLING, MI (15.8 km)"
+      },
+      {
+        "site": "Silver Creek State Forest Campground",
+        "river": "Pine River",
+        "gauge": "04125460 PINE RIVER AT HIGH SCHOOL BRIDGE NR HOXEYVILLE, MI (10.9 km)"
+      },
+      {
+        "site": "Lincoln Bridge State Forest Campground",
+        "river": "Pine River",
+        "gauge": "04125460 PINE RIVER AT HIGH SCHOOL BRIDGE NR HOXEYVILLE, MI (8.9 km)"
+      },
+      {
+        "site": "US-131 Roadside Park",
+        "river": "Manistee River",
+        "gauge": "04124000 MANISTEE RIVER NEAR SHERMAN, MI (24 km)"
+      },
+      {
+        "site": "Sand Banks",
+        "river": "Manistee River",
+        "gauge": "04123500 MANISTEE RIVER NEAR GRAYLING, MI (28.8 km)"
+      },
+      {
+        "site": "Lucas Road",
+        "river": "Manistee River",
+        "gauge": "04124000 MANISTEE RIVER NEAR SHERMAN, MI (31.7 km)"
+      },
+      {
+        "site": "Tippy Dam State Recreation Area Lower",
+        "river": "Manistee River",
+        "gauge": "04125550 MANISTEE RIVER NEAR WELLSTON, MI (0.1 km)"
+      },
+      {
+        "site": "Pine River Mouth",
+        "river": "Pine River",
+        "gauge": "04143220 PINE RIVER AT PINE RIVER RD NR STANDISH, MI (0.9 km)"
+      },
+      {
+        "site": "Loggers Landing",
+        "river": "Manistee River",
+        "gauge": "04123500 MANISTEE RIVER NEAR GRAYLING, MI (5.7 km)"
+      },
+      {
+        "site": "Hole in the Fence",
+        "river": "Manistee River",
+        "gauge": "04123500 MANISTEE RIVER NEAR GRAYLING, MI (4.5 km)"
+      },
+      {
+        "site": "Au Sable River SFCG",
+        "river": "Au Sable River",
+        "gauge": "04136000 AU SABLE RIVER NEAR RED OAK, MI (28.7 km)"
+      },
+      {
+        "site": "First Street",
+        "river": "Manistee River",
+        "gauge": "04125550 MANISTEE RIVER NEAR WELLSTON, MI (31.8 km)"
       }
     ],
     "normalsMissed": {
-      "short-record": 82,
-      "no-record-for-gauge": 6
+      "short-record": 84,
+      "no-record-for-gauge": 5
     },
     "normalsMissedSample": [
       {

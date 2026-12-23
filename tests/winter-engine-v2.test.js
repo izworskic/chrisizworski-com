@@ -35,7 +35,7 @@ test('winter loss-function benchmark is a real merge gate', () => {
 test('Michigan Ice adds a generated water-behavior decision layer without weakening safety', () => {
   const hub = read('public/michigan-ice/index.html');
   assert.match(hub, /id="water-behavior"/);
-  assert.match(hub, /Which Michigan ice water behaves like what\?/);
+  assert.match(hub, /Why do Michigan lakes and bays freeze differently\?/);
   assert.match(hub, /Depth, current, exposure/);
   assert.match(hub, /never a safety rating/i);
   assert.match(hub, /https:\/\/chrisizworski\.com\/michigan-cross-country-skiing\//);

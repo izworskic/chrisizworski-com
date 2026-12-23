@@ -2,7 +2,28 @@
   "schemaVersion": 1,
   "season": "2026-27",
   "startedAt": "2026-11-01T04:00:00.000Z",
-  "updatedAt": null,
-  "events": [],
+  "updatedAt": "2026-12-15T16:37:41.409Z",
+  "events": [
+    {
+      "vessel": {
+        "name": "Stewart J. Cort",
+        "key": "stewart-j-cort"
+      },
+      "date": "2026-11-01",
+      "kind": "arrival",
+      "confidence": "reported",
+      "harborId": "sturgeon-bay",
+      "berth": "Fincantieri Shipyard",
+      "berthPrecision": "facility_reported",
+      "source": {
+        "url": "https://www.boatnerd.com/vessel-passage/winter-layup-lists/2026-27/",
+        "publisher": "Boatnerd",
+        "title": "Winter Layup 2026–27",
+        "class": "community_report"
+      },
+      "summary": "Boatnerd lists Nov 1 as the start of winter layup at Fincantieri in Sturgeon Bay. The precise dock remains unverified.",
+      "id": "2026-27--stewart-j-cort--arrival--2026-11-01--sturgeon-bay--rnn6fn"
+    }
+  ],
   "previousSeasons": []
 }

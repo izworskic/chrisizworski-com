@@ -1,13 +1,16 @@
 name: Hawaii GFS profile
 
-# Every 3 hours, sample NOAA's GFS 0.25 degree forecast at Hawaii summit points (Haleakala, Maunakea)
+# Every hour, sample NOAA's GFS 0.25 degree forecast at Hawaii summit points (Haleakala, Maunakea)
 # with the sampler that lives in izworskic/national-outdoor-core, and publish one small JSON file as a
 # release asset of this repo. The Haleakala sunrise and Mauna Kea Tonight APIs in national-outdoor-core
 # read it (lib/hawaii-gfs.mjs). It runs here because scheduled workflows fire in this repo and have
 # never fired in national-outdoor-core. A release asset, not a commit: no Vercel build, no push to main.
 on:
   schedule:
-    - cron: "41 */3 * * *"
+    # Hourly, not every 3 hours: GitHub drops many scheduled runs in this repo (Dec 15: the 03:41 and
+    # 06:41 slots never fired), so more chances keep the file fresh. Each run is a few minutes of Actions
+    # time and overwrites one release asset: no Vercel build.
+    - cron: "41 * * * *"
   push:
     branches: [main]
     paths:

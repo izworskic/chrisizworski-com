@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1060 350" fill="none">
+  <title>Illustration of a Great Lakes freighter on the St. Clair River</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#b3d7dd"/><stop offset=".52" stop-color="#f9e9c5"/><stop offset="1" stop-color="#f7bf88"/></linearGradient>
+    <linearGradient id="water" x2="0" y2="1"><stop stop-color="#79b2b4"/><stop offset=".55" stop-color="#338094"/><stop offset="1" stop-color="#14536a"/></linearGradient>
+    <linearGradient id="hull" x2=".1" y2="1"><stop stop-color="#c65031"/><stop offset="1" stop-color="#852e25"/></linearGradient>
+    <pattern id="ports" width="10" height="8" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="6.5" height="5" fill="#133345"/></pattern>
+    <pattern id="hatches" width="46" height="20" patternUnits="userSpaceOnUse"><path d="M1 0v-8h40v8" fill="#923b27" transform="translate(0 20)"/><path d="M5 12h36" stroke="#f7ba76" stroke-width="2"/></pattern>
+    <pattern id="rail" width="8" height="10" patternUnits="userSpaceOnUse"><path d="M0 9V1h8v8M0 5h8" stroke="#583e34" stroke-width=".9"/></pattern>
+    <g id="pine" fill="currentColor"><path d="M0 0l-4-25-16 2 11-18-9 2 11-20-7 3 9-20-5 1L0-108l9 33-5-1 9 20-6-3 11 20-8-2 11 18-17-2-1 25Z"/></g>
+    <g id="copse"><use xlink:href="#pine" transform="translate(1 0) scale(.48)"/><use xlink:href="#pine" transform="translate(12 0) scale(.68)"/><use xlink:href="#pine" transform="translate(24 0) scale(.42)"/><use xlink:href="#pine" transform="translate(34 0) scale(.54)"/><use xlink:href="#pine" transform="translate(50 0) scale(.75)"/><use xlink:href="#pine" transform="translate(61 0) scale(.54)"/><use xlink:href="#pine" transform="translate(73 0) scale(.4)"/></g>
+    <pattern id="trees" width="62" height="82" patternUnits="userSpaceOnUse"><use xlink:href="#copse" transform="translate(0 82) scale(.8)" color="#55838a"/></pattern>
+    <g id="bird"><path d="M0 0q11-5 19 6Q25-6 39-5 26-2 20 10 10 0 0 0" fill="#173e4d"/></g>
+    <g id="post"><path d="M0 0l2-46 10-2 6 3 1 45" fill="#133b4c"/><path d="M3-43h5L6-11H4" fill="#9f7a52"/><path d="M0-39l20-1M0-35l20-1" stroke="#102f42" stroke-width="3"/></g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1060v255H0z"/>
+  <circle cx="810" cy="123" r="86" fill="#ffdc92"/><circle cx="810" cy="123" r="73" fill="#ffaf50"/>
+  <g fill="#fff5dc" opacity=".86">
+    <path d="M70 90h239l-58-5-50-1-34-9-37 4-11 6zM445 55h275l-67-4-36-2-21-7-66 4-12 4zM747 116h260l-90-6-23-6-39 5-62 2zM575 131h167l-50-3-37-6-14 4zM920 52h140V30l-36 8-53 1-10 7Z"/>
+    <path d="M357 117h116l-28-4-27-3zM31 52h170l-98-7zM651 79h108l-41-3z"/>
+  </g>
+  <use xlink:href="#bird" transform="translate(552 92) rotate(-9) scale(.78)"/><use xlink:href="#bird" transform="translate(594 64) rotate(16) scale(.54)"/><use xlink:href="#bird" transform="translate(497 74) rotate(6) scale(.43)"/>
+  <path d="M0 202q51-12 134 2t194-4q68-9 134 5l130-9q80-9 119-2l57-9 53 5q74 11 139-7l100-7v67H0" fill="#86a5a0"/>
+  <path fill="url(#trees)" opacity=".73" d="M0 194l94 4 90-11 150 15 140-15 80 11 160-14 136 20 170-19 40-17v77H0Z"/>
+  <path d="M0 186l68 9 68 17h117l55-9 77 10 102-3 82-7 120 18 91-10 96-4 72 8 112-20v48H0" fill="#336373"/>
+  <path d="M0 228h1060v122H0z" fill="url(#water)"/>
+  <g color="#224d5c"><use xlink:href="#copse" transform="translate(965 232) scale(1.25)"/><use xlink:href="#copse" transform="translate(910 237) scale(.82)"/><use xlink:href="#copse" transform="translate(0 241) scale(1.4)"/><use xlink:href="#copse" transform="translate(83 240) scale(.97)"/></g>
+  <path d="M0 224l127-5 56 12H0m896 4 77-18 87-2v22z" fill="#1f4859"/>
+  <path d="M770 236h105l-59 5 25 5-57 2 74 5-81 7 58 6-50 4 82 4-64 4 29 6-46 5 45 4-20 5 49 5-104 5 30-6-42-5 48-5-34-7 27-5-28-6 23-6-46-4 54-7-61-2z" fill="#ffdb8b" opacity=".9"/>
+  <path d="M0 267h264l-174 6 96 3-186 7m327-11 281-3 121 9-364 2 62-5zm510-4h223v8l-110 1 34-4m-720 27 183-5 171 7-306 2m-207 18 151-8 122 6-56 6m334-9 211-1 190 15H792l-43-7z" fill="#15566c"/>
+  <path d="M30 249h170m-45 6h132m648-5h70M78 288h264m115-1h85m52 6h111m-41 8h89m-16 14h102m-327 11h93m244-43h128m-617 37h50m-173-14h78m-249 30h106" stroke="#b9ddda" stroke-width="2"/>
+  <!-- Classic straight-deck laker. Decorative artwork, never a depiction of a reported ship. -->
+  <g transform="translate(5 0)">
+    <path d="M218 233l44 18 619 2 54-13-48 20-102 4-105-1-207 6-189-6-50 1 30-9z" fill="#144760" opacity=".85"/>
+    <path d="M192 178l80 6 69 18h470l23-15h117l-13 38-38 19H240l-30-32z" fill="url(#hull)"/>
+    <path d="M192 178l80 6 69 17h470l23-15h117l-3 9H834l-20 14H339l-80-17-62-6z" fill="#162e40"/>
+    <path d="M198 188l59 7-28 30 16 17h-8l-29-31z" fill="#d96437"/>
+    <path d="M260 197l31 6 29 22h-83Zm499 15h48l24-13h112l-8 22-129 3z" fill="#78322b"/>
+    <path d="M221 226h715l-38 19H240z" fill="#172f41"/>
+    <path d="M262 236l617 1 49-8-18 11-33 4H250z" fill="#102536"/>
+    <path d="M235 198h29m69 14h489m65-10h23" stroke="#ed9a60" stroke-width="2"/>
+    <path d="M346 190h464v10H346z" fill="url(#hatches)"/><path d="M340 190h470v10H340Z" fill="url(#rail)"/>
+    <path d="M239 182v-28h12v-19h51v21h22v40l-41-10z" fill="#fff2cf"/>
+    <path d="M279 138h24v17h20v40l-44-12Z" fill="#b6c9be"/><path d="M243 165h77v9h-77zm10-25h45v8h-45z" fill="url(#ports)"/>
+    <path d="M219 180h45v-16h7v19l-50 3m64-8h33v13l-33-7z" fill="#b0422c"/>
+    <path d="M234 154h89v4h-89zm10-22h64v5h-64z" fill="#17354a"/>
+    <path d="M189 178h51v-9h-51zm118-32h24v9h-24z" fill="url(#rail)"/>
+    <path d="M271 132V83m-11 27h23m-20-14h16m-84 82v-30m98-14v-17m18 37v-23m542 14V93m-11 18h22m50 35v-39m32 71v-43" stroke="#293e45" stroke-width="2.2"/>
+    <path d="M193 165l78-70 52 59m-59-45 34 25m17 8 85 49m454-87-74 86m74-80 39 45" stroke="#314759" stroke-width="1.1"/>
+    <path d="M271 85l30 6-30 6zm676 52l23 5-23 5z" fill="#d74c2b"/>
+    <path d="M816 189v-33h18v-14h85v16h12v28z" fill="#fbebcb"/>
+    <path d="M882 145h36v12h14v28h-50z" fill="#abc4bb"/>
+    <path d="M816 164h112v6H816zm22-15h52v5h-52z" fill="url(#ports)"/>
+    <path d="M811 156h125m-108-14h94m-90 36h104" stroke="#1b3d4b" stroke-width="3"/>
+    <path d="M866 141l-2-29h27l6 29z" fill="#ae4329"/><path d="M863 117l-1-9h29l2 9zm3 24-1-9h30l1 9z" fill="#152f40"/>
+    <path d="M865 123h27" stroke="#fff2cf" stroke-width="4"/>
+    <path d="M837 173h35l-6 7h-21z" fill="#df6c33"/>
+    <path d="M181 243l49-5 12-8 14 8 47 1 58 7-96-1-66 4zm184 2 99-3 224 4-145 2zm400 0 127-6 34-5 39 6 45 3-116 1-98 5z" fill="#f8f0d9"/>
+    <g fill="#f2cb92"><circle cx="220" cy="199" r="3"/><circle cx="283" cy="209" r="2"/><circle cx="293" cy="209" r="2"/><circle cx="302" cy="209" r="2"/><circle cx="921" cy="206" r="2"/></g>
+  </g>
+  <path d="M0 297l31 2 37-16 92 3 70 10-109 10-60 44H0z" fill="#124456"/>
+  <g color="#0e3847"><use xlink:href="#copse" transform="translate(-28 309) scale(1.65)"/><use xlink:href="#copse" transform="translate(50 305) scale(.98)"/></g>
+  <path d="M989 350q-8-41-44-62 37 15 47 40l-9-49 22 39q12-27 37-40l-23 37 41-27v62Zm-982 0v-69l60 46 40-35-10 35 37-7-27 30z" fill="#0e3847"/>
+</svg>

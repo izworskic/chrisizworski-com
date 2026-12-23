@@ -43,13 +43,13 @@ jobs:
       - name: Verify live API route is deployed (only on new release)
         if: github.event_name == 'push'
         run: |
-          # A generic version-1 GET already existed before this release.
-          # Wait for the NEW compact mission-manifest route before fetching it.
-          # Otherwise a push job races the Vercel production deployment and
-          # treats the old release's valid JSON as proof of readiness.
-          # Both the manifest API AND this release's public client must be live.
-          # A generic version-1 manifest is insufficient because the earlier
-          # backend rejects the newly added third official event source.
+          # Check the client this release actually ships. A manifest alone
+          # can come from the previous release while Vercel is still building.
+          client_dir=public/synced-national-tools/rocket-launch-live
+          client_src=$(grep -oE 'src="/national-tools/rocket-launch-live/app[.]js[?]v=[a-zA-Z0-9._-]+"' "$client_dir/index.html")
+          [[ -n "$client_src" && "$client_src" != *$'\n'* ]] || exit 1
+          client_path=${client_src#src=\"}
+          client_path=${client_path%\"}
           for attempt in $(seq 1 50); do
             if curl --fail --silent --show-error --max-time 8 \
               'https://chrisizworski.com/api/rocket-official-notices?manifest=1' |
@@ -60,13 +60,17 @@ jobs:
                 -H 'Cache-Control: no-cache' \
                 "https://chrisizworski.com/national-tools/rocket-launch-live/?release-probe=${GITHUB_SHA}" \
                 > "$RUNNER_TEMP/rocket-release-probe.html" &&
-              grep -Fq '20261106-official-rss-ksc-v1-starbase-road-v1-wallops-blog-v1' \
-                "$RUNNER_TEMP/rocket-release-probe.html"; then
+              grep -Fq "$client_src" "$RUNNER_TEMP/rocket-release-probe.html" &&
+              curl --fail --silent --show-error --max-time 10 \
+                -H 'Cache-Control: no-cache' \
+                "https://chrisizworski.com${client_path}" \
+                > "$RUNNER_TEMP/rocket-release-probe.js" &&
+              cmp -s "$client_dir/app.js" "$RUNNER_TEMP/rocket-release-probe.js"; then
               exit 0
             fi
             sleep 10
           done
-          echo 'The deployed mission manifest is not yet available with the eleven-source Wallops Blog release. Do not publish against the old API.'
+          echo 'The deployed mission manifest is not yet available or the live client differs from this release. Skipping publication.'
           exit 1
       - name: Retrieve bounded same-site mission manifest (not an LL2 fetch)
         run: |

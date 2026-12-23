@@ -7,14 +7,14 @@ const lab = fs.readFileSync('public/labs/pictured-rocks-planner/index.html', 'ut
 const sitemap = fs.readFileSync('public/sitemap-pictured-rocks.xml', 'utf8');
 const benchmark = JSON.parse(fs.readFileSync('benchmarks/pictured-rocks-search-acquisition.json', 'utf8'));
 
-const title = 'Pictured Rocks Trip Planner 2026: Map, Itinerary & Weather';
+const title = 'Pictured Rocks Trip Planner 2027: Map, Itinerary & Weather';
 const description = 'Plan Pictured Rocks National Lakeshore with an interactive map, current weather and access, best stops, boat vs. hike choices, and 1- or 2-day itineraries.';
 const h1 = 'Pictured Rocks National Lakeshore Trip Planner';
 
 test('canonical search title is query-first and compact', () => {
   assert.equal(title.length, 58);
   assert.match(middleware, new RegExp(title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-  assert.match(title, /^Pictured Rocks Trip Planner 2026:/);
+  assert.match(title, /^Pictured Rocks Trip Planner 2027:/);
   assert.match(title, /Map/);
   assert.match(title, /Itinerary/);
   assert.match(title, /Weather/);

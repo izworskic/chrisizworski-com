@@ -162,7 +162,7 @@ test('report-desk client version changes when new source-date safety logic ships
  assert.ok(generator.includes(version));
  for(const region of Object.keys(desk.CLUBS).filter(key=>key!=='grayling-gaylord')){
    const html=readFileSync(new URL('../public/snowmobile/regions/'+region+'.html',import.meta.url),'utf8');
-   assert.ok(html.includes(region==='keweenaw-copper-country'?'20261203-keweenaw-brief-1':version),region+' must load source-date audit client, not the old cached version');
+   assert.ok(html.includes('snowmobile-local-reports.js?v='+(region==='keweenaw-copper-country'?'20261217-keweenaw-notices':version)),region+' must load source-date audit client, not the old cached version');
  }
 });
 test('all six generated region pages have a local desk and the original corridor stays unchanged',()=>{
@@ -207,4 +207,34 @@ test('Keweenaw accepts only explicit numbered, dated, current grooming', () => {
  }
  const rule=desk.extractKeweenawHtml(html('No grooming yet.')+'<p>Updated 12/03/26</p><p>Trails 120 and 124 are open for the season.</p>');
  assert.equal(rule.numberedSeasonNotice,undefined);
+});
+
+test('the December Keweenaw bulletin separates the crossing, logging and season notices',()=>{
+ const source=desk.roster('keweenaw-copper-country')[0];
+ const html='<h2>Trail Conditions</h2><p>12/14/26</p><p>The Portage Lake Lift Bridge is CLOSED.</p>'+
+  '<h2>Temporary Trail Closures</h2><p>Updated 12/15/26</p><p>Trail 122 will be temporarily closed due to logging. Signs will be updated once work ends.</p>'+
+  '<p>Trails 120, 121, 124 and 132W will be closed for the entire season due to trespass.</p>';
+ const read=(s,day)=>desk.buildReport(source,desk.extractKeweenawHtml(s),new Date(day+'T15:00:00Z'));
+ const result=read(html,'2026-12-17');
+ assert.deepEqual(result.bridgeClosure,{date:'2026-12-14'});
+ assert.deepEqual(result.numberedTemporaryNotice,{date:'2026-12-15',trailIds:['122']});
+ assert.deepEqual(result.numberedSeasonNotice,{date:'2026-12-15',trailIds:['120','121','124','132W']});
+ assert.equal(result.condition,null);
+ assert.equal(result.scope,'LOCAL_ONLY');
+ assert.equal(read(html,'2026-12-18').bridgeClosure,undefined);
+ assert.ok(read(html,'2026-12-18').numberedTemporaryNotice);
+ assert.equal(read(html,'2026-12-19').numberedTemporaryNotice,undefined);
+ assert.ok(read(html,'2027-01-15').numberedSeasonNotice);
+ for(const day of ['2026-12-13','2027-04-01','2027-12-17']){
+  const r=read(html,day);
+  for(const key of ['numberedSeasonNotice','numberedTemporaryNotice','bridgeClosure'])assert.equal(r[key],undefined);
+ }
+ for(const prefix of ['Reminders:','Updated 11/12/25','03/24/26','If snow arrives,']){
+  assert.equal(read(html.replace('Trails 120',prefix+' Trails 120'),'2026-12-17').numberedSeasonNotice,undefined);
+ }
+ for(const phrase of ['is NOT CLOSED.','will be CLOSED.','is CLOSED only on Friday.','is OPEN.']){
+  assert.equal(read(html.replace('is CLOSED.',phrase),'2026-12-17').bridgeClosure,undefined);
+ }
+ assert.equal(read(html.replace('12/15/26','12/45/26'),'2026-12-17').numberedSeasonNotice,undefined);
+ assert.equal(read(html.replace('temporarily closed','temporarily closed if it thaws'),'2026-12-17').numberedTemporaryNotice,undefined);
 });

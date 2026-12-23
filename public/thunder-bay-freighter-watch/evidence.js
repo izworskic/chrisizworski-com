@@ -43,13 +43,29 @@ function historyForDate(month,day){
  for(const s of seasons){if(date>=ordinal(s.open)&&date<=ordinal(s.close)){operating++;if(date>=ordinal(s.first))first++;}}
  return {operating,first,total:seasons.length};
 }
-function distanceKm(v){
- if(!v||!Number.isFinite(v.lat)||!Number.isFinite(v.lon)||Math.abs(v.lat)>90||Math.abs(v.lon)>180)return null;
- // Geometric centre of the port reference box, not a berth or routed distance.
- const lat=(port.bounds[0]+port.bounds[2])/2,lon=(port.bounds[1]+port.bounds[3])/2,rad=x=>x*Math.PI/180;
+// Public place references, not surveyed viewing platforms or access guarantees.
+const viewpoints=Object.freeze([
+ {id:'north',name:"Lorne Allard Fisherman's Park",lat:48.4536,lon:-89.1845,source:'https://www.visitthunderbay.com/places/lorne-allard-fishermans-park/'},
+ {id:'central',name:"Prince Arthur's Landing",lat:48.43309,lon:-89.21718,source:'https://www.openstreetmap.org/node/12125071819'},
+ {id:'south',name:'Mission Island Marsh',lat:48.374867,lon:-89.212332,source:'https://geonames.nrcan.gc.ca/search-place-names/unique?id=FEVEZ'}
+].map(Object.freeze));
+function distanceTo(v,point){
+ if(![v,point].every(x=>x&&Number.isFinite(x.lat)&&Number.isFinite(x.lon)&&Math.abs(x.lat)<=90&&Math.abs(x.lon)<=180))return null;
+ const {lat,lon}=point,rad=x=>x*Math.PI/180;
  const h=Math.sin(rad(v.lat-lat)/2)**2+Math.cos(rad(lat))*Math.cos(rad(v.lat))*Math.sin(rad(v.lon-lon)/2)**2;
  return 6371*2*Math.asin(Math.sqrt(Math.max(0,Math.min(1,h))));
 }
+function distanceKm(v){
+ // Geometric centre of the port reference box, not a berth or routed distance.
+ return distanceTo(v,{lat:(port.bounds[0]+port.bounds[2])/2,lon:(port.bounds[1]+port.bounds[3])/2});
+}
+function shoreComparison(result,id){
+ const place=viewpoints.find(x=>x.id===id);
+ if(!place)return null;
+ const known=['reports','no-qualifying-reports'].includes(result?.state);
+ const rows=known?result.local.filter(v=>v.region==='local-reference-area'&&inArea(v)).map(v=>({v,km:distanceTo(v,place)})).filter(x=>x.km!==null).sort((a,b)=>a.km-b.km||a.v.mmsi.localeCompare(b.v.mmsi)):[];
+ return {place,known,nearest:rows[0]||null,rows};
+}
 function destinationOrder(rows){return [...rows].sort((a,b)=>(distanceKm(a)??Infinity)-(distanceKm(b)??Infinity)||a.mmsi.localeCompare(b.mmsi));}
-return Object.freeze({port,evaluate,seasons,historyForDate,distanceKm,destinationOrder});
+return Object.freeze({port,evaluate,seasons,historyForDate,distanceKm,destinationOrder,viewpoints,distanceTo,shoreComparison});
 });

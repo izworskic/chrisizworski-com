@@ -68,7 +68,7 @@ test("named waterfall guide displays the correct source-credited picture and hon
   for (const p of photos.photos) {
     const html=fs.readFileSync(p.page,"utf8");
     assert.match(html, /<meta name="robots" content="index,follow,max-image-preview:large">/);
-    assert.ok(html.includes('<h1>'+p.name) || (p.id === 'montreal-falls-keweenaw' && html.includes('<h1>Montreal Falls:')),p.id);
+    assert.ok(html.includes('<h1>'+p.name) || (p.id==='munising-falls' && html.includes('<h1>Is Munising Falls open?</h1>')) || (p.id === 'montreal-falls-keweenaw' && html.includes('<h1>Montreal Falls:')),p.id);
     assert.ok(html.includes('class="upfall-verified-photo"'),p.id);
     assert.ok(html.includes('src="'+p.imageUrl.replaceAll('&','&amp;')+'"'),p.id);
     assert.ok(html.includes('content="'+p.imageUrl.replaceAll('&','&amp;')+'"'),p.id+' OG image');
@@ -79,10 +79,18 @@ test("named waterfall guide displays the correct source-credited picture and hon
     assert.ok(html.includes('historical scene, not current conditions'), p.id+" photograph must not imply real-time conditions");
     assert.ok(html.includes(p.creator),p.id+' photo author should be visibly credited');
     assert.ok(html.includes('historical scene, not current conditions'),p.id);
-    const expectedRevision = ["middle-hungarian-falls","wright-street-falls","rainbow-falls","upper-hungarian-falls","saxon-falls","pemene-falls","lower-hungarian-falls","montreal-falls-keweenaw","little-union-gorge-falls","nonesuch-falls","kakabika-falls","horseshoe-falls","mex-i-min-e-falls","superior-falls"].includes(p.id) ? "2026-11-14" : ["overlooked-falls","yellow-dog-falls"].includes(p.id) ? "2026-11-16" : "2026-11-12";
+    const expectedRevision = ["eagle-river-falls", "haven-falls", "houghton-douglass-falls", "upper-hungarian-falls", "middle-hungarian-falls", "lower-hungarian-falls", "montreal-falls-keweenaw"].includes(p.id) ? "2026-12-19" : ["laughing-whitefish-falls", "nawadaha-falls", "manido-falls", "manabezho-falls", "great-conglomerate-falls", "potawatomi-falls", "gorge-falls", "sandstone-falls", "rainbow-falls", "munising-falls", "wagner-falls", "miners-falls", "chapel-falls", "sable-falls", "elliot-falls", "sturgeon-falls", "trap-falls", "bond-falls", "upper-hungarian-falls", "middle-hungarian-falls", "lower-hungarian-falls"].includes(p.id) ? "2026-12-18" : ["middle-hungarian-falls","wright-street-falls","rainbow-falls","upper-hungarian-falls","saxon-falls","pemene-falls","lower-hungarian-falls","montreal-falls-keweenaw","little-union-gorge-falls","nonesuch-falls","kakabika-falls","horseshoe-falls","mex-i-min-e-falls","superior-falls"].includes(p.id) ? "2026-11-14" : ["overlooked-falls","yellow-dog-falls"].includes(p.id) ? "2026-11-16" : "2026-11-12";
     assert.ok(html.includes('"dateModified":"'+expectedRevision+'"'),p.id);
     assert.ok(sitemap.includes('<loc>https://chrisizworski.com/upper-peninsula-waterfalls/'+p.id+'/</loc><lastmod>'+expectedRevision+'</lastmod>'),p.id);
-    for (const other of photos.photos.filter(x=>x.id!==p.id))assert.ok(!html.includes('src="'+other.imageUrl+'"'),p.id+' must not borrow '+other.id+' photo');
+    // Only the three explicitly labeled, fully credited alternative walks may feature a second subject.
+    const primary = p.id!=='munising-falls' ? html : html.replace(/<article class="mu-walk" data-walk="(wagner|miners|chapel)">[\s\S]*?<\/article>/g,(card,name)=>{
+      const alt=photos.photos.find(x=>x.id===name+'-falls');
+      assert.ok(alt && card.includes('<h3>'+alt.name+'</h3>') && card.includes(alt.creator));
+      assert.ok(card.includes('src="'+alt.imageUrl.replaceAll('&','&amp;')+'"') && card.includes(alt.sourceUrl) && card.includes(alt.licenseUrl));
+      assert.equal((card.match(/<img /g)||[]).length,1);
+      return '';
+    });
+    for (const other of photos.photos.filter(x=>x.id!==p.id))assert.ok(!primary.replaceAll('&amp;','&').includes('src="'+other.imageUrl+'"'),p.id+' must not borrow '+other.id+' photo');
   }
 });
 

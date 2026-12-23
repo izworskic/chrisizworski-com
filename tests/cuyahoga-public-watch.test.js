@@ -98,8 +98,8 @@ test('a missing or valid historical archive never invents a continuous ship path
  assert.match(result.disclaimer,/not the continuous path sailed/);
  assert.equal(core.historicView(data,'barker-2025-07-07',99).index,1);
 });
-test('published preview is noindex, map first, source-first, accessible and has no new production dependency',()=>{
- assert.match(page,/<meta name="robots" content="noindex,follow">/);
+test('published river watch is indexable, map first, source-first, accessible and has no new production dependency',()=>{
+ assert.match(page,/<meta name="robots" content="index,follow,max-image-preview:large">/);
  assert.match(page,/rel="canonical" href="https:\/\/chrisizworski.com\/cuyahoga-freighter-watch\/"/);
  assert.match(page,/aria-pressed="true"/);
  assert.match(page,/id="cuyahoga-map"/);

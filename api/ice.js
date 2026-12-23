@@ -1,5 +1,7 @@
+import { WATERS } from '../public/michigan-ice/waters.mjs';
 import { michiganIceClock } from '../lib/michigan-ice/season.mjs';
 import { acisRange, afddFrom } from '../lib/michigan-ice/thermal.mjs';
+import { bayWeather } from '../lib/michigan-ice/bay-weather.mjs';
 import { cavesResponse } from '../lib/michigan-ice/caves.mjs';
 import { buildIceRecord, ICE_LAKES, fetchSeasonCover, seasonCoverStatus } from '../lib/michigan-ice/climatology.mjs';
 // /api/ice — server-side aggregation for the Michigan Ice Report.
@@ -18,14 +20,10 @@ const UA = { 'User-Agent': 'michigan-ice-report (chrisizworski.com/michigan-ice/
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
   'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-const REGIONS = [
-  { slug: 'saginaw-bay', acis: 'KMBS', lake: 'huron' },
-  { slug: 'houghton-lake', acis: 'KHTL', lake: null },
-  { slug: 'lake-st-clair', acis: 'KDET', lake: 'stclair' },
-  { slug: 'little-bay-de-noc', acis: 'KESC', lake: 'michigan' },
-  { slug: 'grand-traverse-bay', acis: 'KTVC', lake: 'michigan' },
-  { slug: 'burt-mullett', acis: 'KAPN', lake: null }
-];
+// One seasonal station per regional page, including Pellston for the shared page.
+export const REGIONS = Object.entries(WATERS)
+  .filter(([id,w]) => w.page === id || id === 'burt-lake')
+  .map(([,w]) => ({ slug:w.page, acis:w.airport, lake:w.lake }));
 
 function seasonStartYear(d) { return michiganIceClock(d).seasonYear; }
 function rowLabel(d) {
@@ -34,9 +32,20 @@ function rowLabel(d) {
 function pad(n) { return String(n).padStart(2, '0'); }
 
 
-function afddChange(rows, days, current) {
-  if (!rows || current === null) return null;
-  const previous = afddFrom(rows.slice(0, Math.max(0, rows.length - days)));
+// ACIS can return a dated row with a missing high or low. A placeholder
+// does not advance the observation clock or complete a comparison interval.
+function observedDay(row) {
+  return Array.isArray(row) && Number.isFinite(parseFloat(row[1])) && Number.isFinite(parseFloat(row[2]));
+}
+
+function afddChange(rows, days, current, through) {
+  if (!rows || current === null || rows.length <= days) return null;
+  const end = Date.parse(through + 'T12:00:00Z');
+  for (let i = 0; i <= days; i++) {
+    const row = rows[rows.length - 1 - i];
+    if (!observedDay(row) || row[0] !== new Date(end - i * 86400000).toISOString().slice(0, 10)) return null;
+  }
+  const previous = afddFrom(rows.slice(0, -days));
   return previous === null ? null : current - previous;
 }
 
@@ -64,15 +73,17 @@ async function coldFor(region, now) {
   return {
     slug: region.slug, station: region.acis, seasonStart: start,
     afdd: cur, normal, normalYears: norms.length,
-    change24h: afddChange(currentRows, 1, cur),
-    change72h: afddChange(currentRows, 3, cur),
-    change7d: afddChange(currentRows, 7, cur),
-    latestDate: currentRows && currentRows.length ? currentRows[currentRows.length - 1][0] : null
+    change24h: afddChange(currentRows, 1, cur, through),
+    change72h: afddChange(currentRows, 3, cur, through),
+    change7d: afddChange(currentRows, 7, cur, through),
+    latestDate: currentRows?.findLast(observedDay)?.[0] ?? null
   };
 }
 
 export default async function handler(req) {
-  if (req && new URL(req.url).searchParams.get('view') === 'caves') return cavesResponse(req);
+  const params = req && new URL(req.url).searchParams;
+  if (params?.get('view') === 'caves') return cavesResponse(req);
+  if (params?.get('view') === 'bay') return bayWeather(params.get('region'));
   const now = new Date();
   const out = {
     ok: true,

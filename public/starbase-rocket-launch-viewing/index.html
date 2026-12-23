@@ -18,15 +18,17 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="/assets/rocket-map-pins.css?v=20261107-origin-v1">
 <link rel="stylesheet" href="/starbase-rocket-launch-viewing/styles.css?v=20261116-public-gmaps">
+<script defer src="/assets/rocket-launch-day.js?v=20261215"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-Y5D2V2W7HN"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-Y5D2V2W7HN');</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://chrisizworski.com/starbase-rocket-launch-viewing/#webpage","url":"https://chrisizworski.com/starbase-rocket-launch-viewing/","name":"Where to Watch Starship Launches: Texas Viewing Atlas","description":"Three public Texas geographic viewing references, sourced road closure guidance and mission-specific launch planning connected to Rocket Launch Live USA.","datePublished":"2026-11-03","dateModified":"2026-11-28","inLanguage":"en-US","author":{"@id":"https://chrisizworski.com/#person"},"isPartOf":{"@id":"https://chrisizworski.com/#website"},"mainEntity":{"@id":"https://chrisizworski.com/starbase-rocket-launch-viewing/#guide"},"publisher":{"@id":"https://chrisizworski.com/#person"}},{"@type":"Article","@id":"https://chrisizworski.com/starbase-rocket-launch-viewing/#guide","headline":"Where to Watch a Starship Launch in South Texas","author":{"@id":"https://chrisizworski.com/#person"},"datePublished":"2026-11-03","dateModified":"2026-11-28","mainEntityOfPage":{"@id":"https://chrisizworski.com/starbase-rocket-launch-viewing/#webpage"},"publisher":{"@id":"https://chrisizworski.com/#person"}},{"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://chrisizworski.com/"},{"@type":"ListItem","position":2,"name":"Rocket Launch Live USA","item":"https://chrisizworski.com/national-tools/rocket-launch-live/"},{"@type":"ListItem","position":3,"name":"Starbase Texas Viewing Guide","item":"https://chrisizworski.com/starbase-rocket-launch-viewing/"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://chrisizworski.com/starbase-rocket-launch-viewing/#webpage","url":"https://chrisizworski.com/starbase-rocket-launch-viewing/","name":"Where to Watch Starship Launches: Texas Viewing Atlas","description":"Three public Texas geographic viewing references, sourced road closure guidance and mission-specific launch planning connected to Rocket Launch Live USA.","datePublished":"2026-11-03","dateModified":"2026-12-23","inLanguage":"en-US","author":{"@id":"https://chrisizworski.com/#person"},"isPartOf":{"@id":"https://chrisizworski.com/#website"},"mainEntity":{"@id":"https://chrisizworski.com/starbase-rocket-launch-viewing/#guide"},"publisher":{"@id":"https://chrisizworski.com/#person"}},{"@type":"Article","@id":"https://chrisizworski.com/starbase-rocket-launch-viewing/#guide","headline":"Where to Watch a Starship Launch in South Texas","author":{"@id":"https://chrisizworski.com/#person"},"datePublished":"2026-11-03","dateModified":"2026-12-23","mainEntityOfPage":{"@id":"https://chrisizworski.com/starbase-rocket-launch-viewing/#webpage"},"publisher":{"@id":"https://chrisizworski.com/#person"}},{"@type":"Person","@id":"https://chrisizworski.com/#person","name":"Chris Izworski","url":"https://chrisizworski.com/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://chrisizworski.com/"},{"@type":"ListItem","position":2,"name":"Rocket Launch Live USA","item":"https://chrisizworski.com/national-tools/rocket-launch-live/"},{"@type":"ListItem","position":3,"name":"Starbase Texas Viewing Guide","item":"https://chrisizworski.com/starbase-rocket-launch-viewing/"}]}]}</script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
 <script defer src="/assets/rocket-map-pins.js?v=20261107-origin-v1"></script>
 <script defer src="/assets/rocket-rust-viewing.js?v=20261113-network-v1"></script>
-<script src="/starbase-rocket-launch-viewing/app.js?v=20261113-rust-network-v1-gmaps-20261116-20261128-age" defer></script>
+<script src="/starbase-rocket-launch-viewing/app.js?v=20261113-rust-network-v1-gmaps-20261116-20261128-age-day1215" defer></script>
 <script defer src="/_vercel/insights/script.js"></script>
-<script defer src="/assets/rocket-foundry-handoff.js?v=20261108-v2"></script>
+<script defer src="/assets/rocket-foundry-handoff.js?v=20261108-v2-day1215"></script>
+<link rel="stylesheet" href="/assets/rocket-launch-day.css?v=20261215">
 </head>
 <body>
 <a class="sb-skip" href="#main">Skip to viewing guide</a>
@@ -38,15 +40,26 @@
   <div class="sb-hero-copy">
     <p class="sb-kicker">SOUTH TEXAS / STARSHIP / LAUNCH-WATCHING FIELD GUIDE</p>
     <h1 id="sb-hero-title">Watch Starship rise.<br><em>From the other side of the water.</em></h1>
-    <p>Starship stands across the water from South Padre Island. When it flies, the view from the Gulf shore can be extraordinary: a distant tower, a bright engine plume and then the sound rolling across the water. Start with <strong>Isla Blanca County Park</strong> or another documented public site, not the restricted pad or Highway 4.</p>
+<div class="launch-brief" data-launch-brief="texas">
+  <div class="launch-reading" role="status">
+    <div class="launch-region">Starbase launch schedule · Central time</div>
+    <span data-day-heading>Launch calendar</span>
+    <strong data-day-clock>Check the flight with SpaceX.</strong>
+    <span data-day-detail></span>
+  </div>
+  <strong class="launch-question">Where can I see Starship from shore?</strong>
+  <div class="launch-advice">Start across the water at Isla Blanca County Park on South Padre Island. Compare the mainland view at Jaime J. Zapata before you drive. Check local hours and closures.</div>
+  <div class="launch-choices"><a href="#isla-blanca" data-day-place="isla-blanca">Isla Blanca</a><a href="#zapata" data-day-place="zapata">Zapata</a><a href="https://www.starbase.texas.gov/beach-road-access">Road closures</a></div>
+</div>
     <div class="sb-hero-actions"><a class="sb-primary" href="#viewing-map">Compare viewing places</a><a class="sb-secondary" href="#sb-mission-desk">Check your launch window</a></div>
     <div class="sb-hero-notes"><span>3 mapped public geography references</span><span>Official city closure notices</span><span>Live national mission handoff</span></div>
   </div>
   <figure class="sb-hero-photo">
-    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/SpaceX_IFT-5_Launch_(54063581561).jpg?width=960" width="800" height="537" alt="Starship climbing from Starbase in the October 2024 fifth integrated flight test; archival photo, not a current mission" fetchpriority="high" decoding="async">
+    <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/SpaceX_IFT-5_Launch_%2854063581561%29.jpg/960px-SpaceX_IFT-5_Launch_%2854063581561%29.jpg" width="800" height="537" alt="Starship climbing from Starbase in the October 2024 fifth integrated flight test; archival photo, not a current mission" fetchpriority="high" decoding="async">
     <figcaption>Archival Starship Flight 5, Oct. 13, 2024. Photo: Steve Jurvetson, <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</a>. <a href="https://commons.wikimedia.org/wiki/File:SpaceX_IFT-5_Launch_(54063581561).jpg" target="_blank" rel="noopener noreferrer">Original image and credit</a>. Not the selected launch.</figcaption>
   </figure>
 </section>
+<details class="launch-story"><summary>What to expect from South Padre Island</summary><p>Starship stands across the water from South Padre Island. When it flies, the view from the Gulf shore can be extraordinary: a distant tower, a bright engine plume and then the sound rolling across the water. Start with <strong>Isla Blanca County Park</strong> or another documented public site, not the restricted pad or Highway 4.</p></details>
 <section class="sb-quick" aria-label="Launch viewing first answer">
   <div class="sb-quick-header"><span class="sb-label">THE VIEWING DECISION</span><strong>Don't drive toward the launch pad to watch liftoff.</strong></div>
   <p>If this is your first Starship launch, <strong>Isla Blanca County Park</strong> is a well-documented public place to begin. The Jaime J. Zapata boat ramp is a mainland alternative to investigate if you'd rather avoid the island crossing, but its launch-day hours and pad sightline are not independently confirmed. A lighthouse tour is an optional daytime Port Isabel outing, never an assumed night-launch viewpoint.</p>

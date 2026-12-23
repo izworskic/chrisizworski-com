@@ -5403,7 +5403,7 @@
       "name": "Calumet River Freighter & Bridge Watch",
       "canonical": "https://chrisizworski.com/calumet-freighter-watch/",
       "aliases": [],
-      "kind": "source-backed-live-pilot",
+      "kind": "source-backed-live-watch",
       "cluster": "great-lakes-shipping",
       "primaryIntent": "Chicago Calumet River ship watching, recent AIS reports, public viewing and bridge context",
       "seasons": [
@@ -5430,8 +5430,8 @@
       ],
       "networkRole": "supporting-destination",
       "searchTreatment": {
-        "status": "noindex-pilot",
-        "note": "River watch page explicitly remains noindex,follow. Listed in Great Lakes discovery pages without claiming its own indexed search intent."
+        "status": "active",
+        "note": "River-specific viewing places, bridge context and recent reports. No continuous coverage or arrival forecast is promised."
       },
       "searchEvidence": {
         "status": "not-measured",
@@ -5447,7 +5447,7 @@
       "name": "Cuyahoga River Freighter & Bridge Watch",
       "canonical": "https://chrisizworski.com/cuyahoga-freighter-watch/",
       "aliases": [],
-      "kind": "source-backed-live-pilot",
+      "kind": "source-backed-live-watch",
       "cluster": "great-lakes-shipping",
       "primaryIntent": "Cleveland Cuyahoga River ship watching, recent AIS reports, public viewing and bridge context",
       "seasons": [
@@ -5474,8 +5474,8 @@
       ],
       "networkRole": "supporting-destination",
       "searchTreatment": {
-        "status": "noindex-pilot",
-        "note": "River watch page explicitly remains noindex,follow. Listed in Great Lakes discovery pages without claiming its own indexed search intent."
+        "status": "active",
+        "note": "River-specific viewing places, bridge context and recent reports. No continuous coverage or arrival forecast is promised."
       },
       "searchEvidence": {
         "status": "not-measured",
@@ -8931,6 +8931,14 @@
     },
     {
       "from": "michigan-snow-totals",
+      "to": "xc-live",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "winter",
+      "reason": "Check grooming and trail evidence at a specific nearby Nordic system after looking up snowfall for a town."
+    },
+    {
+      "from": "michigan-snow-totals",
       "to": "xc-planning",
       "type": "decision-next",
       "strength": "strong",
@@ -10496,6 +10504,14 @@
       "strength": "strong",
       "surface": "garden",
       "reason": "Once a variety is chosen, the finder shows which stores sell it and what each charges per seed."
+    },
+    {
+      "from": "seed-finder",
+      "to": "planting-calendar",
+      "type": "decision-next",
+      "strength": "optional",
+      "surface": "garden",
+      "reason": "Use a Michigan frost station to plan indoor starts and hardening for saved tomatoes and peppers."
     },
     {
       "from": "seed-finder",

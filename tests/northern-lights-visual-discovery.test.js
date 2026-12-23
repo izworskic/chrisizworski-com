@@ -157,11 +157,11 @@ test("Northern Lights retains its live decision layer, visible creator identity 
   const scriptEnd = html.indexOf("</script>", scriptStart);
   const pageSchema = JSON.parse(html.slice(scriptStart + scriptOpen.length, scriptEnd));
   const webPage = pageSchema["@graph"].find(item => item["@type"] === "WebPage");
-  assert.equal(webPage.dateModified, "2026-12-11");
+  assert.equal(webPage.dateModified, "2026-12-15");
   for (const sitemapPath of ["public/sitemap.xml", "public/sitemap-aurora-states.xml"]) {
     const xml = read(sitemapPath);
     const routeIndex = xml.indexOf(`<loc>${canonical}</loc>`);
     assert.ok(routeIndex >= 0, sitemapPath + " contains the canonical route");
-    assert.ok(xml.slice(routeIndex, routeIndex + 200).includes("<lastmod>2026-12-11</lastmod>"), sitemapPath + " freshness matches the page");
+    assert.ok(xml.slice(routeIndex, routeIndex + 200).includes("<lastmod>2026-12-15</lastmod>"), sitemapPath + " freshness matches the page");
   }
 });

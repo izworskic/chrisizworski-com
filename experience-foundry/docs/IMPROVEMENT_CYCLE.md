@@ -10,6 +10,8 @@ Acceptance now requires the selected mission or place to produce a **visible, so
 
 ## Choose work before choosing a layout
 
+Use [decision value](../../docs/DECISION_VALUE.md) to compare each opportunity with the strongest existing answer. Replay the same visitor choice with one driver changed, one removed and evidence unavailable. Capture the rendered action and why it changed. A list of readings alone cannot demonstrate a gain.
+
 Start with the actual unfinished visitor task. Read the source, use the existing experience, inspect current PRs and identify reusable intelligence. Record dated evidence, including uncertainty. Investigate at least three opportunities; name the changed outcome, existing capabilities, effort and risks for each. Select using an explicit tradeoff, not invented traffic estimates or a numerical score with no measured basis.
 
 Compare at least three **credible** designs for the selected opportunity under Experience OS 2.0. All must be feasible and useful. A deliberately misleading GO indicator is not a credible alternative to a cautious link. Review what a visitor sees first, what choice they make, what changes in response, what they can finish and why the design fits this particular tool. The structural checker catches missing and duplicate descriptions; it cannot certify imagination or detect a sophisticated strawman. The agent must perform and record the substantive review required by Experience OS.

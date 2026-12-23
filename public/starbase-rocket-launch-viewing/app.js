@@ -266,6 +266,7 @@
   displayPad();selection();
  }
  async function loadMission(id,fromExpired=false){
+  window.RocketDay?.pending();
   const seq=++state.request,query=new URLSearchParams({region:'texas'});
   if(id&&UUID.test(id))query.set('launchId',id);
   const select=$('sb-mission-picker');select.disabled=true;
@@ -280,8 +281,10 @@
    if(!response.ok||!data.ok||data.region?.id!=='texas')throw Error(data.error||'Schedule unavailable');
    admitRocketSchedule(data);
       showMission(data,fromExpired);
+      window.RocketDay?.show(data,data.selectedLaunch,fromExpired);
   }catch(error){
    if(seq!==state.request)return;
+   window.RocketDay?.show(null,null);
    select.disabled=true;set('sb-mission-name','Starship launch calendar unavailable');
    set('sb-mission-time','No current liftoff target confirmed');
    set('sb-mission-source','The launch calendar isn’t loading. Check SpaceX for the next flight; an outage here doesn’t mean a launch happened or was scrubbed.');
