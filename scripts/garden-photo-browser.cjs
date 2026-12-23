@@ -54,7 +54,9 @@ async function verify(browser, width, js = true) {
     'press', 'speaking', 'media', 'chris-izworski-biography', 'chris-izworski-emergency-management',
     'chris-izworski-apco', 'chris-izworski-michigan-911-committee', 'heirloom-variety-matchmaker',
     'great-lakes-buoys', 'great-lakes-birding', 'seed-starting-guide', 'heirloom-seed-saving-guide',
-    'michigan-gardening'
+    'michigan-gardening',
+    'companion-planting-zone-6a', 'zone-6a-planting-calendar', 'seed-saving-lab',
+    'herbs-michigan', 'michigan-garden-pest-watch', 'heirloom-tomatoes-michigan'
   ];
   for (const slug of stories) {
     await open('/' + slug + '/');
@@ -107,7 +109,7 @@ async function verify(browser, width, js = true) {
     await page.close();
     return;
   }
-  for (const slug of ['flowers', 'tomatoes', 'saginaw-bay', 'garden', 'seed-saving']) {
+  for (const slug of ['flowers', 'tomatoes', 'saginaw-bay', 'garden', 'seed-saving', 'kitchen']) {
     await page.locator('#collections a[href="#' + slug + '"]').click();
     assert.equal(new URL(page.url()).hash, '#' + slug);
     const first = page.locator('#' + slug + ' .original').first();
