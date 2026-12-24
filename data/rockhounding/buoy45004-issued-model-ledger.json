@@ -1,7 +1,7 @@
 {
   "schemaVersion": "offshore-model-issues-45004-v1",
   "source": "NOAA_GLWU_GRIB2",
-  "generatedAt": "2026-12-23T20:08:24.000Z",
+  "generatedAt": "2026-12-24T00:41:36.000Z",
   "stationId": "45004",
   "retentionDays": 21,
   "cycles": [
