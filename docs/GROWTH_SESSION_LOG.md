@@ -1,3 +1,7 @@
+### 2026-12-24 | Saginaw Bay photo and Pictured Rocks document routing
+
+The shoreline profile uses Chris’s existing Saginaw Bay photograph and the credit from frame 127. Its preview, image sitemap and visible image reference the same file. All 31 additional document pairs returned matching HTML on the trip planner and main site before this repair. Only exact document forms are redirected to their verified address. The compiled route now takes 3,573 characters. Two matcher versions preserved all existing paths in the local comparison. No new feeds, functions, schedules or advertising settings. The prior release #2484 passed and deployed at 607bf45. Search Console data show different device mixes. AdSense was not resampled. After release, verify all document pairs and the shoreline image on both public hosts.
+
 ### 2026-12-24 | Middleware route budget
 
 PR #2483 passed 22 workflows and merged at f6a478d. Vercel built the commit but failed at the output stage twice. The preceding release remained available. Replaying the matcher compiler produced a 4,548-character source against the 4,096-character limit. The repair preserves the same four profile redirects and removes three redundant child wildcards covered by the national route. The combined source now measures 3,927 characters. This change has no new endpoints, schedules, data sources or ad behavior. The previous search review found a shift among pages. AdSense was not resampled. After deployment, check the four profile destinations, planner and national routes on their live hosts.

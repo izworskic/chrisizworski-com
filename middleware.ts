@@ -32,20 +32,50 @@ const PICTURED_ROCKS_TITLE = 'Pictured Rocks Trip Planner 2027: Map, Itinerary &
 const PICTURED_ROCKS_DESCRIPTION = 'Plan Pictured Rocks National Lakeshore with an interactive map, current weather and access, best stops, boat vs. hike choices, and 1- or 2-day itineraries.';
 const PICTURED_ROCKS_H1 = 'Pictured Rocks National Lakeshore Trip Planner';
 const PICTURED_ROCKS_SOCIAL_IMAGE = 'https://www.nps.gov/common/uploads/structured_data/683601AF-F157-7262-38F31A30A2EA6224.jpg?maxHeight=800&maxWidth=1200&quality=90';
-const PICTURED_ROCKS_PROFILE_ALIASES = new Map([
-  ['/chris-izworski-biography', '/chris-izworski-biography/'],
-  ['/chris-izworski-biography/', '/chris-izworski-biography/'],
-  ['/chris-izworski-biography/index.html', '/chris-izworski-biography/'],
-  ['/timeline', '/timeline/'],
-  ['/timeline/', '/timeline/'],
-  ['/timeline/index.html', '/timeline/'],
-  ['/chris-izworski-photos', '/chris-izworski-photos/'],
-  ['/chris-izworski-photos/', '/chris-izworski-photos/'],
-  ['/chris-izworski-photos/index.html', '/chris-izworski-photos/'],
-  ['/chris-izworski-trout-fishing', '/chris-izworski-trout-fishing/'],
-  ['/chris-izworski-trout-fishing/', '/chris-izworski-trout-fishing/'],
-  ['/chris-izworski-trout-fishing/index.html', '/chris-izworski-trout-fishing/'],
-]);
+// Only these reviewed main-site documents move off the planner. Never infer
+// destinations from arbitrary paths, files or new sitemap entries at runtime.
+const PICTURED_ROCKS_PROFILE_ALIASES = new Map<string, string>();
+for (const canonical of [
+  '/case-studies/',
+  '/chris-izworski-911/',
+  '/chris-izworski-ai-911/',
+  '/chris-izworski-apco/',
+  '/chris-izworski-author/',
+  '/chris-izworski-bay-city/',
+  '/chris-izworski-biography/',
+  '/chris-izworski-bridge-michigan/',
+  '/chris-izworski-emergency-management/',
+  '/chris-izworski-freighter-view-farms/',
+  '/chris-izworski-gpt-trainer-case-study/',
+  '/chris-izworski-michigan-911-committee/',
+  '/chris-izworski-mlive/',
+  '/chris-izworski-nena-the-call/',
+  '/chris-izworski-news-coverage/',
+  '/chris-izworski-photos/',
+  '/chris-izworski-prepared911/',
+  '/chris-izworski-public-records/',
+  '/chris-izworski-publications/',
+  '/chris-izworski-save-our-shoreline/',
+  '/chris-izworski-trout-fishing/',
+  '/chris-izworski-trout-rivers/',
+  '/chris-izworski-wcmu-public-radio/',
+  '/chris-izworski-wnem-tv5/',
+  '/chris-izworski-wsgw/',
+  '/citations/',
+  '/great-lakes-birding/',
+  '/great-lakes-gazette/',
+  '/media/',
+  '/michigan-trout-streams/',
+  '/outdoor-photo-journal/',
+  '/press/',
+  '/projects/',
+  '/speaking/',
+  '/timeline/',
+]) {
+  PICTURED_ROCKS_PROFILE_ALIASES.set(canonical, canonical);
+  PICTURED_ROCKS_PROFILE_ALIASES.set(canonical.slice(0, -1), canonical);
+  PICTURED_ROCKS_PROFILE_ALIASES.set(canonical + 'index.html', canonical);
+}
 const PICTURED_ROCKS_MAIN_SITE_PREFIXES = [
   '/upper-peninsula-waterfalls',
   '/northern-lights-michigan',
@@ -240,12 +270,7 @@ export const config = {
     '/upper-peninsula-waterfalls/:path*',
     '/',
     '/index.html',
-    '/northern-lights-michigan/:path*',
-    '/soo-locks/:path*',
-    '/st-lawrence-seaway/:path*',
-    '/eisenhower-lock/:path*',
-    '/fall-color/:path*',
-    '/mackinac-bridge-live/:path*',
+    '/(northern-lights-michigan|soo-locks|st-lawrence-seaway|eisenhower-lock|fall-color|mackinac-bridge-live)/:path*',
     '/nyc-crossing',
     '/nyc-crossing/',
     '/nyc-crossing/index.html',
@@ -262,29 +287,21 @@ export const config = {
     '/michigan-winter-weekends',
     '/michigan-winter-weekends/',
     '/michigan-winter-weekends/index.html',
-    '/great-lakes-beaches/:path*',
+    '/(great-lakes-beaches|great-lakes-buoys|great-lakes|saginaw-bay-ecology|michigan-ice)/:path*',
     '/duluth-canal-park/:path*',
     '/sunshine-skyway-bridge/:path*',
     '/great-lakes-freighter-tracking/:path*',
-    '/michigan-ice/:path*',
-    '/great-lakes-buoys/:path*',
-    '/saginaw-bay-ecology/:path*',
     '/tools/:path*',
-    '/great-lakes/:path*',
     '/up-north-michigan/:path*',
-    '/michigan-border-wait-times/:path*',
+    '/(michigan-border-wait-times|niagara-border-crossing|peace-bridge-wait-times|rainbow-bridge-wait-times|lewiston-queenston-bridge-wait-times|whirlpool-rapids-bridge-crossing)/:path*',
     '/michigan-snow-totals/:path*',
     // Includes Grand Coulee, Platte Crane and Fort Madison subpaths on all hosts.
     '/national-tools/:path*',
-    '/niagara-border-crossing/:path*',
-    '/peace-bridge-wait-times/:path*',
-    '/rainbow-bridge-wait-times/:path*',
-    '/lewiston-queenston-bridge-wait-times/:path*',
-    '/whirlpool-rapids-bridge-crossing/:path*',
     '/about/:path*',
     '/chris-izworski/:path*',
-    // One matcher for the exact profile aliases below the 4,096-character route limit.
-    '/((?:chris-izworski-(?:biography|photos|trout-fishing)|timeline)(?:/index[.]html|/)?)',
+    // Vercel compiles all matchers into a single route. The tests compare
+    // this static expression to the reviewed documents and check its size.
+    '/((?:chris-izworski-(?:911|ai-911|apco|author|bay-city|biography|bridge-michigan|emergency-management|freighter-view-farms|gpt-trainer-case-study|michigan-911-committee|mlive|nena-the-call|news-coverage|photos|prepared911|public-records|publications|save-our-shoreline|trout-fishing|trout-rivers|wcmu-public-radio|wnem-tv5|wsgw)|case-studies|citations|great-lakes-birding|great-lakes-gazette|media|michigan-trout-streams|outdoor-photo-journal|press|projects|speaking|timeline)(?:/index[.]html|/)?)',
     '/chris-izworski-source-guide/:path*',
     '/lake-superior-circle-tour/:path*',
     '/manistee-river-map/:path*',

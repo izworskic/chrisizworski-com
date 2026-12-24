@@ -52,7 +52,8 @@ test('pilot pages preserve canonical, indexable, crawlable answer surfaces', () 
   }
 });
 
-test('Pictured Rocks host redirects tracked main-site decision routes to primary canonical host', () => {
+const { assertMainSiteFamily } = require('./helpers/pictured-rocks-response.cjs');
+test('Pictured Rocks host redirects tracked main-site decision routes to primary canonical host', async () => {
   assert.match(middleware, /const PRIMARY_SITE_URL = 'https:\/\/chrisizworski\.com';/);
   assert.match(middleware, /function isPicturedRocksMainSiteLeak/);
   assert.match(middleware, /host === PICTURED_ROCKS_HOST && isPicturedRocksMainSiteLeak\(url\.pathname\)/);
@@ -71,7 +72,7 @@ test('Pictured Rocks host redirects tracked main-site decision routes to primary
   ];
   for (const prefix of prefixes) {
     assert.ok(middleware.includes(`'/${prefix}'`), `redirect prefix missing: ${prefix}`);
-    assert.ok(middleware.includes(`'/${prefix}/:path*'`), `middleware matcher missing: ${prefix}`);
+    await assertMainSiteFamily(prefix);
   }
 });
 

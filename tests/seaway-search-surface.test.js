@@ -92,13 +92,14 @@ test('Seaway sitemap index and robots point to live canonical collections withou
     'The Seaway now contains a new Rideau visitor handoff; Eisenhower publication remains unchanged. Each sitemap and page must still match its own source-owned date.');
 });
 
-test('wrong-host copies of both Seaway pages redirect using the existing Pictured Rocks guard, not the primary host',()=>{
+const { assertMainSiteFamily } = require('./helpers/pictured-rocks-response.cjs');
+test('wrong-host copies of both Seaway pages redirect using the existing Pictured Rocks guard, not the primary host',async ()=>{
   const start=middleware.indexOf('const PICTURED_ROCKS_MAIN_SITE_PREFIXES');
   const end=middleware.indexOf('];',start);
   const guard=middleware.slice(start,end);
   for(const slug of Object.keys(seo)){
     assert.ok(guard.includes("'/"+slug+"'"),slug+' is a wrong-host leak');
-    assert.ok(middleware.includes("'/"+slug+"/:path*'"),slug+' has middleware matcher');
+    await assertMainSiteFamily(slug);
   }
   assert.ok(middleware.includes('host === PICTURED_ROCKS_HOST && isPicturedRocksMainSiteLeak(url.pathname)'));
   assert.ok(middleware.includes('return Response.redirect(canonical, 308)'));
