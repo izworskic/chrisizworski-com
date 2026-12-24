@@ -41,8 +41,8 @@ test('profile connects three authentic visible images to the canonical Person wi
 });
 test('relevant tool and author pages add distinct photos, not new previews or invented photo credits', () => {
   for (const [route, slug, type, key] of [
-    ['/chris-izworski-trout-rivers/', 'trout-below-rapids', 'Article', 'associatedMedia'],
-    ['/michigan-paddling-map/', 'canoe-packs', 'WebPage', 'image'],
+    ['/chris-izworski-trout-rivers/', 'canoe-catch', 'Article', 'associatedMedia'],
+    ['/michigan-paddling-map/', 'paddle-wake', 'WebPage', 'image'],
     ['/michigan-gardening/', 'raised-bed-radishes', 'CollectionPage', 'image']
   ]) {
     const photo = original(slug);
