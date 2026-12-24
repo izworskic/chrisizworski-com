@@ -15,7 +15,7 @@ ICE_ROOT_DATE_MODIFIED = "2026-12-18" # Local contact and report date comparison
 # Sub-pages (ice safety, freezing degree days, ice cover history) gained their
 # dateModified on 2026-08-25. Keep this separate from the root/region date: the stamper
 # only corrects stamps FORWARD, so an overstated date would never be walked back.
-ICE_SUBPAGE_DATE_MODIFIED = "2026-10-24"
+ICE_SUBPAGE_DATE_MODIFIED = "2026-12-24"  # Author link now identifies the Great Lakes Levels profile.
 ICE_HISTORY_DATE_MODIFIED = "2026-11-25"  # Only the history page changes this date.
 ICE_HUB_DATE_MODIFIED = "2026-12-19"  # Water profiles, wind and imagery shortcuts.
 ICE_HUB_SEARCH_PREVIEW = {

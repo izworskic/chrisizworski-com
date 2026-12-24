@@ -21,8 +21,7 @@ const HUB_VISUAL_DISCOVERY=Object.freeze({
  dateCreated:'2012-01-13',
  creditText:'Photo by Mr Swordfish2 via Wikimedia Commons, CC BY-SA 4.0.'
 });
-const liftUpdate='2026-12-20';
-const today='2026-12-10'; // Editorial update: natural-snow verdict layer added to the hub and all resort pages.
+const today='2026-12-24'; // The hub and all resort bylines now link to the author profile.
 // Search-title promise is gated on approved operator report connections.
 const officialSourceCount=RESORTS.filter(r=>r.kind==='downhill'&&SOURCES[r.slug]).length;
 const canTitleOpen=titleCanClaimOpen(officialSourceCount);
@@ -108,7 +107,6 @@ function pageShell({title,description,url,h1,subtitle,content,slug=null,visualDi
  if(title.length>60||description.length>158)throw Error('Search snippet length: '+title+' '+description);
  const pilot=slug==='nubs-nob';
  const webPage={'@type':'WebPage','@id':url+'#page',url,name:title,description,dateModified:today,author:{'@id':P},publisher:{'@id':P},isPartOf:{'@id':'https://chrisizworski.com/#website'}};
- if(pilot)webPage.dateModified=liftUpdate;
  if(visualDiscovery)webPage.primaryImageOfPage={'@id':url+'#primary-image'};
  const json=[
  person(),webPage,
@@ -330,7 +328,7 @@ const urls=[base,...RESORTS.map(r=>base+r.slug+'/')];
 for(const sitemap of ['public/sitemap.xml','public/sitemap-winter.xml']){
 let xml=fs.readFileSync(sitemap,'utf8');
 for(const url of urls){
- const modified=url===base+'nubs-nob/'?liftUpdate:today;
+ const modified=today;
  const loc='<loc>'+url+'</loc>';let found=false;
  xml=xml.replace(/<url>[\s\S]*?<\/url>/g,block=>{
   if(!block.includes(loc))return block;found=true;

@@ -5,7 +5,7 @@
  *
  * Enforces two non-negotiable mandates:
  *   1. ZERO LOSS (L(x) = 0) on Personal Entity & "Chris Izworski" Name-SERP signals:
- *      - All 16 <link rel="me"> tags preserved
+ *      - All 12 personal profiles preserved in <link rel="me">
  *      - Canonical #person JSON-LD, #primaryimage, and subjectOf NewsArticles/ProfilePages preserved
  *      - 100% verbatim word-for-word preservation of all 19 biographical and project prose paragraphs
  *      - 100% preservation of all internal authority spoke links and external owned/citation links
@@ -46,23 +46,21 @@ const norm = (str) =>
 
 const normalizedHtmlText = norm(html);
 
+// rel=me identifies personal profiles. The external link check below separately
+// protects access to the garden, news, planner and tool homepages.
 const REQUIRED_REL_ME = [
+  'https://www.linkedin.com/in/chris-izworski-15294510',
   'https://github.com/izworskic',
   'https://izworskic.github.io/',
-  'https://michigantroutreport.com',
-  'https://daily.michigantroutreport.com',
-  'https://michiganbirdingreport.com',
-  'https://daily.michiganbirdingreport.com',
-  'https://gazette.chrisizworski.com',
-  'https://lawn.chrisizworski.com',
-  'https://picturedrocks.chrisizworski.com',
-  'https://freighterviewfarms.com',
-  'https://www.linkedin.com/in/chris-izworski-15294510',
   'https://www.wikidata.org/wiki/Q138283432',
+  'https://orcid.org/0009-0002-7268-6083',
   'https://medium.com/@izworski',
   'https://about.me/chrisizworski',
-  'https://aibreakdown5.wordpress.com',
-  'https://orcid.org/0009-0002-7268-6083',
+  'https://www.youtube.com/@izworskic',
+  'https://freighterviewfarms.com/about/',
+  'https://michigantroutreport.com/chris-izworski/',
+  'https://michiganbirdingreport.com/chris-izworski',
+  'https://gazette.chrisizworski.com/chris-izworski',
 ];
 
 const VERBATIM_PROSE_PARAGRAPHS = [
@@ -157,6 +155,8 @@ const REQUIRED_EXTERNAL_LINKS = [
 // ---------------------------------------------------------------------------
 const lossViolations = [];
 
+const profiles = [...html.matchAll(/<link rel="me" href="([^"]+)">/g)].map(m => m[1]);
+if (profiles.length !== REQUIRED_REL_ME.length) lossViolations.push('Unexpected or duplicate personal profile');
 for (const url of REQUIRED_REL_ME) {
   if (!html.includes(`<link rel="me" href="${url}">`)) {
     lossViolations.push(`Missing <link rel="me" href="${url}">`);
@@ -225,7 +225,7 @@ const hasCreatorItemList = jsonLdBlocks.some((b) => {
 
 // Dimension 1: V_entity (30 pts) — Personal Name SERP & Multi-Slot Ownership
 scoreItem('V_entity', 6, /<h1[^>]*>[\s\S]*?Chris Izworski[\s\S]*?<\/h1>/.test(html), 'Exact H1 "Chris Izworski" anchors the masthead hierarchy');
-scoreItem('V_entity', 8, REQUIRED_REL_ME.every((u) => html.includes(`<link rel="me" href="${u}">`)) && jsonLdBlocks.length >= 2, 'All 16 rel="me" tags + canonical #person & subjectOf JSON-LD intact');
+scoreItem('V_entity', 8, REQUIRED_REL_ME.every((u) => html.includes(`<link rel="me" href="${u}">`)) && jsonLdBlocks.length >= 2, 'All 12 personal profiles + canonical #person & subjectOf JSON-LD intact');
 scoreItem('V_entity', 6, hasCreatorItemList, 'Creator ItemList JSON-LD explicitly binds #person (Chris Izworski) to flagship tools, field guides & publications');
 scoreItem('V_entity', 6, VERBATIM_PROSE_PARAGRAPHS.every((p) => normalizedHtmlText.includes(norm(p))) && html.includes('itemprop="image"'), '100% verbatim preservation of all 19 biographical & project prose paragraphs + portrait itemprop="image"');
 scoreItem('V_entity', 4, html.includes('id="positive-search-targets"') && html.includes('id="verified-source-pages"') && html.includes('class="related-cluster'), 'All 3 verified source/coverage clusters structured and crawlable');
