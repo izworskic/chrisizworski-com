@@ -80,3 +80,30 @@ test('garden shelf and ski bylines go to pages, and career dates cite the county
     assert.match(page(slug), /baycountymi\.gov\/Docs\/BoardComm\/2013\/02-12-13%20Results\.pdf/);
   }
 });
+
+test('shoreline profile uses the original Saginaw Bay scene and credit everywhere', () => {
+  const slug = 'chris-izworski-save-our-shoreline';
+  const html = page(slug);
+  const graph = nodes(html);
+  const profilePage = graph.find(n => n['@id'] === origin + '/' + slug + '/');
+  const photo = graph.find(n => n['@type'] === 'ImageObject');
+  const journal = page('chris-izworski-photos');
+  const original = nodes(journal).flatMap(n => n.hasPart || []).flatMap(section => section.image || [])
+    .find(n => n['@id'] === origin + '/chris-izworski-photos/#image-127');
+  assert.ok(original);
+  assert.deepEqual(photo, original);
+  assert.equal(profilePage.primaryImageOfPage['@id'], photo['@id']);
+  assert.equal(photo.creator['@id'], author);
+  assert.equal(photo.creditText, 'Chris Izworski · Freighter View Farms');
+  const figure = html.match(/<figure class="bay-photo">([\s\S]*?)<\/figure>/)[1];
+  assert.ok(figure.includes('src="' + new URL(photo.contentUrl).pathname + '"'));
+  assert.ok(figure.includes('width="1280" height="853"'));
+  assert.ok(figure.includes('/chris-izworski-photos/#frame-127'));
+  assert.match(figure, /Photograph by .*Chris Izworski/);
+  for (const key of ['og:image', 'twitter:image', 'thumbnail', 'image']) {
+    assert.ok(html.includes('"' + key + '" content="' + photo.contentUrl + '"'), key);
+  }
+  const map = read('public/image-sitemap.xml').split('<url>').find(x => x.includes('<loc>' + profilePage.url + '</loc>'));
+  assert.ok(map.split('</url>')[0].includes('<image:loc>' + photo.contentUrl + '</image:loc>'));
+  assert.doesNotMatch(html, /noimageindex|noindex|nofollow/);
+});
