@@ -591,7 +591,12 @@ const index=(ageDays,now=Date.now())=>({schema:1,generatedAt:new Date(now-ageDay
    const {ctx,page}=await open(390,{now:new Date('2026-12-15T17:00:00Z')});
    page.setDefaultTimeout(7000);
    await page.goto(BASE+'/');
-   await page.locator('#home-shelf-garden a[href="/michigan-gardening/"]').click();
+   const gardenLinks=page.locator('#home-shelf-garden a[href="/michigan-gardening/"]');
+   assert.equal(await gardenLinks.and(page.locator('[data-placement="home-featured"]')).count(),1);
+   const allGardenTools=gardenLinks.and(page.locator('[data-placement="home-shelf-garden"]'));
+   assert.equal(await allGardenTools.count(),1);
+   assert.match(await allGardenTools.innerText(),/See all garden tools/i);
+   await allGardenTools.click();
    await page.locator('#sp-book').waitFor();
    assert.ok(await page.locator('#sp-actions').evaluate(el=>el.getBoundingClientRect().bottom<=844));
    await page.screenshot({path:OUT+'/garden-home-390.png'});
