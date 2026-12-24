@@ -1,3 +1,7 @@
+### 2026-12-24 | Profile photography and contextual outdoor images
+
+The primary biography retains the garden portrait and its existing preview, and now connects the published professional portrait and canoe photograph to the same Person. Existing trout rivers, paddling map and garden pages feature distinct collection photographs beside relevant editorial content. The original image URLs, gallery credits, primary previews, canonical addresses, tool logic and ads are unchanged. The image sitemap lists the new placements without duplicate entries. Regression coverage checks actual visible markup, original collection metadata, stable identifiers and sitemap links. No new gallery, tool or data source.
+
 ### 2026-12-24 | Saginaw Bay photo and Pictured Rocks document routing
 
 The shoreline profile uses Chris’s existing Saginaw Bay photograph and the credit from frame 127. Its preview, image sitemap and visible image reference the same file. All 31 additional document pairs returned matching HTML on the trip planner and main site before this repair. Only exact document forms are redirected to their verified address. The compiled route now takes 3,573 characters. Two matcher versions preserved all existing paths in the local comparison. No new feeds, functions, schedules or advertising settings. The prior release #2484 passed and deployed at 607bf45. Search Console data show different device mixes. AdSense was not resampled. After release, verify all document pairs and the shoreline image on both public hosts.

@@ -30,9 +30,11 @@
         "@type": "Organization",
         "name": "Prepared"
       },
-      "image": {
-        "@id": "https://chrisizworski.com/#primaryimage"
-      },
+      "image": [
+        { "@id": "https://chrisizworski.com/#primaryimage" },
+        { "@id": "https://chrisizworski.com/assets/portraits/chris-izworski.webp" },
+        { "@id": "https://chrisizworski.com/assets/outdoor-journal/chris-izworski-wooden-paddle.webp" }
+      ],
       "sameAs": [
         "https://www.linkedin.com/in/chris-izworski-15294510",
         "https://github.com/izworskic",
@@ -68,8 +70,11 @@
         "@type": "Place",
         "name": "Bay City, Michigan"
       },
-      "representativeOfPage": true
+      "representativeOfPage": true,
+      "about": { "@id": "https://chrisizworski.com/#person" }
     },
+    {"@type":"ImageObject","@id":"https://chrisizworski.com/assets/portraits/chris-izworski.webp","url":"https://chrisizworski.com/assets/portraits/chris-izworski.webp","contentUrl":"https://chrisizworski.com/assets/portraits/chris-izworski.webp","width":1024,"height":1024,"encodingFormat":"image/webp","name":"Chris Izworski","caption":"Chris Izworski in a gray suit and tie on a tree-lined sidewalk","about":{"@id":"https://chrisizworski.com/#person"}},
+    {"@type":"ImageObject","@id":"https://chrisizworski.com/assets/outdoor-journal/chris-izworski-wooden-paddle.webp","contentUrl":"https://chrisizworski.com/assets/outdoor-journal/chris-izworski-wooden-paddle.webp","url":"https://chrisizworski.com/outdoor-photo-journal/#wooden-paddle","name":"Chris Izworski resting a wooden paddle across a canoe on a wooded lake","caption":"With the blade out of the water, the ripples open up behind the canoe.","creditText":"Chris Izworski collection","about":{"@id":"https://chrisizworski.com/#person"},"width":1600,"height":1200,"encodingFormat":"image/webp"},
     {
       "@type": "ProfilePage",
       "@id": "https://chrisizworski.com/chris-izworski/",
@@ -386,6 +391,11 @@ h2.sh{font-size:21px;font-weight:normal;color:#2c5f2d;margin:34px 0 12px;border-
 .fv-portrait img{display:block;width:100%;height:auto}
 .fv-portrait figcaption{font-size:.85rem;line-height:1.45;margin-top:6px;color:#4b5948}
 .fv-bio{clear:both}
+.profile-photo-pair{clear:both;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem;margin:1.25rem 0 1.75rem}
+.profile-photo-pair figure{margin:0;min-width:0}
+.profile-photo-pair img{display:block;width:100%;height:auto;max-width:260px}
+.profile-photo-pair figcaption{font-size:.9rem;line-height:1.45;margin-top:.5rem;color:#4b5948}
+@media(max-width:460px){.profile-photo-pair{grid-template-columns:1fr}.profile-photo-pair img{max-width:220px}}
 #michigan-tools{scroll-margin-top:5rem}
 #michigan-tools a{text-decoration:underline;text-underline-offset:.16em}
 @media(max-width:580px){.fv-portrait{float:none;width:auto;margin:0 auto 18px;display:grid;grid-template-columns:38% 1fr;align-items:center;gap:15px}.fv-portrait figcaption{font-size:1rem}}
@@ -415,6 +425,10 @@ h2.sh{font-size:21px;font-weight:normal;color:#2c5f2d;margin:34px 0 12px;border-
 <p>For a day on the river, compare takeouts and float times on the <a href="/michigan-paddling-map/">Michigan Paddling Map</a>. After dark, check the clouds and viewing hours on <a href="/northern-lights-michigan/">Northern Lights Michigan</a>.</p>
 <p>Browse all of Chris’s <a href="/tools/">Michigan and Great Lakes tools</a>, his <a href="/chris-izworski-works/">projects and publications</a> or his <a href="https://izworskic.github.io/">public code and development notes</a>.</p>
 </section>
+<div class="profile-photo-pair">
+  <figure><a href="/chris-izworski-911/"><img src="/assets/portraits/chris-izworski.webp" alt="Chris Izworski in a gray suit and tie on a tree-lined sidewalk" width="1024" height="1024" loading="lazy" decoding="async" style="display:block;max-width:100%;width:100%;height:auto"></a><figcaption>Chris Izworski · <a href="/chris-izworski-911/">Public safety and 911 career</a>.</figcaption></figure>
+  <figure><a href="/outdoor-photo-journal/#wooden-paddle"><img src="/assets/outdoor-journal/chris-izworski-wooden-paddle.webp" alt="Chris Izworski resting a wooden paddle across a canoe on a wooded lake" width="1600" height="1200" loading="lazy" decoding="async" style="display:block;max-width:100%;width:100%;height:auto"></a><figcaption>Chris on a wooded lake with his wooden paddle. <a href="/outdoor-photo-journal/#heading-canoe">Canoe trip photographs</a> · Chris Izworski collection.</figcaption></figure>
+</div>
 <section class="fv-bio" aria-labelledby="fv-bio-title">
 <h2 class="sh" id="fv-bio-title">Garden photography</h2>
 <p><a href="/chris-izworski-photos/">Chris Izworski’s photographs</a> follow the season from the first seed trays to the last tomatoes, with a view of the ships passing the garden on Saginaw Bay. His <a href="/outdoor-photo-journal/">outdoor photo journal</a> follows the canoe from the landing to camp.</p>
