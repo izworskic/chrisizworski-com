@@ -1,3 +1,7 @@
+### 2026-12-24 | Middleware route budget
+
+PR #2483 passed 22 workflows and merged at f6a478d. Vercel built the commit but failed at the output stage twice. The preceding release remained available. Replaying the matcher compiler produced a 4,548-character source against the 4,096-character limit. The repair preserves the same four profile redirects and removes three redundant child wildcards covered by the national route. The combined source now measures 3,927 characters. This change has no new endpoints, schedules, data sources or ad behavior. The previous search review found a shift among pages. AdSense was not resampled. After deployment, check the four profile destinations, planner and national routes on their live hosts.
+
 ### 2026-12-24 | Profile sources, photo links and host routing
 
 The profile distinguishes other identities from related reading. Two career entries now cite the county record. The river photograph has a visible caption and a matching image entry. The garden shelf and ski bylines lead directly to their destinations. Selected tool pages connect their existing credit to the author. Four exact profile routes on the Pictured Rocks host lead to the primary site.
