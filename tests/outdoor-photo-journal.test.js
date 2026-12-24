@@ -72,19 +72,31 @@ test('journal links, linked photographs and dates stay in sync', () => {
   }
 });
 
-test('five related pages display distinct photographs from the journal at the same addresses', () => {
+test('five related pages display six distinct photographs from the journal at the same addresses', () => {
   const addresses = new Set();
   for (const slug of ['michigan-paddling', 'chris-izworski-trout-rivers', 'chris-izworski-author', 'michigan-trout-streams', 'chris-izworski-freighter-view-farms']) {
     const html = read('/' + slug + '/index.html');
     const graph = JSON.parse(html.split('<script type="application/ld+json">')[1].split('</script>')[0])['@graph'];
     const photos = graph.filter(obj => obj['@type'] === 'ImageObject' && obj.contentUrl?.startsWith(site + '/assets/outdoor-journal/'));
-    assert.equal(photos.length, 1, slug);
-    const photo = photos[0];
-    assert.deepEqual(photo, gallery.image.find(obj => obj.contentUrl === photo.contentUrl));
-    const src = new URL(photo.contentUrl).pathname;
-    assert.ok(html.includes('src="' + src + '" width="' + photo.width + '" height="' + photo.height + '" alt="' + photo.name + '" loading="lazy"'), slug);
-    assert.ok(html.includes('href="' + photo.url.slice(site.length) + '"'), slug);
-    addresses.add(src);
+    assert.equal(photos.length, slug === 'chris-izworski-trout-rivers' ? 2 : 1, slug);
+    for (const photo of photos) {
+      assert.deepEqual(photo, gallery.image.find(obj => obj.contentUrl === photo.contentUrl));
+      const src = new URL(photo.contentUrl).pathname;
+      const tag = [...html.matchAll(/<img\b[^>]*>/g)].map(m => m[0])
+        .find(t => t.includes('src="' + src + '"'));
+      assert.ok(tag, slug + ' ' + src);
+      for (const attr of ['width="' + photo.width + '"', 'height="' + photo.height + '"',
+                          'loading="lazy"'])
+        assert.ok(tag.includes(attr), slug + ' ' + attr);
+      const altName = photo.name.startsWith('Chris ') && !photo.name.startsWith('Chris Izworski ') ? photo.name.replace('Chris ', 'Chris Izworski ') : photo.name;
+      assert.ok(tag.includes('alt="' + photo.name + '"') || tag.includes('alt="' + altName + '"'), slug + ' alt');
+      assert.ok(html.includes('href="' + photo.url.slice(site.length) + '"'), slug);
+      addresses.add(src);
+    }
+    if (slug === 'chris-izworski-trout-rivers') {
+      assert.deepEqual(photos.map(photo => photo.url.split('#').at(-1)).sort(),
+        ['canoe-catch', 'riverbank-catch']);
+    }
   }
-  assert.equal(addresses.size, 5);
+  assert.equal(addresses.size, 6);
 });

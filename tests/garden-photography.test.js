@@ -89,7 +89,8 @@ test('homepage and profile use a real published garden portrait consistently', (
     const html = page(route);
     const graph = nodes(html);
     const author = graph.find(n => n['@id'] === person);
-    const portrait = graph.find(n => n['@id'] === author.image['@id']);
+    const primary = Array.isArray(author.image) ? author.image[0] : author.image;
+    const portrait = graph.find(n => n['@id'] === primary['@id']);
     const src = new URL(portrait.contentUrl).pathname;
     assert.ok(entries.some(entry => entry.contentUrl === portrait.contentUrl && entry.about?.['@id'] === person));
     assert.ok(html.includes('<img src="' + src + '"'));
