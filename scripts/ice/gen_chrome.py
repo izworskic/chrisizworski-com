@@ -22,7 +22,7 @@ PERSON_NODE = {
         "https://chrisizworski.com",
         "https://michigantroutreport.com/chris-izworski/",
         "https://michiganbirdingreport.com/chris-izworski",
-        "https://greatlakeslevels.org",
+        "https://greatlakeslevels.org/chris-izworski",
         "https://github.com/izworskic",
         "https://www.youtube.com/@izworskic",
         "https://www.wikidata.org/wiki/Q138283432",

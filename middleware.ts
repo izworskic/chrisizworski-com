@@ -32,6 +32,20 @@ const PICTURED_ROCKS_TITLE = 'Pictured Rocks Trip Planner 2027: Map, Itinerary &
 const PICTURED_ROCKS_DESCRIPTION = 'Plan Pictured Rocks National Lakeshore with an interactive map, current weather and access, best stops, boat vs. hike choices, and 1- or 2-day itineraries.';
 const PICTURED_ROCKS_H1 = 'Pictured Rocks National Lakeshore Trip Planner';
 const PICTURED_ROCKS_SOCIAL_IMAGE = 'https://www.nps.gov/common/uploads/structured_data/683601AF-F157-7262-38F31A30A2EA6224.jpg?maxHeight=800&maxWidth=1200&quality=90';
+const PICTURED_ROCKS_PROFILE_ALIASES = new Map([
+  ['/chris-izworski-biography', '/chris-izworski-biography/'],
+  ['/chris-izworski-biography/', '/chris-izworski-biography/'],
+  ['/chris-izworski-biography/index.html', '/chris-izworski-biography/'],
+  ['/timeline', '/timeline/'],
+  ['/timeline/', '/timeline/'],
+  ['/timeline/index.html', '/timeline/'],
+  ['/chris-izworski-photos', '/chris-izworski-photos/'],
+  ['/chris-izworski-photos/', '/chris-izworski-photos/'],
+  ['/chris-izworski-photos/index.html', '/chris-izworski-photos/'],
+  ['/chris-izworski-trout-fishing', '/chris-izworski-trout-fishing/'],
+  ['/chris-izworski-trout-fishing/', '/chris-izworski-trout-fishing/'],
+  ['/chris-izworski-trout-fishing/index.html', '/chris-izworski-trout-fishing/'],
+]);
 const PICTURED_ROCKS_MAIN_SITE_PREFIXES = [
   '/upper-peninsula-waterfalls',
   '/northern-lights-michigan',
@@ -268,6 +282,18 @@ export const config = {
     '/whirlpool-rapids-bridge-crossing/:path*',
     '/about/:path*',
     '/chris-izworski/:path*',
+    '/chris-izworski-biography',
+    '/chris-izworski-biography/',
+    '/chris-izworski-biography/index.html',
+    '/timeline',
+    '/timeline/',
+    '/timeline/index.html',
+    '/chris-izworski-photos',
+    '/chris-izworski-photos/',
+    '/chris-izworski-photos/index.html',
+    '/chris-izworski-trout-fishing',
+    '/chris-izworski-trout-fishing/',
+    '/chris-izworski-trout-fishing/index.html',
     '/chris-izworski-source-guide/:path*',
     '/lake-superior-circle-tour/:path*',
     '/manistee-river-map/:path*',
@@ -378,6 +404,12 @@ export default async function middleware(request: Request) {
   }
 
   if (host === PICTURED_ROCKS_HOST) {
+    const profileTarget = PICTURED_ROCKS_PROFILE_ALIASES.get(url.pathname);
+    if (profileTarget && (request.method === 'GET' || request.method === 'HEAD')) {
+      const destination = new URL(profileTarget, PRIMARY_SITE_URL);
+      destination.search = url.search;
+      return Response.redirect(destination, 308);
+    }
     if (NYC_CROSSING_ALIASES.has(url.pathname)) {
       const canonical = new URL('/nyc-crossing/', PRIMARY_SITE_URL);
       canonical.search = url.search;
