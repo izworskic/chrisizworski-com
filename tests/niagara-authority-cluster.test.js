@@ -34,7 +34,8 @@ test('Niagara border canonical cluster has its own discoverable sitemap', () => 
   assert.doesNotMatch(sitemap, /picturedrocks\.chrisizworski\.com/);
 });
 
-test('Pictured Rocks host cannot own Niagara, national-tools, or primary author routes', () => {
+const { assertMainSiteFamily } = require('./helpers/pictured-rocks-response.cjs');
+test('Pictured Rocks host cannot own Niagara, national-tools, or primary author routes', async () => {
   for (const prefix of [
     '/national-tools',
     '/niagara-border-crossing',
@@ -49,7 +50,10 @@ test('Pictured Rocks host cannot own Niagara, national-tools, or primary author 
   assert.match(middleware, /host === PICTURED_ROCKS_HOST && isPicturedRocksMainSiteLeak/);
   assert.match(middleware, /Response\.redirect\(canonical, 308\)/);
   assert.match(middleware, /'\/national-tools\/:path\*'/);
-  assert.match(middleware, /'\/niagara-border-crossing\/:path\*'/);
+  for (const slug of ['niagara-border-crossing', 'peace-bridge-wait-times', 'rainbow-bridge-wait-times',
+    'lewiston-queenston-bridge-wait-times', 'whirlpool-rapids-bridge-crossing']) {
+    await assertMainSiteFamily(slug);
+  }
 });
 
 test('Niagara flagship pages expose indexable canonical and social-card contracts', () => {
