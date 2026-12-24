@@ -140,15 +140,38 @@ test('subdomain shell keeps live data and assets on the same deployment', () => 
   assert.match(ui, /fetch\('\/api\/pictured-rocks-live'/);
 });
 
+// Vercel joins the matcher sources with | and includes /index for the root.
+// Upper bound for our literal routes, terminal /:path* and one explicit group.
+// Compare with @vercel/build-utils getRegExpFromMatchers when adding syntax.
+test('combined middleware route stays within Vercel’s source limit', async () => {
+  const {config: {matcher}} = await loadMiddlewareModule();
+  const routes = [...matcher];
+  if (routes.includes('/') && !routes.includes('/index')) routes.push('/index');
+  let budget = routes.length - 1;
+  for (const path of routes) {
+    const prefix = path.replace(/\/:path\*$/, '');
+    const group = path.startsWith('/(');
+    assert.ok(group || /^\/[a-z0-9./-]*$/.test(prefix), 'Review matcher syntax for ' + path);
+    const escaped = prefix.replace(/[./]/g, '\\$&');
+    // Anchors with optional trailing delimiter, plus parameter or group wrapper.
+    budget += escaped.length + 10 + (prefix !== path ? 44 : group ? 6 : 0);
+  }
+  assert.ok(budget <= 4096, 'Combined matcher could require ' + budget + ' characters');
+  assert.ok(matcher.includes('/national-tools/:path*'), 'shared national subpath coverage');
+});
+
 test('profile routes on Pictured Rocks redirect only exact GET and HEAD requests', async () => {
   const mod = await loadMiddlewareModule();
   const alias = 'https://picturedrocks.chrisizworski.com';
   const owner = 'https://chrisizworski.com';
   const query = '?from=photo%2Fjournal&tag=1&tag=2';
+  const groups = mod.config.matcher.filter(path => path.startsWith('/(') && path.includes('trout-fishing'));
+  assert.equal(groups.length, 1);
+  const matched = new RegExp('^' + groups[0] + '/?$');
   for (const slug of ['chris-izworski-biography', 'timeline', 'chris-izworski-photos', 'chris-izworski-trout-fishing']) {
     for (const suffix of ['', '/', '/index.html']) {
       const path = '/' + slug + suffix;
-      assert.ok(mod.config.matcher.includes(path), path);
+      assert.ok(matched.test(path), path);
       for (const method of ['GET', 'HEAD']) {
         const response = await mod.default(new Request(alias + path + query, {method}));
         assert.equal(response?.status, 308, method + ' ' + path);
@@ -159,6 +182,10 @@ test('profile routes on Pictured Rocks redirect only exact GET and HEAD requests
         assert.equal(await mod.default(new Request(host + path + query)), undefined);
       }
     }
-    assert.equal(await mod.default(new Request(alias + '/' + slug + '/extra')), undefined);
+    for (const suffix of ['/extra', '-other', '/indexXhtml', '/photo.jpg']) {
+      const path = '/' + slug + suffix;
+      assert.ok(!matched.test(path), path);
+      assert.equal(await mod.default(new Request(alias + path)), undefined);
+    }
   }
 });
