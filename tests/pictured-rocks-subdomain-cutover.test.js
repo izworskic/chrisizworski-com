@@ -139,3 +139,26 @@ test('subdomain shell keeps live data and assets on the same deployment', () => 
   const ui = fs.readFileSync('public/assets/pictured-rocks-planner-v3.js', 'utf8');
   assert.match(ui, /fetch\('\/api\/pictured-rocks-live'/);
 });
+
+test('profile routes on Pictured Rocks redirect only exact GET and HEAD requests', async () => {
+  const mod = await loadMiddlewareModule();
+  const alias = 'https://picturedrocks.chrisizworski.com';
+  const owner = 'https://chrisizworski.com';
+  const query = '?from=photo%2Fjournal&tag=1&tag=2';
+  for (const slug of ['chris-izworski-biography', 'timeline', 'chris-izworski-photos', 'chris-izworski-trout-fishing']) {
+    for (const suffix of ['', '/', '/index.html']) {
+      const path = '/' + slug + suffix;
+      assert.ok(mod.config.matcher.includes(path), path);
+      for (const method of ['GET', 'HEAD']) {
+        const response = await mod.default(new Request(alias + path + query, {method}));
+        assert.equal(response?.status, 308, method + ' ' + path);
+        assert.equal(response.headers.get('location'), owner + '/' + slug + '/' + query);
+      }
+      assert.equal(await mod.default(new Request(alias + path, {method:'POST'})), undefined);
+      for (const host of [owner, 'https://other.chrisizworski.com']) {
+        assert.equal(await mod.default(new Request(host + path + query)), undefined);
+      }
+    }
+    assert.equal(await mod.default(new Request(alias + '/' + slug + '/extra')), undefined);
+  }
+});

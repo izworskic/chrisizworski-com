@@ -1,3 +1,9 @@
+### 2026-12-24 | Profile sources, photo links and host routing
+
+The profile distinguishes other identities from related reading. Two career entries now cite the county record. The river photograph has a visible caption and a matching image entry. The garden shelf and ski bylines lead directly to their destinations. Selected tool pages connect their existing credit to the author. Four exact profile routes on the Pictured Rocks host lead to the primary site.
+
+The previous release (#2482) passed verification and deployment. See this branch’s pull request for release status. Search Console showed a change in the mix of pages appearing for the name. AdSense was not resampled. Ad placement, calculations and data feeds are unchanged. Focused tests and the search governance and authority checks passed. At the next scheduled review, compare discovery of the profile, directory and linked tools using complete reporting days.
+
 ### 2026-12-23 | From the biography to seven Michigan tools
 
 The biography links to seven tools using their existing page and application identities. The directory shows the Saginaw Bay photograph beside Ship Watch guidance and credits Chris Izworski and Michelle Hill separately for their respective work. The directory now takes names and descriptions from the same cards visitors read. Tool calculations, canonical addresses, ad settings and the profile’s identity links stay in place.

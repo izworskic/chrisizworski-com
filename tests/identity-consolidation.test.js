@@ -29,7 +29,21 @@ test('canonical profile answers the query and contains the full existing identit
   const person = nodes.find(n => n['@type'] === 'Person' && Array.isArray(n.sameAs));
   assert.equal(person['@id'], origin + '/#person');
   assert.equal(person.url, origin + '/');
-  for (const dir of readdirSync(new URL('../public', 'file://' + __filename), { withFileTypes: true }).filter(e => e.isDirectory() && e.name.startsWith('chris-izworski-'))) assert.ok(person.sameAs.includes(origin + '/' + dir.name + '/'), dir.name);
+  const page = nodes.find(n => n['@id'] === origin + '/chris-izworski/');
+  assert.equal(page.mainEntity['@id'], person['@id']);
+  assert.ok(person.sameAs.every(url => new URL(url).origin !== origin));
+  assert.ok(person.sameAs.includes('https://greatlakeslevels.org/chris-izworski'));
+  const redirects = JSON.parse(read('vercel.json')).redirects;
+  const expected = [];
+  for (const dir of readdirSync(new URL('../public', 'file://' + __filename), { withFileTypes: true }).filter(e => e.isDirectory() && e.name.startsWith('chris-izworski-'))) {
+    const path = '/' + dir.name + '/';
+    const redirect = redirects.find(rule => rule.source === path);
+    const target = redirect?.destination || path;
+    assert.ok(html.includes('href="' + target + '"') || html.includes('href="' + origin + target + '"'), target);
+    if (!redirect) expected.push(origin + path);
+    else assert.ok(!page.relatedLink.includes(origin + path), path);
+  }
+  assert.deepEqual([...page.relatedLink].sort(), expected.sort());
   assert.match(html, /Built by <a href="https:\/\/chrisizworski.com\/chris-izworski\/">Chris Izworski/);
 });
 
