@@ -1,3 +1,9 @@
+### 2026-12-25 | A map for the Michigan 911 career page
+
+The county map shows where the two jobs were. The dates and titles stay in page text and the two-county timeline stays available through its original link. Both the county map and the garden photograph allow larger previews. The SVG identifies the geography and carries the license. The map describes two roles and makes no claim about dispatch center locations.
+
+The production baseline is #2488. Search Console predates both changes and the direction remains unknown. No ad changes. The focused map, image and source checks passed. Next, confirm the live map, timeline link and photograph after deployment.
+
 ### 2026-12-25 | Field notes and Michigan 911 records
 
 The blog now connects the tomatoes in the garden journal to the August salsa harvest. The director page places a two-county timeline beside the records for a Michigan award and an international nomination. The full biography explains dispatcher review of non-emergency reports. The canonical profile and its tools stay unchanged.
