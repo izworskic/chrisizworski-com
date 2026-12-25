@@ -6,6 +6,7 @@ const root = 'https://chrisizworski.com';
 const person = root + '/#person';
 const profile = root + '/chris-izworski/';
 const read = file => readFileSync('public/' + file, 'utf8');
+const sitemaps = ['sitemap.xml', 'sitemap-reputation.xml'].map(file => read(file).split('<url>'));
 const imageMap = read('image-sitemap.xml').split('<url>');
 
 function inspect(suffix) {
@@ -18,6 +19,12 @@ function inspect(suffix) {
   const resolve = id => Object.assign({}, ...graph.filter(n => n['@id'] === id));
   assert.equal(resolve(person)['@type'], 'Person');
   assert.ok(html.includes('rel="canonical" href="' + page + '"'));
+  for (const sitemap of sitemaps) {
+    const entries = sitemap.filter(block => block.includes('<loc>' + page + '</loc>'));
+    assert.equal(entries.length, 1, page);
+    const stamp = graph.find(node => node.dateModified)?.dateModified;
+    assert.ok(stamp && entries[0].includes('<lastmod>' + stamp + '</lastmod>'), page);
+  }
   const maps = imageMap.filter(block => block.includes('<loc>' + page + '</loc>'));
   assert.equal(maps.length, 1);
   return { page: resolve(page), artist: resolve(person), resolve, html, body,
@@ -37,6 +44,7 @@ for (const [suffix, portrait, original] of [
     assert.equal(page.primaryImageOfPage['@id'], root + original);
     assert.equal(page.about['@id'], person);
     const headshot = resolve(id);
+    assert.ok(body.includes('href="' + path + '"'));
     assert.equal(headshot.about['@id'], person);
     assert.equal(headshot.creator, undefined);
     assert.equal(headshot.encodingFormat, 'image/jpeg');
@@ -60,10 +68,12 @@ test('Bay City article and WebPage use the photographer and original gallery rec
   const id = root + '/chris-izworski-photos/#image-102';
   const journal = inspect('photos').graph.find(n => n['@type'] === 'ImageGallery');
   const original = journal.hasPart.flatMap(c => c.image).find(n => n['@id'] === id);
-  assert.deepEqual(resolve(id), original);
+  const { sameAs, ...asset } = resolve(original.contentUrl);
+  assert.equal(sameAs, id);
+  assert.deepEqual(asset, {...original, '@id': original.contentUrl});
   assert.equal(original.creator['@id'], person);
-  assert.equal(page.primaryImageOfPage['@id'], id);
-  assert.equal(graph.find(n => n['@type'] === 'Article').image['@id'], id);
+  assert.equal(page.primaryImageOfPage['@id'], original.contentUrl);
+  assert.equal(graph.find(n => n['@type'] === 'Article').image['@id'], original.contentUrl);
   assert.ok(body.includes('href="/chris-izworski-photos/#frame-102"'));
   assert.ok(images.includes('<image:loc>' + original.contentUrl + '</image:loc>'));
 });
