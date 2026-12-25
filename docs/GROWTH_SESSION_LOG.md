@@ -1,3 +1,9 @@
+### 2026-12-25 | Photographs and public records on the Michigan profiles
+
+The Bay City article and its main image now reference the original journal entry. The shoreline and trout pages show two previously published portraits alongside the existing field photographs. The biography and 911 career page link to APCO programs, reporting and state records where each source supports the text. Committee dates describe committee service. The canonical profile, homepage, seven Michigan tools, advertising and existing preview URLs stay in place.
+
+This change starts from the verified production release in #2486 at bd8c5d7. The pull request carries the check and release record for this revision. The last complete Search Console comparison predates this change. Direction after release remains unknown. AdSense was outside this review. No regression was found in focused content checks. Next, verify the two visible portraits and career citations on the deployed pages.
+
 ### 2026-12-24 | Profile photography and contextual outdoor images
 
 The primary biography retains the garden portrait and its existing preview, and now connects the published professional portrait and canoe photograph to the same Person. Existing trout rivers, paddling map and garden pages feature distinct collection photographs beside relevant editorial content. The original image URLs, gallery credits, primary previews, canonical addresses, tool logic and ads are unchanged. The image sitemap lists the new placements without duplicate entries. Regression coverage checks actual visible markup, original collection metadata, stable identifiers and sitemap links. No new gallery, tool or data source.
