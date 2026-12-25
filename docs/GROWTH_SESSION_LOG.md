@@ -1,3 +1,9 @@
+### 2026-12-25 | Field notes and Michigan 911 records
+
+The blog now connects the tomatoes in the garden journal to the August salsa harvest. The director page places a two-county timeline beside the records for a Michigan award and an international nomination. The full biography explains dispatcher review of non-emergency reports. The canonical profile and its tools stay unchanged.
+
+Production baseline is #2487. The pull request carries the source checks, image review and release receipts. The available Search Console window predates this release, so direction is unknown. Advertising was outside this review. Focused checks found no regression. Next, verify the photograph and timeline on the published pages and retain the result in the pull request.
+
 ### 2026-12-25 | Photographs and public records on the Michigan profiles
 
 The Bay City article and its main image now reference the original journal entry. The shoreline and trout pages show two previously published portraits alongside the existing field photographs. The biography and 911 career page link to APCO programs, reporting and state records where each source supports the text. Committee dates describe committee service. The canonical profile, homepage, seven Michigan tools, advertising and existing preview URLs stay in place.

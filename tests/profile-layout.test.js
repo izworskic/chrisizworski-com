@@ -7,34 +7,39 @@ const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 const { pathToFileURL } = require('node:url');
 
-const pages = ['', '-trout-fishing', '-bay-city', '-save-our-shoreline', '-911'];
+const pages = ['chris-izworski', 'chris-izworski-trout-fishing', 'chris-izworski-bay-city',
+  'chris-izworski-save-our-shoreline', 'chris-izworski-911', 'chris-izworski-biography',
+  'blog', 'michigan-911-executive-director'];
 const widths = [320, 390, 768, 1363];
 
-function fixture(suffix) {
-  const html = readFileSync('public/chris-izworski' + suffix + '/index.html', 'utf8');
+function fixture(slug) {
+  const html = readFileSync('public/' + slug + '/index.html', 'utf8');
   const csp = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'">';
   const local = html.replace('<head>', '<head>' + csp)
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+    // Keep the biography's actual responsive grid in the offline fixture.
+    .replace('<link rel="stylesheet" href="/assets/author-notes.css">',
+      () => '<style>' + readFileSync('public/assets/author-notes.css', 'utf8') + '</style>')
     .replace(/<link\b[^>]*>/gi, '')
     .replace(/loading="lazy"/g, 'loading="eager"')
-    .replace(/src="(\/assets\/[a-z0-9/-]+\.(jpg|webp))"/gi, (_, path, ext) => {
+    .replace(/src="(\/assets\/[a-z0-9/-]+\.(jpg|webp|png))"/gi, (_, path, ext) => {
       const bytes = readFileSync('public' + path);
       return 'src="data:image/' + (ext === 'jpg' ? 'jpeg' : ext) + ';base64,' + bytes.toString('base64') + '"';
     });
   return local.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 }
 
-test('five profiles fit four screen widths and load their photographs', t => {
+test('profiles and field notes fit four screen widths and load their images', t => {
   const chrome = [process.env.CHROME_PATH, 'google-chrome', 'chromium'].filter(Boolean)
     .find(cmd => spawnSync(cmd, ['--version'], { timeout: 3000 }).status === 0);
   if (!chrome) return t.skip('Chrome unavailable in this checkout');
   const dir = mkdtempSync(join(tmpdir(), 'profile-layout-'));
   t.after(() => rmSync(dir, {recursive: true, force: true}));
   const file = join(dir, 'layout.html');
-  const frames = pages.map(suffix => {
-    const page = fixture(suffix);
+  const frames = pages.map(slug => {
+    const page = fixture(slug);
     return widths.map(width => '<iframe sandbox="allow-same-origin" width="' + width +
-      '" height="844" title="profile' + suffix + '-' + width + '" srcdoc="' + page + '"></iframe>').join('');
+      '" height="844" title="profile' + slug + '-' + width + '" srcdoc="' + page + '"></iframe>').join('');
   }).join('');
   writeFileSync(file, '<!doctype html><meta charset="utf-8"><body>' + frames + '<script>' +
     'window.onload = ' + function measure() {

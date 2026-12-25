@@ -18,11 +18,27 @@
       "@type": "Blog",
       "@id": "https://chrisizworski.com/blog/",
       "url": "https://chrisizworski.com/blog/",
-      "dateModified": "2026-12-09",
+      "dateModified": "2026-12-25",
       "name": "Chris Izworski, Field Notes",
       "description": "Writing on AI deployment in public safety operations and heirloom gardening in Zone 6a Michigan.",
       "author": { "@type": "Person", "@id": "https://chrisizworski.com/#person", "name": "Chris Izworski", "url": "https://chrisizworski.com/" },
+      "image": { "@id": "https://chrisizworski.com/chris-izworski-photos/#image-21" },
       "inLanguage": "en-US"
+    },
+    {
+      "@type": "ImageObject",
+      "@id": "https://chrisizworski.com/chris-izworski-photos/#image-21",
+      "contentUrl": "https://chrisizworski.com/assets/garden/chris-izworski-fresh-harvested-tomatoes.jpg",
+      "url": "https://chrisizworski.com/chris-izworski-photos/#frame-021",
+      "name": "Golden tomatoes hanging in a wire cage",
+      "caption": "The yellow ones stand out even from the other end of the row.",
+      "width": 1280,
+      "height": 963,
+      "creator": {
+        "@id": "https://chrisizworski.com/#person"
+      },
+      "creditText": "Chris Izworski · Freighter View Farms",
+      "encodingFormat": "image/jpeg"
     },
     {
       "@type": "BreadcrumbList",
@@ -62,6 +78,16 @@ h2.section-head{font-size:21px;font-weight:normal;color:#2c5f2d;margin:40px 0 16
 .post-read{font-size:13px}
 .footer{text-align:center;padding:20px;border-top:1px solid #e8e4dc;font-size:13px;color:#999;margin-top:48px}
 @media(max-width:640px){h1.page-title{font-size:28px}}
+.body figure{margin:20px 0 28px}
+.body figure img{display:block;width:100%;height:auto;border-radius:6px}
+.body figcaption{margin-top:8px;font-size:14px;line-height:1.5;color:#555}
+.body :is(p,figcaption) a{text-decoration:underline;text-underline-offset:3px}
+.body a:focus-visible{outline:3px solid #885214;outline-offset:3px}
+.garden-note{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.garden-note figure{margin:0}
+.garden-note .section-head{margin-top:0}
+.garden-note p:last-child{margin-bottom:0}
+@media(max-width:640px){.garden-note{grid-template-columns:1fr;gap:18px}}
 </style>
 
 
@@ -73,15 +99,17 @@ h2.section-head{font-size:21px;font-weight:normal;color:#2c5f2d;margin:40px 0 16
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<meta property="og:image" content="https://chrisizworski.com/assets/search/chris-izworski-public-safety.png">
-<meta property="og:image:secure_url" content="https://chrisizworski.com/assets/search/chris-izworski-public-safety.png">
-<meta property="og:image:type" content="image/png">
-<meta property="og:image:alt" content="Public safety technology illustration for the blog covering AI, 911 operations and Freighter View Farms">
-<meta name="twitter:image" content="https://chrisizworski.com/assets/search/chris-izworski-public-safety.png">
-<meta name="twitter:image:alt" content="Public safety technology illustration for the blog covering AI, 911 operations and Freighter View Farms">
+<meta property="og:image" content="https://chrisizworski.com/assets/garden/chris-izworski-fresh-harvested-tomatoes.jpg">
+<meta property="og:image:secure_url" content="https://chrisizworski.com/assets/garden/chris-izworski-fresh-harvested-tomatoes.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="963">
+<meta property="og:image:alt" content="Golden tomatoes hanging in a wire cage">
+<meta name="twitter:image" content="https://chrisizworski.com/assets/garden/chris-izworski-fresh-harvested-tomatoes.jpg">
+<meta name="twitter:image:alt" content="Golden tomatoes hanging in a wire cage">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="thumbnail" content="https://chrisizworski.com/assets/search/chris-izworski-public-safety.png">
-<meta itemprop="image" content="https://chrisizworski.com/assets/search/chris-izworski-public-safety.png">
+<meta name="thumbnail" content="https://chrisizworski.com/assets/garden/chris-izworski-fresh-harvested-tomatoes.jpg">
+<meta itemprop="image" content="https://chrisizworski.com/assets/garden/chris-izworski-fresh-harvested-tomatoes.jpg">
 </head>
 <body>
 <div class="header"><p class="site-title"><a href="/">Chris Izworski</a></p></div>
@@ -102,14 +130,24 @@ h2.section-head{font-size:21px;font-weight:normal;color:#2c5f2d;margin:40px 0 16
 <div class="body">
 <div class="breadcrumb"><a href="/">Home</a> &rsaquo; Blog</div>
 
-<h1 class="page-title">Blog</h1>
-<p class="sub">Field notes on AI in public safety, 911 operations, and the garden on Saginaw Bay.</p>
+<h1 class="page-title">Field notes from Saginaw Bay</h1>
+<p class="sub">By <a href="/chris-izworski/" rel="author">Chris Izworski</a> &middot; <a href="#dispatch">911 operations</a> &middot; <a href="#garden">Gardening</a></p>
 
-<p>Writing here moves between two worlds, the operational work of deploying AI in public safety environments, and the garden at <a href="https://freighterviewfarms.com" target="_blank" rel="noopener">Freighter View Farms</a> on Saginaw Bay. Those two things have more in common than they might appear: both reward patience and observation, both punish overconfidence, and both produce better results when you measure honestly and adjust. There is no schedule. A post appears when there is something worth saying.</p>
+<section class="garden-note" aria-labelledby="harvest">
+  <div>
+    <h2 class="section-head" id="harvest">Two dates for the tomato notebook</h2>
+    <p>I can pick the first ripe tomato and take it straight to the kitchen. Salsa takes a little more luck. The tomatoes have to ripen together and the rest of the garden has to be ready, too.</p>
+    <p>On <a href="/heirloom-tomatoes-michigan/#field-note">August 28, 2026</a>, every ingredient in our bowl of salsa came fresh from Freighter View Farms. That’s the second date I’d put next to a tomato variety. When did I pick the first one, and when could I make a whole batch?</p>
+  </div>
+  <figure>
+    <a href="/chris-izworski-photos/#frame-021"><img src="/assets/garden/chris-izworski-fresh-harvested-tomatoes.jpg" alt="Golden tomatoes hanging in a wire cage" width="1280" height="963" fetchpriority="high" decoding="async"></a>
+    <figcaption>Freighter View Farms on Saginaw Bay. Photograph by Chris Izworski. <a href="/chris-izworski-photos/#frame-021">See the garden journal</a>.</figcaption>
+  </figure>
+</section>
 
-<p>The operations posts come from direct implementation experience, what Chris Izworski observed building and deploying AI systems in live 911 environments, not from reading about it. The gardening posts come from the actual plot: what worked, what failed, what is worth trying again next season. For deeper background on the AI work, see the <a href="/case-studies/">case studies page</a> and the <a href="/media/">media coverage record</a>.</p>
+<h2 class="section-head" id="dispatch">AI and Public Safety Operations</h2>
 
-<h2 class="section-head">AI and Public Safety Operations</h2>
+<p>Who decides what happens after an automated system takes a report? A <a href="/chris-izworski-911/#county-records">sample call about a knocked-over sign in Saginaw County</a> shows where the dispatcher comes in.</p>
 
 <div class="post-card">
   <div class="post-meta">Operations &middot; February 2026</div>
@@ -125,13 +163,13 @@ h2.section-head{font-size:21px;font-weight:normal;color:#2c5f2d;margin:40px 0 16
   <div class="post-read"><a href="/blog/public-trust-ai-911-operations/">Read →</a></div>
 </div>
 
-<h2 class="section-head">Gardening and the Great Lakes</h2>
+<h2 class="section-head" id="garden">Gardening and the Great Lakes</h2>
 
-<p>Gardening posts from Freighter View Farms are published there directly, growing notes, seed saving observations, and what the season looks like from Saginaw Bay. The guides and resources built from that work are collected on the <a href="/guides/">guides page</a> and the <a href="/tools/">tools page</a>, including the <a href="/zone-6a-planting-calendar/">Zone 6a planting calendar</a> and the <a href="/heirloom-seed-saving-guide/">heirloom seed saving guide</a>.</p>
+<p>I saved coriander and Monte Gusto bean seed to plant next year and share. See <a href="/herbs-michigan/#field-note">the coriander harvest</a> and <a href="/companion-planting-zone-6a/#field-note">what I picked from a two-foot bean trellis</a>. More growing notes are at <a href="https://freighterviewfarms.com/">Freighter View Farms</a>. The <a href="/guides/">guides</a> and <a href="/tools/">tools</a> cover planting dates and seed saving.</p>
 
 <p>For the daily maritime brief on Great Lakes vessel movements and lake conditions, see the <a href="/great-lakes-gazette/">Great Lakes Gazette</a>.</p>
 
 </div>
-<div class="footer">Bay City, Michigan &middot; Updated April 2026</div>
+<div class="footer">Bay City, Michigan &middot; Updated December 25, 2026</div>
 </body>
 </html>
