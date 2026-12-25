@@ -18,6 +18,8 @@ function inspect(slug, type) {
   const html = read(slug + '/index.html');
   const body = html.slice(html.indexOf('<body'));
   const nodes = graph(html);
+  assert.equal(html.match(/<meta name="robots"[^>]*>/g)?.length, 1);
+  assert.ok(html.includes('<meta name="robots" content="max-image-preview:large">'));
   const page = nodes.find(n => n['@type'] === type && n.url === url);
   assert.ok(html.includes('rel="canonical" href="' + url + '"'));
   assert.ok(entry('sitemap.xml', url).includes('<lastmod>' + page.dateModified + '</lastmod>'));
@@ -48,12 +50,24 @@ test('the blog reuses the credited garden journal photograph and links to its fr
   assert.ok(body.includes('href="/heirloom-tomatoes-michigan/#field-note"'));
 });
 
-test('career chart, visible citations, state award, international nomination and call review agree', () => {
+test('county map, visible citations, state award, international nomination and call review agree', () => {
   const { page, image, body, path } = inspect('michigan-911-executive-director', 'WebPage');
   assert.equal(page.about['@id'], person);
   assert.equal(image.about['@id'], person);
   assert.equal(image.creator, undefined);
+  assert.equal(image['@id'], page.url + '#county-map');
+  assert.deepEqual(image.spatialCoverage.map(c => c.name), ['Bay County, Michigan', 'Saginaw County, Michigan']);
+  assert.ok(body.includes('href="/assets/search/chris-izworski-michigan-911-timeline.png"'));
+  assert.ok(body.includes('id="county-map"'));
+  assert.ok(body.includes('alt="' + image.description.slice(0, -1) + '"'));
+  const source = readFileSync('docs/artwork/michigan-911-counties.svg', 'utf8');
+  assert.doesNotMatch(source, /<text\b|fips-26000-/);
+  for (const county of ['26017', '26145']) {
+    assert.ok(source.includes('id="fips-' + county + '-0"'));
+    assert.ok(source.includes('xlink:href="#fips-' + county + '-0"'));
+  }
   const png = readFileSync('public' + path);
+  assert.ok(png.includes('Copyright 2013-2019 Michael Bostock'));
   assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
   assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [image.width, image.height]);
   for (const source of page.citation) assert.ok(body.includes('href="' + source.url + '"'));
