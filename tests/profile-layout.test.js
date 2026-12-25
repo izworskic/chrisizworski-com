@@ -17,6 +17,9 @@ function fixture(slug) {
   const csp = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'">';
   const local = html.replace('<head>', '<head>' + csp)
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+    // Keep the biography's actual responsive grid in the offline fixture.
+    .replace('<link rel="stylesheet" href="/assets/author-notes.css">',
+      () => '<style>' + readFileSync('public/assets/author-notes.css', 'utf8') + '</style>')
     .replace(/<link\b[^>]*>/gi, '')
     .replace(/loading="lazy"/g, 'loading="eager"')
     .replace(/src="(\/assets\/[a-z0-9/-]+\.(jpg|webp|png))"/gi, (_, path, ext) => {

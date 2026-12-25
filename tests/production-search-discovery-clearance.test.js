@@ -75,7 +75,7 @@ test('directory coverage catches tools missing from all page sitemaps and respec
 });
 
 const gardenPreviewCases = [
-  ['/blog/', '../public/blog/index.html', 'https://chrisizworski.com/assets/search/chris-izworski-public-safety.png', 'image/png'],
+  ['/blog/', '../public/blog/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-fresh-harvested-tomatoes.jpg', 'image/jpeg', [1280, 963]],
   ['/chris-izworski-freighter-view-farms/', '../public/chris-izworski-freighter-view-farms/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-backyard-garden-flowers-summer-saginaw-bay.jpg', 'image/jpeg'],
   ['/companion-planting-zone-6a/', '../public/companion-planting-zone-6a/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-bees-pollinating-flowers-in-the-garden.jpg', 'image/jpeg'],
   ['/heirloom-seed-saving-guide/', '../public/heirloom-seed-saving-guide/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-seed-saving-garden-3.jpg', 'image/jpeg'],
