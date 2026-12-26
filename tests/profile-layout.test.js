@@ -9,7 +9,7 @@ const { pathToFileURL } = require('node:url');
 
 const pages = ['chris-izworski', 'chris-izworski-trout-fishing', 'chris-izworski-bay-city',
   'chris-izworski-save-our-shoreline', 'chris-izworski-911', 'chris-izworski-biography',
-  'blog', 'michigan-911-executive-director'];
+  'blog', 'michigan-911-executive-director', 'timeline'];
 const widths = [320, 390, 768, 1363];
 
 function fixture(slug) {
