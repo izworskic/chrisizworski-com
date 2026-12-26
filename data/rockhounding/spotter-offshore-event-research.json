@@ -1,10 +1,10 @@
 {
   "schemaVersion": "rockhounding-glos-offshore-event-history-v1",
   "source": "GLOS_SEAGULL_OBS_140_SPOT_1361",
-  "calculatedAtUTC": "2026-12-26T18:06:17.783Z",
-  "recordCount": 5713,
+  "calculatedAtUTC": "2026-12-26T22:48:52.643Z",
+  "recordCount": 5703,
   "latestObservedAt": "2026-12-25T23:46:01Z",
-  "latestAgeHours": 18.34,
+  "latestAgeHours": 23.05,
   "sourceStatus": "STALE_OBSERVATIONS",
   "thresholdM": 1,
   "thresholdMeaning": "DESCRIPTIVE_OFFSHORE_GROUPING_NOT_NWS_HAZARD",
@@ -399,7 +399,7 @@
   "canClaimBeachSafety": false,
   "canInferHarborWaveHeight": false,
   "hazardSnapshot": {
-    "checkedAtUTC": "2026-12-26T18:06:17.783Z",
+    "checkedAtUTC": "2026-12-26T22:48:52.643Z",
     "status": "ACTIVE",
     "matchedAlertEvents": [
       {
@@ -423,10 +423,10 @@
   },
   "photoFreeLakePulse": {
     "schemaVersion": "rockhounding-photo-free-offshore-pulse-v1",
-    "computedAtUTC": "2026-12-26T18:06:17.783Z",
+    "computedAtUTC": "2026-12-26T22:48:52.643Z",
     "station": "SPOT-1361",
-    "sourceRows": 5713,
-    "originalWaveSampleFromUTC": "2026-08-28T18:16:01Z",
+    "sourceRows": 5703,
+    "originalWaveSampleFromUTC": "2026-08-28T23:16:01Z",
     "originalWaveSampleThroughUTC": "2026-12-25T23:46:01Z",
     "observationFreshness": "STALE_OBSERVATIONS",
     "currentOffshoreObservedStatus": "STALE_OFFSHORE_DATA",
@@ -946,11 +946,11 @@
     "canPublishCollectingWindow": false,
     "canTransferIntoBayshoreHarbor": false
   },
-  "sourceQueryStartUTC": "2026-12-22T18:06:17Z",
-  "sourceQueryEndUTC": "2026-12-26T18:06:17Z",
-  "sourceRecordCount": 156,
+  "sourceQueryStartUTC": "2026-12-22T22:48:52Z",
+  "sourceQueryEndUTC": "2026-12-26T22:48:52Z",
+  "sourceRecordCount": 146,
   "rejectedOriginalRows": 0,
-  "originalCsvSha256": "092e510c79298c3c80bfac9268642382bba987aa4f2caa8c34cccdf32987ee56",
+  "originalCsvSha256": "92ed0fe5668284c37a850f70b29814f2582d8ebf32e17a047b813e1762ece597",
   "sourceUrl": "https://seagull-erddap.glos.org/erddap/tabledap/obs_140.csv",
   "observedWaveEventsNotModeledForecasts": true,
   "dailyObservationsNotIndependentStorms": true,
