@@ -21,7 +21,7 @@
       "name": "AI in Public Safety, Implementation Notes | Chris Izworski",
       "description": "Applied AI in public safety and 911 operations from Chris Izworski, direct deployment experience, NENA cover story, APCO presenter.",
       "author": { "@type": "Person", "@id": "https://chrisizworski.com/#person", "name": "Chris Izworski", "url": "https://chrisizworski.com/" },
-      "dateModified": "2026-12-22",
+      "dateModified": "2026-12-25", "publisher": {"@id": "https://chrisizworski.com/#person"}, "citation": ["https://www.wnem.com/2024/08/23/ai-answer-non-emergency-calls-saginaw-co/", "https://www.wcmu.org/local-regional-news/2025-10-15/ai-chatbots-now-taking-non-emergency-calls-in-grand-traverse-county", "https://www.michigan.gov/msp/-/media/Project/Websites/msp/911/ETS-Page/ETS-Minutes/2024-Minutes/Minutes-111224.pdf", "https://www.apcointl.org/courses/lessons-learned-from-the-first-eccs-to-automate-non-emergency-calls-webinar-78131/"],
       "inLanguage": "en-US"
     },
     {
@@ -105,19 +105,20 @@ h2.section-head{font-size:21px;font-weight:normal;color:#2c5f2d;margin:36px 0 14
 <h1 class="page-title">AI in Public Safety</h1>
 <p class="sub">Implementation notes from direct deployment experience in 911 operations.</p>
 
-<p>Most of what gets written about AI adoption in high-stakes environments focuses on potential, what AI might do, what it could enable, what the future looks like once the technology matures. This page focuses on what has been deployed, measured, and maintained. The distinction matters. A system that works well in a demo but creates new problems in a live dispatch environment is not a success. A system that handles two hundred routine calls a day reliably, transfers immediately when it detects emergency need, and frees dispatchers to focus on emergencies, that is.</p>
+<p>A dispatcher types a question about a policy. A resident phones in a report about a road sign. Both interactions might appear in a presentation about AI at a 911 center. They call for different tests.</p>
 
-<p>As a <a href="/chris-izworski-911/">Michigan 911 director</a>, Chris Izworski led the deployment of one of Michigan's first AI-powered non-emergency call systems at Saginaw County 911 in 2024. The system used GPT-Trainer's AVA platform to handle calls about road conditions, noise complaints, court phone numbers, and general administrative questions. It ran live from day one, handling real call volume. WNEM TV5, WCMU Public Radio, and WSGW covered the launch. NENA published his account of the deployment as the cover story of The Call, Issue 51. He presented the case study at APCO International. He now works as a Solutions Consultant at Prepared, deploying audio capture and analysis systems at 911 centers nationwide.</p>
+<p>Chris Izworski was the <a href="/chris-izworski-911/">Saginaw County 911 executive director</a> when the center introduced automated answering for non-emergency calls in August 2024. <a href="https://www.michigan.gov/msp/-/media/Project/Websites/msp/911/ETS-Page/ETS-Minutes/2024-Minutes/Minutes-111224.pdf#page=3">Michigan’s November minutes, PDF p. 3</a> identify Aurelian. <a href="/chris-izworski-gpt-trainer-case-study/">GPT-Trainer’s separate case study</a> covers staff training and policy questions.</p>
 
-<p>That firsthand context is what makes the operational guidance here different from what most AI content in public safety produces. The questions that matter in a real deployment, how do you brief union staff before go-live, what does the override process look like, how do you measure whether it is actually working, are not answered in vendor case studies or conference presentations. They come from doing it.</p>
+<p><a href="https://www.wnem.com/2024/08/23/ai-answer-non-emergency-calls-saginaw-co/">WNEM’s example</a> involved a fallen sign. A useful test is to listen for a change in the caller’s account. In a fictional variation, the caller adds that the sign is now in a traffic lane. Can the dispatcher reviewing the transfer tell that the situation changed?</p>
+<p><a href="https://www.apcointl.org/courses/lessons-learned-from-the-first-eccs-to-automate-non-emergency-calls-webinar-78131/">APCO International’s first-year discussion</a> lists Izworski as a speaker. He later joined Prepared as a <a href="/chris-izworski-prepared/">Solutions Consultant</a>.</p>
 
-<h2 class="section-head">What Works in 911 AI Deployments</h2>
+<h2 class="section-head">How to check a deployment</h2>
 
-<p>Narrow scope is the most important factor in whether a 911 AI deployment succeeds. The Saginaw County deployment worked because it was defined precisely: handle calls that require information but no dispatch action, and transfer immediately if the situation is unclear. That definition held throughout the deployment. The AI did not expand into dispatch support, caller verification, or any other function. It did one thing well and was measured on that one thing.</p>
+<p><strong>Start with the task.</strong> For a staff assistant, select a policy with a recent revision. Record the policy version, the question and the passage a reviewer used to check the answer. An answer can sound plausible and still come from last year’s manual.</p>
 
-<p>The second factor is measurement from day one. Before the Saginaw deployment went live, the baseline was established, call volume in the affected categories, time per call, and how often calls were misclassified manually. After launch, the same metrics were tracked weekly. When the system was working, that was visible. When it was not, that was also visible. Deployment without measurement is not deployment, it is a pilot that never ends and never improves.</p>
+<p><strong>Keep the units straight.</strong> A person may ask three follow-up questions during one policy lookup. That is one task. For the phone service, count calls, transfers and completed reviews separately. A transfer can be exactly what the caller needed.</p>
 
-<p>The third factor is a functioning correction loop. Dispatchers could flag errors. Errors were reviewed. The system was updated based on what those reviews found. That feedback mechanism is what prevents drift, the gradual degradation of performance that happens when AI systems are deployed and then left alone.</p>
+<p><strong>Review the handoff.</strong> In <a href="https://www.wcmu.org/local-regional-news/2025-10-15/ai-chatbots-now-taking-non-emergency-calls-in-grand-traverse-county">WCMU’s interview</a>, Izworski described dispatchers reviewing the reports and deciding what action to take. For a training exercise, compare the caller’s final description with the summary, flag a missing detail and run the same example again after a correction.</p>
 
 <h2 class="section-head">Where 911 AI Fails</h2>
 
@@ -151,7 +152,7 @@ h2.section-head{font-size:21px;font-weight:normal;color:#2c5f2d;margin:36px 0 14
   <div class="resource-desc">How to communicate AI scope to the public, brief staff before go-live, and respond when errors occur.</div>
 </div>
 <div class="resource-row">
-  <div class="resource-title"><a href="/media/">Media Coverage, NENA, WNEM, WCMU, Fast Company</a></div>
+  <div class="resource-title"><a href="/media/">Media coverage from NENA, WNEM and WCMU</a></div>
   <div class="resource-desc">The full public record of coverage on the Saginaw County AI deployment and Chris Izworski's work in 911 operations.</div>
 </div>
 <div class="resource-row">
@@ -160,7 +161,7 @@ h2.section-head{font-size:21px;font-weight:normal;color:#2c5f2d;margin:36px 0 14
 </div>
 
 </div>
-<div class="footer">Bay City, Michigan &middot; Updated December 22, 2026</div>
+<div class="footer">&copy; 2026 Chris Izworski &middot; Bay City, Michigan &middot; Updated December 25, 2026</div>
 <div class="related-cluster" style="margin-top:48px;padding:28px 24px;background:#f5f1e8;border-left:4px solid #1a5c3a">
 <h2 style="font-size:20px;font-weight:700;color:#111;margin-bottom:12px;border:none;padding:0">More about Chris Izworski</h2>
 <p style="margin-bottom:14px;color:#333;font-size:15px">Source-backed reference pages covering different aspects of Chris Izworski's work:</p>
