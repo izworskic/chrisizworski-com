@@ -1,6 +1,6 @@
 ### 2026-12-25 | Reading Michigan 911 records by date and project
 
-The career timeline and related source guides now distinguish staff interactions from calls to the non-emergency line. The timeline uses the existing two-county graphic and links to the exact pages for Certification and Legislative Action. The press references distinguish the original 2022 staffing article from its reprint and the August 2024 announcement from the planned start. A publication reference without a confirmed source has been replaced with traceable records.
+The career timeline and related source guides now distinguish staff interactions from calls to the non-emergency line. The timeline uses the existing two-county graphic and links to the exact pages for Certification and Legislative Action. The press references distinguish the original 2022 staffing article from its reprint and the August 2024 announcement from the planned start. The profile, committee and Prepared pages now point readers to the same records. Related links describe staff training. A publication reference without a confirmed source has been replaced with traceable records.
 
 The production baseline includes #2489. Focused source and profile checks passed locally. The browser layout check now covers the timeline on the Linux runner. Check the live source anchors, image and sitemap after deployment. Review the reporting window after recrawl. There is no measured search effect yet. No changes to visitor tools or ad settings.
 
