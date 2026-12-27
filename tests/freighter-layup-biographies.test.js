@@ -126,7 +126,19 @@ test('image sitemap advertises the original winter hero and locally hosted ship 
  assert.equal((xml.match(/FREIGHTER_LAYUP_IMAGE_SITEMAP:START/g)||[]).length,1);
  const owned=xml.split('FREIGHTER_LAYUP_IMAGE_SITEMAP:START')[1].split('FREIGHTER_LAYUP_IMAGE_SITEMAP:END')[0];
  assert.doesNotMatch(owned,/<image:(?:title|caption|geo_location|license)>/,'no deprecated Google image-sitemap tags');
- assert.equal((owned.match(/<image:loc>/g)||[]).length,5);
+ // Four vessels appear on both the winter guide and their individual stories.
+ // Check every placement, keeping the exact set of five distinct local images.
+ const photos = available.map(([,file])=>'https://chrisizworski.com/assets/'+file);
+ const entries = [...owned.matchAll(/<image:loc>([^<]+)<\/image:loc>/g)].map(m=>m[1]);
+ assert.deepEqual([...new Set(entries)].sort(),[...photos].sort());
+ assert.equal(entries.length,9);
+ for(const [suffix,image] of available){
+  const url='https://chrisizworski.com/great-lakes-freighter-winter-layup/'+suffix;
+  const block=owned.split('<loc>'+url+'</loc>')[1].split('</url>')[0];
+  const actual=[...block.matchAll(/<image:loc>([^<]+)<\/image:loc>/g)].map(m=>m[1]);
+  const expected=suffix ? ['https://chrisizworski.com/assets/'+image] : [...photos];
+  assert.deepEqual(actual.sort(),expected.sort(),url);
+ }
 });
 
 test('every published vessel source uses Article schema, never Vehicle or Product',()=>{
