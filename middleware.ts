@@ -147,6 +147,7 @@ const PICTURED_ROCKS_SEARCH_SCHEMA = `<script type="application/ld+json">${JSON.
       '@id': 'https://picturedrocks.chrisizworski.com/#primaryimage',
       url: PICTURED_ROCKS_SOCIAL_IMAGE,
       contentUrl: PICTURED_ROCKS_SOCIAL_IMAGE,
+      width: 1200, height: 676, encodingFormat: 'image/jpeg',
       caption: 'Colored sandstone cliffs rising from Lake Superior at Pictured Rocks National Lakeshore',
     },
     {
@@ -194,6 +195,9 @@ const PICTURED_ROCKS_HEAD_META = `<link rel="icon" href="/favicon.ico" sizes="an
 <meta property="og:url" content="${PICTURED_ROCKS_SITE_URL}">
 <meta property="og:image" content="${PICTURED_ROCKS_SOCIAL_IMAGE}">
 <meta property="og:image:secure_url" content="${PICTURED_ROCKS_SOCIAL_IMAGE}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="676">
 <meta property="og:image:alt" content="Colored sandstone cliffs rising from Lake Superior at Pictured Rocks National Lakeshore">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${PICTURED_ROCKS_TITLE}">
@@ -230,7 +234,7 @@ const PICTURED_ROCKS_TRIP_THUMBNAILS = [
 function addPicturedRocksTripThumbnails(html: string) {
   for (const item of PICTURED_ROCKS_TRIP_THUMBNAILS) {
     if (!html.includes(item.marker)) continue;
-    const thumb = `<div class="trip-thumb"><img src="${item.image}" alt="${item.alt}" loading="lazy" decoding="async"></div>`;
+    const thumb = `<div class="trip-thumb"><img src="${item.image}" alt="${item.alt}"${item.image === PICTURED_ROCKS_SOCIAL_IMAGE ? ' width="1200" height="676"' : ''} loading="lazy" decoding="async"></div>`;
     html = html.replace(item.marker, item.marker.replace('><div class="trip-icon">', `>${thumb}<div class="trip-icon">`));
   }
   return html;

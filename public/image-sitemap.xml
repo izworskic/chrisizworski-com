@@ -382,13 +382,12 @@
   </url>
   <url>
     <loc>https://chrisizworski.com/chris-izworski-works/</loc>
-    <image:image><image:loc>https://chrisizworski.com/assets/search/chris-izworski-verified-sources.png</image:loc></image:image>
     <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://chrisizworski.com/citations/</loc>
     <image:image>
-      <image:loc>https://chrisizworski.com/assets/search/chris-izworski-verified-sources.png</image:loc>
+      <image:loc>https://chrisizworski.com/assets/search/chris-izworski-michigan-911-counties.png</image:loc>
     </image:image>
   </url>
   <url>
@@ -429,6 +428,9 @@
     <loc>https://chrisizworski.com/great-lakes-freighter-tracking/</loc>
     <image:image>
       <image:loc>https://chrisizworski.com/assets/visual-discovery/great-lakes-freighter-tracking-social.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/visual-discovery/duluth-canal-park-source.webp</image:loc>
     </image:image>
   </url>
   <url>
@@ -478,6 +480,9 @@
     <image:image>
       <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-produce-november-2024-saginaw-bay-shoreline.jpg</image:loc>
     </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-seed-saving-garden-6.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://chrisizworski.com/heirloom-melons-michigan/</loc>
@@ -497,6 +502,9 @@
       <image:loc>https://chrisizworski.com/assets/visual-discovery/heirloom-tomatoes-michigan-social.jpg</image:loc>
     </image:image>
     <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-fresh-garden-salsa-2026.webp</image:loc></image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-fresh-harvested-tomatoes.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://chrisizworski.com/heirloom-vs-hybrid-seeds/</loc>
@@ -526,6 +534,9 @@
     <image:image>
       <image:loc>https://chrisizworski.com/assets/search/lake-superior-circle-tour-map.png</image:loc>
     </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/circle-tour/photos/day-06-pictured-rocks.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://chrisizworski.com/media/</loc>
@@ -543,6 +554,9 @@
     <loc>https://chrisizworski.com/michigan-frost-dates/</loc>
     <image:image>
       <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-seeds-sprouting-garden-bay-city-michigan.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-3.jpg</image:loc>
     </image:image>
   </url>
   <url>
@@ -564,6 +578,18 @@
     </image:image>
     <image:image>
       <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-photographer-garden-scene-may-2023-saginaw-bay.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-tomato-tomato-food-produce-natural-foods-green.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-fresh-harvested-tomatoes.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/garden-notebook/garden-harvest.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/images/leafcutter-fvf-bee-house-saginaw-bay-chris-izworski.webp</image:loc>
     </image:image>
   </url>
   <url>
@@ -602,7 +628,7 @@
   <url>
     <loc>https://chrisizworski.com/projects/</loc>
     <image:image>
-      <image:loc>https://chrisizworski.com/assets/search/chris-izworski-public-safety.png</image:loc>
+      <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-trout-below-rapids.webp</image:loc>
     </image:image>
   </url>
   <url>
@@ -652,6 +678,9 @@
     <image:image>
       <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-scene.jpg</image:loc>
     </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-tomato-tomato-food-produce-natural-foods-green.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://chrisizworski.com/zone-6a-planting-calendar/</loc>
@@ -679,6 +708,9 @@
     </image:image>
     <image:image>
       <image:loc>https://chrisizworski.com/assets/visual-discovery/soo-locks-social.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/freighter-winter-hero.jpg</image:loc>
     </image:image>
   </url>
   <url>
@@ -830,6 +862,18 @@
     <image:image>
       <image:loc>https://chrisizworski.com/assets/freighter-winter-hero.jpg</image:loc>
     </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/freighter-lee-feature.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/freighter-barker-feature.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/freighter-american-feature.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/freighter-oakglen-feature.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://chrisizworski.com/great-lakes-freighter-winter-layup/vessels/lee-a-tregurtha/</loc>
@@ -863,6 +907,9 @@
     <image:image>
       <image:loc>https://chrisizworski.com/assets/tool-images/eisenhower-lock.jpg</image:loc>
     </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/seaway/eisenhower-center.jpg</image:loc>
+    </image:image>
   </url>
   <!-- SEAWAY_IMAGE_SITEMAP:END -->
   <url>
@@ -880,6 +927,9 @@
       <image:title>Algoberta entering Welland Canal Lock 3</image:title>
       <image:caption>Photograph by Dough4872, July 25, 2024; CC BY-SA 4.0. Dated scene, not live conditions or current vessel positions.</image:caption>
     </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/welland/photos/hero-algoberta.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://chrisizworski.com/duluth-canal-park/</loc>
@@ -887,6 +937,9 @@
       <image:loc>https://chrisizworski.com/assets/visual-discovery/duluth-canal-park-social.jpg</image:loc>
       <image:title>Duluth Canal Park — Edgar B. Speer beneath the Aerial Lift Bridge (archival)</image:title>
       <image:caption>Archival public-domain photograph of the lake freighter Edgar B. Speer passing beneath Duluth's Aerial Lift Bridge at the Duluth-Superior Harbor. Capture date unknown; this image does not show current conditions or live vessel positions. Image from the U.S. EPA Great Lakes National Program Office collection; source credits the U.S. Army Corps of Engineers, photographer unknown.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/visual-discovery/duluth-canal-park-source.webp</image:loc>
     </image:image>
   </url>
   <url>
@@ -896,6 +949,9 @@
     </image:image>
     <image:image>
       <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-summer-flowers-blooming-august-2023-saginaw-bay.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-fresh-harvested-tomatoes.jpg</image:loc>
     </image:image>
   </url>
   <url>
@@ -1126,6 +1182,18 @@
     <image:image>
       <image:loc>https://chrisizworski.com/images/leafcutter-fvf-bee-house-saginaw-bay-chris-izworski.webp</image:loc>
     </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/images/leafcutter-bee-carrying-leaf-bob-peterson.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/images/leafcutter-fvf-house-sunset-chris-izworski.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/images/leafcutter-fvf-cocoon-delivery-chris-izworski.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/images/leafcutter-fvf-nesting-trays-chris-izworski.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://chrisizworski.com/michigan-garden-pest-watch/</loc>
@@ -1133,6 +1201,9 @@
       <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-scene-5.jpg</image:loc>
     </image:image>
     <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-striped-caterpillar-dill-2026.webp</image:loc></image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-3.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://chrisizworski.com/mackinac-island/ferry-planner/</loc>
@@ -1420,6 +1491,12 @@
     <loc>https://chrisizworski.com/frozen-lighthouses-michigan/</loc>
     <image:image>
       <image:loc>https://chrisizworski.com/assets/frozen-lighthouse-photos/st-joseph-winter-1280.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/frozen-lighthouse-photos/grand-haven-winter-1280.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/frozen-lighthouse-photos/holland-winter-1280.webp</image:loc>
     </image:image>
   </url>
   <url>
@@ -1857,6 +1934,9 @@
       <image:loc>https://freighterviewfarms.wordpress.com/wp-content/uploads/2026/06/chris-izworski-summer-garden-overview.jpg?w=900</image:loc>
     </image:image>
     <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-zucchini-squash-counter.jpg</image:loc></image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/garden/chris-izworski-bees-pollinating-flowers-in-the-garden.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://chrisizworski.com/ballard-locks/</loc>
@@ -1887,6 +1967,9 @@
     <image:image>
       <image:loc>https://chrisizworski.com/assets/tool-images/utah-ski-access.jpg</image:loc>
     </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/images/utah-ski/utah-cottonwood-canyons-illustrated.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://chrisizworski.com/yosemite-firefall-live/</loc>
@@ -1898,6 +1981,9 @@
     <loc>https://chrisizworski.com/lake-michigan-water-temperature/</loc>
     <image:image>
       <image:loc>https://chrisizworski.com/assets/tool-images/lake-michigan-water-temperature.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://chrisizworski.com/assets/great-lakes-beaches/lake-michigan-hero.jpg</image:loc>
     </image:image>
   </url>
   <url>
