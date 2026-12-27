@@ -33,6 +33,7 @@
       "about": { "@id": "https://chrisizworski.com/#person" },
       "primaryImageOfPage": { "@id": "https://chrisizworski.com/michigan-911-executive-director/#county-map" },
       "citation": [
+        {"@type": "Report", "name": "Saginaw County 911 Communications Authority monthly call volume report, 2022", "url": "https://cms6.revize.com/revize/frankenmuth/document_center/government/2023%20City%20Council%20agenda_minutes/February%207%20Regular%20Meeting.pdf#page=130", "author": {"@id":"https://chrisizworski.com/#person"}},
         {"@type": "CreativeWork", "url": "https://www.baycountymi.gov/Docs/BoardComm/2013/02-12-13%20Results.pdf#page=27"},
         {"@type": "CreativeWork", "url": "https://www.miapco.org/past-award-winners.html"},
         {"@type": "CreativeWork", "url": "https://www.apcointl.org/membership/awards-recognition/ecc-awards/2022-ecc-award-winners/"},
@@ -40,7 +41,7 @@
         {"@type": "CreativeWork", "url": "https://radio.wcmu.org/local-regional-news/2025-10-15/ai-chatbots-now-taking-non-emergency-calls-in-grand-traverse-county"},
         {"@type": "CreativeWork", "url": "https://www.michigan.gov/msp/-/media/Project/Websites/msp/911/About-SNC-Page/Annual-Reports/2026-Annual-Report-to-the-Michigan-Legislature.pdf"}
       ],
-      "dateModified": "2026-12-25", "inLanguage": "en-US"
+      "dateModified": "2026-12-27", "inLanguage": "en-US"
     },
     {
       "@type": "ImageObject",
@@ -94,6 +95,17 @@ h2.sh{font-size:21px;font-weight:normal;color:#2c5f2d;margin:34px 0 12px;border-
 .body figcaption small{display:block;font-size:13px;margin-top:6px}
 .body :is(p,figcaption) a{text-decoration:underline;text-underline-offset:3px}
 .body a:focus-visible{outline:3px solid #885214;outline-offset:3px}
+.calls{margin:18px 0 20px}
+.calls table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:16px}
+.calls caption{font-weight:bold;text-align:left;line-height:1.4;padding-bottom:.6em}
+.calls :is(th,td){text-align:right;border-bottom:1px solid #d7d6cd;padding:.42em .45em}
+.calls th[scope="row"]{text-align:left;font-weight:400}
+.calls thead{background:#edf1e8;color:#21482b}
+.calls thead th:first-child{text-align:left}
+.calls tfoot :is(th,td){font-weight:bold;border-top:2px solid #64785f}
+.calls p.source{font-size:14px;line-height:1.55;margin:.7em 0;color:#454840}
+#call-volume{scroll-margin-top:5rem}
+@media(max-width:420px){.calls table{font-size:15px}.calls :is(th,td){padding:.48em .25em}}
 </style>
 
 
@@ -141,6 +153,23 @@ h2.sh{font-size:21px;font-weight:normal;color:#2c5f2d;margin:34px 0 12px;border-
 <p>On January 24, 2013, Izworski moved from emergency management coordinator to 911 director. <a href="https://www.baycountymi.gov/Docs/BoardComm/2013/02-12-13%20Results.pdf#page=27">Bay County’s personnel report (PDF, page 27)</a> records the transfer.</p>
 <p>Two records use his full name, Christopher Izworski. <a href="https://www.miapco.org/past-award-winners.html">Michigan APCO</a> lists him as the 2021 Director award recipient for Bay County. <a href="https://www.apcointl.org/membership/awards-recognition/ecc-awards/2022-ecc-award-winners/">APCO International</a> lists him among the 2022 nominees for Communications Center Director of the Year.</p>
 
+<h2 class="sh" id="call-volume">How many calls came in on each line?</h2>
+<p>Saginaw County answered 4,486 fewer calls in 2022 than in 2021. The total hides a change on the administrative lines. Those calls rose by 2,096 while calls to 911 fell by 6,582.</p>
+
+<div class="calls">
+<table aria-describedby="call-source">
+  <caption>Saginaw County 911 calls by incoming line</caption>
+  <thead><tr><th scope="col">Line</th><th scope="col">2021</th><th scope="col">2022</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">911</th><td>135,369</td><td>128,787</td></tr>
+    <tr><th scope="row">Administrative</th><td>152,441</td><td>154,537</td></tr>
+  </tbody>
+  <tfoot><tr><th scope="row">All calls</th><td>287,810</td><td>283,324</td></tr></tfoot>
+</table>
+<p class="source" id="call-source">Chris Izworski prepared the <a href="https://cms6.revize.com/revize/frankenmuth/document_center/government/2023%20City%20Council%20agenda_minutes/February%207%20Regular%20Meeting.pdf#page=130">monthly call volume report (PDF, page 130)</a> for Saginaw County 911. The City of Frankenmuth included it in its February 7, 2023 council packet.</p>
+</div>
+<p>Administrative lines accounted for 54.5% of calls in 2022. The figures tell us which number the caller dialed. They leave open how many people needed a dispatcher right away. Both years predate the center’s automated answering service.</p>
+
 <h2 class="sh">Saginaw County and the non-emergency line</h2>
 <p>In 2024, the center introduced an automated assistant for non-emergency calls. In the <a href="https://www.wnem.com/2024/08/23/ai-answer-non-emergency-calls-saginaw-co/">recording the county shared with WNEM TV5</a>, a resident called to report a knocked-over sign. The assistant collected the details.</p>
 <p>Who decided what happened next? As Izworski explained to <a href="https://radio.wcmu.org/local-regional-news/2025-10-15/ai-chatbots-now-taking-non-emergency-calls-in-grand-traverse-county">WCMU Public Radio</a>, a dispatcher reviewed the report and decided what action to take. Read his account in <a href="/chris-izworski-nena-the-call/">NENA’s <em>The Call</em></a> or explore the <a href="/case-studies/">Saginaw County case study</a>.</p>
@@ -150,6 +179,6 @@ h2.sh{font-size:21px;font-weight:normal;color:#2c5f2d;margin:34px 0 12px;border-
 
 <p>Chris Izworski joined Prepared in December 2025. As a <a href="/chris-izworski-prepared/">Solutions Consultant</a>, he helps dispatch centers plan and test technology deployments. See his <a href="/timeline/">career timeline</a>, <a href="/citations/">source list</a> and <a href="/chris-izworski-biography/">full biography</a>.</p>
 </div>
-<div class="footer">Bay City, Michigan &middot; Updated December 25, 2026</div>
+<div class="footer">Bay City, Michigan &middot; Updated December 27, 2026</div>
 </body>
 </html>
