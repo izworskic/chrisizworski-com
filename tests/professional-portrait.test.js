@@ -23,6 +23,7 @@ const profiles = [
   'chris-izworski-apco', 'chris-izworski-michigan-911-committee'
 ];
 const pagePortraits = {
+  'chris-izworski-nena-the-call': '/assets/portraits/chris-izworski-navy-suit.webp',
   'chris-izworski-author': '/assets/portraits/chris-izworski-author.webp',
   'chris-izworski-biography': '/assets/portraits/chris-izworski-biography.webp',
   speaking: '/assets/portraits/chris-izworski-speaking.webp',
@@ -49,7 +50,7 @@ test('page portraits have distinct files and full-size links without changing th
       assert.ok(block.split('</url>')[0].includes('<lastmod>' + date + '</lastmod>'));
     }
   }
-  assert.equal(files.size, 4);
+  assert.equal(files.size, 5);
 });
 for (const role of profiles) {
   test('profile image and page identity agree on ' + role, () => {

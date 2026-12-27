@@ -1,3 +1,9 @@
+### 2026-12-27 | Read the original feature in The Call
+
+The publisher’s digital edition opens at Chris Izworski’s byline. The issue dates publication to April 2025 on page 5 and places the feature on pages 8–11. Nine existing pages now link directly to the feature. The article guide pairs a digital portrait with notes on procedures, call review and backup plans. Local reporting covers the separate Saginaw County example.
+
+Production baseline #2495 passed. All 70 focused checks and the homepage and search benchmarks passed locally. The nine pages fit four screen widths. No tool, ad or tracking changes. A post-release Search Console or AdSense comparison is not available yet. The pull request tracks the build. Next, verify the live article link, portrait and sitemap entries.
+
 ### 2026-12-27 | Saginaw County records and calls by incoming line
 
 The 911 career page links to the county board’s fiscal 2025 budget record. The Michigan director page compares the 2021 and 2022 call totals from the report Chris prepared. Both years precede the 2024 answering project. Existing photos, tool behavior, advertising and measurement stay in place.
