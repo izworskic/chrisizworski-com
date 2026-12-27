@@ -114,3 +114,38 @@ test('the illustration chapter, original files, alternate emblem and related pro
   assert.ok(album.includes('src="/assets/farm-photography.js?v=' + version + '"'), 'Refresh the viewer URL after script changes');
   assert.ok(read('/assets/farm-photography.js').includes("querySelector('.art-credit')"));
 });
+
+test('the tomato guide reuses both gallery pictures and identifies the gardener in the portrait', () => {
+  const route = '/heirloom-tomatoes-michigan/';
+  const guide = page(route);
+  const figure = guide.split('<figure id="ribbed-tomato">')[1].split('</figure>')[0];
+  const story = nodes(guide).find(n => n['@id'] === site + route + '#ribbed-tomato');
+  const pair = ['143', '142'].map(id => entries.find(n => n.url === site + path + '#frame-' + id));
+  assert.deepEqual(story.image, pair);
+  assert.equal(pair[1].about['@id'], person);
+  assert.match(pair[1].name, /Chris Izworski holding a large ribbed yellow tomato/);
+  assert.equal(album.split('id="frame-142"')[1].split('</figure>')[0].includes('href="' + route + '#ribbed-tomato"'), true);
+  assert.ok(figure.includes('href="' + path + '#frame-143"'));
+  const listing = images.split('<url>').find(b => b.includes('<loc>' + site + route + '</loc>'));
+  for (const image of pair) {
+    const src = new URL(image.contentUrl).pathname;
+    assert.ok(figure.includes('href="' + src + '"><img src="' + src + '" alt="' + image.name + '"'));
+    assert.equal(listing.split('<image:loc>' + image.contentUrl + '</image:loc>').length, 2);
+  }
+});
+
+test('harvest frames keep matching chapter counts and full-size originals without location metadata', () => {
+  for (const [id, slug] of [['173', 'garden'], ['174', 'tomatoes'], ['175', 'kitchen']]) {
+    const collection = chapters.find(n => n.url === site + path + '#' + slug);
+    const section = album.split('<section id="' + slug + '"')[1].split('</section>')[0];
+    const photo = collection.image.find(n => n.url.endsWith('#frame-' + id));
+    assert.ok(section.includes('id="frame-' + id + '"'));
+    assert.ok(section.includes(' / &nbsp; ' + collection.image.length + ' images'));
+    assert.equal(collection.image.length, section.match(/<figure /g).length);
+    const file = readFileSync(new URL('../public' + new URL(photo.contentUrl).pathname, import.meta.url));
+    assert.equal(file.toString('ascii', 8, 16), 'WEBPVP8 ');
+    const length = file.readUInt32LE(16);
+    assert.equal(file.length, 20 + length + length % 2);
+    assert.deepEqual([file.readUInt16LE(26), file.readUInt16LE(28)], [photo.width, photo.height]);
+  }
+});

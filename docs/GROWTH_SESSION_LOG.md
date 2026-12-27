@@ -1,3 +1,9 @@
+### 2026-12-27 | A ribbed yellow tomato in two views
+
+The Michigan tomato guide pairs two existing garden photographs to show shape and scale. The gallery identifies Chris in the kitchen picture and adds a melon on the vine, a small tomato harvest and a mixed picking. All existing photo URLs, tool inputs, primary images and planner calculations stay in place.
+
+Production baseline #2493 passed. The garden pages passed 37 focused tests and layout checks at four widths. No post-release Search Console or AdSense comparison is available yet. The linked pull request tracks checks and deployment. Next, verify the new frames and both directions of the guide link on the public pages.
+
 ### 2026-12-27 | Portraits and the water behind the fish
 
 The outdoor journal places a still lake beside the canoe and the white water. The author, biography and speaking pages each use a different digital portrait. All three keep the original Person image. The journal cover and all existing image addresses stay in place.
