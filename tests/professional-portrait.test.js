@@ -22,16 +22,48 @@ const profiles = [
   'press', 'speaking', 'media', 'chris-izworski-biography', 'chris-izworski-emergency-management',
   'chris-izworski-apco', 'chris-izworski-michigan-911-committee'
 ];
+const pagePortraits = {
+  'chris-izworski-author': '/assets/portraits/chris-izworski-author.webp',
+  'chris-izworski-biography': '/assets/portraits/chris-izworski-biography.webp',
+  speaking: '/assets/portraits/chris-izworski-speaking.webp',
+};
+test('page portraits have distinct files and full-size links without changing the shared profile image', () => {
+  const files = new Set([bytes.toString('base64')]);
+  for (const [role, src] of Object.entries(pagePortraits)) {
+    const data = readFileSync(new URL(src.slice(1), root));
+    assert.equal(data.toString('ascii', 8, 16), 'WEBPVP8X');
+    assert.deepEqual([data.readUIntLE(24, 3) + 1, data.readUIntLE(27, 3) + 1], [1536, 1536]);
+    assert.equal(data[20], 0x20, 'Only a color profile is present');
+    assert.ok(data.length < 220 * 1024);
+    files.add(data.toString('base64'));
+    const html = read(role + '/index.html');
+    assert.ok(html.includes('<a href="' + src + '"><img src="' + src + '" width="1536" height="1536"'));
+    assert.ok(html.includes('<figcaption>Digital portrait of '));
+    assert.ok(html.includes('property="og:image:width" content="1536"'));
+    assert.ok(html.includes('property="og:image:height" content="1536"'));
+    assert.ok(html.includes('content="' + site + src + '"'));
+    assert.ok(!html.includes('content="' + image + '"'));
+    for (const file of ['sitemap.xml', 'sitemap-reputation.xml']) {
+      const block = read(file).split('<url>').find(x => x.includes('<loc>' + site + '/' + role + '/</loc>'));
+      const date = html.match(/"dateModified":\s*"(\d{4}-\d{2}-\d{2})"/)[1];
+      assert.ok(block.split('</url>')[0].includes('<lastmod>' + date + '</lastmod>'));
+    }
+  }
+  assert.equal(files.size, 4);
+});
 for (const role of profiles) {
   test('profile image and page identity agree on ' + role, () => {
     const path = role + '/';
     const canonical = site + '/' + path;
     const html = read(path + 'index.html');
     assert.ok(html.includes('<link rel="canonical" href="' + canonical + '"'));
-    assert.ok(html.includes('<img src="' + portrait + '" width="1024" height="1024" alt="Chris Izworski'));
+    const src = pagePortraits[role] || portrait;
+    const size = pagePortraits[role] ? 1536 : 1024;
+    const preview = site + src;
+    assert.ok(html.includes('<img src="' + src + '" width="' + size + '" height="' + size + '" alt="Chris Izworski'));
     assert.doesNotMatch(html, /noimageindex|noindex|chris-izworski-public-safety\.png/i);
     for (const tag of ['property="og:image"', 'name="twitter:image"', 'name="thumbnail"']) {
-      assert.ok(html.includes(tag + ' content="' + image + '"'));
+      assert.ok(html.includes(tag + ' content="' + preview + '"'));
     }
     const nodes = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
       .flatMap(m => { const entry = JSON.parse(m[1]); return entry['@graph'] || [entry]; });
@@ -39,12 +71,16 @@ for (const role of profiles) {
     const person = resolve(site + '/#person');
     assert.equal(person['@type'], 'Person');
     assert.equal(person.image['@id'], image);
-    assert.equal(resolve(canonical).primaryImageOfPage['@id'], image);
+    assert.equal(resolve(canonical).primaryImageOfPage['@id'], preview);
     assert.equal(resolve(image).contentUrl, image);
     assert.equal(resolve(image).about['@id'], person['@id']);
+    assert.equal(resolve(preview).contentUrl, preview);
+    assert.equal(resolve(preview).about['@id'], person['@id']);
+    assert.equal(resolve(preview).width, size);
+    assert.equal(resolve(preview).height, size);
     const entries = map.filter(block => block.includes('<loc>' + canonical + '</loc>'));
     assert.equal(entries.length, 1);
-    assert.ok(entries[0].split('</url>')[0].includes('<image:loc>' + image + '</image:loc>'));
+    assert.ok(entries[0].split('</url>')[0].includes('<image:loc>' + preview + '</image:loc>'));
   });
 }
 

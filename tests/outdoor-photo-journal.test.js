@@ -15,8 +15,8 @@ const block = (xml, url) => xml.split('<url>').find(s => s.includes('<loc>' + si
 test('outdoor photographs have plain links, accurate credits, matching previews and a single file address per frame', () => {
   const records = gallery.image;
   const ids = new Set(records.map(p => p.contentUrl));
-  assert.equal(ids.size, 22);
-  assert.deepEqual(gallery.hasPart.map(section => section.image.length), [6, 6, 5, 4]);
+  assert.equal(ids.size, 23);
+  assert.deepEqual(gallery.hasPart.map(section => section.image.length), [6, 7, 5, 4]);
   assert.equal(records.length, ids.size);
   assert.equal(page.match(/<figure /g).length, records.length);
   assert.ok(page.includes('rel="canonical" href="' + site + path + '"'));
@@ -55,6 +55,21 @@ test('outdoor photographs have plain links, accurate credits, matching previews 
   }
   assert.equal(hashes.size, records.length);
   assert.doesNotMatch(page, /photos\.google\.com|googleusercontent\.com|GPSLatitude|GPSLongitude|PXL_\d/);
+});
+
+test('the water chapter includes the lakeside catch and the visible totals match the gallery', () => {
+  const water = gallery.hasPart.find(section => section.url.endsWith('#water'));
+  const lake = gallery.image.find(image => image.url.endsWith('#lakeside-catch'));
+  assert.ok(lake && water.image.some(image => image['@id'] === lake.contentUrl));
+  assert.deepEqual([lake.width, lake.height], [1536, 1152]);
+  const chapter = page.split('id="water"')[1].split('</section>')[0];
+  assert.ok(chapter.includes('id="lakeside-catch"'));
+  assert.ok(chapter.includes(water.image.length + ' photographs</p>'));
+  assert.ok(page.includes(gallery.image.length + ' photographs across four chapters'));
+  assert.ok(gallery.description.includes(gallery.image.length + ' photographs'));
+  for (const name of ['description', 'og:description', 'twitter:description']) {
+    assert.ok(page.includes('"' + name + '" content="' + gallery.description + '"'), name);
+  }
 });
 
 test('journal links, linked photographs and dates stay in sync', () => {

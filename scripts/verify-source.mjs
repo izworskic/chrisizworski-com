@@ -519,7 +519,7 @@ const committedDriftHashEntries = [
   // pages. Verified semantically (parsed JSON-LD compared property by property) that nothing but
   // url / description / alumniOf moved on these routes. Re-crawl after deploy and these pins can
   // go back to the live snapshot.
-  ["/chris-izworski-biography/", "cdfbf2d0c8700d6767f608ae9bd58152b5a7dc2a29624c4619f290026a487c28"],
+  ["/chris-izworski-biography/", "c5c6c07cfb6102886563b658499dc71fff1b1339de41a5d13e8d9e149c221ef1"],
   // Oct 8 2026: feature four flagship tools and link reviewed engineering evidence.
   // Dec 22 2026: link the fishing, dispatch and implementation articles from their two project descriptions.
   ["/chris-izworski-works/", "c1b9e9adf9b676c6559deaa7c34ecfe735612c8aa7ee6092d81842f5ce6e7fc0"],
@@ -589,7 +589,7 @@ const committedDriftHashEntries = [
   ["/great-lakes-beaches/whitefish-point/", "74db52b313c7f5ed7d0e48da942e2a00bcf26806cad3fcfe5e174fd1f68e9dd4"],
   ["/great-lakes-beaches/wilderness-state-park/", "5caea63bf19bea813d01fa935317acd020edfcd0c8e41357af67c1dc35c9802e"],
   // Dec 25: lastmod only for the eleven listed career and reporting pages with corrected sources.
-  ["/sitemap-reputation.xml", "49fad9842c52e7ebf7ef928962a3dc343cc8581fedc0063c28273e918c429983"],
+  ["/sitemap-reputation.xml", "2fcb5b7b08d28cd439eeba230298883b69ac2af64cf07f5288958ac564fc6df6"],
   // Dec 9 2026: repinned after the page-specific social preview image correction; page copy is unchanged.
   ["/zone-6a-planting-calendar/", "091ce902c945734ff144c9809116b2d8e5ffdd37a4a0a4267a757c17e47d80ca"],
   ["/great-lakes-beaches/ludington-state-park/", "0bf715840798576ecf6dec3cc4cbeb5a0d895dc619f57b6160f809d31606ec5e"],
