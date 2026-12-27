@@ -67,6 +67,29 @@ test('professional references separate the article citation, launch and webinar'
   assert.ok(pages.author.html.includes(article.name));
 });
 
+test('issue 51 points to the signed feature, with its publication month and printed pagination', () => {
+  const issue = 'https://www.thecall-digital.com/nenq/0125_issue_51';
+  const link = issue + '/MobilePagedArticle.action?articleId=2054315';
+  const note = pages['nena-the-call'];
+  const article = note.nodes.find(n => n['@type'] === 'WebPage').mainEntity;
+  const credits = pages.author.nodes.find(n => n['@type'] === 'ItemList').itemListElement;
+  assert.deepEqual(credits.find(e => e.item.url === link)?.item, article);
+  assert.equal(article.url, link);
+  assert.equal(article.datePublished, '2025-04');
+  assert.equal(article.isPartOf.url, issue);
+  assert.equal(article.pagination, '8–11');
+  assert.ok(note.html.includes('href="' + issue + '"'));
+  assert.match(note.html, /April 2025, pages 8–11/);
+  assert.doesNotMatch(note.html, /does not link directly/);
+  assert.match(read('timeline/index.html'), /Apr 2025<\/div>\s*<div class="t-title"><strong>NENA/);
+  for (const page of ['', 'media/', 'press/', 'timeline/', 'projects/', 'citations/', 'case-studies/',
+    'chris-izworski-news-coverage/', 'chris-izworski-nena-the-call/', 'chris-izworski-author/']) {
+    const body = read(page + 'index.html').split(/<body[^>]*>/)[1];
+    assert.ok(body.includes('href="' + link + '"'), page + ' needs a visible publisher link');
+    assert.doesNotMatch(body, /strongest third-party validations|highest-profile editorial placement/);
+  }
+});
+
 // Use the runner's Chrome, without a server, external requests or new dependencies.
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -74,7 +97,7 @@ import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 
-const browser = ['/usr/bin/google-chrome', '/usr/lib/chromium/chromium'].find(p => existsSync(p));
+const browser = [process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/lib/chromium/chromium'].filter(Boolean).find(p => existsSync(p));
 test('visible profile images and headings fit at 320, 390, 768 and 1366 px', {skip: !browser && 'No local Chrome'}, () => {
   const dir = mkdtempSync(join(tmpdir(), 'publication-layout-'));
   try {

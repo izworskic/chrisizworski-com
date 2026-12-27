@@ -588,8 +588,8 @@ const committedDriftHashEntries = [
   ["/great-lakes-beaches/wenonah-park/", "fe2d6383afbd88ca0249617bc1214b2caf1bae6d5d8fedf25bcca91c148a2325"],
   ["/great-lakes-beaches/whitefish-point/", "74db52b313c7f5ed7d0e48da942e2a00bcf26806cad3fcfe5e174fd1f68e9dd4"],
   ["/great-lakes-beaches/wilderness-state-park/", "5caea63bf19bea813d01fa935317acd020edfcd0c8e41357af67c1dc35c9802e"],
-  // Dec 27 2026. The 911 career page now cites the county budget record. Only that page’s lastmod changed.
-  ["/sitemap-reputation.xml", "759c7d0afa7eeff884fa5ec47ac534820c8ac45c5427c1051585424f090760d8"],
+  // Dec 27 2026. Correct the Issue 51 citation and publication month. Only lastmod values changed.
+  ["/sitemap-reputation.xml", "1c1eee0bf06b55d3302365d79fe72a8da385fbbfa70e8d8cdd9ece30d60756ec"],
   // Dec 9 2026: repinned after the page-specific social preview image correction; page copy is unchanged.
   ["/zone-6a-planting-calendar/", "091ce902c945734ff144c9809116b2d8e5ffdd37a4a0a4267a757c17e47d80ca"],
   ["/great-lakes-beaches/ludington-state-park/", "0bf715840798576ecf6dec3cc4cbeb5a0d895dc619f57b6160f809d31606ec5e"],
