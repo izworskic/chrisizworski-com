@@ -1,8 +1,8 @@
 ### 2026-12-27 | Read the original feature in The Call
 
-The publisher’s digital edition opens at Chris Izworski’s byline. The issue dates publication to April 2025 on page 5 and places the feature on pages 8–11. Ten existing pages now link directly to the feature. The article guide pairs a digital portrait with notes on procedures, call review and backup plans. Local reporting covers the separate Saginaw County example.
+The publisher’s digital edition opens at Chris Izworski’s byline. The issue dates publication to April 2025 on page 5 and places the feature on pages 8–11. Nine existing pages now link directly to the feature. The article guide pairs a digital portrait with notes on procedures, call review and backup plans. Local reporting covers the separate Saginaw County example.
 
-Production baseline #2495 passed. All 70 focused checks and the homepage and search benchmarks passed locally. The ten pages fit four screen widths. No tool, ad or tracking changes. A post-release Search Console or AdSense comparison is not available yet. The pull request tracks the build. Next, verify the live article link, portrait and sitemap entries.
+Production baseline #2495 passed. All 70 focused checks and the homepage and search benchmarks passed locally. The nine pages fit four screen widths. No tool, ad or tracking changes. A post-release Search Console or AdSense comparison is not available yet. The pull request tracks the build. Next, verify the live article link, portrait and sitemap entries.
 
 ### 2026-12-27 | Saginaw County records and calls by incoming line
 

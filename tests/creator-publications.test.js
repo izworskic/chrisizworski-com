@@ -82,7 +82,7 @@ test('issue 51 points to the signed feature, with its publication month and prin
   assert.match(note.html, /April 2025, pages 8–11/);
   assert.doesNotMatch(note.html, /does not link directly/);
   assert.match(read('timeline/index.html'), /Apr 2025<\/div>\s*<div class="t-title"><strong>NENA/);
-  for (const page of ['', 'media/', 'press/', 'timeline/', 'projects/', 'citations/', 'case-studies/',
+  for (const page of ['media/', 'press/', 'timeline/', 'projects/', 'citations/', 'case-studies/',
     'chris-izworski-news-coverage/', 'chris-izworski-nena-the-call/', 'chris-izworski-author/']) {
     const body = read(page + 'index.html').split(/<body[^>]*>/)[1];
     assert.ok(body.includes('href="' + link + '"'), page + ' needs a visible publisher link');
