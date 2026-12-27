@@ -1,3 +1,9 @@
+### 2026-12-27 | Portraits and the water behind the fish
+
+The outdoor journal places a still lake beside the canoe and the white water. The author, biography and speaking pages each use a different digital portrait. All three keep the original Person image. The journal cover and all existing image addresses stay in place.
+
+Production baseline #2492 passed. Local source, sitemap, identity and layout checks passed with no known regression. Search Console and AdSense have no post-release comparison yet. The linked pull request tracks checks and deployment. Next, verify the four full-size links on production.
+
 ### 2026-12-25 | Reading Michigan 911 records by date and project
 
 The career timeline and related source guides now distinguish staff interactions from calls to the non-emergency line. The timeline uses the existing two-county graphic and links to the exact pages for Certification and Legislative Action. The press references distinguish the original 2022 staffing article from its reprint and the August 2024 announcement from the planned start. The profile, committee and Prepared pages now point readers to the same records. Related links describe staff training. A publication reference without a confirmed source has been replaced with traceable records.
