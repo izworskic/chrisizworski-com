@@ -1,3 +1,9 @@
+### 2026-12-27 | Saginaw County records and calls by incoming line
+
+The 911 career page links to the county board’s fiscal 2025 budget record. The Michigan director page compares the 2021 and 2022 call totals from the report Chris prepared. Both years precede the 2024 answering project. Existing photos, tool behavior, advertising and measurement stay in place.
+
+Production baseline #2494 passed. The 41 focused checks, two search benchmarks and local mobile and desktop layout checks passed. No post-release Search Console or AdSense comparison is available yet. The pull request tracks verification and deployment. Next, check the links from the live pages to the county minutes and call report.
+
 ### 2026-12-27 | A ribbed yellow tomato in two views
 
 The Michigan tomato guide pairs two existing garden photographs to show shape and scale. The gallery identifies Chris in the kitchen picture and adds a melon on the vine, a small tomato harvest and a mixed picking. All existing photo URLs, tool inputs, primary images and planner calculations stay in place.

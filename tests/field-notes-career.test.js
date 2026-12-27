@@ -81,3 +81,34 @@ test('county map, visible citations, state award, international nomination and c
     assert.match(text, /joined Prepared in December 2025/);
   }
 });
+
+test('the county record and pre-rollout call totals have distinct, visible sources', () => {
+  const career = 'chris-izworski-911';
+  const volume = 'michigan-911-executive-director';
+  const sources = [
+    [career, 'https://www.saginawcountymi.gov/media/b3vkmhgm/compiled-2024-minutes.pdf#page=177'],
+    [volume, 'https://cms6.revize.com/revize/frankenmuth/document_center/government/2023%20City%20Council%20agenda_minutes/February%207%20Regular%20Meeting.pdf#page=130']
+  ];
+  for (const [slug, url] of sources) {
+    const html = read(slug + '/index.html');
+    const page = graph(html).find(n => n.url === root + '/' + slug + '/' && n.dateModified);
+    assert.ok(page.citation.some(c => c.url === url));
+    assert.ok(html.split('<body')[1].includes('href="' + url + '"'));
+    for (const map of slug === career ? ['sitemap.xml', 'sitemap-reputation.xml'] : ['sitemap.xml']) {
+      assert.ok(entry(map, page.url).includes('<lastmod>' + page.dateModified + '</lastmod>'));
+    }
+  }
+  const role = read(career + '/index.html');
+  assert.ok(role.includes('href="/' + volume + '/#call-volume"'));
+  assert.match(role, /8-20-7.*\$6,450,605.*fiscal year 2025/);
+  const report = read(volume + '/index.html').split('id="call-volume">')[1].split('<h2')[0];
+  assert.match(report, /scope="col">2021[\s\S]*scope="col">2022/);
+  const values = [...report.matchAll(/<td>([\d,]+)<\/td>/g)].map(m => Number(m[1].replaceAll(',', '')));
+  assert.deepEqual(values, [135369, 128787, 152441, 154537, 287810, 283324]);
+  const [a, b, c, d, x, y] = values;
+  assert.equal(a + c, x);
+  assert.equal(b + d, y);
+  for (const change of [x - y, d - c, a - b]) assert.ok(report.includes(change.toLocaleString('en-US')));
+  assert.ok(report.includes((100 * d / y).toFixed(1) + '%'));
+  assert.match(report, /Both years predate/);
+});
