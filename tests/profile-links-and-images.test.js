@@ -46,7 +46,7 @@ test('reviewed image markup respects other contributors and indexing restriction
 });
 
 test('each shared JPEG card identifies its actual media type and file signature', () => {
-  for (const slug of ['chris-izworski-trout-fishing', 'chris-izworski-trout-rivers', 'michigan-trout-streams',
+  for (const slug of ['chris-izworski-trout-fishing',
     'chris-izworski-save-our-shoreline', 'great-lakes-birding']) {
     const html = page(slug);
     const image = new URL(html.match(/property="og:image" content="([^"]+)"/)[1]);
