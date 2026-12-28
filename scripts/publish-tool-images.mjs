@@ -1,3 +1,4 @@
+import {categoryLinks, linkCategory} from './tool-category-links.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
@@ -9,6 +10,7 @@ const write = (file,s) => fs.writeFileSync(path.join(root,file),s);
 const pages = JSON.parse(read('config/tool-images.json'));
 const proxy = JSON.parse(read('lib/tool-shell-images.json'));
 const inspect = process.argv.includes('--check');
+const categories = categoryLinks(read('public/tools/index.html'), read('public/michigan-gardening/index.html'));
 const urls = new Set(), images = new Set(), hashes = new Set();
 const entities = s => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 let sitemap = read('public/image-sitemap.xml');
@@ -24,7 +26,9 @@ for (const p of [...pages,...proxy]) {
   }
   if(p.file!=='shell') {
     const html=read(p.file);
-    const output=inspect?html:applyToolImage(html,[p]);
+    const preview=inspect?html:applyToolImage(html,[p]);
+    const output=linkCategory(preview,categories.get(p.canonical));
+    if (inspect && output!==html) throw Error('Missing category link on '+p.id);
     for(const tag of ['og:image','twitter:image']) {
       const tags=output.match(new RegExp('<meta (?:property|name)="'+tag+'"[^>]*>', 'gi'))||[];
       if(tags.length!==1 || !tags[0].includes('content="'+entities(p.image)+'"')) throw Error('Check '+tag+' on '+p.id);
