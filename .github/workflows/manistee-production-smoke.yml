@@ -41,8 +41,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # Multi-project repositories report each Vercel deployment separately.
+          # Wait for the hub, even if a sibling project has already succeeded.
+          status_filter='
+            [.statuses[] | select(.context=="Vercel – chrisizworski-com") | .state][0]
+            // (if any(.statuses[]; .context | startswith("Vercel – ")) then "pending"
+                else [.statuses[] | select(.context=="Vercel") | .state][0] // "pending" end)
+          '
           for attempt in $(seq 1 48); do
-            state="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/status" --jq '[.statuses[] | select(.context=="Vercel") | .state][0] // "pending"')"
+            state="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/status" --jq "$status_filter")"
             case "$state" in
               success)
                 echo "Vercel status is successful for ${GITHUB_SHA}; allowing propagation."
