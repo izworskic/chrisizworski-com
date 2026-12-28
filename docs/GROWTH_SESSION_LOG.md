@@ -1,3 +1,9 @@
+### 2026-12-28 | Finding the county report from Start Here
+
+Readers can search Start Here by task, reach the 2021–22 Saginaw County call table directly and compare the two phone lines by month or daily average. The visible rows come from page 130 of the [Frankenmuth council packet](https://cms6.revize.com/revize/frankenmuth/document_center/government/2023%20City%20Council%20agenda_minutes/February%207%20Regular%20Meeting.pdf#page=130). Chris Izworski prepared the report. The guide links the original Saginaw Bay photograph to his gallery, frame 103. The existing addresses, source document and photo supply the evidence. No new feed or tracking.
+
+Production baseline #2499 passed. The candidate passed 85 focused tests, the source checks and both search benchmarks. Local Chromium checks included five widths, enlarged text, Back navigation and a missing script. The monthly comparison matched all 144 displayed values checked against the PDF. A browser check caught a lost filter on return and overflow with large type. Both were corrected. Deployment awaits the pull request checks. Search Console history predates the change and no AdSense comparison was made. Next, follow the call volume link from the published guide and verify the switch between July and June for 911 totals and daily averages.
+
 ### 2026-12-28 | Finding related tools from a map or guide
 
 The Michigan directory moves its creator credit next to the title. From 148 static tools and guides, readers can return to the matching category in the Michigan or gardening directory. The Manistee River map and Lake Superior Circle Tour now preserve the links in their footers after startup. The writing page pairs the seed table photograph with three signed essays. The Bay City page links the two counties’ dispatch directors to a dated local account and connects the shoreline photograph to Ship Watch.
