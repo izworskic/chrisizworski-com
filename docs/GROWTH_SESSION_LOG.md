@@ -1,3 +1,9 @@
+### 2026-12-28 | Finding related tools from a map or guide
+
+The Michigan directory moves its creator credit next to the title. From 148 static tools and guides, readers can return to the matching category in the Michigan or gardening directory. The Manistee River map and Lake Superior Circle Tour now preserve the links in their footers after startup. The writing page pairs the seed table photograph with three signed essays. The Bay City page links the two counties’ dispatch directors to a dated local account and connects the shoreline photograph to Ship Watch.
+
+Production baseline #2497 passed. All 211 focused tests passed, including local Chromium layout checks. A browser check at 390 pixels followed the ten category destinations and checked the link on all 148 pages with local scripts enabled. The pull request tracks full verification and deployment. No changes to forecasts, ads, tracking, tool titles or the homepage. No new analytics were collected. Next, check the directory links and photo credits on the deployed pages.
+
 ### 2026-12-27 | Reading a trout stream and finding the bend again
 
 The river guide uses the bank and the bend to explain what to record on a trip. The stream guide uses the run below the rapids to show where to watch a drift. Each leads with its own existing photograph and links to the original. Both replace an incorrect June opener with Michigan DNR references. The stream guide now links to Michigan Trout Report on its current domain.

@@ -40,7 +40,6 @@ function crispGuide(){
       h.textContent='Sources';
     }
   });
-  const footer=$('.footer');if(footer)footer.textContent='Chris Izworski · Michigan field tools';
 }
 function decoratePlaceRows(){const list=$('#place-list');if(!list)return;$$('button.place-row:not([data-directions-ready])',list).forEach(row=>{const p=D.places.find(x=>x.id===row.dataset.id);if(!p)return;row.dataset.directionsReady='true';const wrap=document.createElement('div');wrap.className='mc-place-card';row.before(wrap);wrap.appendChild(row);const a=document.createElement('a');a.className='mc-google-directions';a.href=directions(p);a.target='_blank';a.rel='noopener';a.textContent='Google directions';a.setAttribute('aria-label',`Google Maps directions to ${p.name}`);wrap.appendChild(a);});}
 function crispDetail(){const detail=$('#place-detail');if(!detail)return;const a=$('.action-row a.btn.primary',detail);if(a&&a.href.includes('google.com/maps/dir/'))a.textContent='Google Directions';$$('dl>div',detail).forEach(row=>{if($('dt',row)?.textContent.trim()==='Coordinate source')row.remove();});const micro=$('.micro',detail);if(micro)micro.textContent='Check current DNR regulations before fishing.';}
