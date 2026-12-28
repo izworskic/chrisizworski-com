@@ -1,3 +1,111 @@
+### 2026-12-28 | Finding the county report from Start Here
+
+Readers can search Start Here by task, reach the 2021–22 Saginaw County call table directly and compare the two phone lines by month or daily average. The visible rows come from page 130 of the [Frankenmuth council packet](https://cms6.revize.com/revize/frankenmuth/document_center/government/2023%20City%20Council%20agenda_minutes/February%207%20Regular%20Meeting.pdf#page=130). Chris Izworski prepared the report. The guide links the original Saginaw Bay photograph to his gallery, frame 103. The existing addresses, source document and photo supply the evidence. No new feed or tracking.
+
+Production baseline #2499 passed. The candidate passed 85 focused tests, the source checks and both search benchmarks. Local Chromium checks included five widths, enlarged text, Back navigation and a missing script. The monthly comparison matched all 144 displayed values checked against the PDF. A browser check caught a lost filter on return and overflow with large type. Both were corrected. Deployment awaits the pull request checks. Search Console history predates the change and no AdSense comparison was made. Next, follow the call volume link from the published guide and verify the switch between July and June for 911 totals and daily averages.
+
+### 2026-12-28 | Finding related tools from a map or guide
+
+The Michigan directory moves its creator credit next to the title. From 148 static tools and guides, readers can return to the matching category in the Michigan or gardening directory. The Manistee River map and Lake Superior Circle Tour now preserve the links in their footers after startup. The writing page pairs the seed table photograph with three signed essays. The Bay City page links the two counties’ dispatch directors to a dated local account and connects the shoreline photograph to Ship Watch.
+
+Production baseline #2497 passed. All 211 focused tests passed, including local Chromium layout checks. A browser check at 390 pixels followed the ten category destinations and checked the link on all 148 pages with local scripts enabled. The pull request tracks full verification and deployment. No changes to forecasts, ads, tracking, tool titles or the homepage. No new analytics were collected. Next, check the directory links and photo credits on the deployed pages.
+
+### 2026-12-27 | Reading a trout stream and finding the bend again
+
+The river guide uses the bank and the bend to explain what to record on a trip. The stream guide uses the run below the rapids to show where to watch a drift. Each leads with its own existing photograph and links to the original. Both replace an incorrect June opener with Michigan DNR references. The stream guide now links to Michigan Trout Report on its current domain.
+
+Production baseline #2496 passed. Local source checks and a browser review at four widths passed. The pull request tracks the full build. No changes to tools, ads, tracking or the homepage. Post-release results are pending. Next, check the two deployed guides against their photographs and sitemaps.
+
+### 2026-12-27 | Read the original feature in The Call
+
+The publisher’s digital edition opens at Chris Izworski’s byline. The issue dates publication to April 2025 on page 5 and places the feature on pages 8–11. Nine existing pages now link directly to the feature. The article guide pairs a digital portrait with notes on procedures, call review and backup plans. Local reporting covers the separate Saginaw County example.
+
+Production baseline #2495 passed. All 70 focused checks and the homepage and search benchmarks passed locally. The nine pages fit four screen widths. No tool, ad or tracking changes. A post-release Search Console or AdSense comparison is not available yet. The pull request tracks the build. Next, verify the live article link, portrait and sitemap entries.
+
+### 2026-12-27 | Saginaw County records and calls by incoming line
+
+The 911 career page links to the county board’s fiscal 2025 budget record. The Michigan director page compares the 2021 and 2022 call totals from the report Chris prepared. Both years precede the 2024 answering project. Existing photos, tool behavior, advertising and measurement stay in place.
+
+Production baseline #2494 passed. The 41 focused checks, two search benchmarks and local mobile and desktop layout checks passed. No post-release Search Console or AdSense comparison is available yet. The pull request tracks verification and deployment. Next, check the links from the live pages to the county minutes and call report.
+
+### 2026-12-27 | A ribbed yellow tomato in two views
+
+The Michigan tomato guide pairs two existing garden photographs to show shape and scale. The gallery identifies Chris in the kitchen picture and adds a melon on the vine, a small tomato harvest and a mixed picking. All existing photo URLs, tool inputs, primary images and planner calculations stay in place.
+
+Production baseline #2493 passed. The garden pages passed 37 focused tests and layout checks at four widths. No post-release Search Console or AdSense comparison is available yet. The linked pull request tracks checks and deployment. Next, verify the new frames and both directions of the guide link on the public pages.
+
+### 2026-12-27 | Portraits and the water behind the fish
+
+The outdoor journal places a still lake beside the canoe and the white water. The author, biography and speaking pages each use a different digital portrait. All three keep the original Person image. The journal cover and all existing image addresses stay in place.
+
+Production baseline #2492 passed. Local source, sitemap, identity and layout checks passed with no known regression. Search Console and AdSense have no post-release comparison yet. The linked pull request tracks checks and deployment. Next, verify the four full-size links on production.
+
+### 2026-12-25 | Reading Michigan 911 records by date and project
+
+The career timeline and related source guides now distinguish staff interactions from calls to the non-emergency line. The timeline uses the existing two-county graphic and links to the exact pages for Certification and Legislative Action. The press references distinguish the original 2022 staffing article from its reprint and the August 2024 announcement from the planned start. The profile, committee and Prepared pages now point readers to the same records. Related links describe staff training. A publication reference without a confirmed source has been replaced with traceable records.
+
+The production baseline includes #2489. Focused source and profile checks passed locally. The browser layout check now covers the timeline on the Linux runner. Check the live source anchors, image and sitemap after deployment. Review the reporting window after recrawl. There is no measured search effect yet. No changes to visitor tools or ad settings.
+
+### 2026-12-25 | A map for the Michigan 911 career page
+
+The county map shows where the two jobs were. The dates and titles stay in page text and the two-county timeline stays available through its original link. Both the county map and the garden photograph allow larger previews. The SVG identifies the geography and carries the license. The map describes two roles and makes no claim about dispatch center locations.
+
+The production baseline is #2488. Search Console predates both changes and the direction remains unknown. No ad changes. The focused map, image and source checks passed. Next, confirm the live map, timeline link and photograph after deployment.
+
+### 2026-12-25 | Field notes and Michigan 911 records
+
+The blog now connects the tomatoes in the garden journal to the August salsa harvest. The director page places a two-county timeline beside the records for a Michigan award and an international nomination. The full biography explains dispatcher review of non-emergency reports. The canonical profile and its tools stay unchanged.
+
+Production baseline is #2487. The pull request carries the source checks, image review and release receipts. The available Search Console window predates this release, so direction is unknown. Advertising was outside this review. Focused checks found no regression. Next, verify the photograph and timeline on the published pages and retain the result in the pull request.
+
+### 2026-12-25 | Photographs and public records on the Michigan profiles
+
+The Bay City article and its main image now reference the original journal entry. The shoreline and trout pages show two previously published portraits alongside the existing field photographs. The biography and 911 career page link to APCO programs, reporting and state records where each source supports the text. Committee dates describe committee service. The canonical profile, homepage, seven Michigan tools, advertising and existing preview URLs stay in place.
+
+This change starts from the verified production release in #2486 at bd8c5d7. The pull request carries the check and release record for this revision. The last complete Search Console comparison predates this change. Direction after release remains unknown. AdSense was outside this review. No regression was found in focused content checks. Next, verify the two visible portraits and career citations on the deployed pages.
+
+### 2026-12-24 | Profile photography and contextual outdoor images
+
+The primary biography retains the garden portrait and its existing preview, and now connects the published professional portrait and canoe photograph to the same Person. Existing trout rivers, paddling map and garden pages feature distinct collection photographs beside relevant editorial content. The original image URLs, gallery credits, primary previews, canonical addresses, tool logic and ads are unchanged. The image sitemap lists the new placements without duplicate entries. Regression coverage checks actual visible markup, original collection metadata, stable identifiers and sitemap links. No new gallery, tool or data source.
+
+### 2026-12-24 | Saginaw Bay photo and Pictured Rocks document routing
+
+The shoreline profile uses Chris’s existing Saginaw Bay photograph and the credit from frame 127. Its preview, image sitemap and visible image reference the same file. All 31 additional document pairs returned matching HTML on the trip planner and main site before this repair. Only exact document forms are redirected to their verified address. The compiled route now takes 3,573 characters. Two matcher versions preserved all existing paths in the local comparison. No new feeds, functions, schedules or advertising settings. The prior release #2484 passed and deployed at 607bf45. Search Console data show different device mixes. AdSense was not resampled. After release, verify all document pairs and the shoreline image on both public hosts.
+
+### 2026-12-24 | Middleware route budget
+
+PR #2483 passed 22 workflows and merged at f6a478d. Vercel built the commit but failed at the output stage twice. The preceding release remained available. Replaying the matcher compiler produced a 4,548-character source against the 4,096-character limit. The repair preserves the same four profile redirects and removes three redundant child wildcards covered by the national route. The combined source now measures 3,927 characters. This change has no new endpoints, schedules, data sources or ad behavior. The previous search review found a shift among pages. AdSense was not resampled. After deployment, check the four profile destinations, planner and national routes on their live hosts.
+
+### 2026-12-24 | Profile sources, photo links and host routing
+
+The profile distinguishes other identities from related reading. Two career entries now cite the county record. The river photograph has a visible caption and a matching image entry. The garden shelf and ski bylines lead directly to their destinations. Selected tool pages connect their existing credit to the author. Four exact profile routes on the Pictured Rocks host lead to the primary site.
+
+The previous release (#2482) passed verification and deployment. See this branch’s pull request for release status. Search Console showed a change in the mix of pages appearing for the name. AdSense was not resampled. Ad placement, calculations and data feeds are unchanged. Focused tests and the search governance and authority checks passed. At the next scheduled review, compare discovery of the profile, directory and linked tools using complete reporting days.
+
+### 2026-12-23 | From the biography to seven Michigan tools
+
+The biography links to seven tools using their existing page and application identities. The directory shows the Saginaw Bay photograph beside Ship Watch guidance and credits Chris Izworski and Michelle Hill separately for their respective work. The directory now takes names and descriptions from the same cards visitors read. Tool calculations, canonical addresses, ad settings and the profile’s identity links stay in place.
+
+The prior release (#2481) passed verification and deployment. This change is on a branch. See the pull request for release status. Focused tests and the search strategy and authority checks passed locally. Compare discovery of the directory and linked tools at the next scheduled review. The effect on search visibility is unknown.
+
+### 2026-12-22 | Notes from the garden and bay
+
+Seven professional pages use the existing profile portrait. Five field notes link to the original accounts at Freighter View Farms. Michigan Gardening follows a carrot harvest in four photographs. The image sitemap reuses the journal’s nine original files. A bay station and a southern Lake Huron station are distinguished in the buoy guide. No live observations, calculations or ad settings changed.
+
+The prior release (#2469) passed its branch workflows and Vercel deployment. This entry records work on a branch. See its PR for current checks, merge and deployment status. The two search governance checks and the focused photo and note tests passed locally. No known regression in those checks. Search Console and AdSense were not resampled, so the direction of change is unknown.
+
+Next action — compare the portrait and field-note pages against the existing images during the scheduled review.
+
+### 2026-12-22 | Garden studies and Michigan illustrations
+
+Michigan Phenology #108 merged at `7b09a14881114158e36f1a40c928f7df7dcc4ab8` and passed deployment and verification. Main site [#2468](https://github.com/izworskic/chrisizworski-com/pull/2468) connects its gallery and credits seven garden studies. The original files matched after removing the public credit block. The first build flagged eight intentional file changes including one duplicate emblem. Their new hashes are pinned individually. See the PR for final checks and deployment status. Search Console and AdSense were not sampled for this release. No change in rankings or revenue has been measured.
+
+Next action — check the two collections separately in the next scheduled image review.
+
+### 2026-12-22 | Professional portrait and dispatch practice
+
+The release adds the portrait already published on Chris’s About.me profile to the existing dispatch, Prepared career and implementation pages. The primary biography, homepage and garden collection remain unchanged. Each page uses one local image in its visible content, structured data, social previews and image sitemap. The case note distinguishes a local report from a fictional transfer exercise. Private Search Console and advertising history were available. No post-release trend was measurable at intake. Local source and sitemap checks passed. The browser workflow covers five widths and plain HTML. Git history, the PR checks and the deployment record carry release status. Next action — compare the three pages in the next scheduled image review and record missing observations separately.
+
 ### 2026-12-19 | Shared decision discrepancies (PE-004)
 
 - Protection merged in #2434 at `f938af10c09d604e6cc8fb8be033fa63e9039786`. [The nine original discrepancies](PLATFORM_INTELLIGENCE.md#baseline-and-known-gaps) now pass strict local replay without exceptions. Offline browser checks covered eight pages. Git history and the repair PR carry subsequent CI and deployment status. No live repair claimed at handoff. GSC and AdSense availability unchecked, direction NOT MEASURED.

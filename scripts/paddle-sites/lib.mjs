@@ -4,8 +4,6 @@
 
 export const MICHIGAN_BBOX = [-90.42, 41.69, -82.12, 48.31];
 
-// Michigan DNR Boating Access Sites, the layer /michigan-boat-launches/ already reads.
-export const DNR_BAS_LAYER = 'https://services3.arcgis.com/Jdnp1TjADvSDxMAX/arcgis/rest/services/PRDBASPublicView/FeatureServer/0';
 // Michigan DNR state-designated water trails (polylines).
 export const DNR_WATER_TRAILS_LAYER = 'https://gisagoegle.state.mi.us/arcgis/rest/services/DNR/DNRTrailsOPENDATA/FeatureServer/8';
 export const OVERPASS = 'https://overpass-api.de/api/interpreter';
@@ -29,10 +27,9 @@ export const DNR_FIELDS = [
   'OBJECTID', 'facilityid', 'globalid', 'name', 'labelname', 'waterbody', 'waterbodytype', 'county',
   'latitude', 'longitude', 'carrydown', 'ncarrydownlaunches', 'carrydowntype', 'nlanes',
   'ntrailerableparking', 'nvehicleonlyparking', 'nvaulttoilets', 'nflushtoilets', 'recpassport',
-  'greatlakesaccess', 'accessible_feat_piers', 'launch_status', 'bas_type', 'last_edited_date',
+  'greatlakesaccess', 'accessible_feat_piers', 'launch_status', 'bas_type', 'referenceonly', 'flag', 'last_edited_date',
 ];
 
-export const DNR_WHERE = "bas_type='Boating Access Site' AND launch_status='Open' AND latitude IS NOT NULL AND longitude IS NOT NULL";
 
 // One Overpass request with set queries only (no per-point loops, which overload public
 // servers): the access points, the named rivers within 150 m of any of them with geometry,

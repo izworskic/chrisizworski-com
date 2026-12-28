@@ -8,13 +8,15 @@
 //   node scripts/paddle-sites/build.mjs --out /tmp/paddle-sites
 import fs from 'node:fs';
 import path from 'node:path';
+import boatLaunches from '../../api/boat-launches.js';
 import { waterKey,
-  DNR_BAS_LAYER, DNR_WATER_TRAILS_LAYER, OVERPASS, OVERPASS_MIRRORS, USGS_OGC, DNR_FIELDS, DNR_WHERE, MICHIGAN_BBOX,
+  DNR_WATER_TRAILS_LAYER, OVERPASS, OVERPASS_MIRRORS, USGS_OGC, DNR_FIELDS, MICHIGAN_BBOX,
   overpassQuery, parseDnrFeature, parseOverpass, mergeSites, parseUsgsGauges, matchGauge,
   parseWaterTrails, summarize, checkFloors, reviewSample, overpassIncomplete, normalsUrl, parseNormalsYear, normalsByDay, explainNormalsMiss, priorOsmFromPublished, overpassTooSmall, LICENSE,
 } from './lib.mjs';
 import { riversQuery, riverNames, chunk, buildGraph, computeFloats, parseOplWays, geometryShards } from './floats.mjs';
 
+const { DNR_LAYER: DNR_BAS_LAYER, publishedFields, sourceQuery, normalizeFeature } = boatLaunches.dnrSource;
 const PUBLISHED = 'https://raw.githubusercontent.com/izworskic/chrisizworski-com/paddle-sites-data/paddle-sites/';
 const UA = 'chrisizworski.com paddle sites builder (+https://chrisizworski.com/michigan-paddling/)';
 const args = process.argv.slice(2);
@@ -80,11 +82,18 @@ async function ogcAll(url, label) {
   return { type: 'FeatureCollection', features };
 }
 
+async function dnrLaunches() {
+  const metadata = await getJson(`${DNR_BAS_LAYER}?f=json`, { label: 'DNR boating access layer' });
+  const params = sourceQuery(publishedFields(metadata), { fields: DNR_FIELDS });
+  const features = await arcgisAll(DNR_BAS_LAYER, { ...params, orderByFields: 'OBJECTID' }, 'DNR boating access sites');
+  return features.filter(feature => normalizeFeature(feature) !== null);
+}
+
 const started = Date.now();
 const bbox = MICHIGAN_BBOX.join(',');
 
 const settled = await Promise.allSettled([
-  arcgisAll(DNR_BAS_LAYER, { where: DNR_WHERE, outFields: DNR_FIELDS.join(','), returnGeometry: 'false', orderByFields: 'OBJECTID' }, 'DNR boating access sites'),
+  dnrLaunches(),
   getJson(OVERPASS, { method: 'POST', body: new URLSearchParams({ data: overpassQuery() }).toString(), timeoutMs: 660000, tries: 5, waitMs: 45000, mirrors: OVERPASS_MIRRORS, label: 'Overpass', check: (j) => (overpassTooSmall(j) ? `only ${Array.isArray(j?.elements) ? j.elements.length : 0} elements` : null) }),
   arcgisAll(DNR_WATER_TRAILS_LAYER, { where: "WaterTrailName IS NOT NULL AND WaterTrailName <> ''", outFields: 'WaterTrailName,TrailNamePrimary,SegmentLengthMiles,County', returnGeometry: 'true', outSR: '4326', maxAllowableOffset: '0.0003', geometryPrecision: '5', orderByFields: 'OBJECTID' }, 'DNR water trails'),
   ogcAll(`${USGS_OGC}monitoring-locations/items?${new URLSearchParams({ bbox, site_type_code: 'ST', limit: '1000', f: 'json' })}`, 'USGS stream sites'),

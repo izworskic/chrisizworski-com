@@ -98,16 +98,18 @@ test('every homepage shelf and live link points to a real page', () => {
   }
 });
 
-test('name signals in the head are unchanged', () => {
+test('homepage identity links match the named profiles', () => {
   assert.ok(home.includes('<title>Chris Izworski | AI, Public Safety, and Great Lakes</title>'));
   assert.ok(home.includes('<meta name="description" content="Chris Izworski builds Great Lakes and outdoor tools, publishes Michigan trout and birding reports, and writes about gardening and public safety technology.">'));
   assert.ok(home.includes('<link rel="canonical" href="https://chrisizworski.com/">'));
-  assert.equal((home.match(/<link rel="me" href="/g) || []).length, 16);
+  const identities = [...home.matchAll(/<link rel="me" href="([^"]+)"/g)].map(m => m[1]);
   assert.match(home, /<h1 class="hm-brand-title" itemprop="name"><a href="\/">Chris Izworski<\/a><\/h1>/);
   const graph = JSON.parse(home.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
   const person = graph.find((n) => n['@id'] === 'https://chrisizworski.com/#person');
   assert.equal(person.name, 'Chris Izworski');
   assert.equal(person.sameAs.length, 12);
+  assert.deepEqual(identities.slice().sort(), person.sameAs.slice().sort());
+  assert.ok(identities.every(url => url === 'https://izworskic.github.io/' || new URL(url).pathname !== '/'));
   assert.ok(graph.some((n) => n['@id'] === 'https://chrisizworski.com/#primaryimage'));
   assert.ok(graph.some((n) => n['@id'] === 'https://chrisizworski.com/#website'));
 });

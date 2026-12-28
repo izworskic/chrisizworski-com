@@ -103,7 +103,7 @@ test('supplemental normalization rejects incomplete or unsourced records',()=>{
 });
 
 test('DNR query no longer contains the nullable facilityid gate',()=>{
-  const decoded=decodeURIComponent(boat.queryUrl()).replace(/\+/g,' ');
+  const decoded=decodeURIComponent(boat.queryUrl(new Set(boat.FIELDS))).replace(/\+/g,' ');
   assert.match(decoded,/bas_type='Boating Access Site'/);
   assert.doesNotMatch(decoded,/facilityid IS NOT NULL/);
   assert.match(decoded,/latitude IS NOT NULL/);

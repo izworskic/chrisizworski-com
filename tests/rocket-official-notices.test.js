@@ -262,6 +262,6 @@ t('visitor display never treats city transport timing as a closure or launch aut
  a.match(js,/target>=from&&target<=through/);
  a.match(js,/not itself a road closure/);
  a.match(index,/20261110-voice-v1/);
- a.match(workflow,/starbase-road-v1/);
+ a.match(workflow,/cmp -s "\$client_dir\/app\.js" "\$RUNNER_TEMP\/rocket-release-probe\.js"/);
  new vm.Script(js);
 });

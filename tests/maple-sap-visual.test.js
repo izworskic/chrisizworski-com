@@ -73,7 +73,8 @@ test('Reference images are hosted at credited Wikimedia originals; no incomplete
  const html=file('public/michigan-maple-sap-run/index.html');
  const app=file('public/michigan-maple-sap-run/app.js');
  const css=file('public/michigan-maple-sap-run/premium.css');
- assert.match(html,/https:\/\/commons\.wikimedia\.org\/wiki\/Special:FilePath\/Maple_sap_buckets/);
+ assert.ok(html.includes('src="https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Maple_sap_buckets_-_Beaver_Meadow_Audubon_Center.jpg/1920px-Maple_sap_buckets_-_Beaver_Meadow_Audubon_Center.jpg"'));
+ assert.ok(html.includes('href="https://commons.wikimedia.org/wiki/File:Maple_sap_buckets_-_Beaver_Meadow_Audubon_Center.jpg"'));
  assert.match(html,/https:\/\/commons\.wikimedia\.org\/wiki\/Special:FilePath\/Maple_syrup_evaporator/);
  assert.match(app,/Special:FilePath\/Maple_syrup_bucket/);
  assert.match(html,/Dave Pape, public domain/);

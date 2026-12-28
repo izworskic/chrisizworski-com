@@ -8,7 +8,10 @@ test('both tool directories present one clear, search-intent-owned ferry listing
  assert.match(national,/Isle Royale Ferry Cost, Schedule &amp; Booking/);
  assert.match(tools,/Isle Royale Ferry Cost, Schedule &amp; Booking/);
  assert.match(national,/2027 sailings and seats not yet confirmed/);
- assert.match(tools,/2026 reference ticket prices/);
+ const description=tools.match(/data-tool-id="isle-royale-ferry"[^>]*>[\s\S]*?<div class="tool-desc">([^<]+)<\/div>/)?.[1];
+ assert.match(description,/2027 sailing days and base fares/);
+ assert.match(description,/check seat availability with the operator/);
+ assert.doesNotMatch(description,/2026 reference ticket prices/);
  const ng=JSON.parse(national.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
  const tg=JSON.parse(tools.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
  const nitems=ng.find(x=>x['@type']==='ItemList').itemListElement;
@@ -16,6 +19,7 @@ test('both tool directories present one clear, search-intent-owned ferry listing
  assert.equal(nitems.filter(x=>x.url===canonical).length,1);
  assert.equal(titems.filter(x=>x.item?.url===canonical).length,1);
  assert.equal(nitems.find(x=>x.url===canonical).name,'Isle Royale Ferry Cost, Schedule & Booking');
+ assert.equal(titems.find(x=>x.item?.url===canonical).item.description,description);
  assert.equal(titems.find(x=>x.item?.url===canonical).item.name,'Isle Royale Ferry Cost, Schedule & Booking (Grand Portage)');
 });
 test('Lake Superior Circle Tour sends Grand Portage visitors to the ferry planner',()=>{

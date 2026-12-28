@@ -15,8 +15,16 @@ const root = path.resolve(__dirname, '../public');
 const out = path.resolve(__dirname, '../artifacts/paddle-map');
 fs.mkdirSync(out, { recursive: true });
 const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'application/javascript', '.json': 'application/json', '.png': 'image/png' };
-const KEYSTONE = 'dnr:07d31072-1ec3-48b8-887e-ab2836e6e2ac'; // Keystone Landing, Au Sable River
-const STEPHANS = 'dnr:1c95757e-c31a-4dad-8df7-d3da92b1afc8'; // Stephans Bridge, first take-out below it
+const { DATA } = require('../public/assets/paddle-river-read.js');
+const { resolveQaEndpoints } = require('./paddle-map-qa-endpoints.cjs');
+async function publishedQaEndpoints() {
+  const [sites, floats] = await Promise.all(['sites.json', 'floats.json'].map(async file => {
+    const response = await fetch(DATA + file, { signal: AbortSignal.timeout(20000) });
+    if (!response.ok) throw new Error('Paddle QA catalog ' + file + ' HTTP ' + response.status);
+    return response.json();
+  }));
+  return resolveQaEndpoints(sites, floats);
+}
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
@@ -41,6 +49,8 @@ async function logShot(page, name, fullPage) {
   try {
     await new Promise((r) => server.listen(0, '127.0.0.1', r));
     const base = `http://127.0.0.1:${server.address().port}/michigan-paddling-map/`;
+    const { keystone: KEYSTONE, stephans: STEPHANS } = await publishedQaEndpoints();
+    console.log('Verified published QA endpoints: ' + KEYSTONE + ' -> ' + STEPHANS);
     browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
     for (const size of [{ name: 'phone360', width: 360, height: 740 }, { name: 'phone390', width: 390, height: 844, full: true }, { name: 'tablet768', width: 768, height: 1024 }, { name: 'desktop1440', width: 1440, height: 900, full: true }]) {
       const ctx = await browser.newContext({ viewport: { width: size.width, height: size.height } });

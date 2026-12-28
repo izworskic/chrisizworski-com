@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">Michigan 911 roles in Bay and Saginaw counties</title>
+  <desc id="desc">Bay County in gold touches Saginaw Bay. Saginaw County in green lies directly south. Headsets represent county leadership roles, without locating dispatch centers.</desc>
+  <metadata>
+    U.S. Census Bureau cartographic boundaries via TopoJSON US Atlas and Vega datasets, us-10m.json, 1:10,000,000.
+    https://github.com/vega/vega-datasets/blob/main/data/us-10m.json
+    Git blob ff7a7e679c46f2d1eb85cc92521b990f1a7a5c7a. Generalized county geography.
+    Michigan state FIPS 26, Bay 26017, Saginaw 26145. North up.
+    Equirectangular projection, center 84.006 W 43.565 N, 433 px/degree longitude and 598 px/degree latitude.
+    TopoJSON US Atlas ISC license, https://github.com/topojson/us-atlas/blob/master/LICENSE
+    Copyright 2013-2019 Michael Bostock
+
+    Permission to use, copy, modify, and/or distribute this software for any purpose
+    with or without fee is hereby granted, provided that the above copyright notice
+    and this permission notice appear in all copies.
+
+    THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+    REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+    FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+    INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+    OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+    TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+    THIS SOFTWARE.
+  </metadata>
+  <defs>
+    <linearGradient id="water" x2="95%" y2="70%"><stop stop-color="#12384b"/><stop offset="1" stop-color="#146477"/></linearGradient>
+    <radialGradient id="ground" gradientUnits="userSpaceOnUse" cx="585" cy="318" r="640"><stop stop-color="#284c56"/><stop offset="1" stop-color="#163341"/></radialGradient>
+    <linearGradient id="gold" x2="0" y2="100%"><stop stop-color="#ffdf8a"/><stop offset="1" stop-color="#f6b859"/></linearGradient>
+    <linearGradient id="teal" x2="0" y2="100%"><stop stop-color="#a8efcf"/><stop offset="1" stop-color="#54cdaf"/></linearGradient>
+    <g id="headset" fill="none" stroke="#102d39" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-39 7v-12a39 39 0 0 1 78 0v17m-1 8q-1 22-29 22"/>
+      <path d="M2 42h9" stroke-width="11"/>
+      <path d="M-38-4h11v29h-11q-7 0-7-7V3q0-7 7-7zM38-4H27v29h11q7 0 7-7V3q0-7-7-7z" fill="#102d39"/>
+    </g>
+    <g id="shore">
+      <path id="fips-26017-0" d="M642 108.34L621.79 197.96L645.1 254.17L732.14 300.11L733.69 366.92L682.4 340.58L579.83 339.3L530.1 312.63L530.1 159.09L530.1 56.95L582.94 56.95L582.94 107.7L642 108.34Z"/>
+      <path id="fips-26145-0" d="M733.69 366.92L733.69 520.78L632.67 521.11L632.67 573.46L443.06 576.35L443.06 374.31L526.99 364.99L530.1 312.63L579.83 339.3L682.4 340.58L733.69 366.92Z"/>
+      <path id="fips-26165-0" d="M24.99 -251.1L24.99 -43.6L-74.47 -43.6L-186.37 -43.27L-184.82 -251.75L24.99 -251.1Z"/>
+      <path id="fips-26143-1" d="M441.51 -248.21L443.06 -40.7L338.93 -40.7L233.25 -41.67L234.81 -250.78L441.51 -248.21Z"/>
+      <path id="fips-26113-2" d="M234.81 -250.78L233.25 -41.67L132.23 -43.27L24.99 -43.6L24.99 -251.1L234.81 -250.78Z"/>
+      <path id="fips-26069-3" d="M896.88 -251.1L892.22 -148.31L848.7 -103.66L803.63 -97.24L791.2 -42.63L652.88 -41.67L651.32 -249.18L896.88 -251.1Z"/>
+      <path id="fips-26129-4" d="M651.32 -249.18L652.88 -41.67L530.1 -41.67L443.06 -40.7L441.51 -248.21L651.32 -249.18Z"/>
+      <path id="fips-26085-5" d="M-281.18 -45.2L-186.37 -43.27L-74.47 -43.6L-74.47 165.2L-279.62 165.2L-281.18 -45.2Z"/>
+      <path id="fips-26133-6" d="M24.99 -43.6L132.23 -43.27L130.68 166.16L-74.47 165.2L-74.47 -43.6L24.99 -43.6Z"/>
+      <path id="fips-26035-7" d="M233.25 -41.67L338.93 -40.7L340.49 165.84L130.68 166.16L132.23 -43.27L233.25 -41.67Z"/>
+      <path id="fips-26051-8" d="M530.1 -41.67L530.1 56.95L530.1 159.09L340.49 165.84L338.93 -40.7L443.06 -40.7L530.1 -41.67Z"/>
+      <path id="fips-26111-9" d="M530.1 159.09L530.1 312.63L526.99 364.99L443.06 374.31L338.93 374.31L340.49 165.84L530.1 159.09Z"/>
+      <path id="fips-26073-10" d="M340.49 165.84L338.93 374.31L236.36 373.99L132.23 373.99L130.68 166.16L340.49 165.84Z"/>
+      <path id="fips-26107-11" d="M130.68 166.16L132.23 373.99L-74.47 373.02L-74.47 165.2L130.68 166.16Z"/>
+      <path id="fips-26123-12" d="M-74.47 165.2L-74.47 373.02L-74.47 476.78L-172.39 477.74L-279.62 477.74L-281.18 373.34L-279.62 165.2L-74.47 165.2Z"/>
+      <path id="fips-26157-13" d="M833.16 217.55L833.16 253.85L983.91 249.03L983.91 457.18L882.89 460.07L882.89 512.11L836.27 519.82L733.69 520.78L733.69 366.92L732.14 300.11L812.95 213.06L833.16 217.55Z"/>
+      <path id="fips-26151-14" d="M1251.23 551.94L1036.75 560.61L1035.2 482.56L983.91 457.18L983.91 249.03L1206.16 240.04L1235.69 391.65L1251.23 551.94Z"/>
+      <path id="fips-26121-15" d="M-281.18 373.34L-279.62 477.74L-172.39 477.74L-172.39 530.42L-223.67 529.78L-223.67 582.14L-380.64 582.14L-438.15 456.86L-463.01 370.78L-281.18 373.34Z"/>
+      <path id="fips-26117-16" d="M132.23 373.99L236.36 373.99L239.47 582.14L34.32 582.14L34.32 477.1L-74.47 476.78L-74.47 373.02L132.23 373.99Z"/>
+      <path id="fips-26057-17" d="M338.93 374.31L443.06 374.31L443.06 576.35L443.06 582.46L239.47 582.14L236.36 373.99L338.93 374.31Z"/>
+      <path id="fips-26087-18" d="M1036.75 560.61L1042.97 716.41L991.68 719.94L839.38 724.76L836.27 519.82L882.89 512.11L882.89 460.07L983.91 457.18L1035.2 482.56L1036.75 560.61Z"/>
+      <path id="fips-26081-19" d="M34.32 582.14L35.87 790.61L-66.7 791.57L-169.28 791.57L-172.39 530.42L-172.39 477.74L-74.47 476.78L34.32 477.1L34.32 582.14Z"/>
+      <path id="fips-26049-20" d="M836.27 519.82L839.38 724.76L736.8 729.9L736.8 782.9L635.78 783.86L632.67 573.46L632.67 521.11L733.69 520.78L836.27 519.82Z"/>
+      <path id="fips-26139-21" d="M-172.39 530.42L-169.28 791.57L-354.22 791.89L-357.33 689.1L-380.64 582.14L-223.67 582.14L-223.67 529.78L-172.39 530.42Z"/>
+      <path id="fips-26155-22" d="M632.67 573.46L635.78 783.86L534.76 786.75L444.62 787.07L443.06 582.46L443.06 576.35L632.67 573.46Z"/>
+      <path id="fips-26067-23" d="M239.47 582.14L239.47 790.61L135.34 789.96L35.87 790.61L34.32 582.14L239.47 582.14Z"/>
+      <path id="fips-26037-24" d="M443.06 582.46L444.62 787.07L342.04 790.61L239.47 790.61L239.47 582.14L443.06 582.46Z"/>
+      <path id="fips-26099-25" d="M1162.64 840.4L1114.46 871.23L1128.45 911.06L1089.6 938.05L1091.15 981.09L999.45 983.34L991.68 719.94L1042.97 716.41L1148.65 714.16L1162.64 840.4Z"/>
+      <path id="fips-26125-26" d="M999.45 983.34L794.3 990.73L747.68 992.97L736.8 782.9L736.8 729.9L839.38 724.76L991.68 719.94L999.45 983.34Z"/>
+      <path id="fips-26093-27" d="M736.8 782.9L747.68 992.97L545.64 996.83L540.98 996.83L534.76 786.75L635.78 783.86L736.8 782.9Z"/>
+      <path id="fips-26011-28" d="M791.2 -42.63L783.43 25.14L741.46 62.08L669.97 58.87L642 108.34L582.94 107.7L582.94 56.95L530.1 56.95L530.1 -41.67L652.88 -41.67L791.2 -42.63Z"/>
+      <path id="fips-26063-29" d="M1206.16 240.04L983.91 249.03L833.16 253.85L833.16 217.55L870.46 108.66L921.75 69.79L1004.12 54.38L1067.84 13.26L1148.65 60.8L1203.05 187.04L1206.16 240.04Z"/>
+      <path id="fips-26147-30" d="M1162.64 840.4L1148.65 714.16L1042.97 716.41L1036.75 560.61L1251.23 551.94L1285.42 645.42L1235.69 886.65L1162.64 840.4Z"/>
+    </g>
+    <pattern id="graticule" x="0" y="0" width="108.25" height="149.5" patternUnits="userSpaceOnUse">
+      <path d="M108.25 0H0V149.5" fill="none" stroke="#b9e2df" stroke-width="2" opacity=".12"/>
+    </pattern>
+    <pattern id="waves" width="51" height="15" patternUnits="userSpaceOnUse">
+      <path d="M0 8q12.75-6 25.5 0t25.5 0" fill="none" stroke="#d7faf6" stroke-width="1.45" opacity=".16"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="url(#water)"/>
+  <rect width="1200" height="630" fill="url(#waves)"/>
+  <g stroke-linejoin="round" stroke="#85d7d9" fill="none">
+    <use xlink:href="#shore" stroke-width="92" opacity=".08"/>
+    <use xlink:href="#shore" stroke-width="55" opacity=".15"/>
+    <use xlink:href="#shore" stroke-width="24" opacity=".24"/>
+  </g>
+  <rect width="1200" height="630" fill="url(#graticule)"/>
+  <g stroke-linejoin="round" fill-rule="evenodd">
+    <use xlink:href="#shore" fill="url(#ground)" stroke="#54717a" stroke-width="2"/>
+    <g stroke="#102b35" stroke-width="8">
+      <use xlink:href="#fips-26017-0" fill="url(#gold)"/>
+      <use xlink:href="#fips-26145-0" fill="url(#teal)"/>
+    </g>
+  </g>
+  <use xlink:href="#headset" transform="translate(581 241) scale(.78)"/>
+  <use xlink:href="#headset" transform="translate(588 444) scale(1.03)"/>
+</svg>

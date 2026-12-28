@@ -20,8 +20,22 @@ const server=http.createServer((req,res)=>{let u=decodeURIComponent(req.url.spli
  assert.ok(await page.locator('.basin-scale .leaflet-overlay-pane path').count()>0,'lake outlines render with remote tiles blocked');
  const mapBounds=await page.locator('.map-stage').boundingBox();
  assert.ok(mapBounds && mapBounds.y<520,'first screen exposes search and most of the map');
+ console.log('390px tracker map top',mapBounds.y);
  const search=page.locator('#freighterNameSearch');
  assert.ok((await search.boundingBox()).y<260);
+ // Exercise the server summary too, without replacing the static-page checks.
+ const seen=new Date().toISOString();
+ const opening=require('../lib/freighter-page').renderReports(fs.readFileSync(path.join(root,'great-lakes-freighter-tracking/index.html'),'utf8'),
+   {ok:true,vessels:[{mmsi:'366904950',name:'LEE A. TREGURTHA',lat:46.5,lon:-84.36,source:'fixture',speedKnots:12,seen}],attribution:[]});
+ const summary=await context.newPage();
+ await summary.route(base+'/great-lakes-freighter-tracking/',route=>route.fulfill({contentType:'text/html',body:opening}));
+ await summary.goto(base+'/great-lakes-freighter-tracking/',{waitUntil:'domcontentloaded'});
+ await summary.locator('.tracker-ship-marker').first().waitFor();
+ assert.ok(await summary.locator('#freighterOpening').isVisible());
+ const top=(await summary.locator('.map-stage').boundingBox()).y;
+ console.log('390px tracker map top with position',top);
+ assert.ok(top<520 && (await summary.locator('#freighterNameSearch').boundingBox()).y<260,'first screen with AIS summary');
+ await summary.close();
  await page.evaluate(()=>{window.trackerEvents=[];window.gtag=(...args)=>window.trackerEvents.push(args);});
  await page.locator('#finder-type').selectOption('cargo');
  assert.equal(await page.locator('#freighterVessels button').count(),1);

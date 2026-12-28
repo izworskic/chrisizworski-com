@@ -88,3 +88,27 @@ test('production smoke waits on same-commit Vercel and preserves unmodified 502 
  assert.match(api,/return res\.status\(502\)\.json/);
  assert.match(api,/fresh=gauge\.age_minutes/);
 });
+
+test('production checks wait for the hub in a multi-project deployment', async t=>{
+ const {spawnSync}=await import('node:child_process');
+ const wf=readFileSync(new URL('../.github/workflows/manistee-production-smoke.yml',import.meta.url),'utf8');
+ const filter=wf.match(/status_filter='([^']+)'/)?.[1];
+ assert.ok(filter && wf.includes('--jq "$status_filter"'));
+ if(spawnSync('jq',['--version']).error?.code==='ENOENT')return t.skip('jq unavailable');
+ const hub='Vercel – chrisizworski-com', other='Vercel – ausable-river-map';
+ for(const [input,expected] of [
+  [[], 'pending'],
+  [[[other,'success']], 'pending'],
+  [[[other,'success'],['Vercel','success']], 'pending'],
+  [[[other,'success'],[hub,'pending']], 'pending'],
+  [[[other,'success'],[hub,'failure'],['Vercel','success']], 'failure'],
+  [[[other,'failure'],[hub,'success']], 'success'],
+  [[['Vercel','success']], 'success'],
+  [[['Vercel','error']], 'error'],
+ ]){
+  const statuses=input.map(([context,state])=>({context,state}));
+  const result=spawnSync('jq',['-r',filter],{input:JSON.stringify({statuses}),encoding:'utf8'});
+  assert.equal(result.status,0,result.stderr);
+  assert.equal(result.stdout.trim(),expected,JSON.stringify(input));
+ }
+});

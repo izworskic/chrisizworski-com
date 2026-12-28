@@ -194,3 +194,34 @@ Future agents should consult these together before a search-facing change:
 - `public/robots.txt`, sitemaps, and `public/llms.txt` — production discovery surfaces.
 
 Run `npm run benchmark:search-strategy -- --check` before merging search-strategy changes. The benchmark is also part of `npm run verify:all`.
+### Garden photography and author discovery
+
+Include the [permanent photography checks and private weekly review](NAME_SERP_MOAT.md#personal-photography-in-search) in branded search work. Check the photo journal and its visible links whenever the homepage, profile, Works, garden feature or photo collection changes. Measure web and image results separately. Preserve the established URLs, identity and purpose of each tool.
+
+## Creator attribution across publications and tools
+
+Apply [the creator checklist](NAME_SERP_MOAT.md#creator-checklist) when launching or changing a guide, profile, publication, tool or new domain. The owning project controls the content. Keep the answer or tool first. Record the responsible author, editor, photographer or developer, the source of that attribution, how readers can check the work and which stable biography matches that role.
+
+Run the creator tests and registry check before release. Recheck a rendered article and its author destination, including any delegated route. Keep search observations and account data private.
+
+### Why I built this
+
+Consider the reader's decision on each tool page. Ask Chris for a moment he remembers and the detail that would have changed what he did. Use his own published account when it answers the question. Keep private interview notes out of the public repository. For new pages, record the choice when checking creator attribution.
+
+- Put the tool, result and controls first. Use one short, signed note in the existing explanation area. Give the story its own heading. Extend a relevant note already there instead of adding a second introduction.
+- Write in the first person from confirmed details. Use the conversational voice of Freighter View Farms, with a recognizable place, season or small observation. Connect it to a choice the visitor can make. Length follows the story. Never invent a trip, a routine, a quote or a reason for building something.
+- Where Chris knows the problem through his work, explain the useful design choice or limit. If there is no specific story yet, keep the linked creator credit. Place a shared account once on the best page and link from related tools when helpful.
+- Use a relevant approved photo, plain caption, accurate credit and descriptive alt text when available. Keep the image link, visible note, author identity and markup consistent. Check the published picture before adding a second copy. Preserve all safety, source and date qualifications.
+- Check phone and desktop views, keyboard access and the page without JavaScript. Keep the tool usable before visitors reach the story. Apply the existing field note checks to additions on the main site.
+
+### Publishing original illustrations across the portfolio
+
+Use these five checks when a guide, feature image, gallery, illustration worker or publication changes. They apply to previous editions as well as new work. The site that owns each asset maintains its credits. See [the review rules](NAME_SERP_MOAT.md#art-direction-and-image-review).
+
+1. Establish provenance and the human contribution for each series. Use a visible credit and an ImageObject with the actual contentUrl, creditText and contributor referencing https://chrisizworski.com/#person when Chris directed the art. Use creator only for a supported creation role. Keep the role and the use of AI clear in enlarged views too.
+2. Embed the public credit and IPTC Digital Source Type in delivered files when supported. Keep original pixels, provenance, existing licenses and approvals intact. Check the optimized response as well as the master. A separate CMS may require a caption instead.
+3. Use stable descriptive filenames for new works. Retain existing links and aliases, meaningful captions and concise subject-based alt text. No names in alt text unless the subject calls for one. No mass renames.
+4. Link contextually to a useful collection. The [Michigan illustration gallery](https://phenology.chrisizworski.com/illustrations) connects to the [garden studies](https://chrisizworski.com/chris-izworski-photos/#studies), creator and field notes. Keep crawlable images in the owning site's image sitemap. A single artwork may have several placements.
+5. Validate new and backfilled images, attribution, public status, mobile layout, schema, sitemap and asset bytes before release. Include a negative case for unrelated photography. Check search visibility separately from deployment. Never promise placement or manufacture search activity.
+
+Reference checks are tests/garden-photography.test.js and Michigan Phenology’s scripts/check-field-illustrations.mjs. The garden credit script accepts only the reviewed source revisions. To add a work, verify the source, role and generation method, update its record, chapter and image sitemap, then run node scripts/garden-art-credits.mjs --write and the journal tests. Normal verification is read-only.

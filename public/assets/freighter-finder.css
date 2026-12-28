@@ -182,5 +182,10 @@ body[data-analytics-page] .seo-author-credit a{color:#e3f3f5!important}
 }
 @media (scripting: enabled) and (max-width:700px) {
   .finder-intro:has(+ #my-ships[hidden]) {margin-bottom:64px}
-  .vessel-search:has(#freighterSearchStatus[hidden])::after {height:46px}
+  /* The status is only shown after a filter or search. Do not insert
+     an empty row above the map on a phone. */
+  .vessel-search:has(#freighterSearchStatus[hidden])::after {display:none}
+  [data-analytics-page] .site-header-inner{padding-block:0}
+  .site-nav{column-gap:12px}
+  #freighterOpening:not(:empty) + .opening-help{display:none}
 }

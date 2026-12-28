@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Chris Izworski Projects | AI, 911 and Great Lakes</title>
+<meta name="robots" content="max-image-preview:large">
 <meta name="description" content="Projects from Chris Izworski: Saginaw County 911 AI deployment, Michigan Trout Report, Michigan Birding Report, Great Lakes Gazette, and Freighter View Farms.">
 <link rel="canonical" href="https://chrisizworski.com/projects/">
 <meta property="og:title" content="Chris Izworski Projects | AI, 911 and Great Lakes">
@@ -16,12 +17,14 @@
   "@graph": [
     {
       "@type": "WebPage",
+      "primaryImageOfPage": {"@id":"https://chrisizworski.com/assets/outdoor-journal/chris-izworski-trout-below-rapids.webp"},
+      "image": {"@id":"https://chrisizworski.com/assets/outdoor-journal/chris-izworski-trout-below-rapids.webp"},
       "@id": "https://chrisizworski.com/projects/",
       "url": "https://chrisizworski.com/projects/",
       "name": "Projects | Chris Izworski",
       "description": "Projects from Chris Izworski across public safety technology, Michigan outdoor planning, trout and birding data, maritime publishing, and Great Lakes gardening.",
       "about": { "@type": "Person", "@id": "https://chrisizworski.com/#person", "name": "Chris Izworski", "url": "https://chrisizworski.com/" },
-      "dateModified": "2026-10-29", "publisher": { "@id": "https://chrisizworski.com/#person" },
+      "dateModified": "2026-12-27", "author": {"@id": "https://chrisizworski.com/#person"}, "citation": ["https://www.thecall-digital.com/nenq/0125_issue_51/MobilePagedArticle.action?articleId=2054315", "https://gpt-trainer.com/use-cases/saginaw-911", "https://www.michigan.gov/msp/-/media/Project/Websites/msp/911/ETS-Page/ETS-Minutes/2024-Minutes/Minutes-111224.pdf", "https://www.wnem.com/2024/08/23/ai-answer-non-emergency-calls-saginaw-co/"], "publisher": { "@id": "https://chrisizworski.com/#person" },
       "inLanguage": "en-US"
     },
     {
@@ -30,7 +33,8 @@
         { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://chrisizworski.com/" },
         { "@type": "ListItem", "position": 2, "name": "Projects", "item": "https://chrisizworski.com/projects/" }
       ]
-    }
+    },
+    {"@type":"ImageObject","@id":"https://chrisizworski.com/assets/outdoor-journal/chris-izworski-trout-below-rapids.webp","contentUrl":"https://chrisizworski.com/assets/outdoor-journal/chris-izworski-trout-below-rapids.webp","url":"https://chrisizworski.com/outdoor-photo-journal/#trout-below-rapids","name":"Chris Izworski holding a spotted trout in front of a rocky run","caption":"Between the two patches of broken water, a smooth tongue of current runs toward the camera.","creditText":"Chris Izworski collection","about":{"@id":"https://chrisizworski.com/#person"},"width":1600,"height":1200,"encodingFormat":"image/webp"}
   ]
 }
 </script>
@@ -68,17 +72,17 @@ h2.project-head{font-size:24px;font-weight:normal;color:#2c2c2c;margin:44px 0 10
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<meta property="og:image" content="https://chrisizworski.com/assets/search/chris-izworski-public-safety.png">
-<meta property="og:image:secure_url" content="https://chrisizworski.com/assets/search/chris-izworski-public-safety.png">
-<meta property="og:image:type" content="image/png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Chris Izworski public safety technology preview image">
+<meta property="og:image" content="https://chrisizworski.com/assets/outdoor-journal/chris-izworski-trout-below-rapids.webp">
+<meta property="og:image:secure_url" content="https://chrisizworski.com/assets/outdoor-journal/chris-izworski-trout-below-rapids.webp">
+<meta property="og:image:type" content="image/webp">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="1200">
+<meta property="og:image:alt" content="Chris Izworski holding a spotted trout in front of a rocky run">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://chrisizworski.com/assets/search/chris-izworski-public-safety.png">
-<meta name="twitter:image:alt" content="Chris Izworski public safety technology preview image">
-<meta name="thumbnail" content="https://chrisizworski.com/assets/search/chris-izworski-public-safety.png">
-<meta itemprop="image" content="https://chrisizworski.com/assets/search/chris-izworski-public-safety.png">
+<meta name="twitter:image" content="https://chrisizworski.com/assets/outdoor-journal/chris-izworski-trout-below-rapids.webp">
+<meta name="twitter:image:alt" content="Chris Izworski holding a spotted trout in front of a rocky run">
+<meta name="thumbnail" content="https://chrisizworski.com/assets/outdoor-journal/chris-izworski-trout-below-rapids.webp">
+<meta itemprop="image" content="https://chrisizworski.com/assets/outdoor-journal/chris-izworski-trout-below-rapids.webp">
 </head>
 <body>
 <div class="header"><p class="site-title"><a href="/">Chris Izworski</a></p></div>
@@ -106,17 +110,19 @@ h2.project-head{font-size:24px;font-weight:normal;color:#2c2c2c;margin:44px 0 10
 
 <h2 class="project-head">Saginaw County 911, AI Non-Emergency Call Deployment</h2>
 <div class="project-meta">Led as Executive Director, Saginaw County 911 &middot; Launched August 2024</div>
-<p>In August 2024, Saginaw County 911 launched one of Michigan's first AI-powered non-emergency call routing systems, a live deployment handling real call volume from day one. The system, built on GPT-Trainer's AVA platform, handled calls about road conditions, fireworks schedules, court phone numbers, and noise complaints, routing them away from human dispatchers so the team could stay focused on emergencies. The AI transferred immediately to a human if it detected emergency need.</p>
-<p>The project required solving staffing, union communication, vendor selection, and public messaging simultaneously, not just installing software. The operational design, scope decisions, and outcomes are documented in the <a href="/case-studies/">case studies page</a>. The media record, including TV and NPR coverage, is on the <a href="/media/">media page</a>. NENA published the account of this work as the cover story of The Call, Issue 51.</p>
+<p>Saginaw County announced August 27, 2024 as the start of automated answering on its non-emergency line. <a href="https://www.wnem.com/2024/08/23/ai-answer-non-emergency-calls-saginaw-co/">WNEM’s demonstration</a> uses a fallen sign to illustrate a routine report. Izworski also described the transfer to a dispatcher when a caller needed direct assistance. <a href="https://www.michigan.gov/msp/-/media/Project/Websites/msp/911/ETS-Page/ETS-Minutes/2024-Minutes/Minutes-111224.pdf#page=3">Michigan’s November minutes, PDF p. 3</a> identify Aurelian as the county’s provider.</p>
+<p>For the dispatcher’s part of the process, see the <a href="/case-studies/#saginaw-call-review">call review example</a>. The <a href="/media/">media page</a> collects launch reporting and interviews. The <a href="/chris-izworski-nena-the-call/">NENA article notes</a> cover the published account.</p>
 <div class="project-links">
   <a href="/case-studies/">Case study →</a>
   <a href="/media/">Media record →</a>
-  <a href="https://gpt-trainer.com/use-cases/saginaw-911" target="_blank" rel="noopener">GPT-Trainer case study →</a>
+  <a href="/chris-izworski-gpt-trainer-case-study/">Compare the staff and caller tools →</a>
 </div>
+<h2 class="project-head">Staff training and policy lookup</h2>
+<p><a href="https://gpt-trainer.com/use-cases/saginaw-911">GPT-Trainer’s case study</a> dates Saginaw’s internal assistants to July 2023. It describes practice scenarios for trainees, questions for supervisors and policy lookups for staff. The reported interactions measure staff use.</p>
 
 <h2 class="project-head">NENA The Call, Cover Story, Issue 51</h2>
-<div class="project-meta">Authored &middot; 2025 &middot; National publication</div>
-<p>"The Unstoppable Wave of Artificial Intelligence", a four-page cover feature for NENA's national publication, written from direct deployment experience at Saginaw County 911. NENA, the National Emergency Number Association, is the primary professional body for 911 directors and coordinators across the United States and Canada. The Call is read by thousands of PSAP leaders nationwide. A cover byline is the highest-profile editorial placement in the 911 industry. The piece was subsequently shared independently by Northland Business Systems on LinkedIn, unprompted third-party amplification from an unaffiliated industry organization.</p>
+<div class="project-meta">Authored &middot; April 2025 &middot; National publication</div>
+<p>How does a dispatcher find the right procedure during a call? What happens if the search tool is unavailable? In <a href="https://www.thecall-digital.com/nenq/0125_issue_51/MobilePagedArticle.action?articleId=2054315">“The Unstoppable Wave of Artificial Intelligence,”</a> Chris Izworski discusses both the appeal of faster lookups and the need to plan for an outage.</p>
 
 <h2 class="project-head">Prepared, 911 Audio Collector Deployments</h2>
 <div class="project-meta">Prepared &middot; December 2025 – present</div>
@@ -128,7 +134,11 @@ h2.project-head{font-size:24px;font-weight:normal;color:#2c2c2c;margin:44px 0 10
 
 <h2 class="project-head">Michigan Trout Report and Michigan Trout Daily</h2>
 <div class="project-meta">Founder &middot; Live stream conditions and daily Michigan river reports</div>
-<p>Michigan Trout Report is the live conditions hub for Michigan trout streams, combining USGS flow, water temperature, weather context, access notes, and river pages. Michigan Trout Daily is the companion publication: one river report each morning, written around the current conditions and linked back to the live data. Together they create a useful topic-first site network that also clearly identifies Chris Izworski as the founder and operator.</p>
+<figure style="margin:1rem 0 1.5rem;max-width:32rem">
+  <a href="/assets/outdoor-journal/chris-izworski-trout-below-rapids.webp"><img src="/assets/outdoor-journal/chris-izworski-trout-below-rapids.webp" alt="Chris Izworski holding a spotted trout in front of a rocky run" width="1600" height="1200" style="display:block;width:100%;height:auto" loading="lazy" decoding="async"></a>
+  <figcaption style="margin-top:.5rem;font-size:.95rem;line-height:1.5">Chris Izworski with a spotted trout. <a href="/outdoor-photo-journal/#trout-below-rapids">See the run behind the catch</a> in the outdoor photo journal.</figcaption>
+</figure>
+<p>Michigan Trout Report is the live conditions hub for Michigan trout streams, combining USGS flow, water temperature, weather context, access notes, and river pages. Michigan Trout Daily is the companion publication: one river report each morning, written around the current conditions and linked back to the live data. Start with the gauge for the stretch you plan to fish. A reading of 150 cubic feet per second means more when you know whether the river was at 90 or 300 yesterday.</p>
 <div class="project-links">
   <a href="https://michigantroutreport.com" target="_blank" rel="noopener">Michigan Trout Report &rarr;</a>
   <a href="https://daily.michigantroutreport.com" target="_blank" rel="noopener">Michigan Trout Daily &rarr;</a>
@@ -196,6 +206,6 @@ h2.project-head{font-size:24px;font-weight:normal;color:#2c2c2c;margin:44px 0 10
 </div>
 
 </div>
-<div class="footer">&copy; 2026 Chris Izworski &middot; Bay City, Michigan &middot; Updated September 17, 2026</div>
+<div class="footer">&copy; 2026 Chris Izworski &middot; Bay City, Michigan &middot; Updated December 27, 2026</div>
 </body>
 </html>

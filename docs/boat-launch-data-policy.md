@@ -12,14 +12,15 @@ The primary inventory is the Michigan DNR Parks and Recreation boating-access Fe
 
 `https://services3.arcgis.com/Jdnp1TjADvSDxMAX/arcgis/rest/services/PRDBASPublicView/FeatureServer/0`
 
-A DNR record can enter the Great Lakes finder only when all of the following are true:
+As of December 23, 2026, the public point layer contains boating access sites and omits several older columns. The finder, source audit and paddle data build check the service item, layer number, name and geometry before selecting only published fields from their allowlists. A missing required field or a truncated result is an error.
 
-- `bas_type = Boating Access Site`
-- `launch_status = Open`
-- `greatlakesaccess` begins with `Yes`
-- latitude and longitude are present and numeric
-- `referenceonly` is not `Yes`
-- a stable source identity exists
+The statewide finder includes both inland and Great Lakes launches. Waterbody and Great Lakes access determine the grouping. Every DNR launch needs all of the following.
+
+- A name and a stable source identity
+- An explicit `launch_status = Open`
+- Numeric DNR coordinates within the Michigan bounding box
+- `bas_type = Boating Access Site` when the layer publishes a type
+- No `referenceonly = Yes` or disqualifying review flag when those fields are available
 
 ### Stable source identity
 
@@ -35,7 +36,9 @@ The normalized source ID keys the launch card, map pin and routing action. The D
 
 The DNR `flag` field is facility review status. It is not the same as `launch_status`.
 
-The finder uses three review outcomes:
+When DNR omits the review field, eligible launches are `dnr-listed`. The review status, review counts and any unpublished condition remain unknown. The detail card explains the limit. A DNR listing alone does not establish current ramp condition.
+
+When DNR supplies the field, the finder uses three review outcomes.
 
 #### A. Source-qualified
 

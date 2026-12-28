@@ -21,8 +21,7 @@ const HUB_VISUAL_DISCOVERY=Object.freeze({
  dateCreated:'2012-01-13',
  creditText:'Photo by Mr Swordfish2 via Wikimedia Commons, CC BY-SA 4.0.'
 });
-const liftUpdate='2026-12-20';
-const today='2026-12-10'; // Editorial update: natural-snow verdict layer added to the hub and all resort pages.
+const today='2026-12-24'; // The hub and all resort bylines now link to the author profile.
 // Search-title promise is gated on approved operator report connections.
 const officialSourceCount=RESORTS.filter(r=>r.kind==='downhill'&&SOURCES[r.slug]).length;
 const canTitleOpen=titleCanClaimOpen(officialSourceCount);
@@ -79,7 +78,7 @@ function snowVerdictSection(resort=null){
  return '<section class="panel ski-snow-verdict" data-ski-snow-verdict'+target+' aria-labelledby="ski-snow-verdict-title" aria-describedby="ski-snow-intro">'+
   '<p class="eyebrow">Natural snowpack · observed analysis, not forecast</p><h2 id="ski-snow-verdict-title">'+esc(heading)+'</h2>'+
   '<p id="ski-snow-intro" class="ski-snow-intro">'+esc(intro)+'</p><p class="ski-snow-statusline" data-ski-snow-status role="status" aria-live="polite">Loading NOHRSC snow-depth analysis and nearest NWS conditions…</p>'+
-  '<div class="ski-snow-results" data-ski-snow-results data-count="'+count+'"></div><p class="ski-snow-attribution">Built by <a rel="author" href="https://chrisizworski.com/#person">Chris Izworski</a></p></section>';
+  '<div class="ski-snow-results" data-ski-snow-results data-count="'+count+'"></div><p class="ski-snow-attribution">Built by <a rel="author" href="https://chrisizworski.com/chris-izworski/">Chris Izworski</a></p></section>';
 }
 const liftPanel=`<section class="panel" id="lift-window" aria-labelledby="lift-title">
 <p class="eyebrow">Nub’s Nob · Today in Eastern time</p>
@@ -108,7 +107,6 @@ function pageShell({title,description,url,h1,subtitle,content,slug=null,visualDi
  if(title.length>60||description.length>158)throw Error('Search snippet length: '+title+' '+description);
  const pilot=slug==='nubs-nob';
  const webPage={'@type':'WebPage','@id':url+'#page',url,name:title,description,dateModified:today,author:{'@id':P},publisher:{'@id':P},isPartOf:{'@id':'https://chrisizworski.com/#website'}};
- if(pilot)webPage.dateModified=liftUpdate;
  if(visualDiscovery)webPage.primaryImageOfPage={'@id':url+'#primary-image'};
  const json=[
  person(),webPage,
@@ -330,7 +328,7 @@ const urls=[base,...RESORTS.map(r=>base+r.slug+'/')];
 for(const sitemap of ['public/sitemap.xml','public/sitemap-winter.xml']){
 let xml=fs.readFileSync(sitemap,'utf8');
 for(const url of urls){
- const modified=url===base+'nubs-nob/'?liftUpdate:today;
+ const modified=today;
  const loc='<loc>'+url+'</loc>';let found=false;
  xml=xml.replace(/<url>[\s\S]*?<\/url>/g,block=>{
   if(!block.includes(loc))return block;found=true;

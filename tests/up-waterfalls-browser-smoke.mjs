@@ -505,6 +505,32 @@ try{
     }finally{await detail.close();}
   });
 
+  await run('Keweenaw road, daylight and shared trailhead on a phone',async()=>{
+    const view=await browser.newPage({viewport:{width:390,height:844},timezoneId:'America/Los_Angeles'});
+    try{
+      await view.route('**/*',r=>new URL(r.request().url()).origin===new URL(base).origin?r.continue():r.abort());
+      await view.goto(base+'/upper-peninsula-waterfalls/#kw-tamarack',{waitUntil:'domcontentloaded'});
+      await view.locator('#kw-form').waitFor();
+      assert.equal(await view.locator('#kw-route').inputValue(),'tamarack');
+      await view.locator('#visit-region').selectOption('Keweenaw Peninsula');
+      assert.equal(await view.locator('[data-fall]:not([hidden])').count(),12);
+      await view.locator('#kw-day').fill('2027-07-10');
+      await view.locator('#kw-start').fill('19:30');
+      assert.deepEqual(await view.locator('#kw-list .kw-match:visible').evaluateAll(rows=>rows.map(r=>r.dataset.kwStop)),['upper-hungarian-falls']);
+      await view.locator('#kw-list .kw-match button').click();
+      await view.locator('#kw-list .kw-match .kw-open').click();
+      await view.locator('.day-sheet-stop').waitFor();
+      assert.equal(await view.locator('.day-sheet-stop a[href*="/maps/dir/"]').count(),1);
+      await view.locator('#kw-day').fill('2027-01-07');
+      assert.equal(await view.locator('#visit-date').inputValue(),'2027-01-07');
+      assert.equal(await view.locator('#kw-list button:visible').count(),0);
+      assert.equal(await view.locator('.day-sheet-stop a[href*="/maps/dir/"]').count(),0);
+      await view.locator('#kw-start').fill('');
+      await view.locator('#kw-route').selectOption('copper');
+      assert.equal(await view.locator('#kw-list button:visible').count(),0);
+      assert.ok(await view.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    }finally{await view.close();}
+  });
   await run('B83: Keweenaw easy parks versus conditional Manganese gorge on mobile',async()=>{
     await page.locator('#clear-list').click();
     await page.locator('#visit-date').fill('2027-01-22');

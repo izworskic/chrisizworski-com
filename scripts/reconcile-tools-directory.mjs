@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { inspectVisibleHtml } from '../lib/creator-attribution.mjs';
 
 // Run after discovery generators so the final visible catalog owns its ItemList.
 const file = 'public/tools/index.html';
@@ -13,23 +14,28 @@ const registry = JSON.parse(fs.readFileSync('benchmarks/tool-network-registry.js
 const owners = new Map(registry.tools.flatMap(tool => [tool.canonical, ...(tool.aliases || [])].map(url => [normalize(url), tool.id])));
 const existing = new Map(list.itemListElement.map(entry => [normalize(entry.item.url), entry.item]));
 const plain = text => text.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&rarr;/g, '→').replace(/&nbsp;/g, ' ').trim();
-const cards = [...html.matchAll(/<div class="tool-card"[^>]*>[\s\S]*?<div class="tool-title"><a href="([^"]+)"[^>]*>([\s\S]*?)<\/a><\/div>\s*<div class="tool-desc">([\s\S]*?)<\/div>\s*<\/div>/g)];
+const cards = [...html.matchAll(/<div class="tool-card"[^>]*>[\s\S]*?<div class="tool-title"><a href="([^"]+)"[^>]*>([\s\S]*?)<\/a><\/div>\s*<div class="tool-desc">([\s\S]*?)<\/div>/g)];
 if (!cards.length || cards.length !== (html.match(/class="tool-card"/g) || []).length) throw new Error('Unparsed tool card; refusing a partial ItemList');
 for (const card of cards) {
   const toolId = owners.get(normalize(card[1]));
   if (!toolId) throw new Error(`Unregistered tool card: ${card[1]}`);
-  html = html.replace(card[0], card[0].replace(/ data-track-tool="[^"]*"/g, '').replace(/ data-tool-id="[^"]*"/g, '').replace('<div class="tool-card"', `<div class="tool-card" data-tool-id="${toolId}"`));
+  html = html.replace(card[0], () => card[0].replace(/ data-track-tool="[^"]*"/g, '').replace(/ data-tool-id="[^"]*"/g, '').replace('<div class="tool-card"', `<div class="tool-card" data-tool-id="${toolId}"`));
 }
+// Retain each destination's identity, attribution and media, but publish today's card text.
+const cardText = html => inspectVisibleHtml(html).text.replaceAll('&rarr;', '→');
 list.itemListElement = cards.map((card, index) => ({
   '@type': 'ListItem', position: index + 1,
-  item: existing.get(normalize(card[1])) ? { ...existing.get(normalize(card[1])), url: absolute(card[1]) } : {
-    '@type': 'WebPage', name: plain(card[2]), url: absolute(card[1]), description: plain(card[3]),
+  item: {
+    '@type': 'WebPage',
     author: { '@id': 'https://chrisizworski.com/#person' },
+    ...existing.get(normalize(card[1])),
+    name: cardText(card[2]), url: absolute(card[1]), description: cardText(card[3]),
   },
 }));
 if (new Set(list.itemListElement.map(entry => normalize(entry.item.url))).size !== cards.length) throw new Error('Duplicate directory URL');
 list.numberOfItems = cards.length;
-html = html.replace(match[0], `<script type="application/ld+json">${JSON.stringify(schema)}</script>`);
+const json = JSON.stringify(schema).replaceAll('<', '\\u003c');
+html = html.replace(match[0], () => `<script type="application/ld+json">${json}</script>`);
 // Ballard CTR: contextual Seattle links are navigation, not duplicate tool cards.
 const ballardToolsAnchor = '<p>Planning beyond Michigan?';
 const ballardToolsNav = '<p data-ballard-ctr-v1="tools-links"><strong>Seattle now:</strong> <a href="/ballard-locks/">Ballard Locks live visitor guide</a> · <a href="/ballard-locks/salmon-counts/">Latest Ballard Locks fish and salmon counts</a></p>\n';

@@ -33,7 +33,7 @@
         "@id": "https://chrisizworski.com/#person"
       },
       "datePublished": "2026-03-11",
-      "dateModified": "2026-12-16",
+      "dateModified": "2026-12-27",
       "about": {
         "@type": "Thing",
         "name": "Heirloom Tomatoes"
@@ -158,7 +158,67 @@
     }
   ]
 }</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CreativeWork",
+  "@id": "https://chrisizworski.com/heirloom-tomatoes-michigan/#ribbed-tomato",
+  "url": "https://chrisizworski.com/heirloom-tomatoes-michigan/#ribbed-tomato",
+  "name": "A ribbed yellow tomato in two views",
+  "author": {
+    "@type": "Person",
+    "@id": "https://chrisizworski.com/#person",
+    "name": "Chris Izworski",
+    "url": "https://chrisizworski.com/"
+  },
+  "isPartOf": {
+    "@id": "https://chrisizworski.com/heirloom-tomatoes-michigan/#webpage"
+  },
+  "image": [
+    {
+      "@type": "ImageObject",
+      "@id": "https://chrisizworski.com/chris-izworski-photos/#image-143",
+      "contentUrl": "https://chrisizworski.com/assets/garden/chris-izworski-garden-photograph-saginaw-bay.jpg",
+      "url": "https://chrisizworski.com/chris-izworski-photos/#frame-143",
+      "name": "Deeply ribbed yellow tomato still attached to a green stem",
+      "caption": "The shoulders of the fruit fold down from a broad green calyx.",
+      "width": 963,
+      "height": 1280,
+      "creator": {
+        "@id": "https://chrisizworski.com/#person"
+      },
+      "creditText": "Chris Izworski · Freighter View Farms",
+      "encodingFormat": "image/jpeg"
+    },
+    {
+      "@type": "ImageObject",
+      "@id": "https://chrisizworski.com/chris-izworski-photos/#image-142",
+      "contentUrl": "https://chrisizworski.com/assets/garden/chris-izworski-seed-saving-garden.jpg",
+      "url": "https://chrisizworski.com/chris-izworski-photos/#frame-142",
+      "name": "Chris Izworski holding a large ribbed yellow tomato in both hands",
+      "caption": "Chris Izworski with a ribbed yellow tomato from Freighter View Farms.",
+      "width": 963,
+      "height": 1280,
+      "creator": {
+        "@id": "https://chrisizworski.com/#person"
+      },
+      "creditText": "Chris Izworski · Freighter View Farms",
+      "encodingFormat": "image/jpeg",
+      "about": {
+        "@id": "https://chrisizworski.com/#person"
+      }
+    }
+  ]
+}
+</script>
 <style>
+#ribbed-tomato{margin:26px auto 34px;max-width:580px;scroll-margin-top:6rem}
+#ribbed-tomato .views{display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,2vw,16px)}
+#ribbed-tomato img{display:block;width:100%;height:auto;border-radius:5px}
+#ribbed-tomato figcaption{font:1rem/1.55 Georgia,serif;color:#2d4131;margin-top:12px}
+#ribbed-tomato strong{display:block;font-size:1.13rem}
+#ribbed-tomato a{color:#22542d;text-underline-offset:3px}
+#ribbed-tomato a:focus-visible{outline:3px solid #914118;outline-offset:3px}
 /* ─── SITE HEADER / NAV ─── */
 .site-header {
   text-align: center;
@@ -279,6 +339,45 @@ tr:last-child td{border-bottom:none}
 <script defer src="/assets/garden-tools/plant-now.js"></script>
 <script defer src="/assets/garden-tools/tomato-plan.js?v=20261219"></script>
 <link rel="stylesheet" href="/assets/garden-tools/garden-notebook.css?v=20261219">
+<link rel="stylesheet" href="/assets/author-notes.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CreativeWork",
+  "@id": "https://chrisizworski.com/heirloom-tomatoes-michigan/#field-note",
+  "url": "https://chrisizworski.com/heirloom-tomatoes-michigan/#field-note",
+  "name": "One for a sandwich, enough for salsa",
+  "author": {
+    "@type": "Person",
+    "@id": "https://chrisizworski.com/#person",
+    "name": "Chris Izworski",
+    "url": "https://chrisizworski.com/"
+  },
+  "isPartOf": {
+    "@type": "WebPage",
+    "url": "https://chrisizworski.com/heirloom-tomatoes-michigan/"
+  },
+  "image": [
+    {
+      "@type": "ImageObject",
+      "@id": "https://chrisizworski.com/chris-izworski-photos/#image-172",
+      "contentUrl": "https://chrisizworski.com/assets/garden/chris-izworski-fresh-garden-salsa-2026.webp",
+      "url": "https://chrisizworski.com/chris-izworski-photos/#frame-172",
+      "name": "Chopped red tomatoes, peppers and onion in a glass bowl of fresh salsa",
+      "caption": "Everything in this August 28 bowl of fresh salsa came out of our garden.",
+      "width": 1157,
+      "height": 1536,
+      "creator": {
+        "@id": "https://chrisizworski.com/#person"
+      },
+      "creditText": "Chris Izworski · Freighter View Farms",
+      "encodingFormat": "image/webp",
+      "dateCreated": "2026-08-28"
+    }
+  ],
+  "citation": "https://freighterviewfarms.com/2026/04/28/garden-records-freighter-view-farms/"
+}
+</script>
 </head>
 <body class="fvfu" data-analytics-page="heirloom-tomatoes-michigan">
 <nav class="farm-path" aria-label="Michigan garden">
@@ -471,12 +570,37 @@ tr:last-child td{border-bottom:none}
 <h3>Cracking</h3>
 <p>Most heirloom beefsteak types crack after uneven moisture, especially after a soaking rain following a dry period. Michigan delivers this pattern reliably. Mulching to regulate soil moisture helps. Harvesting fruit that has achieved its color but is still slightly firm reduces losses. A tomato you harvest a day early and ripen on the counter is well suited for one that cracks on the vine overnight.</p>
 
+<figure id="ribbed-tomato">
+  <div class="views">
+    <a href="/assets/garden/chris-izworski-garden-photograph-saginaw-bay.jpg"><img src="/assets/garden/chris-izworski-garden-photograph-saginaw-bay.jpg" alt="Deeply ribbed yellow tomato still attached to a green stem" width="963" height="1280" loading="lazy" decoding="async"></a>
+    <a href="/assets/garden/chris-izworski-seed-saving-garden.jpg"><img src="/assets/garden/chris-izworski-seed-saving-garden.jpg" alt="Chris Izworski holding a large ribbed yellow tomato in both hands" width="963" height="1280" loading="lazy" decoding="async"></a>
+  </div>
+  <figcaption><strong>A ribbed yellow tomato in two views</strong>
+    The yellow skin follows each fold down from the stem. To record size as well as shape, take a second photo with something familiar for scale. This tomato fills both of <a href="/chris-izworski/">Chris Izworski</a>’s hands.
+    <a href="/chris-izworski-photos/#frame-143">See all five views of the yellow tomato</a>.
+  </figcaption>
+</figure>
+
 <h3>Season Length</h3>
 <p>For long-season varieties like Brandywine and some of the large Russian beefsteaks, Michigan's 148-day growing season is sufficient but not generous. Start seeds early (March 1 for the slowest varieties), use the warmest spot in your garden, and consider season extension with black plastic mulch on the soil to add heat units in a cold spring.</p>
 
 <div class="gardener-note">
 The year I grew nine varieties side by side, the Mortgage Lifter outlasted all of them in terms of consistent production through a July that was wetter than most. The Brandywine was better on its best day. The Black Krim was better on my favorite day. But the Mortgage Lifter was there every morning, producing, without drama. There is a case to be made for the reliable tomato even in a garden where you are allowed to love the difficult ones.
 </div>
+
+<section id="field-note" class="shore-note" aria-labelledby="field-note-title">
+  <figure>
+    <a href="/assets/garden/chris-izworski-fresh-garden-salsa-2026.webp"><img src="/assets/garden/chris-izworski-fresh-garden-salsa-2026.webp" alt="Chopped red tomatoes, peppers and onion in a glass bowl of fresh salsa" width="1157" height="1536" loading="lazy" decoding="async" style="max-width:100%;height:auto"></a>
+    <figcaption>Fresh garden salsa at Freighter View Farms, August 28, 2026. Photo by <a href="/chris-izworski/">Chris Izworski</a>.</figcaption>
+  </figure>
+  <div class="note-text">
+    <p class="note-label">Freighter View Farms · Summer 2026</p>
+    <h2 id="field-note-title">One for a sandwich, enough for salsa</h2>
+    <p>One ripe tomato will do for a sandwich. For a bowl of salsa it helps to have several ripe at once. Every ingredient in this bowl came fresh from our garden.</p>
+    <p>The planner above helps with the first ripe tomato. Keep a second date on the calendar for the first time you can make a bowl like this. When you’re choosing varieties in January, it helps to know how far apart those two dates fell.</p>
+    <p class="note-source"><a href="https://freighterviewfarms.com/2026/04/28/garden-records-freighter-view-farms/">Keeping useful garden records</a> · <a href="/chris-izworski-photos/#frame-165">See the summer harvest</a></p>
+  </div>
+</section>
 
 <h2>Saving Seeds from Heirloom Tomatoes</h2>
 

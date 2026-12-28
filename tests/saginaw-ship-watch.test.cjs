@@ -106,3 +106,28 @@ test('map desk leads with existing Leaflet and live shared renderer; archive evi
  assert.match(js,/Reference photo/);
  for(const f of ['intrepid','courage','compass'])assert.ok(fs.statSync('public/saginaw-river-ship-watch/'+f+'.webp').size<80000);
 });
+
+test('the author note links the bay photograph and shore guide without changing the live watch', () => {
+  const html=fs.readFileSync('public/saginaw-river-ship-watch/index.html','utf8');
+  const url='https://chrisizworski.com/saginaw-river-ship-watch/';
+  const notes=html.match(/<section id="field-note"[\s\S]*?<\/section>/g) || [];
+  assert.equal(notes.length,1);
+  const [note]=notes;
+  assert.ok(html.indexOf(note)>html.indexOf('id="passage-desk"'));
+  assert.ok(note.includes('href="#watch"') && html.includes('id="watch"'));
+  assert.ok(note.includes('href="/chris-izworski/">Chris Izworski</a>'));
+  const nodes=source=>Array.from(source.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g),
+    m=>JSON.parse(m[1])).flatMap(n=>n['@graph'] || [n]);
+  const story=nodes(html).find(n=>n['@id']===url+'#field-note');
+  const gallery=nodes(fs.readFileSync('public/chris-izworski-photos/index.html','utf8')).find(n=>n['@type']==='ImageGallery');
+  const frame=gallery.hasPart.flatMap(c=>c.image).find(i=>i.url.endsWith('#frame-102'));
+  assert.equal(story.author['@id'],frame.creator['@id']);
+  assert.deepEqual(story.image,[frame]);
+  const path=new URL(frame.contentUrl).pathname;
+  assert.ok(note.includes('href="'+path+'"><img src="'+path+'"'));
+  assert.ok(note.includes('width="'+frame.width+'" height="'+frame.height+'"'));
+  const entry=fs.readFileSync('public/image-sitemap.xml','utf8').split('<url>')
+    .find(block=>block.includes('<loc>'+url+'</loc>')).split('</url>')[0];
+  assert.ok(entry.includes('<image:loc>'+frame.contentUrl+'</image:loc>'));
+  assert.ok(entry.includes('/assets/tool-images/saginaw-river-ship-watch.jpg'));
+});

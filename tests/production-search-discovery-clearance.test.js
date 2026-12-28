@@ -75,8 +75,8 @@ test('directory coverage catches tools missing from all page sitemaps and respec
 });
 
 const gardenPreviewCases = [
-  ['/blog/', '../public/blog/index.html', 'https://chrisizworski.com/assets/search/chris-izworski-public-safety.png', 'image/png'],
-  ['/chris-izworski-freighter-view-farms/', '../public/chris-izworski-freighter-view-farms/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-backyard-garden-flowers-summer-saginaw-bay.jpg', 'image/jpeg'],
+  ['/blog/', '../public/blog/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-fresh-harvested-tomatoes.jpg', 'image/jpeg', [1280, 963]],
+  ['/chris-izworski-freighter-view-farms/', '../public/chris-izworski-freighter-view-farms/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-backyard-garden-flowers-summer-saginaw-bay.jpg', 'image/jpeg', [1280, 963]],
   ['/companion-planting-zone-6a/', '../public/companion-planting-zone-6a/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-bees-pollinating-flowers-in-the-garden.jpg', 'image/jpeg'],
   ['/heirloom-seed-saving-guide/', '../public/heirloom-seed-saving-guide/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-seed-saving-garden-3.jpg', 'image/jpeg'],
   ['/heirloom-melons-michigan/', '../public/heirloom-melons-michigan/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-botanical-art-watermelon-illustration-garden.jpg', 'image/jpeg'],
@@ -90,10 +90,10 @@ const gardenPreviewCases = [
   ['/michigan-native-plants/', '../public/michigan-native-plants/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-yellow-garden-blooms-close-up.jpg', 'image/jpeg'],
   ['/michigan-seed-libraries/', '../public/michigan-seed-libraries/index.html', 'https://chrisizworski.com/assets/garden-notebook/seed-packets.webp', 'image/webp'],
   ['/seed-starting-guide/', '../public/seed-starting-guide/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-vegetable-seedlings-under-grow-lights-bay-city.jpg', 'image/jpeg'],
-  ['/tools/', '../public/tools/index.html', 'https://chrisizworski.com/assets/search/chris-izworski-great-lakes.jpg', 'image/jpeg'],
+  ['/tools/', '../public/tools/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-heirloom-seed-garden-august-2024-bay-city.jpg', 'image/jpeg', [1280, 848]],
   ['/when-to-plant-tomatoes-michigan/', '../public/when-to-plant-tomatoes-michigan/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-garden-scene.jpg', 'image/jpeg'],
   ['/zone-6a-planting-calendar/', '../public/zone-6a-planting-calendar/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-zone-6a-garden-october-2024-bay-city.jpg', 'image/jpeg'],
-  ['/chris-izworski-photos/', '../public/chris-izworski-photos/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-monte-gusto-pole-bean-trellis.jpg', 'image/jpeg'],
+  ['/chris-izworski-photos/', '../public/chris-izworski-photos/index.html', 'https://chrisizworski.com/assets/garden/chris-izworski-tomato-tomato-food-produce-natural-foods-green.jpg', 'image/jpeg', [1280, 853]],
 ];
 
 test('19 page previews use distinct topic-specific images and match the image sitemap', async () => {

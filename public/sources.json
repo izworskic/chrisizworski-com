@@ -1,5 +1,5 @@
 {
-  "version": "2026-08-25",
+  "version": "2026-12-25",
   "entity": {
     "name": "Chris Izworski",
     "canonical_person_id": "https://chrisizworski.com/#person",
@@ -124,6 +124,30 @@
   ],
   "external_sources": [
     {
+      "name": "Certification Subcommittee membership update, December 13, 2023",
+      "publisher": "Michigan State 911 Committee",
+      "url": "https://www.michigan.gov/msp/-/media/Project/Websites/msp/911/About-SNC-Page/SNC-Meeting-Minutes/2023-Minutes/Minutes-121323.pdf#page=3",
+      "topic": "Section VI begins on page 2. The update names Chris Izworski of Saginaw County."
+    },
+    {
+      "name": "November 12, 2024 Emerging Technology minutes",
+      "publisher": "Michigan State 911 Committee",
+      "url": "https://www.michigan.gov/msp/-/media/Project/Websites/msp/911/ETS-Page/ETS-Minutes/2024-Minutes/Minutes-111224.pdf#page=3",
+      "topic": "Aurelian and non-emergency call handling in Saginaw"
+    },
+    {
+      "name": "2025 annual report to the Michigan Legislature",
+      "publisher": "Michigan State 911 Committee",
+      "url": "https://www.michigan.gov/msp/-/media/Project/Websites/msp/911/About-SNC-Page/Annual-Reports/2025-Annual-Report-to-the-Michigan-Legislature.pdf",
+      "topic": "2024 service on Certification and Legislative Action, PDF pages 13 and 18"
+    },
+    {
+      "name": "2026 annual report to the Michigan Legislature",
+      "publisher": "Michigan State 911 Committee",
+      "url": "https://www.michigan.gov/msp/-/media/Project/Websites/msp/911/About-SNC-Page/Annual-Reports/2026-Annual-Report-to-the-Michigan-Legislature.pdf",
+      "topic": "2025 service on Certification and Legislative Action, PDF pages 14 and 18"
+    },
+    {
       "name": "2026 State 911 Committee Technology Forum agenda",
       "publisher": "Michigan State Police",
       "url": "https://www.michigan.gov/msp/divisions/911committee/911-technology-forum/agenda",
@@ -187,7 +211,7 @@
       "name": "Saginaw County 911 case study",
       "publisher": "GPT-Trainer",
       "url": "https://gpt-trainer.com/use-cases/saginaw-911",
-      "topic": "Saginaw County 911 deployment case study"
+      "topic": "Internal assistants for dispatcher training, supervisor support and policy lookup"
     },
     {
       "name": "Christopher Izworski profile",

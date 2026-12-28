@@ -1,0 +1,96 @@
+/* Freighter View Farms | photographic journal */
+* { box-sizing: border-box; }
+body { margin: 0; background: #faf8f1; color: #18392e; font: 1.075rem/1.55 Georgia, serif; }
+body:has(#viewer[open]) { overflow: hidden; }
+a { color: #244d3f; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+a:hover { color: #953a1c; }
+a:focus-visible, button:focus-visible { outline: 3px solid #b84615; outline-offset: 3px; }
+.header, .footer, .nav, .folio, .read, .note, #collections, .jump, figcaption, aside, dialog { font-family: system-ui, sans-serif; }
+.header, .nav, .footer { text-align: center; }
+.header { padding: 14px; font: 1.4rem Georgia,serif; }
+.site-title, #farm-album :where(figure,p,h1,h2) { margin: 0; }
+.header a, .nav a { text-decoration: none; }
+.nav { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 20px; border-block: 1px solid #c7cbbb; font-size: .9rem; padding: 0 12px; }
+.nav a, .read, .jump a, aside a, #collections a { display:inline-flex; align-items:center; min-height:44px; }
+#farm-album { width: min(1200px,92%); margin: 0 auto; }
+.cover { display:grid; grid-template-columns: 43% 57%; margin: clamp(22px,4vw,56px) 0 22px; background:#153e31; color:#fff9e7; }
+.cover-copy { align-self: center; padding:clamp(22px,3.1vw,48px); }
+.cover a { color:inherit; }
+#farm-album .folio { font-size: .74rem; font-weight: 700; letter-spacing:.12em; text-transform:uppercase; color:#90421c; }
+#farm-album .cover .folio { color:#f8ce84; }
+#farm-album h1, #farm-album h2 { font-weight:400; text-wrap:balance; letter-spacing:-.035em; }
+#farm-album h1 { margin: 15px 0; font-size:clamp(2.35rem,4.3vw,3.85rem); line-height:1.02; }
+#farm-album .credit { font-size:1.05rem; font-style:italic; }
+#farm-album .cover-copy .credit { margin-bottom:18px; }
+.read { font-size: .91rem; font-weight: 600; margin-top: 8px; gap:6px; }
+.cover-print { position:relative; display:block; min-height: 340px; background:#384c28; }
+.cover-print img { display:block; position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.cover-print span { position:absolute; bottom:0; left:0; padding:12px 20px; background:#faf8f1; color:#18392e; font:600 .95rem system-ui,sans-serif; }
+.cover a:focus-visible { outline-color:#ffc469; }
+#collections, .chapter, .print { scroll-margin-top:80px; }
+#collections { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); column-gap:20px; font-size:.98rem; font-weight:600; }
+#collections a { border-bottom:1px solid #b8beaa; gap:12px; text-decoration:none; padding:10px 0; }
+#collections a:hover { border-color:currentColor; }
+#collections span { color:#91431c; font-size:.78rem; font-variant-numeric:tabular-nums; }
+#farm-album .note { font-size:.92rem; margin:18px 0 36px; color:#495548; }
+.chapter { border-top:2px solid; padding-top:24px; margin-bottom:clamp(30px,6vw,80px); }
+.chapter header { display:grid; grid-template-columns: 42% 1fr; gap:5%; padding-bottom: 20px; }
+#farm-album h2 { font-size:clamp(2.1rem,3.6vw,3rem); line-height:1.07; margin: 9px 0; }
+.prints { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:32px 20px; }
+.original, .original img { display:block; width:100%; }
+.original { position:relative; }
+.original img { height:auto; aspect-ratio: 1.3; object-fit:cover; background:#e5e5d8; }
+.vertical img { object-position:50% 36%; }
+.original::after { content:'↗'; position:absolute; bottom:8px; right:8px; background:#fffcec; color:#244d3f; padding:0 8px; }
+.original:hover::after { background:#153e31; color:#fff; }
+#frame-147 img, #frame-142 img, #frame-156 img, #frame-155 img, #away .vertical img, #studies img { object-fit:contain; }
+figcaption { color:#424f43; font-size:.93rem; line-height:1.45; margin-top:9px; }
+.copy { font-size:.8rem; white-space:nowrap; }
+.jump, #farm-album aside { display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px 16px; font-size:.92rem; }
+.jump { border-top:1px solid #c7cbbb; margin-top:22px; }
+.footer { margin-top:26px; padding:26px 14px 90px; font-size:.9rem; border-top:1px solid #c7cbbb; }
+#viewer { box-sizing:border-box; width:min(96%,1100px); max-width:100%; max-height:96dvh; padding:12px 18px 16px; background:#11261e; border:0; color:white; }
+#viewer::backdrop { background:rgb(7 19 12 / .90); }
+#viewer img { display:block; margin:auto; width:100%; height:65vh; height:65dvh; object-fit:contain; }
+#viewer p { margin:12px 0 4px; }
+#viewer .file, #viewer button { color:#ffedc9; min-height:44px; }
+#viewer .file { display:inline-flex;align-items:center; }
+#viewer :focus-visible { outline-color:#ffcc68; outline-offset:0; }
+#viewer, #viewer button { font-size: .96rem; }
+.controls { display:flex; justify-content:space-between; align-items:center; gap:5px; flex-wrap:wrap; margin-bottom:8px; }
+.controls button { background:none; border:1px solid #93a69b; padding:0 12px; cursor:pointer; }
+.controls button:hover { background:#264a3e; }
+@media (max-width:900px) {
+  .prints { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #collections { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .cover { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width:690px) {
+  #farm-album { width:91%; }
+  .cover,.chapter header { display:block; }
+  .cover-copy { padding:22px 20px 10px; }
+  .cover-print { min-height:0; aspect-ratio:1.73; }
+  .cover-print span { padding:8px 12px; font-size:.82rem; }
+  #farm-album .cover-copy .credit { margin-bottom:10px; }
+  #farm-album h1 { margin:10px 0; }
+  .chapter header > div + div { margin-top:16px; }
+  #collections { column-gap:12px; font-size:.88rem; }
+  #collections a { gap:6px; line-height:1.25; }
+  .prints { gap:23px 12px; }
+  figcaption { font-size:.86rem; }
+  .print:first-child { grid-column:1 / -1; }
+  .print:first-child img { aspect-ratio:auto; max-height:63vh; object-fit:contain; }
+  .vertical:not(:first-child) img { aspect-ratio: .85; }
+  .original::after { bottom:5px; right:5px; font-size:1rem; }
+  #viewer { padding:8px; }
+  #viewer img { height:56vh; height:56dvh; }
+  #viewer button, #album-title { font-size:.82rem; padding:0 6px; }
+}
+@media (max-width:360px) {
+  .prints { grid-template-columns:1fr; }
+  #farm-album h1 { font-size:2rem; }
+}
+@media (min-width:901px) {
+  #saginaw-bay .prints { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #saginaw-bay .original img { aspect-ratio:1.5; }
+}

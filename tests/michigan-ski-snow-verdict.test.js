@@ -146,11 +146,11 @@ test('one accessible shared verdict component is emitted for the hub and all 18 
  assert.ok(generator.includes('https://chrisizworski.com/#person'));
  assert.ok(hub.includes('https://chrisizworski.com/#person'));
  assert.ok(generator.includes('dateModified:today'));
- assert.ok(generator.includes("const today='2026-12-10'"));
+ assert.ok(generator.includes("const today='2026-12-24'"));
  assert.ok(hub.includes('data-ski-snow-hub'));
  assert.ok(hub.includes('data-ski-snow-results data-count="18"'));
  assert.ok(hub.includes('Is there actually snow on the ground at Michigan ski resorts today?'));
- assert.ok(hub.includes('"dateModified":"2026-12-10"'));
+ assert.ok(hub.includes('"dateModified":"2026-12-24"'));
  assert.equal(RESORTS.length,18);
 });
 

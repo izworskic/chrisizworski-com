@@ -38,7 +38,13 @@ const results=[];
      assert.match(await component.locator('.ski-snow-intro').innerText(),/does not confirm open terrain or safe travel/);
      if(target.key!=='hub')assert.ok(await page.locator('.ski-snow-resort-context').isVisible(),target.key+' supplemental resort context retained');
      assert.equal(await component.count(),1,target.key+' verdict component exists');
-     assert.equal(await component.locator('.ski-snow-attribution a').getAttribute('href'),'https://chrisizworski.com/#person',target.key+' canonical Person attribution');
+     const byline=component.locator('.ski-snow-attribution a[rel="author"]');
+     assert.equal(await byline.innerText(),'Chris Izworski',target.key+' visible author');
+     assert.equal(await byline.getAttribute('href'),'https://chrisizworski.com/chris-izworski/',target.key+' author profile destination');
+     const authors=await page.locator('script[type="application/ld+json"]').evaluateAll(scripts=>
+       scripts.flatMap(s=>JSON.parse(s.textContent)['@graph']||[])
+         .filter(n=>n['@type']==='WebPage').map(n=>n.author?.['@id']));
+     assert.ok(authors.includes('https://chrisizworski.com/#person'),target.key+' WebPage author identity');
      const componentMetrics=await component.evaluate(el=>{
       const rect=el.getBoundingClientRect();
       return {left:rect.left,right:rect.right,width:rect.width,clientWidth:el.clientWidth,scrollWidth:el.scrollWidth};

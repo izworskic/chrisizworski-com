@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">Chris Izworski’s Michigan 911 career</title>
+  <desc id="desc">Bay County 911 director from 2013 to 2022 and Saginaw County 911 executive director from 2022 to 2025.</desc>
+  <rect width="1200" height="630" fill="#0e2936"/>
+  <g fill="none" stroke="#325460" stroke-width="2">
+    <circle cx="1030" cy="143" r="194"/><circle cx="1030" cy="143" r="160"/>
+    <circle cx="1030" cy="143" r="126"/>
+  </g>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="10">
+    <path d="M963 156v-24a67 67 0 0 1 134 0v21m-133-24h15v47h-15q-10 0-10-12v-19q0-12 10-12ZM1096 133h-15v47h15q10 0 10-12v-23q0-12-10-12Z" stroke="#98decf"/>
+    <path d="M1094 182q-6 32-52 32m-11 0h12" stroke="#ffce77"/>
+  </g>
+  <g font-family="Inter, sans-serif" font-weight="600">
+    <text x="73" y="100" font-size="31" letter-spacing="5" fill="#98decf">MICHIGAN 911</text>
+    <text x="67" y="218" font-family="Georgia, DejaVu Serif, serif" font-size="92" font-weight="400" fill="#fffaf0">Chris Izworski</text>
+    <path d="M633 342H1115" stroke="#87bdba" stroke-width="5"/>
+    <path d="M87 342H553" stroke="#ffce77" stroke-width="5"/>
+    <g stroke-width="6" stroke="#0e2936">
+      <circle cx="87" cy="342" r="16" fill="#ffce77"/>
+      <circle cx="633" cy="342" r="16" fill="#98decf"/>
+    </g>
+    <text x="73" y="425" font-size="43" fill="#ffce77">2013–2022</text>
+    <text x="619" y="425" font-size="43" fill="#98decf">2022–2025</text>
+    <g fill="#fffaf0" font-size="53">
+      <text x="71" y="501">Bay County</text>
+      <text x="617" y="501">Saginaw County</text>
+    </g>
+    <g fill="#d2e3e7" font-size="38" font-weight="400">
+      <text x="73" y="558">Director</text>
+      <text x="619" y="558">Executive Director</text>
+    </g>
+  </g>
+</svg>

@@ -139,3 +139,95 @@ test('subdomain shell keeps live data and assets on the same deployment', () => 
   const ui = fs.readFileSync('public/assets/pictured-rocks-planner-v3.js', 'utf8');
   assert.match(ui, /fetch\('\/api\/pictured-rocks-live'/);
 });
+
+// Vercel joins the matcher sources with | and includes /index for the root.
+// Upper bound for our literal routes, terminal /:path* and static groups.
+// Compare with @vercel/build-utils getRegExpFromMatchers when adding syntax.
+test('combined middleware route stays within Vercel’s source limit', async () => {
+  const {config: {matcher}} = await loadMiddlewareModule();
+  const routes = [...matcher];
+  if (routes.includes('/') && !routes.includes('/index')) routes.push('/index');
+  let budget = routes.length - 1;
+  for (const path of routes) {
+    const prefix = path.replace(/\/:path\*$/, '');
+    const group = path.startsWith('/(');
+    assert.ok(group || /^\/[a-z0-9./-]*$/.test(prefix), 'Review matcher syntax for ' + path);
+    const escaped = prefix.replace(/[./]/g, '\\$&');
+    // Anchors with optional trailing delimiter, plus parameter or group wrapper.
+    budget += escaped.length + 10 + (prefix !== path ? 44 : 0) + (group ? 6 : 0);
+  }
+  assert.ok(budget <= 4096, 'Combined matcher could require ' + budget + ' characters');
+  assert.ok(matcher.includes('/national-tools/:path*'), 'shared national subpath coverage');
+});
+
+test('profile routes on Pictured Rocks redirect only exact GET and HEAD requests', async () => {
+  const mod = await loadMiddlewareModule();
+  const alias = 'https://picturedrocks.chrisizworski.com';
+  const owner = 'https://chrisizworski.com';
+  const query = '?from=photo%2Fjournal&tag=1&tag=2';
+  const groups = mod.config.matcher.filter(path => path.startsWith('/(') && path.includes('trout-fishing'));
+  assert.equal(groups.length, 1);
+  const matched = new RegExp('^' + groups[0] + '/?$');
+  const sitemap = fs.readFileSync('public/sitemap-reputation.xml', 'utf8');
+  const preexisting = new Set(['/', '/chris-izworski/', '/chris-izworski-source-guide/', '/chris-izworski-works/']);
+  const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]))
+    .filter(url => url.origin === owner && !preexisting.has(url.pathname)).map(url => url.pathname);
+  assert.equal(new Set(paths).size, 35, 'review newly added documents before extending the redirect list');
+  for (const canonical of paths) {
+    assert.match(canonical, /^\/[a-z0-9-]+\/$/);
+    const slug = canonical.slice(1, -1);
+    const doc = fs.readFileSync('public' + canonical + 'index.html', 'utf8');
+    assert.ok(doc.includes('rel="canonical" href="' + owner + canonical + '"'), canonical);
+    for (const suffix of ['', '/', '/index.html']) {
+      const path = '/' + slug + suffix;
+      assert.ok(matched.test(path), path);
+      for (const method of ['GET', 'HEAD']) {
+        const response = await mod.default(new Request(alias + path + query, {method}));
+        assert.equal(response?.status, 308, method + ' ' + path);
+        assert.equal(response.headers.get('location'), owner + '/' + slug + '/' + query);
+      }
+      for (const method of ['POST','OPTIONS']) {
+        assert.equal(await mod.default(new Request(alias + path, {method})), undefined);
+      }
+      for (const host of [owner, 'https://other.chrisizworski.com']) {
+        assert.equal(await mod.default(new Request(host + path + query)), undefined);
+      }
+    }
+    for (const suffix of ['/extra', '-other', '/indexXhtml', '/photo.jpg']) {
+      const path = '/' + slug + suffix;
+      assert.ok(!matched.test(path), path);
+      assert.equal(await mod.default(new Request(alias + path)), undefined);
+    }
+  }
+  for (const path of ['/api/pictured-rocks-live', '/assets/pictured-rocks-planner-v3.js', '/robots.txt',
+                      '/sitemap.xml', '/chris-izworski-unlisted/', '/projects/nested/', '/press.pdf']) {
+    assert.ok(!matched.test(path), path);
+    assert.equal(await mod.default(new Request(alias + path)), undefined);
+  }
+});
+
+test('grouping established routes preserves each national and regional path family', async () => {
+  const {config: {matcher}} = await loadMiddlewareModule();
+  const grouped = matcher.filter(p => p.startsWith('/(') && p.endsWith('/:path*'));
+  const names = grouped.flatMap(p => p.slice(2, -8).split('|'));
+  const original = [
+    'northern-lights-michigan',
+    'soo-locks',
+    'st-lawrence-seaway',
+    'eisenhower-lock',
+    'fall-color',
+    'mackinac-bridge-live',
+    'michigan-border-wait-times',
+    'niagara-border-crossing',
+    'peace-bridge-wait-times',
+    'rainbow-bridge-wait-times',
+    'lewiston-queenston-bridge-wait-times',
+    'whirlpool-rapids-bridge-crossing',
+    'great-lakes-beaches',
+    'great-lakes-buoys',
+    'great-lakes',
+    'saginaw-bay-ecology',
+    'michigan-ice',
+  ];
+  assert.deepEqual(names.sort(), original.sort());
+});

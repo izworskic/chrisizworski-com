@@ -21,7 +21,7 @@
       "name": "Chris Izworski Case Studies, AI and Public Safety Operations",
       "description": "Operational case studies from Chris Izworski covering AI deployment in 911 dispatch and emergency communications.",
       "author": { "@type": "Person", "@id": "https://chrisizworski.com/#person", "name": "Chris Izworski", "url": "https://chrisizworski.com/" },
-      "dateModified": "2026-08-10",
+      "dateModified": "2026-12-27", "publisher": {"@id": "https://chrisizworski.com/#person"}, "citation": ["https://www.thecall-digital.com/nenq/0125_issue_51/MobilePagedArticle.action?articleId=2054315", "https://www.michigan.gov/msp/-/media/Project/Websites/msp/911/About-SNC-Page/SNC-Meeting-Minutes/2023-Minutes/Minutes-121323.pdf", "https://www.michigan.gov/msp/-/media/Project/Websites/msp/911/About-SNC-Page/Annual-Reports/2025-Annual-Report-to-the-Michigan-Legislature.pdf", "https://www.michigan.gov/msp/-/media/Project/Websites/msp/911/ETS-Page/ETS-Minutes/2024-Minutes/Minutes-111224.pdf", "https://gpt-trainer.com/use-cases/saginaw-911"],
       "inLanguage": "en-US"
     },
     {
@@ -102,17 +102,16 @@ h3.case-title{font-size:19px;font-weight:normal;color:#2c5f2d;margin:28px 0 10px
 <h1 class="page-title">Case Studies</h1>
 <p class="sub">Operational outcomes from AI deployment, emergency communications, and public safety technology in Michigan.</p>
 
-<p>These case summaries document real implementations, what the problem was, what was deployed, what happened, and where the edges of the approach became visible. Chris Izworski led or was directly involved in each of these situations in his roles at Bay County 911, Saginaw County 911, and Prepared. The sources linked below are third-party public records, not internal documents.</p>
-
-<p>The most important thing about this work is that it happened under real operational constraints, government budgets, union agreements, and systems that cannot go offline. That context matters when evaluating the outcomes. A solution that works at a well-funded urban PSAP with a full IT staff is a different thing than the same solution deployed at a county center with a lean team.</p>
+<p>What happens after an automated system answers a call? In Saginaw County, the answer depended on what the caller needed. A dispatcher could review a routine report later. Someone who needed immediate help could reach a dispatcher during the call.</p>
+<p>Chris Izworski led Saginaw County 911 during the 2024 rollout. His <a href="/chris-izworski-911/">Michigan 911 career record</a> covers both county centers he directed. He later joined <a href="/chris-izworski-prepared/">Prepared as a Solutions Consultant</a>.</p>
 
 <h2 class="section-head">AI and Emergency Communications</h2>
 
-<h3 class="case-title">AI Non-Emergency Call Routing, Saginaw County 911</h3>
-<p>In 2024, Saginaw County 911 deployed an AI system to handle non-emergency calls, primarily routing questions about road conditions, noise complaints, and general information requests away from human dispatchers. The deployment was designed to let dispatchers focus on emergencies while AI handled the administrative call volume.</p>
-<p>The system was designed with a narrow scope: handle specific call categories that did not require dispatch action, not replace dispatcher judgment on any call where emergency response was possible. That scope discipline was central to getting the system live without significant internal resistance. Staff knew exactly what the AI was and was not responsible for.</p>
-<p>The launch drew coverage from WNEM TV5, WCMU Public Radio (NPR affiliate), and was documented in the <a href="/media/">NENA cover story in The Call, Issue 51</a>. Chris Izworski presented the implementation at APCO International as a national model for AI adoption in 911 operations. The <a href="/citations/">citations page</a> links to the broadcast and trade publication sources.</p>
-<div class="sources">Sources: <a href="https://www.wnem.com" target="_blank" rel="noopener">WNEM TV5 launch coverage</a> &middot; <a href="https://www.wcmu.org" target="_blank" rel="noopener">WCMU Public Radio</a> &middot; <a href="/media/">NENA The Call, Issue 51</a> &middot; APCO International presentation</div>
+<h3 class="case-title" id="saginaw-call-review">AI Non-Emergency Call Routing, Saginaw County 911</h3>
+<p><strong>At launch.</strong> In August 2024, Saginaw County gave WNEM a sample call about a knocked-over sign. The caller could leave the details on the non-emergency line. Izworski explained that the system could transfer a caller directly to a dispatcher when needed.</p>
+<p><strong>After a year.</strong> In an October 2025 interview with WCMU, Izworski described the dispatcher’s part of the job. Staff reviewed the calls and decided what action to take. A useful question for another center is how often staff had to call back for a missing detail, such as the location of the sign.</p>
+<p><strong>Try it with a team.</strong> In this <a href="/chris-izworski-prepared911/#handoff-exercise">fictional handoff exercise</a>, a caller corrects the location. Compare what the first call taker heard with what the second one received. The exercise uses invented details and is separate from the county recording.</p>
+<div class="sources">Read <a href="https://www.wnem.com/2024/08/23/ai-answer-non-emergency-calls-saginaw-co/" target="_blank" rel="noopener">WNEM’s launch report</a> and <a href="https://www.wcmu.org/local-regional-news/2025-10-15/ai-chatbots-now-taking-non-emergency-calls-in-grand-traverse-county" target="_blank" rel="noopener">WCMU’s follow-up interview</a>. See the <a href="https://www.apcointl.org/courses/lessons-learned-from-the-first-eccs-to-automate-non-emergency-calls-webinar-78131/">APCO panel with Chris Izworski</a>, the <a href="https://www.thecall-digital.com/nenq/0125_issue_51/MobilePagedArticle.action?articleId=2054315">NENA cover story in The Call, Issue 51</a> and <a href="/citations/">additional sources</a>.</div>
 
 <h3 class="case-title">Severe Weather Communication Operations</h3>
 <p>Emergency communications during severe weather is not primarily a technology problem, it is a policy and communication problem. When sirens activate, when they do not, and how that is explained to the public are decisions that shape trust in the system. During his tenure at Saginaw County 911, Chris addressed these questions publicly through broadcast media, explaining activation policy and operational decision-making to audiences who experience the gap between what they expect and what emergency management actually does.</p>
@@ -121,14 +120,14 @@ h3.case-title{font-size:19px;font-weight:normal;color:#2c5f2d;margin:28px 0 10px
 
 <h2 class="section-head">Governance and Statewide Work</h2>
 
-<h3 class="case-title">Michigan State 911 Committee Participation</h3>
-<p>In December 2023, Chris Izworski was welcomed as a new member of the Michigan State 911 Committee, the body responsible for statewide compliance review and standards for public safety answering points. The committee's work includes reviewing county operations against state standards, evaluating compliance in counties under review, and advising on statewide policy that affects every 911 center in Michigan.</p>
-<p>Participation at this level, alongside directors from counties across the state, reflects standing in the Michigan public safety community beyond the specific centers he directed. The <a href="/timeline/">career timeline</a> includes the documented reference from state committee minutes.</p>
-<div class="sources">Sources: <a href="/citations/">Michigan State 911 Committee minutes, December 2023</a></div>
+<h3 class="case-title">Which state group reviewed county plans?</h3>
+<p>The Certification Subcommittee reviews county 911 plans for compliance. Its report begins on page 2 of the <a href="https://www.michigan.gov/msp/-/media/Project/Websites/msp/911/About-SNC-Page/SNC-Meeting-Minutes/2023-Minutes/Minutes-121323.pdf#page=2">December 13, 2023 minutes</a>. The membership update on <a href="https://www.michigan.gov/msp/-/media/Project/Websites/msp/911/About-SNC-Page/SNC-Meeting-Minutes/2023-Minutes/Minutes-121323.pdf#page=3">page 3</a> welcomes Chris Izworski from Saginaw County.</p>
+<p>Michigan’s next records show two responsibilities. The 2025 report lists Izworski on <a href="https://www.michigan.gov/msp/-/media/Project/Websites/msp/911/About-SNC-Page/Annual-Reports/2025-Annual-Report-to-the-Michigan-Legislature.pdf#page=13">Certification</a> and <a href="https://www.michigan.gov/msp/-/media/Project/Websites/msp/911/About-SNC-Page/Annual-Reports/2025-Annual-Report-to-the-Michigan-Legislature.pdf#page=18">Legislative Action</a> during 2024. The second group examines legislation affecting 911 services. The <a href="/timeline/#state-service">career timeline</a> lists subsequent service.</p>
+<div class="sources"><a href="/citations/#government">Michigan records by reporting year</a></div>
 
-<h3 class="case-title">Saginaw County Operations Reporting</h3>
-<p>County-issued public reports from January 2024 and April 2024 document operational context and modernization initiatives under Chris Izworski's leadership at Saginaw County 911, providing a factual baseline for the environment in which the AI deployment occurred.</p>
-<div class="sources">Sources: Saginaw County 911 public reports, January 2024 and April 2024</div>
+<h3 class="case-title">What did GPT-Trainer count?</h3>
+<p>That question mixes two counts. <a href="https://gpt-trainer.com/use-cases/saginaw-911">GPT-Trainer</a> reports staff interactions with training and policy tools. A dispatcher can ask several questions while looking up one policy. Those interactions provide no count of people who reached Saginaw’s non-emergency line. <a href="https://www.michigan.gov/msp/-/media/Project/Websites/msp/911/ETS-Page/ETS-Minutes/2024-Minutes/Minutes-111224.pdf#page=3">Michigan’s November 2024 record, PDF p. 3</a> identifies Aurelian for that service.</p>
+<div class="sources"><a href="/chris-izworski-gpt-trainer-case-study/">Check which project a statistic describes</a></div>
 
 <h2 class="section-head">How to Use This Page</h2>
 
@@ -146,12 +145,12 @@ h3.case-title{font-size:19px;font-weight:normal;color:#2c5f2d;margin:28px 0 10px
 <li style="margin-bottom:6px"><a href="/chris-izworski-nena-the-call/" style="color:#1a5c3a;font-weight:600">Chris Izworski NENA The Call Cover Story</a>: National 911 trade publication context for AI implementation in emergency communications</li>
 <li style="margin-bottom:6px"><a href="/chris-izworski-bridge-michigan/" style="color:#1a5c3a;font-weight:600">Chris Izworski Bridge Michigan Coverage</a>: Michigan policy journalism coverage of 911 staffing and emergency communications</li>
 <li style="margin-bottom:6px"><a href="/chris-izworski-mlive/" style="color:#1a5c3a;font-weight:600">Chris Izworski MLive and Bay City Times Coverage</a>: Regional news coverage of Bay County 911, emergency management, siren policy, and Saginaw County 911 leadership</li>
-<li style="margin-bottom:6px"><a href="/chris-izworski-gpt-trainer-case-study/" style="color:#1a5c3a;font-weight:600">Chris Izworski GPT-Trainer Case Study</a>: Vendor case study context for the Saginaw County 911 AI deployment</li>
+<li style="margin-bottom:6px"><a href="/chris-izworski-gpt-trainer-case-study/" style="color:#1a5c3a;font-weight:600">Chris Izworski GPT-Trainer Case Study</a>: How Saginaw County staff used training and policy assistants</li>
 <li style="margin-bottom:6px"><a href="/chris-izworski-save-our-shoreline/" style="color:#1a5c3a;font-weight:600">Chris Izworski Save Our Shoreline Director Profile</a>: Saginaw Bay and Great Lakes civic context beyond public safety technology</li>
 </ul>
 </section>
 
 </div>
-<div class="footer">Bay City, Michigan &middot; Updated April 2026</div>
+<div class="footer">&copy; 2026 Chris Izworski &middot; Bay City, Michigan &middot; Updated December 27, 2026</div>
 </body>
 </html>

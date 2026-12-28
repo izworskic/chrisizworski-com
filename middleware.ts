@@ -32,6 +32,50 @@ const PICTURED_ROCKS_TITLE = 'Pictured Rocks Trip Planner 2027: Map, Itinerary &
 const PICTURED_ROCKS_DESCRIPTION = 'Plan Pictured Rocks National Lakeshore with an interactive map, current weather and access, best stops, boat vs. hike choices, and 1- or 2-day itineraries.';
 const PICTURED_ROCKS_H1 = 'Pictured Rocks National Lakeshore Trip Planner';
 const PICTURED_ROCKS_SOCIAL_IMAGE = 'https://www.nps.gov/common/uploads/structured_data/683601AF-F157-7262-38F31A30A2EA6224.jpg?maxHeight=800&maxWidth=1200&quality=90';
+// Only these reviewed main-site documents move off the planner. Never infer
+// destinations from arbitrary paths, files or new sitemap entries at runtime.
+const PICTURED_ROCKS_PROFILE_ALIASES = new Map<string, string>();
+for (const canonical of [
+  '/case-studies/',
+  '/chris-izworski-911/',
+  '/chris-izworski-ai-911/',
+  '/chris-izworski-apco/',
+  '/chris-izworski-author/',
+  '/chris-izworski-bay-city/',
+  '/chris-izworski-biography/',
+  '/chris-izworski-bridge-michigan/',
+  '/chris-izworski-emergency-management/',
+  '/chris-izworski-freighter-view-farms/',
+  '/chris-izworski-gpt-trainer-case-study/',
+  '/chris-izworski-michigan-911-committee/',
+  '/chris-izworski-mlive/',
+  '/chris-izworski-nena-the-call/',
+  '/chris-izworski-news-coverage/',
+  '/chris-izworski-photos/',
+  '/chris-izworski-prepared911/',
+  '/chris-izworski-public-records/',
+  '/chris-izworski-publications/',
+  '/chris-izworski-save-our-shoreline/',
+  '/chris-izworski-trout-fishing/',
+  '/chris-izworski-trout-rivers/',
+  '/chris-izworski-wcmu-public-radio/',
+  '/chris-izworski-wnem-tv5/',
+  '/chris-izworski-wsgw/',
+  '/citations/',
+  '/great-lakes-birding/',
+  '/great-lakes-gazette/',
+  '/media/',
+  '/michigan-trout-streams/',
+  '/outdoor-photo-journal/',
+  '/press/',
+  '/projects/',
+  '/speaking/',
+  '/timeline/',
+]) {
+  PICTURED_ROCKS_PROFILE_ALIASES.set(canonical, canonical);
+  PICTURED_ROCKS_PROFILE_ALIASES.set(canonical.slice(0, -1), canonical);
+  PICTURED_ROCKS_PROFILE_ALIASES.set(canonical + 'index.html', canonical);
+}
 const PICTURED_ROCKS_MAIN_SITE_PREFIXES = [
   '/upper-peninsula-waterfalls',
   '/northern-lights-michigan',
@@ -103,6 +147,7 @@ const PICTURED_ROCKS_SEARCH_SCHEMA = `<script type="application/ld+json">${JSON.
       '@id': 'https://picturedrocks.chrisizworski.com/#primaryimage',
       url: PICTURED_ROCKS_SOCIAL_IMAGE,
       contentUrl: PICTURED_ROCKS_SOCIAL_IMAGE,
+      width: 1200, height: 676, encodingFormat: 'image/jpeg',
       caption: 'Colored sandstone cliffs rising from Lake Superior at Pictured Rocks National Lakeshore',
     },
     {
@@ -150,6 +195,9 @@ const PICTURED_ROCKS_HEAD_META = `<link rel="icon" href="/favicon.ico" sizes="an
 <meta property="og:url" content="${PICTURED_ROCKS_SITE_URL}">
 <meta property="og:image" content="${PICTURED_ROCKS_SOCIAL_IMAGE}">
 <meta property="og:image:secure_url" content="${PICTURED_ROCKS_SOCIAL_IMAGE}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="676">
 <meta property="og:image:alt" content="Colored sandstone cliffs rising from Lake Superior at Pictured Rocks National Lakeshore">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${PICTURED_ROCKS_TITLE}">
@@ -186,7 +234,7 @@ const PICTURED_ROCKS_TRIP_THUMBNAILS = [
 function addPicturedRocksTripThumbnails(html: string) {
   for (const item of PICTURED_ROCKS_TRIP_THUMBNAILS) {
     if (!html.includes(item.marker)) continue;
-    const thumb = `<div class="trip-thumb"><img src="${item.image}" alt="${item.alt}" loading="lazy" decoding="async"></div>`;
+    const thumb = `<div class="trip-thumb"><img src="${item.image}" alt="${item.alt}"${item.image === PICTURED_ROCKS_SOCIAL_IMAGE ? ' width="1200" height="676"' : ''} loading="lazy" decoding="async"></div>`;
     html = html.replace(item.marker, item.marker.replace('><div class="trip-icon">', `>${thumb}<div class="trip-icon">`));
   }
   return html;
@@ -226,12 +274,7 @@ export const config = {
     '/upper-peninsula-waterfalls/:path*',
     '/',
     '/index.html',
-    '/northern-lights-michigan/:path*',
-    '/soo-locks/:path*',
-    '/st-lawrence-seaway/:path*',
-    '/eisenhower-lock/:path*',
-    '/fall-color/:path*',
-    '/mackinac-bridge-live/:path*',
+    '/(northern-lights-michigan|soo-locks|st-lawrence-seaway|eisenhower-lock|fall-color|mackinac-bridge-live)/:path*',
     '/nyc-crossing',
     '/nyc-crossing/',
     '/nyc-crossing/index.html',
@@ -248,24 +291,21 @@ export const config = {
     '/michigan-winter-weekends',
     '/michigan-winter-weekends/',
     '/michigan-winter-weekends/index.html',
-    '/great-lakes-beaches/:path*',
+    '/(great-lakes-beaches|great-lakes-buoys|great-lakes|saginaw-bay-ecology|michigan-ice)/:path*',
+    '/duluth-canal-park/:path*',
+    '/sunshine-skyway-bridge/:path*',
     '/great-lakes-freighter-tracking/:path*',
-    '/michigan-ice/:path*',
-    '/great-lakes-buoys/:path*',
-    '/saginaw-bay-ecology/:path*',
     '/tools/:path*',
-    '/great-lakes/:path*',
     '/up-north-michigan/:path*',
-    '/michigan-border-wait-times/:path*',
+    '/(michigan-border-wait-times|niagara-border-crossing|peace-bridge-wait-times|rainbow-bridge-wait-times|lewiston-queenston-bridge-wait-times|whirlpool-rapids-bridge-crossing)/:path*',
     '/michigan-snow-totals/:path*',
+    // Includes Grand Coulee, Platte Crane and Fort Madison subpaths on all hosts.
     '/national-tools/:path*',
-    '/niagara-border-crossing/:path*',
-    '/peace-bridge-wait-times/:path*',
-    '/rainbow-bridge-wait-times/:path*',
-    '/lewiston-queenston-bridge-wait-times/:path*',
-    '/whirlpool-rapids-bridge-crossing/:path*',
     '/about/:path*',
     '/chris-izworski/:path*',
+    // Vercel compiles all matchers into a single route. The tests compare
+    // this static expression to the reviewed documents and check its size.
+    '/((?:chris-izworski-(?:911|ai-911|apco|author|bay-city|biography|bridge-michigan|emergency-management|freighter-view-farms|gpt-trainer-case-study|michigan-911-committee|mlive|nena-the-call|news-coverage|photos|prepared911|public-records|publications|save-our-shoreline|trout-fishing|trout-rivers|wcmu-public-radio|wnem-tv5|wsgw)|case-studies|citations|great-lakes-birding|great-lakes-gazette|media|michigan-trout-streams|outdoor-photo-journal|press|projects|speaking|timeline)(?:/index[.]html|/)?)',
     '/chris-izworski-source-guide/:path*',
     '/lake-superior-circle-tour/:path*',
     '/manistee-river-map/:path*',
@@ -278,13 +318,10 @@ export const config = {
     '/national-tools/niagara-falls-rainbow-planner/:path*',
     '/national-tools/grand-coulee',
     '/national-tools/grand-coulee/',
-    '/national-tools/grand-coulee/:path*',
     '/national-tools/platte-crane-live',
     '/national-tools/platte-crane-live/',
-    '/national-tools/platte-crane-live/:path*',
     '/national-tools/fort-madison-live',
     '/national-tools/fort-madison-live/',
-    '/national-tools/fort-madison-live/:path*',
     '/api/status',
     '/api/history',
   ],
@@ -376,6 +413,12 @@ export default async function middleware(request: Request) {
   }
 
   if (host === PICTURED_ROCKS_HOST) {
+    const profileTarget = PICTURED_ROCKS_PROFILE_ALIASES.get(url.pathname);
+    if (profileTarget && (request.method === 'GET' || request.method === 'HEAD')) {
+      const destination = new URL(profileTarget, PRIMARY_SITE_URL);
+      destination.search = url.search;
+      return Response.redirect(destination, 308);
+    }
     if (NYC_CROSSING_ALIASES.has(url.pathname)) {
       const canonical = new URL('/nyc-crossing/', PRIMARY_SITE_URL);
       canonical.search = url.search;
@@ -400,6 +443,21 @@ export default async function middleware(request: Request) {
 
   // Middleware runs before static-file resolution. A vercel.json rewrite alone
   // loses to the existing public/.../index.html, bypassing the rendered reports.
+  // Serve the same initial observation to people and crawlers. A shared
+  // statewide snapshot would be misleading on a link to a filtered town.
+  if (host !== PICTURED_ROCKS_HOST && ['GET', 'HEAD'].includes(request.method)) {
+    const path = url.pathname.replace(/\/$/, '');
+    const tool = path === '/duluth-canal-park' ? 'duluth' :
+      path === '/sunshine-skyway-bridge' ? 'skyway' :
+      path === '/michigan-snow-totals' ? 'snow' : '';
+    const filtered = tool === 'snow' && ['town','region','window'].some(key => url.searchParams.has(key));
+    if (tool && !filtered) {
+      url.pathname = '/api/tool-snapshot';
+      url.search = '?tool=' + tool;
+      return new Response(null, { headers: { 'x-middleware-rewrite': url.href } });
+    }
+  }
+
   if (url.pathname === '/great-lakes-freighter-tracking' ||
       url.pathname === '/great-lakes-freighter-tracking/') {
     url.pathname = '/api/freighter-page';

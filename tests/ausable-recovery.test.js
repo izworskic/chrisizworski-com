@@ -54,3 +54,13 @@ test('Au Sable declared edits each carry a reason and a distinct replacement', (
     assert.notEqual(edit.original, edit.replacement);
   }
 });
+
+test('Au Sable shows the existing social picture in the Places pane', () => {
+  const image = 'https://ausable.chrisizworski.com/og.png';
+  const places = html.slice(html.indexOf('id="pane-idx"'), html.indexOf('id="pane-plan"'));
+  assert.ok(places.includes('<img src="' + image + '"'));
+  assert.ok(html.includes('property="og:image" content="' + image + '"'));
+  assert.ok(html.includes('name="twitter:image" content="' + image + '"'));
+  assert.equal(createHash('sha1').update(readFileSync(path.join(root,'og.png'))).digest('hex'),
+    provenance.originalFiles.find(file => file.path === 'og.png').sha);
+});

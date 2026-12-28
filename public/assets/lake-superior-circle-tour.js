@@ -132,10 +132,6 @@
 
   function markRelease() {
     document.documentElement.dataset.circleTourRelease = RELEASE;
-    const footer = document.querySelector('.footer');
-    if (footer) {
-      footer.textContent = footer.textContent.replace(/Updated (August 2026|August 20, 2026|September 29, 2026)/, 'Updated November 8, 2026');
-    }
   }
 
   async function boot() {

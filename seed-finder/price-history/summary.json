@@ -1,50 +1,148 @@
 {
   "schema": 1,
-  "from": "2026-12-15T07:27:03.340Z",
-  "to": "2026-12-21T19:47:27.215Z",
-  "events": 10613,
+  "from": "2026-12-21T19:47:27.215Z",
+  "to": "2026-12-28T20:44:17.813Z",
+  "events": 1536,
   "alerts": [
     {
       "store": "adaptive-seeds",
       "type": "store-read-failed"
     },
     {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/broccoli-sprouts-di-cicco\",\"1 lb. Mylar Bag\"]",
-      "store": "seeds-now",
+      "id": "[\"nature-and-nurture\",\"https://natureandnurtureseeds.com/products/brandywine-sudduths-strain\",\"Pkt(Approx 25 seeds) / Certified Organic\"]",
+      "store": "nature-and-nurture",
       "type": "large-price-change",
-      "before": 2249,
-      "after": 4499
+      "before": 199,
+      "after": 499
     },
     {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/broccoli-sprouts-di-cicco\",\"1/2 Cup\"]",
-      "store": "seeds-now",
+      "id": "[\"nature-and-nurture\",\"https://natureandnurtureseeds.com/products/carbon-tomato\",\"Pkt(Approx 25 seeds)\"]",
+      "store": "nature-and-nurture",
       "type": "large-price-change",
-      "before": 749,
-      "after": 1499
+      "before": 199,
+      "after": 499
     },
     {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/broccoli-sprouts-di-cicco\",\"1/2 lb. Bag (Appx. 1 Cup)\"]",
-      "store": "seeds-now",
+      "id": "[\"nature-and-nurture\",\"https://natureandnurtureseeds.com/products/italian-quick-broccoli\",\"Pkt(Approx 250 seeds)\"]",
+      "store": "nature-and-nurture",
       "type": "large-price-change",
-      "before": 1249,
-      "after": 2499
+      "before": 199,
+      "after": 499
     },
     {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/broccoli-sprouts-di-cicco\",\"Big Sampler Pack (Over 2,000 seeds!!!)\"]",
-      "store": "seeds-now",
+      "id": "[\"nature-and-nurture\",\"https://natureandnurtureseeds.com/products/kanamachi-turnip\",\"Pkt (Approx 200 seeds)\"]",
+      "store": "nature-and-nurture",
+      "type": "large-price-change",
+      "before": 199,
+      "after": 499
+    },
+    {
+      "id": "[\"nature-and-nurture\",\"https://natureandnurtureseeds.com/products/who-gets-kissed\",\"Pkt(Approx 40 seeds) / Certified Organic\"]",
+      "store": "nature-and-nurture",
+      "type": "large-price-change",
+      "before": 199,
+      "after": 549
+    },
+    {
+      "id": "[\"nature-and-nurture\",\"https://natureandnurtureseeds.com/products/yellowstone-carrot\",\"Pkt(Approx 270 seeds) / Certified Organic\"]",
+      "store": "nature-and-nurture",
       "type": "large-price-change",
       "before": 249,
       "after": 499
     },
     {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/cucumber-everbearing\",\"Large Pack (Appx. 100 seeds)\"]",
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/basil-red-leaf\",\"Large Pack!!\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 999,
+      "after": 499
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/basil-red-leaf\",\"Sampler Pack\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 199
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/beet-burpees-golden\",\"Large Pack (Appx. 250 seeds)\"]",
       "store": "seeds-now",
       "type": "large-price-change",
       "before": 899,
       "after": 449
     },
     {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/beet-burpees-golden\",\"Sampler Pack (Appx. 20 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 199
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/beet-chioggia\",\"Large Pack (Appx. 425 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 999,
+      "after": 499
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/beet-chioggia\",\"Sampler Pack (Appx. 20 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 199
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/carrot-danvers\",\"Large Pack (Appx. 2,700 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 999,
+      "after": 499
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/carrot-danvers\",\"Sampler Pack (Appx. 150 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 199
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/celery-tendercrisp\",\"Large Pack (Appx. 3,300 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 999,
+      "after": 499
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/celery-tendercrisp\",\"Sampler Pack (Appx. 200 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 199
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/cucumber-everbearing\",\"Large Pack (Appx. 100 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 449,
+      "after": 899
+    },
+    {
       "id": "[\"seeds-now\",\"https://seedsnow.com/products/cucumber-everbearing\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 199,
+      "after": 399
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/cucumber-homemade-pickles\",\"Large Pack (Appx. 150 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 899,
+      "after": 449
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/cucumber-homemade-pickles\",\"Sampler Pack (Appx. 10 seeds)\"]",
       "store": "seeds-now",
       "type": "large-price-change",
       "before": 399,
@@ -54,25 +152,39 @@
       "id": "[\"seeds-now\",\"https://seedsnow.com/products/cucumber-lemon\",\"Large Packet (Appx. 100 seeds)\"]",
       "store": "seeds-now",
       "type": "large-price-change",
-      "before": 899,
-      "after": 449
+      "before": 449,
+      "after": 899
     },
     {
       "id": "[\"seeds-now\",\"https://seedsnow.com/products/cucumber-lemon\",\"Sampler Pack (Appx. 10 seeds)\"]",
       "store": "seeds-now",
       "type": "large-price-change",
-      "before": 399,
-      "after": 199
+      "before": 199,
+      "after": 399
     },
     {
       "id": "[\"seeds-now\",\"https://seedsnow.com/products/cucumber-marketer\",\"Large Pack (Appx. 120 Seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 499,
+      "after": 999
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/cucumber-marketer\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 199,
+      "after": 399
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/fennel\",\"Large Pack (Appx. 1,000 seeds)\"]",
       "store": "seeds-now",
       "type": "large-price-change",
       "before": 999,
       "after": 499
     },
     {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/cucumber-marketer\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/fennel\",\"Sampler Pack (Appx. 100 seeds)\"]",
       "store": "seeds-now",
       "type": "large-price-change",
       "before": 399,
@@ -82,144 +194,207 @@
       "id": "[\"seeds-now\",\"https://seedsnow.com/products/flowers-sunflower-all-sorts-mix\",\"Large Pack (Appx. 300 seeds)\"]",
       "store": "seeds-now",
       "type": "large-price-change",
-      "before": 999,
-      "after": 499
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/flowers-sunflower-all-sorts-mix\",\"Sampler Pack (Appx. 30 seeds)\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 499,
-      "after": 249
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/green-pea-sprouting\",\"1 lb. Mylar Bag\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 899,
-      "after": 1799
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/green-pea-sprouting\",\"1/2 lb. Mylar Bag (Appx. 1 Cup)\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
       "before": 499,
       "after": 999
     },
     {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/green-pea-sprouting\",\"1/4 Cup\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 349,
-      "after": 699
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/green-pea-sprouting\",\"Big Sampler Pack\"]",
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/flowers-sunflower-all-sorts-mix\",\"Sampler Pack (Appx. 30 seeds)\"]",
       "store": "seeds-now",
       "type": "large-price-change",
       "before": 249,
       "after": 499
     },
     {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-black-seeded-simpson\",\"Large Pack (Appx. 1,200 seeds)\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 699,
-      "after": 349
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-black-seeded-simpson\",\"Regular Pack (Appx. 130 seeds)\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 399,
-      "after": 199
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-black-seeded-simpson\",\"Sampler Pack (Appx. 50 seeds)\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 299,
-      "after": 149
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-burgundy-boston\",\"Large Pack (Appx. 860 seeds)\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 699,
-      "after": 349
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-burgundy-boston\",\"Regular Pack (Appx. 130 seeds)\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 399,
-      "after": 199
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-burgundy-boston\",\"Sampler Pack (Appx. 50 seeds)\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 299,
-      "after": 149
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-buttercrunch\",\"Large Pack (Appx. 1,350 seeds)\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 699,
-      "after": 349
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-buttercrunch\",\"Regular Pack (Appx. 150 seeds)\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 399,
-      "after": 199
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-buttercrunch\",\"Sampler Pack (Appx. 50 seeds)\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 299,
-      "after": 149
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-gourmet-mesclun-mix\",\"Large Pack (Appx. 2,000 Seeds)\"]",
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/kale-premier\",\"Large Pack (Appx. 350 Seeds)\"]",
       "store": "seeds-now",
       "type": "large-price-change",
       "before": 999,
       "after": 499
     },
     {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/kale-premier\",\"Sampler Pack (Appx. 60 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 199
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/kohlrabi\",\"Large Pack (Appx. 800 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 999,
+      "after": 499
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/kohlrabi\",\"Sampler Pack (Appx. 50 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 199
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-burgundy-boston\",\"Large Pack (Appx. 860 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 349,
+      "after": 699
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-burgundy-boston\",\"Regular Pack (Appx. 130 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 199,
+      "after": 399
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-burgundy-boston\",\"Sampler Pack (Appx. 50 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 149,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-buttercrunch\",\"Large Pack (Appx. 1,350 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 349,
+      "after": 699
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-buttercrunch\",\"Regular Pack (Appx. 150 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 199,
+      "after": 399
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-buttercrunch\",\"Sampler Pack (Appx. 50 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 149,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-gourmet-mesclun-mix\",\"Large Pack (Appx. 2,000 Seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 499,
+      "after": 999
+    },
+    {
       "id": "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-gourmet-mesclun-mix\",\"Regular Pack (Appx. 200 seeds)\"]",
       "store": "seeds-now",
       "type": "large-price-change",
-      "before": 699,
-      "after": 349
+      "before": 349,
+      "after": 699
     },
     {
       "id": "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-gourmet-mesclun-mix\",\"Sampler Pack (Appx. 50 seeds)\"]",
       "store": "seeds-now",
       "type": "large-price-change",
-      "before": 399,
-      "after": 199
+      "before": 199,
+      "after": 399
     },
     {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-tango\",\"Large Pack (Appx. 900 seeds)\"]",
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-lollo-bionda\",\"Large Pack (Appx. 1,250 seeds)\"]",
       "store": "seeds-now",
       "type": "large-price-change",
       "before": 699,
       "after": 349
     },
     {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-tango\",\"Regular Pack (Appx. 150 seeds)\"]",
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-lollo-bionda\",\"Regular Pack (Appx. 200 seeds)\"]",
       "store": "seeds-now",
       "type": "large-price-change",
       "before": 399,
       "after": 199
     },
     {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-lollo-bionda\",\"Sampler Pack (Appx. 50 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 299,
+      "after": 149
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-marvel-of-four-seasons\",\"Large Pack (Appx. 1,000 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 699,
+      "after": 349
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-marvel-of-four-seasons\",\"Regular Pack (Appx. 200 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 199
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-marvel-of-four-seasons\",\"Sampler Pack (Appx. 50 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 299,
+      "after": 149
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-tango\",\"Large Pack (Appx. 900 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 349,
+      "after": 699
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-tango\",\"Regular Pack (Appx. 150 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 199,
+      "after": 399
+    },
+    {
       "id": "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-tango\",\"Sampler Pack (Appx. 50 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 149,
+      "after": 299
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-white-boston-butterhead\",\"Large Pack (Appx. 1,200 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 699,
+      "after": 349
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-white-boston-butterhead\",\"Regular Pack (Appx. 135 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 199
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-white-boston-butterhead\",\"Sampler Pack (Appx. 50 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 299,
+      "after": 149
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-winter-density\",\"Large Pack (Appx. 1,300 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 699,
+      "after": 349
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-winter-density\",\"Regular Pack (Appx. 200 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 199
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-winter-density\",\"Sampler Pack (Appx. 50 seeds)\"]",
       "store": "seeds-now",
       "type": "large-price-change",
       "before": 299,
@@ -229,11 +404,53 @@
       "id": "[\"seeds-now\",\"https://seedsnow.com/products/melon-amarillo-oro\",\"Large Pack\"]",
       "store": "seeds-now",
       "type": "large-price-change",
+      "before": 349,
+      "after": 699
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/melon-amarillo-oro\",\"Sampler Pack\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 199,
+      "after": 399
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/melon-banana\",\"Large Pack (Appx. 100 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
       "before": 699,
       "after": 349
     },
     {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/melon-amarillo-oro\",\"Sampler Pack\"]",
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/melon-banana\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 199
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/melon-cantaloupe-hales-best-jumbo\",\"Large Pack (Appx. 100 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 699,
+      "after": 349
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/melon-cantaloupe-hales-best-jumbo\",\"Sampler Pack (Appx. 10 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 399,
+      "after": 199
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/melon-heart-of-gold\",\"Large Pack (Appx. 100 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 699,
+      "after": 349
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/melon-heart-of-gold\",\"Sampler Pack (Appx. 10 seeds)\"]",
       "store": "seeds-now",
       "type": "large-price-change",
       "before": 399,
@@ -243,876 +460,330 @@
       "id": "[\"seeds-now\",\"https://seedsnow.com/products/melon-honeydew-green-flesh\",\"Large Pack (Appx. 100 seeds)\"]",
       "store": "seeds-now",
       "type": "large-price-change",
-      "before": 699,
-      "after": 349
+      "before": 349,
+      "after": 699
     },
     {
       "id": "[\"seeds-now\",\"https://seedsnow.com/products/melon-honeydew-green-flesh\",\"Sampler Pack (Appx. 10 seeds)\"]",
       "store": "seeds-now",
       "type": "large-price-change",
-      "before": 399,
-      "after": 199
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/microgreens-arugula\",\"1 lb. Mylar Bag\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 1499,
-      "after": 2999
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/microgreens-arugula\",\"1/2 lb. Bag (Appx. 1 cup)\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 749,
-      "after": 1499
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/microgreens-arugula\",\"Big Sampler Pack (Appx. 6,600 seeds!)\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 249,
-      "after": 499
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/microgreens-beet-dark-red\",\"1 lb. Mylar Bag\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 999,
-      "after": 1999
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/microgreens-beet-dark-red\",\"1/2 lb. Mylar Bag (Appx 1 Cup)\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 499,
-      "after": 999
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/microgreens-beet-dark-red\",\"Big Sampler Pack (Appx. 500 seeds!)\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 249,
-      "after": 499
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/microgreens-cabbage\",\"1 lb. Mylar Bag\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 1499,
-      "after": 2999
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/microgreens-cabbage\",\"1/2 lb. Mylar Bag\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 749,
-      "after": 1499
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/microgreens-cabbage\",\"Big Sampler Pack (Appx. 2,900 seeds!!)\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 249,
-      "after": 499
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/microgreens-carrot\",\"1 Lb. Mylar Bag\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 999,
-      "after": 1999
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/microgreens-carrot\",\"1/2 Cup\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 499,
-      "after": 999
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/microgreens-carrot\",\"Big Sampler Pack (Over 6,800 seeds!!)\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 249,
-      "after": 499
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/microgreens-cilantro\",\"1 lb. Mylar Bag\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 1499,
-      "after": 2999
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/microgreens-cilantro\",\"1/2 lb. Bag (Appx. 1 Cup)\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 749,
-      "after": 1499
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/microgreens-cilantro\",\"Big Sampler Pack (Appx. 500 seeds!)\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 249,
-      "after": 499
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/microgreens-cilantro\",\"Large Pack (Appx. 2,000 seeds!)\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 499,
-      "after": 999
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/microgreens-garlic-chives\",\"1 Lb. Bag\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 1999,
-      "after": 3999
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/microgreens-garlic-chives\",\"1/2 lb Bag (Appx. 1 Cup)\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 999,
-      "after": 1999
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/microgreens-garlic-chives\",\"Big Sampler Pack (Appx. 2,340 seeds!)\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 249,
-      "after": 499
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/microgreens-kale-green\",\"1 lb. Mylar Bag\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 1749,
-      "after": 3499
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/microgreens-kale-green\",\"1/2 Cup\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 499,
-      "after": 999
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/microgreens-kale-green\",\"1/2 lb. Bag (Appx. 1 cup)\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 999,
-      "after": 1999
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/microgreens-kale-green\",\"Big Sampler Pack (Appx. 1,000 seeds!)\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 249,
-      "after": 499
+      "before": 199,
+      "after": 399
     },
     {
       "id": "[\"seeds-now\",\"https://seedsnow.com/products/radish-beauty-purple\",\"Large Pack (Appx. 500 seeds)\"]",
       "store": "seeds-now",
       "type": "large-price-change",
-      "before": 899,
-      "after": 449
+      "before": 449,
+      "after": 899
     },
     {
       "id": "[\"seeds-now\",\"https://seedsnow.com/products/radish-beauty-purple\",\"Regular Pack (Appx. 100 seeds)\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 599,
-      "after": 299
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/radish-beauty-purple\",\"Sampler Pack (Appx. 25 seeds)\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 399,
-      "after": 199
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/radish-beauty-white\",\"Large Pack (Appx. 500 seeds)\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 899,
-      "after": 449
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/radish-beauty-white\",\"Regular Pack (Appx. 150 seeds)\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 499,
-      "after": 249
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/radish-beauty-white\",\"Sampler Pack (Appx. 25 seeds)\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 299,
-      "after": 149
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/radish-purple-plum\",\"Large Pack (Appx. 490 seeds)\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 899,
-      "after": 449
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/radish-purple-plum\",\"Regular Pack (Appx. 150 seeds)\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 399,
-      "after": 199
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/radish-purple-plum\",\"Sampler Pack (Appx. 25 seeds)\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 299,
-      "after": 149
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/radish-sprouts\",\"1 lb. Mylar Bag\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 999,
-      "after": 1999
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/radish-sprouts\",\"1/2 Cup\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 499,
-      "after": 999
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/radish-sprouts\",\"Big Sampler Pack (Appx. 450 seeds!)\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 249,
-      "after": 499
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/sprouts-adzuki\",\"1 lb. Mylar Bag\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 749,
-      "after": 1499
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/sprouts-adzuki\",\"1/2 Cup\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 349,
-      "after": 699
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/sprouts-adzuki\",\"1/2 lb Mylar Bag\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 499,
-      "after": 999
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/sprouts-adzuki\",\"Big Sampler Pack!!\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 249,
-      "after": 499
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/sprouts-bean-garbanzo\",\"1 lb Mylar Bag (Appx. 16 oz)\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 499,
-      "after": 999
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/sprouts-bean-garbanzo\",\"1/4 lb Bag (Appx. 4 oz)\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 349,
-      "after": 699
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/sprouts-bean-garbanzo\",\"Big Sampler Pack!\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 249,
-      "after": 499
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/sprouts-kale\",\"1 lb. Bag\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 1749,
-      "after": 3499
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/sprouts-kale\",\"1/2 Cup\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 499,
-      "after": 999
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/sprouts-kale\",\"1/2 lb. Bag (Appx. 1 Cup)\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 999,
-      "after": 1999
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/sprouts-kale\",\"Big Sampler Pack (Appx. 1,000 seeds!)\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 249,
-      "after": 499
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/sprouts-microgreens-brown-speckled-peas\",\"1 lb. Mylar Bag\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 749,
-      "after": 1499
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/sprouts-microgreens-brown-speckled-peas\",\"1/2 lb. Mylar Bag (Appx. 1 Cup)\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 499,
-      "after": 999
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/sprouts-microgreens-brown-speckled-peas\",\"1/4 Cup\"]",
       "store": "seeds-now",
       "type": "large-price-change",
       "before": 299,
       "after": 599
     },
     {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/sprouts-microgreens-brown-speckled-peas\",\"Big Sampler Pack\"]",
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/radish-beauty-purple\",\"Sampler Pack (Appx. 25 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 199,
+      "after": 399
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/radish-beauty-white\",\"Large Pack (Appx. 500 seeds)\"]",
+      "store": "seeds-now",
+      "type": "large-price-change",
+      "before": 449,
+      "after": 899
+    },
+    {
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/radish-beauty-white\",\"Regular Pack (Appx. 150 seeds)\"]",
       "store": "seeds-now",
       "type": "large-price-change",
       "before": 249,
       "after": 499
     },
     {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/sprouts-microgreens-mustard-tatsoi\",\"1 lb. Mylar Bag\"]",
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/radish-beauty-white\",\"Sampler Pack (Appx. 25 seeds)\"]",
       "store": "seeds-now",
       "type": "large-price-change",
-      "before": 999,
-      "after": 1999
+      "before": 149,
+      "after": 299
     },
     {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/sprouts-microgreens-mustard-tatsoi\",\"1/2 Cup\"]",
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/radish-purple-plum\",\"Large Pack (Appx. 490 seeds)\"]",
       "store": "seeds-now",
       "type": "large-price-change",
-      "before": 749,
-      "after": 1499
+      "before": 449,
+      "after": 899
     },
     {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/sprouts-microgreens-mustard-tatsoi\",\"1/4 Cup\"]",
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/radish-purple-plum\",\"Regular Pack (Appx. 150 seeds)\"]",
       "store": "seeds-now",
       "type": "large-price-change",
-      "before": 499,
-      "after": 999
+      "before": 199,
+      "after": 399
     },
     {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/sprouts-microgreens-mustard-tatsoi\",\"Big Sampler Pack (Appx. 4,000 seeds!!)\"]",
+      "id": "[\"seeds-now\",\"https://seedsnow.com/products/radish-purple-plum\",\"Sampler Pack (Appx. 25 seeds)\"]",
       "store": "seeds-now",
       "type": "large-price-change",
-      "before": 249,
-      "after": 499
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/sprouts-microgreens-onion\",\"1 lb. Mylar Bag\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 2499,
-      "after": 4999
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/sprouts-microgreens-onion\",\"1/2 lb. Mylar Bag (Appx. 1 Cup)\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 1499,
-      "after": 2999
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/sprouts-microgreens-onion\",\"Big Sampler Pack (Appx. 2,600 seeds!)\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 249,
-      "after": 499
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/sprouts-mung-bean\",\"1 lb. Mylar Bag\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 599,
-      "after": 1199
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/sprouts-mung-bean\",\"1/2 lb Mylar Bag\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 349,
-      "after": 699
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/sprouts-mung-bean\",\"Big Sampler Pack (Appx. 430 seeds!)\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 249,
-      "after": 499
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/sprouts-mustard\",\"1 lb. Mylar Bag\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 999,
-      "after": 1999
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/sprouts-mustard\",\"1/2 Cup\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 749,
-      "after": 1499
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/sprouts-mustard\",\"1/4 Cup\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 499,
-      "after": 999
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/sprouts-mustard\",\"Big Sampler Pack (Appx. 4,000 seeds!)\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 349,
-      "after": 699
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/sprouts-radish-daikon-new\",\"1 lb. Mylar Bag\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 1249,
-      "after": 2499
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/sprouts-radish-daikon-new\",\"1/2 Cup\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 499,
-      "after": 999
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/sprouts-radish-daikon-new\",\"Big Sampler Pack (Appx. 600 seeds!!)\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 249,
-      "after": 499
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/sprouts-radish-rambo-red\",\"1 lb. Mylar Bag\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 999,
-      "after": 1999
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/sprouts-radish-rambo-red\",\"1/2 Cup\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 499,
-      "after": 999
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/sprouts-radish-rambo-red\",\"Big Sampler Pack (Appx. 450 seeds!)\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 249,
-      "after": 499
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/sprouts-rainbow-chard\",\"1/2 Cup\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 499,
-      "after": 999
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/sprouts-rainbow-chard\",\"1/4 Cup\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 349,
-      "after": 699
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/sprouts-rainbow-chard\",\"Sampler Pack\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 249,
-      "after": 499
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/sprouts-sunflower-black-oil\",\"1 lb. Mylar Bag\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 749,
-      "after": 1499
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/sprouts-sunflower-black-oil\",\"1/4 pound\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 349,
-      "after": 699
-    },
-    {
-      "id": "[\"seeds-now\",\"https://seedsnow.com/products/sprouts-sunflower-black-oil\",\"Big Sampler Pack\"]",
-      "store": "seeds-now",
-      "type": "large-price-change",
-      "before": 249,
-      "after": 499
+      "before": 149,
+      "after": 299
     },
     {
       "id": "[\"seeds-now\",\"https://seedsnow.com/products/sunflower-maximillian\",\"Large Pack (Appx. 320 seeds)\"]",
       "store": "seeds-now",
       "type": "large-price-change",
-      "before": 899,
-      "after": 449
+      "before": 449,
+      "after": 899
     },
     {
       "id": "[\"seeds-now\",\"https://seedsnow.com/products/sunflower-maximillian\",\"Sampler Pack (Appx. 30 seeds)\"]",
       "store": "seeds-now",
       "type": "large-price-change",
-      "before": 399,
-      "after": 199
+      "before": 199,
+      "after": 399
     },
     {
       "id": "[\"seeds-now\",\"https://seedsnow.com/products/sunflower-sungold-tall\",\"Large Pack (Appx. 320 seeds)\"]",
       "store": "seeds-now",
       "type": "large-price-change",
-      "before": 899,
-      "after": 449
+      "before": 449,
+      "after": 899
     },
     {
       "id": "[\"seeds-now\",\"https://seedsnow.com/products/sunflower-sungold-tall\",\"Sampler Pack (Appx. 30 seeds)\"]",
       "store": "seeds-now",
       "type": "large-price-change",
-      "before": 399,
-      "after": 199
+      "before": 199,
+      "after": 399
     },
     {
       "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-ace55\",\"Large Pack (Appx. 700 seeds!!!!)\"]",
       "store": "seeds-now",
       "type": "large-price-change",
-      "before": 999,
-      "after": 499
+      "before": 499,
+      "after": 999
     },
     {
       "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-ace55\",\"Sampler Pack (Appx. 15 seeds)\"]",
       "store": "seeds-now",
       "type": "large-price-change",
-      "before": 299,
-      "after": 149
+      "before": 149,
+      "after": 299
     },
     {
       "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-green-striped-zebra\",\"Large Pack (Appx. 40 seeds)\"]",
       "store": "seeds-now",
       "type": "large-price-change",
-      "before": 699,
-      "after": 349
+      "before": 349,
+      "after": 699
     },
     {
       "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-green-striped-zebra\",\"Sampler Pack (Appx. 10 seeds)\"]",
       "store": "seeds-now",
       "type": "large-price-change",
-      "before": 299,
-      "after": 149
+      "before": 149,
+      "after": 299
     },
     {
       "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-manitoba\",\"Large Pack (Appx. 40 seeds)\"]",
       "store": "seeds-now",
       "type": "large-price-change",
-      "before": 699,
-      "after": 349
+      "before": 349,
+      "after": 699
     },
     {
       "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-manitoba\",\"Sampler Pack (Appx. 15 seeds)\"]",
       "store": "seeds-now",
       "type": "large-price-change",
-      "before": 299,
-      "after": 149
+      "before": 149,
+      "after": 299
     },
     {
       "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-sub-arctic-plenty-early\",\"Large Pack (Appx. 50 seeds)\"]",
       "store": "seeds-now",
       "type": "large-price-change",
-      "before": 699,
-      "after": 349
+      "before": 349,
+      "after": 699
     },
     {
       "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-sub-arctic-plenty-early\",\"Sampler Pack (Appx. 15 seeds)\"]",
       "store": "seeds-now",
       "type": "large-price-change",
-      "before": 299,
-      "after": 149
+      "before": 149,
+      "after": 299
     },
     {
       "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-vr-moscow\",\"Large Pack (Appx. 130 Seeds)\"]",
       "store": "seeds-now",
       "type": "large-price-change",
-      "before": 699,
-      "after": 349
+      "before": 349,
+      "after": 699
     },
     {
       "id": "[\"seeds-now\",\"https://seedsnow.com/products/tomato-vr-moscow\",\"Sampler Pack (Appx. 15 seeds)\"]",
       "store": "seeds-now",
       "type": "large-price-change",
-      "before": 299,
-      "after": 149
+      "before": 149,
+      "after": 299
     },
     {
       "id": "[\"seeds-now\",\"https://seedsnow.com/products/watermelon-carolina-cross\",\"Large Pack\"]",
       "store": "seeds-now",
       "type": "large-price-change",
-      "before": 699,
-      "after": 349
+      "before": 349,
+      "after": 699
     },
     {
       "id": "[\"seeds-now\",\"https://seedsnow.com/products/watermelon-carolina-cross\",\"Sampler Pack\"]",
       "store": "seeds-now",
       "type": "large-price-change",
-      "before": 299,
-      "after": 149
+      "before": 149,
+      "after": 299
     },
     {
       "id": "[\"seeds-now\",\"https://seedsnow.com/products/watermelon-crimson-sweet\",\"Large Pack!\"]",
       "store": "seeds-now",
       "type": "large-price-change",
-      "before": 999,
-      "after": 499
+      "before": 499,
+      "after": 999
     },
     {
       "id": "[\"seeds-now\",\"https://seedsnow.com/products/watermelon-crimson-sweet\",\"Sampler Pack (Appx. 10 seeds)\"]",
       "store": "seeds-now",
       "type": "large-price-change",
-      "before": 399,
-      "after": 199
+      "before": 199,
+      "after": 399
     },
     {
       "id": "[\"seeds-now\",\"https://seedsnow.com/products/watermelon-georgia-rattlesnake\",\"Large Pack!\"]",
       "store": "seeds-now",
       "type": "large-price-change",
-      "before": 999,
-      "after": 499
+      "before": 499,
+      "after": 999
     },
     {
       "id": "[\"seeds-now\",\"https://seedsnow.com/products/watermelon-georgia-rattlesnake\",\"Sampler Pack (Appx. 10 seeds)\"]",
       "store": "seeds-now",
       "type": "large-price-change",
-      "before": 399,
-      "after": 199
+      "before": 199,
+      "after": 399
     },
     {
       "id": "[\"seeds-now\",\"https://seedsnow.com/products/watermelon-moon-stars-yellow-flesh\",\"Large Pack (Appx. 100 seeds)\"]",
       "store": "seeds-now",
       "type": "large-price-change",
-      "before": 999,
-      "after": 499
+      "before": 499,
+      "after": 999
     },
     {
       "id": "[\"seeds-now\",\"https://seedsnow.com/products/watermelon-moon-stars-yellow-flesh\",\"Sampler Pack (Appx. 10 seeds)\"]",
       "store": "seeds-now",
       "type": "large-price-change",
-      "before": 399,
-      "after": 199
+      "before": 199,
+      "after": 399
     },
     {
       "id": "[\"seeds-now\",\"https://seedsnow.com/products/wildflowers-cosmos-flower-scatter-garden-seed-mix\",\"Covers appx. 1,000 sq. ft.\"]",
       "store": "seeds-now",
       "type": "large-price-change",
-      "before": 999,
-      "after": 499
+      "before": 499,
+      "after": 999
     },
     {
       "id": "[\"seeds-now\",\"https://seedsnow.com/products/wildflowers-cosmos-flower-scatter-garden-seed-mix\",\"Covers appx. 100 sq ft.\"]",
       "store": "seeds-now",
       "type": "large-price-change",
-      "before": 499,
-      "after": 249
+      "before": 249,
+      "after": 499
     },
     {
-      "id": "[\"true-leaf\",\"https://www.trueleafmarket.com/products/tomato-seeds-firefly-f1-aas\",\"0.25 Oz\"]",
-      "store": "true-leaf",
-      "type": "large-price-change",
-      "before": 1693,
-      "after": 5616
-    },
-    {
-      "id": "[\"true-leaf\",\"https://www.trueleafmarket.com/products/tomato-seeds-firefly-f1-aas\",\"1 Lb\"]",
-      "store": "true-leaf",
-      "type": "large-price-change",
-      "before": 50760,
-      "after": 218166
-    },
-    {
-      "id": "[\"true-leaf\",\"https://www.trueleafmarket.com/products/tomato-seeds-firefly-f1-aas\",\"1 Oz\"]",
-      "store": "true-leaf",
-      "type": "large-price-change",
-      "before": 4695,
-      "after": 21160
-    },
-    {
-      "id": "[\"true-leaf\",\"https://www.trueleafmarket.com/products/tomato-seeds-firefly-f1-aas\",\"300 Mg Packet\"]",
-      "store": "true-leaf",
-      "type": "large-price-change",
-      "before": 199,
-      "after": 519
-    },
-    {
-      "id": "[\"true-leaf\",\"https://www.trueleafmarket.com/products/tomato-seeds-firefly-f1-aas\",\"4 Oz\"]",
-      "store": "true-leaf",
-      "type": "large-price-change",
-      "before": 15695,
-      "after": 67580
-    },
-    {
-      "id": "[\"urban-farmer\",\"https://www.ufseeds.com/products/baby-moon-f1-pumpkin-seeds\",\"250 Seeds\"]",
+      "id": "[\"urban-farmer\",\"https://www.ufseeds.com/products/clemson-spineless-80-organic-okra-seed\",\"25 Pounds\"]",
       "store": "urban-farmer",
       "type": "large-price-change",
-      "before": 12000,
-      "after": 5715
+      "before": 17650,
+      "after": 27275
     },
     {
-      "id": "[\"urban-farmer\",\"https://www.ufseeds.com/products/baby-moon-f1-pumpkin-seeds\",\"50 Seeds\"]",
+      "id": "[\"urban-farmer\",\"https://www.ufseeds.com/products/clemson-spineless-80-organic-okra-seed\",\"5 Pounds\"]",
       "store": "urban-farmer",
       "type": "large-price-change",
-      "before": 3100,
-      "after": 1335
+      "before": 3725,
+      "after": 6000
     },
     {
-      "id": "[\"urban-farmer\",\"https://www.ufseeds.com/products/challenger-f1-pumpkin-seeds\",\"250 Seeds\"]",
+      "id": "[\"urban-farmer\",\"https://www.ufseeds.com/products/clemson-spineless-80-organic-okra-seed\",\"50 Pounds\"]",
       "store": "urban-farmer",
       "type": "large-price-change",
-      "before": 9900,
-      "after": 4745
+      "before": 31700,
+      "after": 51725
     },
     {
-      "id": "[\"urban-farmer\",\"https://www.ufseeds.com/products/challenger-f1-pumpkin-seeds\",\"50 Seeds\"]",
+      "id": "[\"urban-farmer\",\"https://www.ufseeds.com/products/moon-stars-yellow-organic-watermelon-seeds\",\"1 Pound\"]",
       "store": "urban-farmer",
       "type": "large-price-change",
-      "before": 2600,
-      "after": 1110
+      "before": 14400,
+      "after": 22225
     },
     {
-      "id": "[\"urban-farmer\",\"https://www.ufseeds.com/products/cue-ball-f1-squash-seeds\",\"250 Seeds\"]",
+      "id": "[\"urban-farmer\",\"https://www.ufseeds.com/products/moon-stars-yellow-organic-watermelon-seeds\",\"1/4 Pound\"]",
       "store": "urban-farmer",
       "type": "large-price-change",
-      "before": 6800,
-      "after": 2650
+      "before": 4350,
+      "after": 6580
     },
     {
-      "id": "[\"urban-farmer\",\"https://www.ufseeds.com/products/cue-ball-f1-squash-seeds\",\"50 Seeds\"]",
+      "id": "[\"urban-farmer\",\"https://www.ufseeds.com/products/moon-stars-yellow-organic-watermelon-seeds\",\"5 Pounds\"]",
       "store": "urban-farmer",
       "type": "large-price-change",
-      "before": 1800,
-      "after": 620
+      "before": 65375,
+      "after": 100000
     },
     {
-      "id": "[\"urban-farmer\",\"https://www.ufseeds.com/products/early-abundance-f1-pumpkin-seeds\",\"250 Seeds\"]",
+      "id": "[\"urban-farmer\",\"https://www.ufseeds.com/products/pink-and-white-giganteum-poppy-seeds\",\"25,000 Seeds\"]",
       "store": "urban-farmer",
       "type": "large-price-change",
-      "before": 10100,
-      "after": 4300
+      "before": 2050,
+      "after": 3795
     },
     {
-      "id": "[\"urban-farmer\",\"https://www.ufseeds.com/products/early-abundance-f1-pumpkin-seeds\",\"50 Seeds\"]",
+      "id": "[\"urban-farmer\",\"https://www.ufseeds.com/products/pink-and-white-giganteum-poppy-seeds\",\"5,000 Seeds\"]",
       "store": "urban-farmer",
       "type": "large-price-change",
-      "before": 2600,
-      "after": 1005
+      "before": 675,
+      "after": 1495
     },
     {
-      "id": "[\"urban-farmer\",\"https://www.ufseeds.com/products/federle-tomato-seeds\",\"1,000 Seeds\"]",
+      "id": "[\"urban-farmer\",\"https://www.ufseeds.com/products/purple-beauty-pepper-seeds\",\"1 Ounce\"]",
       "store": "urban-farmer",
       "type": "large-price-change",
-      "before": 2000,
-      "after": 3650
+      "before": 3300,
+      "after": 5420
     },
     {
-      "id": "[\"urban-farmer\",\"https://www.ufseeds.com/products/federle-tomato-seeds\",\"25,000 Seeds\"]",
+      "id": "[\"urban-farmer\",\"https://www.ufseeds.com/products/purple-beauty-pepper-seeds\",\"1 Pound\"]",
       "store": "urban-farmer",
       "type": "large-price-change",
-      "before": 34200,
-      "after": 69975
+      "before": 37500,
+      "after": 57775
     },
     {
-      "id": "[\"urban-farmer\",\"https://www.ufseeds.com/products/federle-tomato-seeds\",\"5,000 Seeds\"]",
+      "id": "[\"urban-farmer\",\"https://www.ufseeds.com/products/purple-beauty-pepper-seeds\",\"1/4 Ounce\"]",
       "store": "urban-farmer",
       "type": "large-price-change",
-      "before": 8100,
-      "after": 14975
+      "before": 1210,
+      "after": 2035
     },
     {
-      "id": "[\"urban-farmer\",\"https://www.ufseeds.com/products/pinnacle-f1-squash-seeds\",\"250 Seeds\"]",
+      "id": "[\"urban-farmer\",\"https://www.ufseeds.com/products/purple-beauty-pepper-seeds\",\"1/4 Pound\"]",
       "store": "urban-farmer",
       "type": "large-price-change",
-      "before": 9800,
-      "after": 3925
-    },
-    {
-      "id": "[\"urban-farmer\",\"https://www.ufseeds.com/products/pinnacle-f1-squash-seeds\",\"50 Seeds\"]",
-      "store": "urban-farmer",
-      "type": "large-price-change",
-      "before": 2500,
-      "after": 920
-    },
-    {
-      "id": "[\"urban-farmer\",\"https://www.ufseeds.com/products/pinnacle-f1-squash-seeds\",\"Packet\"]",
-      "store": "urban-farmer",
-      "type": "large-price-change",
-      "before": 900,
-      "after": 450
-    },
-    {
-      "id": "[\"urban-farmer\",\"https://www.ufseeds.com/products/sarah-s-choice-f1-melon-seeds\",\"250 Seeds\"]",
-      "store": "urban-farmer",
-      "type": "large-price-change",
-      "before": 3500,
-      "after": 1370
-    },
-    {
-      "id": "[\"urban-farmer\",\"https://www.ufseeds.com/products/sarah-s-choice-f1-melon-seeds\",\"Packet\"]",
-      "store": "urban-farmer",
-      "type": "large-price-change",
-      "before": 1000,
-      "after": 475
-    },
-    {
-      "id": "[\"urban-farmer\",\"https://www.ufseeds.com/products/spark-f1-pumpkin-seeds\",\"250 Seeds\"]",
-      "store": "urban-farmer",
-      "type": "large-price-change",
-      "before": 10500,
-      "after": 4855
-    },
-    {
-      "id": "[\"urban-farmer\",\"https://www.ufseeds.com/products/spark-f1-pumpkin-seeds\",\"50 Seeds\"]",
-      "store": "urban-farmer",
-      "type": "large-price-change",
-      "before": 2700,
-      "after": 1135
+      "before": 10325,
+      "after": 17125
     }
   ],
   "quarantinedStores": [
@@ -1161,10 +832,16 @@
     "[\"johnnys\",\"https://www.johnnyseeds.com/vegetables/tomatoes/slicing-tomatoes/rubee-dawn-f1-tomato-seed-4733.11.html\",\"Packet, 15 seeds\"]",
     "[\"johnnys\",\"https://www.johnnyseeds.com/vegetables/tomatoes/specialty-tomatoes/ginfiz-organic-f1-tomato-seed-4605G.11.html\",\"Packet, 15 seeds\"]",
     "[\"migardener\",\"https://migardener.com/products/zebrune-shallot\",\"Packet\"]",
+    "[\"nature-and-nurture\",\"https://natureandnurtureseeds.com/products/brandywine-sudduths-strain\",\"Pkt(Approx 25 seeds) / Certified Organic\"]",
+    "[\"nature-and-nurture\",\"https://natureandnurtureseeds.com/products/carbon-tomato\",\"Pkt(Approx 25 seeds)\"]",
     "[\"nature-and-nurture\",\"https://natureandnurtureseeds.com/products/french-breakfast\",\"Pkt(Approx 220 seeds) / Certified Organic\"]",
+    "[\"nature-and-nurture\",\"https://natureandnurtureseeds.com/products/italian-quick-broccoli\",\"Pkt(Approx 250 seeds)\"]",
     "[\"nature-and-nurture\",\"https://natureandnurtureseeds.com/products/january-king-cabbage\",\"Pkt (Approx 30 seeds) / Certified Organic\"]",
+    "[\"nature-and-nurture\",\"https://natureandnurtureseeds.com/products/kanamachi-turnip\",\"Pkt (Approx 200 seeds)\"]",
     "[\"nature-and-nurture\",\"https://natureandnurtureseeds.com/products/midnight-black-turtle-bean\",\"Pkt (Approx 50 seeds) / Certified Organic\"]",
     "[\"nature-and-nurture\",\"https://natureandnurtureseeds.com/products/solar-flare-tomato\",\"Pkt(Approx 25 seeds) / Certified Organic\"]",
+    "[\"nature-and-nurture\",\"https://natureandnurtureseeds.com/products/who-gets-kissed\",\"Pkt(Approx 40 seeds) / Certified Organic\"]",
+    "[\"nature-and-nurture\",\"https://natureandnurtureseeds.com/products/yellowstone-carrot\",\"Pkt(Approx 270 seeds) / Certified Organic\"]",
     "[\"nichols\",\"https://nicholsgardennursery.com/products/cucumber-burpless-bush\",\"30 Seed Packet\"]",
     "[\"nichols\",\"https://nicholsgardennursery.com/products/genovese-basil\",\"1 oz\"]",
     "[\"nichols\",\"https://nicholsgardennursery.com/products/habanero-hot-pepper\",\"250 mg Approx. 50 Seeds\"]",
@@ -1185,6 +862,12 @@
     "[\"seeds-n-such\",\"https://www.seedsnsuch.com/products/zebrune-shallot-seeds\",\"Packet - 200 Seeds\"]",
     "[\"seeds-n-such\",\"https://www.seedsnsuch.com/products/zebrune-shallot-seeds\",\"PakPlus - 800 Seeds\"]",
     "[\"seeds-n-such\",\"https://www.seedsnsuch.com/products/zebrune-shallot-seeds\",\"ProPak - 1600 Seeds\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/basil-red-leaf\",\"Large Pack!!\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/basil-red-leaf\",\"Sampler Pack\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/beet-burpees-golden\",\"Large Pack (Appx. 250 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/beet-burpees-golden\",\"Sampler Pack (Appx. 20 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/beet-chioggia\",\"Large Pack (Appx. 425 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/beet-chioggia\",\"Sampler Pack (Appx. 20 seeds)\"]",
     "[\"seeds-now\",\"https://seedsnow.com/products/broccoli-sprouts-di-cicco\",\"1 lb. Mylar Bag\"]",
     "[\"seeds-now\",\"https://seedsnow.com/products/broccoli-sprouts-di-cicco\",\"1/2 Cup\"]",
     "[\"seeds-now\",\"https://seedsnow.com/products/broccoli-sprouts-di-cicco\",\"1/2 lb. Bag (Appx. 1 Cup)\"]",
@@ -1193,6 +876,10 @@
     "[\"seeds-now\",\"https://seedsnow.com/products/buy-cubanelle-sweet-pepper-seeds-online-from-usa\",\"Sampler Pack (Appx. 10 seeds)\"]",
     "[\"seeds-now\",\"https://seedsnow.com/products/buy-poppy-wildflowers-scatter-garden-seed-mix\",\"Covers appx. 1,000 sq. ft.\"]",
     "[\"seeds-now\",\"https://seedsnow.com/products/buy-poppy-wildflowers-scatter-garden-seed-mix\",\"Covers appx. 100 sq ft.\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/carrot-danvers\",\"Large Pack (Appx. 2,700 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/carrot-danvers\",\"Sampler Pack (Appx. 150 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/celery-tendercrisp\",\"Large Pack (Appx. 3,300 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/celery-tendercrisp\",\"Sampler Pack (Appx. 200 seeds)\"]",
     "[\"seeds-now\",\"https://seedsnow.com/products/chervil\",\"Large Pack (Appx. 450 seeds)\"]",
     "[\"seeds-now\",\"https://seedsnow.com/products/chervil\",\"Sampler Pack (Appx. 100 seeds)\"]",
     "[\"seeds-now\",\"https://seedsnow.com/products/cilantro-slow-bolt\",\"Large Pack (Appx. 500 seeds!)\"]",
@@ -1203,10 +890,14 @@
     "[\"seeds-now\",\"https://seedsnow.com/products/corn-salad-french\",\"Sampler Pack (Appx. 200 seeds)\"]",
     "[\"seeds-now\",\"https://seedsnow.com/products/cucumber-everbearing\",\"Large Pack (Appx. 100 seeds)\"]",
     "[\"seeds-now\",\"https://seedsnow.com/products/cucumber-everbearing\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/cucumber-homemade-pickles\",\"Large Pack (Appx. 150 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/cucumber-homemade-pickles\",\"Sampler Pack (Appx. 10 seeds)\"]",
     "[\"seeds-now\",\"https://seedsnow.com/products/cucumber-lemon\",\"Large Packet (Appx. 100 seeds)\"]",
     "[\"seeds-now\",\"https://seedsnow.com/products/cucumber-lemon\",\"Sampler Pack (Appx. 10 seeds)\"]",
     "[\"seeds-now\",\"https://seedsnow.com/products/cucumber-marketer\",\"Large Pack (Appx. 120 Seeds)\"]",
     "[\"seeds-now\",\"https://seedsnow.com/products/cucumber-marketer\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/fennel\",\"Large Pack (Appx. 1,000 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/fennel\",\"Sampler Pack (Appx. 100 seeds)\"]",
     "[\"seeds-now\",\"https://seedsnow.com/products/flowers-cosmos-orange-carpet-sulphur\",\"Large pack (Appx. 1,000 seeds)\"]",
     "[\"seeds-now\",\"https://seedsnow.com/products/flowers-cosmos-orange-carpet-sulphur\",\"Sampler pack (Appx. 100 seeds)\"]",
     "[\"seeds-now\",\"https://seedsnow.com/products/flowers-cosmos-sensation-mix\",\"Large pack (Appx. 500 seeds)\"]",
@@ -1227,6 +918,8 @@
     "[\"seeds-now\",\"https://seedsnow.com/products/green-pea-sprouting\",\"1/2 lb. Mylar Bag (Appx. 1 Cup)\"]",
     "[\"seeds-now\",\"https://seedsnow.com/products/green-pea-sprouting\",\"1/4 Cup\"]",
     "[\"seeds-now\",\"https://seedsnow.com/products/green-pea-sprouting\",\"Big Sampler Pack\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/kale-premier\",\"Large Pack (Appx. 350 Seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/kale-premier\",\"Sampler Pack (Appx. 60 seeds)\"]",
     "[\"seeds-now\",\"https://seedsnow.com/products/kohlrabi\",\"Large Pack (Appx. 800 seeds)\"]",
     "[\"seeds-now\",\"https://seedsnow.com/products/kohlrabi\",\"Sampler Pack (Appx. 50 seeds)\"]",
     "[\"seeds-now\",\"https://seedsnow.com/products/kohlrabi-delicatesse-blue\",\"Large Pack (Appx. 400 seeds)\"]",
@@ -1247,11 +940,29 @@
     "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-gourmet-mesclun-mix\",\"Large Pack (Appx. 2,000 Seeds)\"]",
     "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-gourmet-mesclun-mix\",\"Regular Pack (Appx. 200 seeds)\"]",
     "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-gourmet-mesclun-mix\",\"Sampler Pack (Appx. 50 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-lollo-bionda\",\"Large Pack (Appx. 1,250 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-lollo-bionda\",\"Regular Pack (Appx. 200 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-lollo-bionda\",\"Sampler Pack (Appx. 50 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-marvel-of-four-seasons\",\"Large Pack (Appx. 1,000 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-marvel-of-four-seasons\",\"Regular Pack (Appx. 200 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-marvel-of-four-seasons\",\"Sampler Pack (Appx. 50 seeds)\"]",
     "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-tango\",\"Large Pack (Appx. 900 seeds)\"]",
     "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-tango\",\"Regular Pack (Appx. 150 seeds)\"]",
     "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-tango\",\"Sampler Pack (Appx. 50 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-white-boston-butterhead\",\"Large Pack (Appx. 1,200 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-white-boston-butterhead\",\"Regular Pack (Appx. 135 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-white-boston-butterhead\",\"Sampler Pack (Appx. 50 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-winter-density\",\"Large Pack (Appx. 1,300 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-winter-density\",\"Regular Pack (Appx. 200 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/lettuce-winter-density\",\"Sampler Pack (Appx. 50 seeds)\"]",
     "[\"seeds-now\",\"https://seedsnow.com/products/melon-amarillo-oro\",\"Large Pack\"]",
     "[\"seeds-now\",\"https://seedsnow.com/products/melon-amarillo-oro\",\"Sampler Pack\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/melon-banana\",\"Large Pack (Appx. 100 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/melon-banana\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/melon-cantaloupe-hales-best-jumbo\",\"Large Pack (Appx. 100 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/melon-cantaloupe-hales-best-jumbo\",\"Sampler Pack (Appx. 10 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/melon-heart-of-gold\",\"Large Pack (Appx. 100 seeds)\"]",
+    "[\"seeds-now\",\"https://seedsnow.com/products/melon-heart-of-gold\",\"Sampler Pack (Appx. 10 seeds)\"]",
     "[\"seeds-now\",\"https://seedsnow.com/products/melon-honeydew-green-flesh\",\"Large Pack (Appx. 100 seeds)\"]",
     "[\"seeds-now\",\"https://seedsnow.com/products/melon-honeydew-green-flesh\",\"Sampler Pack (Appx. 10 seeds)\"]",
     "[\"seeds-now\",\"https://seedsnow.com/products/microgreens-arugula\",\"1 lb. Mylar Bag\"]",
@@ -2266,6 +1977,9 @@
     "[\"urban-farmer\",\"https://www.ufseeds.com/products/clementine-f1-cauliflower-seeds\",\"50 Seeds\"]",
     "[\"urban-farmer\",\"https://www.ufseeds.com/products/clementine-f1-cauliflower-seeds\",\"Packet\"]",
     "[\"urban-farmer\",\"https://www.ufseeds.com/products/clemson-spineless-80-organic-okra-seed\",\"1 Pound\"]",
+    "[\"urban-farmer\",\"https://www.ufseeds.com/products/clemson-spineless-80-organic-okra-seed\",\"25 Pounds\"]",
+    "[\"urban-farmer\",\"https://www.ufseeds.com/products/clemson-spineless-80-organic-okra-seed\",\"5 Pounds\"]",
+    "[\"urban-farmer\",\"https://www.ufseeds.com/products/clemson-spineless-80-organic-okra-seed\",\"50 Pounds\"]",
     "[\"urban-farmer\",\"https://www.ufseeds.com/products/clemson-spineless-80-organic-okra-seed\",\"Packet\"]",
     "[\"urban-farmer\",\"https://www.ufseeds.com/products/cocozelle-organic-zucchini-seeds\",\"Packet\"]",
     "[\"urban-farmer\",\"https://www.ufseeds.com/products/cocozelle-zucchini-seeds\",\"Packet\"]",
@@ -3341,7 +3055,10 @@
     "[\"urban-farmer\",\"https://www.ufseeds.com/products/moon-stars-red-organic-watermelon-seed\",\"1/4 Ounce\"]",
     "[\"urban-farmer\",\"https://www.ufseeds.com/products/moon-stars-red-organic-watermelon-seed\",\"Packet\"]",
     "[\"urban-farmer\",\"https://www.ufseeds.com/products/moon-stars-yellow-organic-watermelon-seeds\",\"1 Ounce\"]",
+    "[\"urban-farmer\",\"https://www.ufseeds.com/products/moon-stars-yellow-organic-watermelon-seeds\",\"1 Pound\"]",
     "[\"urban-farmer\",\"https://www.ufseeds.com/products/moon-stars-yellow-organic-watermelon-seeds\",\"1/4 Ounce\"]",
+    "[\"urban-farmer\",\"https://www.ufseeds.com/products/moon-stars-yellow-organic-watermelon-seeds\",\"1/4 Pound\"]",
+    "[\"urban-farmer\",\"https://www.ufseeds.com/products/moon-stars-yellow-organic-watermelon-seeds\",\"5 Pounds\"]",
     "[\"urban-farmer\",\"https://www.ufseeds.com/products/moon-stars-yellow-organic-watermelon-seeds\",\"Packet\"]",
     "[\"urban-farmer\",\"https://www.ufseeds.com/products/moranga-squash-seeds\",\"1/4 Ounce\"]",
     "[\"urban-farmer\",\"https://www.ufseeds.com/products/moranga-squash-seeds\",\"Packet\"]",
@@ -3578,6 +3295,7 @@
     "[\"urban-farmer\",\"https://www.ufseeds.com/products/pineapple-tomato-seeds\",\"1/4 Ounce\"]",
     "[\"urban-farmer\",\"https://www.ufseeds.com/products/pineapple-tomato-seeds\",\"Packet\"]",
     "[\"urban-farmer\",\"https://www.ufseeds.com/products/pink-and-white-giganteum-poppy-seeds\",\"25,000 Seeds\"]",
+    "[\"urban-farmer\",\"https://www.ufseeds.com/products/pink-and-white-giganteum-poppy-seeds\",\"5,000 Seeds\"]",
     "[\"urban-farmer\",\"https://www.ufseeds.com/products/pink-and-white-giganteum-poppy-seeds\",\"Packet\"]",
     "[\"urban-farmer\",\"https://www.ufseeds.com/products/pink-beauty-radish-seeds\",\"1/4 Pound\"]",
     "[\"urban-farmer\",\"https://www.ufseeds.com/products/pink-beauty-radish-seeds\",\"Packet\"]",
@@ -3679,6 +3397,10 @@
     "[\"urban-farmer\",\"https://www.ufseeds.com/products/purity-cosmo-seeds\",\"1 Ounce\"]",
     "[\"urban-farmer\",\"https://www.ufseeds.com/products/purity-cosmo-seeds\",\"Packet\"]",
     "[\"urban-farmer\",\"https://www.ufseeds.com/products/purple-beauty-pepper-seeds\",\"1 Gram\"]",
+    "[\"urban-farmer\",\"https://www.ufseeds.com/products/purple-beauty-pepper-seeds\",\"1 Ounce\"]",
+    "[\"urban-farmer\",\"https://www.ufseeds.com/products/purple-beauty-pepper-seeds\",\"1 Pound\"]",
+    "[\"urban-farmer\",\"https://www.ufseeds.com/products/purple-beauty-pepper-seeds\",\"1/4 Ounce\"]",
+    "[\"urban-farmer\",\"https://www.ufseeds.com/products/purple-beauty-pepper-seeds\",\"1/4 Pound\"]",
     "[\"urban-farmer\",\"https://www.ufseeds.com/products/purple-beauty-pepper-seeds\",\"Packet\"]",
     "[\"urban-farmer\",\"https://www.ufseeds.com/products/purple-bhut-jolokia-pepper-seeds\",\"Packet\"]",
     "[\"urban-farmer\",\"https://www.ufseeds.com/products/purple-bumble-bee-organic-tomato-seeds\",\"50 Seeds\"]",
@@ -4634,7 +4356,6 @@
     "eggplant",
     "fennel",
     "gourd",
-    "ground-cherry",
     "kale",
     "kohlrabi",
     "lavender",
@@ -4654,7 +4375,6 @@
     "poppy",
     "pumpkin",
     "radish",
-    "rutabaga",
     "sage",
     "snapdragon",
     "spinach",
@@ -4662,7 +4382,6 @@
     "sunflower",
     "sweet-pea",
     "thyme",
-    "tomatillo",
     "tomato",
     "turnip",
     "watermelon",

@@ -20,4 +20,30 @@ function assertIndexableRobots(html) {
   for (const forbidden of ['noindex', 'nofollow']) assert.ok(!directives.has(forbidden), forbidden);
 }
 
-module.exports = {canonicalResponse, assertIndexableRobots};
+// Check the active Vercel configuration, then exercise the actual host guard.
+// Accept literal families and exact alternatives, never a catch-all matcher.
+async function assertMainSiteFamily(slug) {
+  const source = stripTypeScriptTypes(fs.readFileSync('middleware.ts', 'utf8'));
+  const mod = await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'));
+  const covered = mod.config.matcher.some(pattern => {
+    if (pattern === '/' + slug + '/:path*') return true;
+    const group = /^\/\(([a-z0-9|-]+)\)\/:path\*$/.exec(pattern);
+    return group && group[1].split('|').includes(slug);
+  });
+  assert.ok(covered, 'missing route family for ' + slug);
+  for (const tail of ['', '/', '/child/example?via=site%2Fcheck&k=1&k=2']) {
+    const path = '/' + slug + tail;
+    const result = await mod.default(new Request('https://picturedrocks.chrisizworski.com' + path));
+    assert.equal(result?.status, 308, path);
+    assert.equal(result.headers.get('location'), 'https://chrisizworski.com' + path);
+    const primary = await mod.default(new Request('https://chrisizworski.com' + path));
+    if (slug === 'great-lakes-freighter-tracking' && (tail === '' || tail === '/')) {
+      assert.equal(primary.headers.get('x-middleware-rewrite'), 'https://chrisizworski.com/api/freighter-page');
+      assert.equal(primary.headers.get('location'), null);
+    } else {
+      assert.equal(primary, undefined, path);
+    }
+  }
+}
+
+module.exports = {canonicalResponse, assertIndexableRobots, assertMainSiteFamily};

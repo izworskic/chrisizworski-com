@@ -49,7 +49,11 @@ Current role: Solutions Consultant at Prepared.
 - WNEM TV5, siren activation and cold air funnel: https://www.wnem.com/2023/07/07/saginaw-county-911-explains-siren-activation-cold-air-funnel/
 - WCMU Public Radio: https://radio.wcmu.org/local-regional-news/2025-10-15/ai-chatbots-now-taking-non-emergency-calls-in-grand-traverse-county
 - Bridge Michigan: https://bridgemi.com/michigan-government/long-shifts-low-pay-high-stress-why-michigan-cant-find-911-dispatchers/
-- GPT-Trainer case study: https://gpt-trainer.com/use-cases/saginaw-911
+- GPT-Trainer, internal staff training and policy lookup: https://gpt-trainer.com/use-cases/saginaw-911
+- Michigan State 911 Committee, Certification Subcommittee membership update, December 13, 2023: https://www.michigan.gov/msp/-/media/Project/Websites/msp/911/About-SNC-Page/SNC-Meeting-Minutes/2023-Minutes/Minutes-121323.pdf#page=3
+- Michigan State 911 Committee, November 12, 2024 Emerging Technology minutes: https://www.michigan.gov/msp/-/media/Project/Websites/msp/911/ETS-Page/ETS-Minutes/2024-Minutes/Minutes-111224.pdf#page=3
+- Michigan State 911 Committee, 2025 annual report to the Michigan Legislature: https://www.michigan.gov/msp/-/media/Project/Websites/msp/911/About-SNC-Page/Annual-Reports/2025-Annual-Report-to-the-Michigan-Legislature.pdf
+- Michigan State 911 Committee, 2026 annual report to the Michigan Legislature: https://www.michigan.gov/msp/-/media/Project/Websites/msp/911/About-SNC-Page/Annual-Reports/2026-Annual-Report-to-the-Michigan-Legislature.pdf
 - Save Our Shoreline profile: https://www.saveourshoreline.org/christopherizworski
 - Medium essay, A River Will Tell You When Not to Go: https://medium.com/@izworski/a-river-will-tell-you-when-not-to-go-9b541ee14eb2
 - Medium essay, The Bird That Made the Data Feel Alive: https://medium.com/@izworski/the-bird-that-made-the-data-feel-alive-59059730eec6

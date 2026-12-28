@@ -36,8 +36,9 @@ for(const region of regions){
   assert.match(css,new RegExp('\\.'+region.linkClass+':focus-visible\\{'));
   assert.match(html,/20261113-rust-network-v1-gmaps-20261116/);
   assert.match(html,/styles\.css\?v=20261116-public-gmaps/);
-  assert.match(html,/"dateModified":"2026-12-15"/);
-  assert.match(read('public/sitemap.xml'),new RegExp('<loc>https://chrisizworski.com/'+region.slug+'/</loc>\\s*<lastmod>2026-12-15</lastmod>'));
+  const modified=region.slug==='starbase-rocket-launch-viewing'?'2026-12-23':'2026-12-15';
+  assert.ok(html.includes('"dateModified":"'+modified+'"'));
+  assert.match(read('public/sitemap.xml'),new RegExp('<loc>https://chrisizworski.com/'+region.slug+'/</loc>\\s*<lastmod>'+modified+'</lastmod>'));
  });
  test(region.name+' shows Google Maps in selected-place and map popups, never at the restricted pad',()=>{
   const script=read('public/'+region.slug+'/app.js');
