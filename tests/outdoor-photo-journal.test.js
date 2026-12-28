@@ -100,9 +100,12 @@ test('five related pages display six distinct photographs from the journal at th
       const tag = [...html.matchAll(/<img\b[^>]*>/g)].map(m => m[0])
         .find(t => t.includes('src="' + src + '"'));
       assert.ok(tag, slug + ' ' + src);
+      const lead = (slug === 'chris-izworski-trout-rivers' && photo.url.endsWith('#riverbank-catch')) ||
+        (slug === 'michigan-trout-streams' && photo.url.endsWith('#trout-below-rapids'));
       for (const attr of ['width="' + photo.width + '"', 'height="' + photo.height + '"',
-                          'loading="lazy"'])
+                          lead ? 'fetchpriority="high"' : 'loading="lazy"'])
         assert.ok(tag.includes(attr), slug + ' ' + attr);
+      if (lead) assert.doesNotMatch(tag, /loading="lazy"/);
       const altName = photo.name.startsWith('Chris ') && !photo.name.startsWith('Chris Izworski ') ? photo.name.replace('Chris ', 'Chris Izworski ') : photo.name;
       assert.ok(tag.includes('alt="' + photo.name + '"') || tag.includes('alt="' + altName + '"'), slug + ' alt');
       assert.ok(html.includes('href="' + photo.url.slice(site.length) + '"'), slug);
@@ -114,4 +117,37 @@ test('five related pages display six distinct photographs from the journal at th
     }
   }
   assert.equal(addresses.size, 6);
+});
+
+test('the two fishing guides share the actual lead frame with the journal and preview services', () => {
+  for (const [route, frame] of [
+    ['/chris-izworski-trout-rivers/', 'riverbank-catch'],
+    ['/michigan-trout-streams/', 'trout-below-rapids']
+  ]) {
+    const html = read(route + 'index.html');
+    const photo = gallery.image.find(item => item.url.endsWith('#' + frame));
+    const src = new URL(photo.contentUrl).pathname;
+    const graph = JSON.parse(html.split('<script type="application/ld+json">')[1].split('</script>')[0])['@graph'];
+    const guide = graph.find(n => n['@type'] === 'WebPage' && n.url === site + route);
+    assert.equal(guide.primaryImageOfPage['@id'], photo.contentUrl);
+    assert.equal(guide.author['@id'], site + '/#person');
+    assert.equal(guide.publisher['@id'], site + '/#person');
+    const images = [...html.matchAll(/<img\b[^>]*?\ssrc="([^"]+)"/g)].map(m => site + m[1]);
+    assert.equal(images[0], photo.contentUrl);
+    const listed = [...block(imageMap, route).matchAll(/<image:loc>([^<]+)<\/image:loc>/g)].map(m => m[1]);
+    assert.deepEqual(listed, images);
+    assert.ok(html.includes('href="' + src + '"'));
+    assert.ok(html.includes('max-image-preview:large'));
+    const tags = [...html.matchAll(/<meta (?:name|property|itemprop)="([^"]+)" content="([^"]*)"/g)];
+    for (const [key, value] of Object.entries({
+      'og:image': photo.contentUrl, 'og:image:secure_url': photo.contentUrl,
+      'twitter:image': photo.contentUrl, thumbnail: photo.contentUrl, image: photo.contentUrl,
+      'og:image:alt': photo.name, 'twitter:image:alt': photo.name, 'og:image:type': photo.encodingFormat,
+      'og:image:width': photo.width, 'og:image:height': photo.height
+    })) {
+      assert.deepEqual(tags.filter(m => m[1] === key).map(m => m[2]), [String(value)], route + key);
+    }
+    assert.match(html, /href="https:\/\/www\.michigan\.gov\/dnr\/things-to-do\/fishing\/fishing-regulations"/);
+    assert.doesNotMatch(html, /June 12 opener|2026 opener weekend|michigan-trout-report\.vercel\.app/);
+  }
 });

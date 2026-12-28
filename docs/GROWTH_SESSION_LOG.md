@@ -1,3 +1,9 @@
+### 2026-12-27 | Reading a trout stream and finding the bend again
+
+The river guide uses the bank and the bend to explain what to record on a trip. The stream guide uses the run below the rapids to show where to watch a drift. Each leads with its own existing photograph and links to the original. Both replace an incorrect June opener with Michigan DNR references. The stream guide now links to Michigan Trout Report on its current domain.
+
+Production baseline #2496 passed. Local source checks and a browser review at four widths passed. The pull request tracks the full build. No changes to tools, ads, tracking or the homepage. Post-release results are pending. Next, check the two deployed guides against their photographs and sitemaps.
+
 ### 2026-12-27 | Read the original feature in The Call
 
 The publisher’s digital edition opens at Chris Izworski’s byline. The issue dates publication to April 2025 on page 5 and places the feature on pages 8–11. Nine existing pages now link directly to the feature. The article guide pairs a digital portrait with notes on procedures, call review and backup plans. Local reporting covers the separate Saginaw County example.

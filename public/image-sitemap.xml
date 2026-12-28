@@ -364,9 +364,6 @@
   <url>
     <loc>https://chrisizworski.com/chris-izworski-trout-rivers/</loc>
     <image:image>
-      <image:loc>https://chrisizworski.com/assets/search/chris-izworski-trout-streams.jpg</image:loc>
-    </image:image>
-    <image:image>
       <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-riverbank-catch.webp</image:loc>
     </image:image>
     <image:image><image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-canoe-catch.webp</image:loc></image:image>
@@ -617,9 +614,6 @@
   </url>
   <url>
     <loc>https://chrisizworski.com/michigan-trout-streams/</loc>
-    <image:image>
-      <image:loc>https://chrisizworski.com/assets/search/chris-izworski-trout-streams.jpg</image:loc>
-    </image:image>
     <image:image>
       <image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-trout-below-rapids.webp</image:loc>
     </image:image>
