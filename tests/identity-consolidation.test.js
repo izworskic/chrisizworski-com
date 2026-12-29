@@ -16,12 +16,19 @@ test('About variants have explicit 301s to the canonical identity, before other 
 
 test('canonical profile answers the query and contains the full existing identity cluster', () => {
   const html = read('public/chris-izworski/index.html');
-  assert.match(html, /<title>Chris Izworski \| Prepared Solutions Consultant<\/title>/);
+  assert.match(html, /<title>Chris Izworski \| Gardener, Photographer and Tool Builder<\/title>/);
   assert.match(html, /<h1[^>]*>Chris Izworski<\/h1>/);
   assert.match(html, /rel="canonical" href="https:\/\/chrisizworski\.com\/chris-izworski\/"/);
   const opening = html.split('</h1>')[1].match(/<p>(.*?)<\/p>/s)[1];
-  for (const fact of ['Solutions Consultant at Prepared', 'Executive Director of Saginaw County 911 from 2022 to 2025', 'Director of Bay County 911 from 2013 to 2022', 'In 2024']) assert.ok(opening.includes(fact), fact);
-  assert.match(html, /What he's doing now/);
+  for (const fact of ['gardener, photographer and tool builder', 'Freighter View Farms', 'Michigan Trout Report', 'Michigan Birding Report']) {
+    assert.ok(opening.includes(fact), fact);
+  }
+  assert.ok(html.includes('href="#career"'));
+  const career = html.split('<h2 class="sh" id="career">Public safety career</h2>')[1];
+  assert.ok(career, 'the dedicated career section must remain available');
+  const careerOpening = career.match(/<p>(.*?)<\/p>/s)[1];
+  for (const fact of ['Solutions Consultant at Prepared', 'Executive Director of Saginaw County 911 from 2022 to 2025', 'Director of Bay County 911 from 2013 to 2022', 'In 2024']) assert.ok(careerOpening.includes(fact), fact);
+  assert.ok(career.includes('<h2 class="sh">Work at Prepared</h2>'));
   assert.match(html, /(?:joined Prepared in December 2025|worked at Prepared since December 1, 2025)/);
   assert.doesNotMatch(html, /joined in October 2025|2026 start date is <strong>NOT REPORTED/);
   for (const route of ['prepared', 'prepared911', 'nena-the-call', 'wnem-tv5', 'source-guide', 'news-coverage']) assert.ok(html.includes(`href="/chris-izworski-${route}/"`), route);
