@@ -192,6 +192,7 @@
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
+  <!-- Publications and Works appear in two sitemaps. Keep both dates aligned with each page. -->
   <url>
     <loc>https://chrisizworski.com/chris-izworski-publications/</loc>
     <lastmod>2026-12-29</lastmod>
