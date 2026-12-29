@@ -183,7 +183,7 @@ for (const href of REQUIRED_EXTERNAL_LINKS) {
 }
 
 // Repo gate invariants
-if (!html.includes('<title>Chris Izworski | AI, Public Safety, and Great Lakes</title>')) {
+if (!html.includes('<title>Chris Izworski | Great Lakes Tools &amp; Photography</title>')) {
   lossViolations.push('Exact homepage <title> altered');
 }
 if (!html.includes('<link rel="canonical" href="https://chrisizworski.com/">')) {

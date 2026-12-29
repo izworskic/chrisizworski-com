@@ -99,7 +99,7 @@ test('every homepage shelf and live link points to a real page', () => {
 });
 
 test('homepage identity links match the named profiles', () => {
-  assert.ok(home.includes('<title>Chris Izworski | AI, Public Safety, and Great Lakes</title>'));
+  assert.ok(home.includes('<title>Chris Izworski | Great Lakes Tools &amp; Photography</title>'));
   assert.ok(home.includes('<meta name="description" content="Chris Izworski builds Great Lakes and outdoor tools, publishes Michigan trout and birding reports, and writes about gardening and public safety technology.">'));
   assert.ok(home.includes('<link rel="canonical" href="https://chrisizworski.com/">'));
   const identities = [...home.matchAll(/<link rel="me" href="([^"]+)"/g)].map(m => m[1]);
@@ -266,4 +266,20 @@ test('fresh requests cannot promote old observations, future timestamps or missi
   largest.reportedAt = fresh;
   largest.inches = null;
   assert.equal(R.snow(d, now), null);
+});
+
+test('homepage links the Saginaw Bay notebook and keeps the career and sources available', () => {
+  const byline = home.match(/<div class="hm-shell hf-byline">([\s\S]*?)<\/div>/)[1];
+  assert.ok(byline.includes('href="https://izworskic.github.io/saginaw-bay/notebook/"'));
+  assert.ok(byline.indexOf('href="/chris-izworski-photos/"') < byline.indexOf('href="/timeline/"'));
+  for (const link of ['/timeline/', '/citations/', '/chris-izworski/', '/chris-izworski-photos/']) {
+    assert.ok(byline.includes('href="' + link + '"'));
+  }
+  const bio = read('public/chris-izworski/index.html');
+  const lead = bio.slice(bio.indexOf('<h1 '), bio.indexOf('id="michigan-tools"'));
+  for (const domain of ['michigantroutreport.com', 'michiganbirdingreport.com', 'freighterviewfarms.com']) {
+    assert.ok(lead.includes('https://' + domain + '/'));
+  }
+  assert.ok(bio.includes('href="/chris-izworski-911/"'));
+  assert.ok(bio.includes('href="/chris-izworski-prepared/"'));
 });
