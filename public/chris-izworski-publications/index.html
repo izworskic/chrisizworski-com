@@ -34,7 +34,10 @@
         "https://www.wikidata.org/wiki/Q138283432",
         "https://www.youtube.com/@izworskic"
       ],
-      "image": "https://chrisizworski.com/assets/portraits/chris-izworski.webp"
+      "image": "https://chrisizworski.com/assets/portraits/chris-izworski.webp",
+      "mainEntityOfPage": {
+        "@id": "https://chrisizworski.com/chris-izworski/"
+      }
     },
     {
       "@type": "CollectionPage",
@@ -43,7 +46,7 @@
       "author": {
         "@id": "https://chrisizworski.com/#person"
       },
-      "dateModified": "2026-12-22",
+      "dateModified": "2026-12-29",
       "mainEntity": {
         "@type": "ItemList",
         "itemListElement": [
@@ -52,8 +55,8 @@
             "position": 1,
             "item": {
               "@type": "Periodical",
-              "name": "Michigan Trout Daily",
-              "url": "https://daily.michigantroutreport.com/",
+              "name": "Michigan Birding Daily",
+              "url": "https://daily.michiganbirdingreport.com/",
               "publisher": {
                 "@id": "https://chrisizworski.com/#person"
               }
@@ -64,8 +67,8 @@
             "position": 2,
             "item": {
               "@type": "Periodical",
-              "name": "Michigan Birding Daily",
-              "url": "https://daily.michiganbirdingreport.com/",
+              "name": "Michigan Trout Daily",
+              "url": "https://daily.michigantroutreport.com/",
               "publisher": {
                 "@id": "https://chrisizworski.com/#person"
               }
@@ -80,6 +83,9 @@
               "url": "https://gazette.chrisizworski.com/",
               "publisher": {
                 "@id": "https://chrisizworski.com/#person"
+              },
+              "mainEntityOfPage": {
+                "@id": "https://gazette.chrisizworski.com/#webpage"
               }
             }
           },
@@ -104,7 +110,8 @@
               "url": "https://michiganbirdingreport.com/",
               "publisher": {
                 "@id": "https://chrisizworski.com/#person"
-              }
+              },
+              "@id": "https://michiganbirdingreport.com/#website"
             }
           },
           {
@@ -116,7 +123,8 @@
               "url": "https://greatlakeslevels.org/",
               "publisher": {
                 "@id": "https://chrisizworski.com/#person"
-              }
+              },
+              "@id": "https://greatlakeslevels.org/#website"
             }
           },
           {
@@ -131,12 +139,28 @@
               }
             }
           }
-        ]
+        ],
+        "@id": "https://chrisizworski.com/chris-izworski-publications/#publications",
+        "numberOfItems": 7
       },
       "description": "Find Chris Izworski’s trout, birding and Great Lakes publications. Check the dates behind a report and explore his Saginaw Bay photography.",
       "primaryImageOfPage": {
         "@id": "https://chrisizworski.com/assets/garden/chris-izworski-garden-photograph-bay-city-michigan.jpg"
-      }
+      },
+      "@id": "https://chrisizworski.com/chris-izworski-publications/",
+      "publisher": {
+        "@id": "https://chrisizworski.com/#person"
+      },
+      "isPartOf": {
+        "@type": "WebSite",
+        "url": "https://chrisizworski.com/",
+        "name": "Chris Izworski",
+        "@id": "https://chrisizworski.com/#website"
+      },
+      "relatedLink": [
+        "https://chrisizworski.com/tools/",
+        "https://chrisizworski.com/chris-izworski-works/#soo-locks"
+      ]
     },
     {
       "@type": "BreadcrumbList",
@@ -230,17 +254,18 @@ li{margin-bottom:8px;color:#333}
 <h1>Chris Izworski’s Michigan publications</h1>
 <p class="lede">Find a past edition, then check what has changed since it ran.</p>
 </header>
-<p><a href="/chris-izworski/">Chris Izworski</a> publishes three daily reports. Each carries a date. The measurements, sightings and ship positions behind it can be older. Here’s where to look before setting out.</p>
+<p><a href="/chris-izworski/" rel="author">Chris Izworski</a> publishes three daily reports. Each carries a date. The measurements, sightings and ship positions behind it can be older. Here’s where to look before setting out.</p>
 <h2>Daily publications</h2>
 <h3><a href="https://daily.michiganbirdingreport.com/chris-izworski">Michigan Birding Daily</a></h3>
-<p>Start with the county archive. Check the observer’s checklist date before making a drive. A bird in this morning’s edition may have been seen several days earlier. The observation belongs to the eBird contributor.</p>
+<p>Start with the county archive. Check the observer’s checklist date before making a drive. A bird in this morning’s edition may have been seen several days earlier. The observation belongs to the eBird contributor. Use the <a href="/great-lakes-birding/">Great Lakes birding guide</a> to compare migration stops.</p>
 <figure class="field-photo"><img src="/assets/garden/chris-izworski-garden-photograph-bay-city-michigan.jpg" width="1280" height="853" alt="A flock lifts off Saginaw Bay while a single bird wades in the foreground" decoding="async" fetchpriority="high">
 <figcaption>Look below the flock for the lone wader in the shallows of Saginaw Bay. <a href="/chris-izworski-photos/#frame-127">Photograph by Chris Izworski</a>.</figcaption></figure>
 <h3><a href="https://daily.michigantroutreport.com/chris-izworski">Michigan Trout Daily</a></h3>
-<p>Pick two reports on the same river. Make sure both use the same gauge before comparing the flows, then look up the most recent reading.</p>
-<h3><a href="https://gazette.chrisizworski.com/chris-izworski">Great Lakes Gazette</a></h3>
-<p>Choose a ship and follow it through the dated editions. The Gazette uses automated reporting and identifies its sources. Check the time of the last vessel position before heading to the river.</p>
+<p>Pick two reports on the same river. Make sure both use the same gauge before comparing the flows, then look up the most recent reading. On the Au Sable, <a href="/chris-izworski-trout-rivers/">write down the crossing and the bend</a> so you can find the same stretch again.</p>
+<h3 id="great-lakes-gazette"><a href="https://gazette.chrisizworski.com/chris-izworski">Great Lakes Gazette</a></h3>
+<p>Choose a ship and follow it through the dated editions. The Gazette uses automated reporting and identifies its sources. Before heading to the river, check the time of the last position on the <a href="/great-lakes-freighter-tracking/">Great Lakes Ship Tracker</a>. For a ship bound for the Soo, see <a href="/chris-izworski-works/#soo-locks">how Chris estimates arrival times</a>.</p>
 <h2>Reference and data sites</h2>
+<p>To check conditions for a trip, <a href="/tools/">find a live tool by place or activity</a>.</p>
 <ul>
 <li><a href="https://michigantroutreport.com/chris-izworski/">Michigan Trout Report</a> explains why the branch and the crossing matter when someone says the Au Sable is up.</li>
 <li><a href="https://michiganbirdingreport.com/chris-izworski">Michigan Birding Report</a> shows how Chris reads a shoreline photograph alongside the sightings.</li>

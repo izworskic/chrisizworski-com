@@ -7,7 +7,7 @@
 <meta name="description" content="Explore Chris Izworski's Fall Color, Soo Locks, ship tracking, Mackinac Bridge tools, publications, and public engineering work.">
 <meta name="author" content="Chris Izworski">
 <link rel="canonical" href="https://chrisizworski.com/chris-izworski-works/">
-<link rel="author" href="https://chrisizworski.com/">
+<link rel="author" href="https://chrisizworski.com/chris-izworski/">
 <meta property="og:type" content="profile">
 <meta property="og:title" content="Chris Izworski Works | Projects and Publications">
 <meta property="og:description" content="Explore Chris Izworski's Fall Color, Soo Locks, ship tracking, Mackinac Bridge tools, publications, and public engineering work.">
@@ -44,8 +44,12 @@
         "https://freighterviewfarms.com/about/",
         "https://michigantroutreport.com/chris-izworski/",
         "https://michiganbirdingreport.com/chris-izworski",
-        "https://gazette.chrisizworski.com/chris-izworski"
-      ]
+        "https://gazette.chrisizworski.com/chris-izworski",
+        "https://greatlakeslevels.org/chris-izworski"
+      ],
+      "mainEntityOfPage": {
+        "@id": "https://chrisizworski.com/chris-izworski/"
+      }
     },
     {
       "@type": "WebPage",
@@ -58,19 +62,24 @@
       "isPartOf": {
         "@type": "WebSite",
         "url": "https://chrisizworski.com/",
-        "name": "Chris Izworski"
+        "name": "Chris Izworski",
+        "@id": "https://chrisizworski.com/#website"
       },
       "author": {
         "@id": "https://chrisizworski.com/#person"
       },
-      "dateModified": "2026-12-26",
+      "dateModified": "2026-12-29",
       "inLanguage": "en-US",
       "mainEntity": {
         "@id": "https://chrisizworski.com/chris-izworski-works/#works"
       },
       "publisher": {
         "@id": "https://chrisizworski.com/#person"
-      }
+      },
+      "relatedLink": [
+        "https://chrisizworski.com/tools/",
+        "https://chrisizworski.com/chris-izworski-publications/"
+      ]
     },
     {
       "@type": "ItemList",
@@ -157,7 +166,7 @@
             "name": "Michigan Trout Daily",
             "url": "https://daily.michigantroutreport.com",
             "description": "Daily Michigan trout stream conditions, hatch reports, and fly fishing intelligence. One river, every morning.",
-            "author": {
+            "publisher": {
               "@id": "https://chrisizworski.com/#person"
             }
           }
@@ -183,8 +192,11 @@
             "name": "Great Lakes Gazette",
             "url": "https://gazette.chrisizworski.com",
             "description": "Daily Great Lakes maritime news: vessel movements, port reports, NOAA water levels, NWS marine forecasts.",
-            "author": {
+            "publisher": {
               "@id": "https://chrisizworski.com/#person"
+            },
+            "mainEntityOfPage": {
+              "@id": "https://gazette.chrisizworski.com/#webpage"
             }
           }
         },
@@ -211,7 +223,8 @@
             "description": "Live Michigan bird sightings, county birding pages, migration context, and species profiles.",
             "author": {
               "@id": "https://chrisizworski.com/#person"
-            }
+            },
+            "@id": "https://michiganbirdingreport.com/#website"
           }
         },
         {
@@ -222,7 +235,7 @@
             "name": "Michigan Birding Daily",
             "url": "https://daily.michiganbirdingreport.com",
             "description": "Daily Michigan birding reports built around interesting sightings and county-level eBird data.",
-            "author": {
+            "publisher": {
               "@id": "https://chrisizworski.com/#person"
             }
           }
@@ -250,6 +263,10 @@
             "description": "Public GitHub Pages profile linking Chris Izworski projects, code, writing, and verified identity sources.",
             "about": {
               "@id": "https://chrisizworski.com/#person"
+            },
+            "@id": "https://izworskic.github.io/",
+            "mainEntity": {
+              "@id": "https://chrisizworski.com/#person"
             }
           }
         },
@@ -276,7 +293,8 @@
             "description": "Writing about artificial intelligence in 911 dispatch and emergency communications.",
             "author": {
               "@id": "https://chrisizworski.com/#person"
-            }
+            },
+            "@id": "https://chrisizworski.com/ai/"
           }
         },
         {
@@ -303,6 +321,12 @@
             "description": "Great Lakes water-level data and shoreline context.",
             "author": {
               "@id": "https://chrisizworski.com/#person"
+            },
+            "isPartOf": {
+              "@type": "WebSite",
+              "@id": "https://greatlakeslevels.org/#website",
+              "url": "https://greatlakeslevels.org/",
+              "name": "Great Lakes Levels"
             }
           }
         }
@@ -385,7 +409,7 @@ h1{font-size:36px;font-weight:700;color:#111;margin-bottom:12px;line-height:1.15
   <header>
     <div class="kicker">Chris Izworski &nbsp;·&nbsp; Bay City, Michigan</div>
     <h1>Projects, Sites, and Daily Publications</h1>
-    <p class="lede">Tools, publications, and public code by Chris Izworski. Explore a project to use it, read its sources, or learn how it was built.</p>
+    <p class="lede">Tools, publications, and public code by <a href="/chris-izworski/" rel="author">Chris Izworski</a>. Explore a project to use it, read its sources, or learn how it was built.</p>
   <p><a href="/tools/">Browse all live tools</a> &middot; <a href="/chris-izworski/">About the creator</a> &middot; <a href="https://izworskic.github.io/projects/">Project methods and public code</a></p>
   </header>
 
@@ -396,17 +420,17 @@ h1{font-size:36px;font-weight:700;color:#111;margin-bottom:12px;line-height:1.15
     <div class="work-url">chrisizworski.com/fall-color/</div>
     <p class="work-desc">Compare regional color timing, weather context, and named drives before choosing a fall trip. I built the map and regional planning system, with source dates and a distinction between model estimates and written interpretation. <a href="https://izworskic.github.io/projects/#fall-color-method">See a worked color-model example</a>.</p>
   </div>
-  <div class="work">
+  <div class="work" id="soo-locks">
     <div class="work-num">Featured Tool</div>
     <h2><a href="/soo-locks/">Soo Locks Ship Schedule</a></h2>
     <div class="work-url">chrisizworski.com/soo-locks/</div>
-    <p class="work-desc">Plan a visit around approaching freighters, recent vessel reports, and estimated arrival windows. I built the next-ship engine and viewing context, including the shipping channels around the river’s islands. <a href="https://izworskic.github.io/projects/#soo-locks-method">See a worked arrival-window example</a>.</p>
+    <p class="work-desc">Plan a visit around approaching freighters, recent vessel reports, and estimated arrival windows. I built the next-ship engine and viewing context, including the shipping channels around the river’s islands. In one example, a ship covers the first 10 nautical miles in an hour. At 2.5 knots, the last mile takes another 24 minutes. <a href="https://izworskic.github.io/projects/#soo-locks-method">See a worked arrival-window example</a>.</p>
   </div>
   <div class="work">
     <div class="work-num">Featured Tool</div>
     <h2><a href="/great-lakes-freighter-tracking/">Great Lakes Ship Tracker</a></h2>
     <div class="work-url">chrisizworski.com/great-lakes-freighter-tracking/</div>
-    <p class="work-desc">Find a useful shoreside viewing area across the Great Lakes, from the Soo and Mackinac to Duluth and the Detroit River. I built the regional interface and context around positions supplied by public AIS providers.</p>
+    <p class="work-desc">Find a useful shoreside viewing area across the Great Lakes, from the Soo and Mackinac to Duluth and the Detroit River. I built the regional interface around positions supplied by public AIS providers. For a ship entering Saginaw Bay, <a href="/saginaw-river-ship-watch/">compare three places to watch from shore</a>.</p>
   </div>
   <div class="work">
     <div class="work-num">Featured Tool</div>
@@ -427,7 +451,7 @@ h1{font-size:36px;font-weight:700;color:#111;margin-bottom:12px;line-height:1.15
     <div class="work-num">01 &nbsp;·&nbsp; Daily Publication</div>
     <h2><a href="https://daily.michigantroutreport.com" target="_blank" rel="noopener">Michigan Trout Daily</a></h2>
     <div class="work-url">daily.michigantroutreport.com</div>
-    <p class="work-desc">A new Michigan trout stream conditions report every morning during trout season. Live USGS flow and water temperature, what insects are hatching, specific fly recommendations, and access information. Forty rivers in rotation. Written by Chris Izworski. See also the <a href="/chris-izworski-trout-rivers/">Chris Izworski trout rivers</a> overview page.</p>
+    <p class="work-desc">A new Michigan trout stream conditions report every morning during trout season. Live USGS flow and water temperature, what insects are hatching, specific fly recommendations, and access information. Chris Izworski publishes the <a href="https://daily.michigantroutreport.com/chris-izworski">archive of dated river reports</a>. See the <a href="/chris-izworski-trout-rivers/">Chris Izworski trout rivers</a> overview page.</p>
   </div>
 
   <div class="work">
@@ -441,7 +465,7 @@ h1{font-size:36px;font-weight:700;color:#111;margin-bottom:12px;line-height:1.15
     <div class="work-num">03 &nbsp;·&nbsp; Daily Maritime News</div>
     <h2><a href="https://gazette.chrisizworski.com" target="_blank" rel="noopener">Great Lakes Gazette</a></h2>
     <div class="work-url">gazette.chrisizworski.com</div>
-    <p class="work-desc">Daily Great Lakes shipping news: vessel movements, port reports, NOAA water levels, and NWS marine forecasts. Published every morning from real data. Founded by Chris Izworski.</p>
+    <p class="work-desc">Daily Great Lakes shipping news: vessel movements, port reports, NOAA water levels, and NWS marine forecasts. Chris Izworski founded the Gazette and publishes its automated reports. <a href="https://gazette.chrisizworski.com/chris-izworski">Browse past editions and see how the reports are made</a>.</p>
   </div>
 
   <div class="work">
@@ -463,7 +487,7 @@ h1{font-size:36px;font-weight:700;color:#111;margin-bottom:12px;line-height:1.15
     <div class="work-num">06 &nbsp;·&nbsp; Daily Birding Reports</div>
     <h2><a href="https://daily.michiganbirdingreport.com" target="_blank" rel="noopener">Michigan Birding Daily</a></h2>
     <div class="work-url">daily.michiganbirdingreport.com</div>
-    <p class="work-desc">A daily Michigan birding report built around one interesting sighting or county pattern. Uses live eBird data, notable sightings, weather context, and hotspot recommendations. Published under the Chris Izworski byline.</p>
+    <p class="work-desc">A daily Michigan birding report built around one interesting sighting or county pattern. Uses live eBird data, notable sightings, weather context, and hotspot recommendations. Chris Izworski publishes the <a href="https://daily.michiganbirdingreport.com/chris-izworski">county archives</a>. Check the date on the observer’s checklist before you make the trip.</p>
   </div>
 
   <div class="work">
@@ -498,14 +522,14 @@ h1{font-size:36px;font-weight:700;color:#111;margin-bottom:12px;line-height:1.15
     <div class="work-num">11 &nbsp;·&nbsp; Trip Planner</div>
     <h2><a href="https://tcwine.chrisizworski.com" target="_blank" rel="noopener">Traverse City Wine Country Planner</a></h2>
     <div class="work-url">tcwine.chrisizworski.com</div>
-    <p class="work-desc">A free interactive planner for tasting days across the Old Mission and Leelanau peninsulas near Traverse City. Routes a custom stop list across 74 verified venues, timed against real posted hours, with options for wineries, breweries, distilleries, and cideries. Built by Chris Izworski.</p>
+    <p class="work-desc">A free interactive planner for tasting days across the Old Mission and Leelanau peninsulas near Traverse City. Routes a custom stop list using posted hours, with options for wineries, breweries, distilleries, and cideries. Built by Chris Izworski.</p>
   </div>
 
   <div class="work">
     <div class="work-num">Lake data</div>
     <h2><a href="https://greatlakeslevels.org/">Great Lakes Levels</a></h2>
     <div class="work-url">greatlakeslevels.org</div>
-    <p class="work-desc">Great Lakes water-level data and shoreline context, created by Chris Izworski. Compare lake conditions and read the published source explanations.</p>
+    <p class="work-desc">Great Lakes water-level data and shoreline context, created by Chris Izworski. See <a href="https://greatlakeslevels.org/chris-izworski">why a shoreline gauge and the lake average can disagree</a>.</p>
   </div>
 
   <a href="/" class="back">← chrisizworski.com</a>

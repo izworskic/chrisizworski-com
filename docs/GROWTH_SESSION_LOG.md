@@ -1,3 +1,13 @@
+### 2026-12-29 | Connecting the tool directory, projects and publications
+
+A reader can follow a ship report to the live tracker and see how a slow final mile changes an arrival estimate. Birding and trout readers can go from a dated edition to the relevant field guide. The directory also links the planting tools to the garden on Saginaw Bay. Existing links, photographs, tool controls, titles, canonical URLs, advertising and measurement scripts stay in place.
+
+On /tools/, /chris-izworski-works/ and /chris-izworski-publications/ the page, its list and the creator use the same published identifiers. Use the owning project's actual identifiers for pages, websites and applications. Keep the publisher role distinct from personally writing each daily report. The new tests follow the visible links and check the directory against the personal sitemap. No replacement pages or new crawl rules.
+
+Based on c2649dc. A local source replay passed the three search and registry checks and 21 focused tests. The local browser was unavailable. See the pull request for the browser result, final build and release checks. The comparison periods for name and subject searches are November 1–28 and November 29–December 26. The directory reappeared more often late in the second window. Reporting is sparse. No result can be attributed to these links before release.
+
+Next check the published page versions for the links to the arrival example and the maritime archive before assessing discovery.
+
 ### 2026-12-29 | Comparing Michigan dispatch centers and finding the seed Matchmaker
 
 Start Here leads to the 2025 county comparison and keeps the 2021–22 monthly report separate. The career guide now includes a chart and links to pages 21 and 23 of the Michigan State 911 Committee report. Press explains the fictional call-review exercise. A contemporary regional account fills a gap in the timeline. Readers can reach the garden essay from Bay City and the variety picker from both directories. The coverage index now describes the material by topic and source.
