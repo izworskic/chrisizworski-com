@@ -1,3 +1,9 @@
+### 2026-12-29 | Comparing Michigan dispatch centers and finding the seed Matchmaker
+
+Start Here leads to the 2025 county comparison and keeps the 2021–22 monthly report separate. The career guide now includes a chart and links to pages 21 and 23 of the Michigan State 911 Committee report. Press explains the fictional call-review exercise. A contemporary regional account fills a gap in the timeline. Readers can reach the garden essay from Bay City and the variety picker from both directories. The coverage index now describes the material by topic and source.
+
+Base revision 556829a. All 32 focused tests passed, including the browser fixture with Playwright Chromium. The directory has 170 matching cards and structured entries. Local checks at 390 and 1,250 pixels covered the 14 changed pages, both filters and the chart. Both search benchmarks passed. Search Console was available for historical review. Discovery of the tools directory on name searches was weaker in the recent window. No earnings review. Full verification and deployment are tracked on this change’s pull request. Next, confirm the published guide, chart and finder against the source and compare equivalent reporting periods once available.
+
 ### 2026-12-28 | Finding the county report from Start Here
 
 Readers can search Start Here by task, reach the 2021–22 Saginaw County call table directly and compare the two phone lines by month or daily average. The visible rows come from page 130 of the [Frankenmuth council packet](https://cms6.revize.com/revize/frankenmuth/document_center/government/2023%20City%20Council%20agenda_minutes/February%207%20Regular%20Meeting.pdf#page=130). Chris Izworski prepared the report. The guide links the original Saginaw Bay photograph to his gallery, frame 103. The existing addresses, source document and photo supply the evidence. No new feed or tracking.

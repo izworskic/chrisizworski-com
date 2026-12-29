@@ -13,7 +13,9 @@ const graph = html => JSON.parse(html.match(/<script type="application\/ld\+json
 
 test('the guide has ordinary links and the credited original bay photograph', () => {
   const entries = [...finder.matchAll(/<li data-terms="[^"]*"><a href="([^"]+)"/g)].map(m => m[1]);
-  assert.equal(new Set(entries).size, 27);
+  assert.equal(new Set(entries).size, 29);
+  assert.ok(entries.includes('https://izworskic.github.io/911/michigan-calls/'));
+  assert.ok(entries.includes('/heirloom-variety-matchmaker/'));
   assert.ok(entries.includes('/michigan-911-executive-director/#calls-by-month'));
   assert.ok(entries.includes('https://michiganbirdingreport.com/chris-izworski-michigan-birding-field-notes#count'));
   for (const href of entries.filter(url => url.startsWith('/'))) {
@@ -71,7 +73,7 @@ test('local controls filter, recover and change the busiest month with the unit'
     find.dispatchEvent(new Event('input'));
     if (visible().length) return 'empty';
     document.getElementById('clear-guide').click();
-    if (visible().length !== 27) return 'reset';
+    if (visible().length !== 29) return 'reset';
     const plot = document.getElementById('monthly-plot');
     if (plot.hidden || document.getElementById('call-2022').textContent !== '26,291') return 'combined';
     const select = (id,value) => {
@@ -94,4 +96,17 @@ test('local controls filter, recover and change the busiest month with the unit'
   const html = execFileSync(chrome, ['--headless','--disable-background-networking','--disable-dev-shm-usage',
     '--user-data-dir='+dir, '--dump-dom',pathToFileURL(fixture).href],{encoding:'utf8',timeout:40000,stdio:'pipe'});
   assert.match(html, /<body>passed<\/body>/);
+});
+
+test('the directory lists the Matchmaker once and the dispatch guide uses the state table', () => {
+  const tools = page('tools');
+  const url = '/heirloom-variety-matchmaker/';
+  const cards = [...tools.matchAll(/class="tool-title"><a href="([^"]+)"/g)];
+  assert.equal(cards.filter(m => m[1] === url).length, 1);
+  const list = graph(tools).find(n => n['@id']?.endsWith('/tools/#toollist'));
+  assert.equal(list.itemListElement.filter(n => n.item.url === 'https://chrisizworski.com' + url).length, 1);
+  const compare = 'https://izworskic.github.io/911/michigan-calls/';
+  const career = page('chris-izworski-911');
+  for (const source of [finder, career, page('citations')]) assert.ok(source.includes('href="' + compare + '"'));
+  for (const pageNumber of [21, 23]) assert.ok(career.includes('2026-Annual-Report-to-the-Michigan-Legislature.pdf#page=' + pageNumber));
 });
