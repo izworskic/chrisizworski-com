@@ -522,7 +522,7 @@ const committedDriftHashEntries = [
   ["/chris-izworski-biography/", "942736b3ceb89a706dd9408eb74e2ef8ad13aa4e4ca1c12409196ec75f09f175"],
   // Oct 8 2026: feature four flagship tools and link reviewed engineering evidence.
   // Dec 22 2026: link the fishing, dispatch and implementation articles from their two project descriptions.
-  ["/chris-izworski-works/", "dc813d261b0dbaade66b2a7501742816e78c167af303691539aad78a9736582b"],
+  ["/chris-izworski-works/", "44797bbae3b079434b8fa2b1bcb9a821ceef8c266d60ec6f641ca367da966cad"],
   ["/fall-color/ann-arbor-irish-hills-fall-color/", "b09cf8f2ea138c8c93f732d02d31ef1fc7bc0aa6c7f6646d3a3e1393345fa41b"],
   ["/fall-color/au-sable-river-fall-color/", "bc4295a31bf03c996741140690a858dbeb369cb1c67f0d37a4c6d736c24cc642"],
   ["/fall-color/mackinac-island-fall-color/", "9e0f6b3231f27f111babdeb14392402ecc0cf03f54ce2d69eb8140e56f90da93"],

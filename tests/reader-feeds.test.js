@@ -37,6 +37,15 @@ test('directory subscriptions use one canonical per tool and XML-safe text',asyn
   }
   const sample={...channels()[0],rows:[{title:'Wet & windy <today>',url:origin+'water/'}]};
   assert.match(rss(sample),/Wet &amp; windy &lt;today&gt;/);
+  const {pages,route} = require('../scripts/fieldbook-pages.cjs');
+  for (const worksheet of pages) {
+    const link = route(worksheet);
+    assert.ok(urls.has(normalize(link)),link);
+    const guide = read('public'+link+'index.html');
+    assert.ok(guide.includes('href="'+origin+'tools/feed.xml"'));
+    assert.ok(guide.includes('href="'+worksheet.url+'"'));
+  }
+  assert.ok(urls.has(normalize('https://garden.chrisizworski.com/')));
   assert.ok(urls.has(normalize(origin+'melvin-price/')));
   assert.ok(!urls.has(normalize(origin+'national-tools/melvin-price-live/')));
 });

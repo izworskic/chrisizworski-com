@@ -4,6 +4,8 @@ import {readFileSync, writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
+import fieldbook from './fieldbook-pages.cjs';
+
 const root = resolve(import.meta.dirname,'..');
 const text = name => readFileSync(resolve(root,name),'utf8');
 const data = name => JSON.parse(text(name));
@@ -78,6 +80,10 @@ export function catalog() {
     if(row && new URL(p.image).origin===origin) row.picture=p;
   }
   for(const [id,[label,path]] of Object.entries(national)) add(id,new URL(path,origin).href,label);
+  for (const p of fieldbook.pages) {
+    add('worksheet-'+p.slug,new URL(fieldbook.route(p),origin).href,p.title);
+  }
+  add('square-foot-planner','https://garden.chrisizworski.com/','Square-foot garden planner');
   add('field-code','https://izworskic.github.io/projects/','Code and methods for outdoor projects');
   for(const {name,url} of data('public/sources.json').owned_project_domains) add(url,url,name);
   return [...rows.values()].sort((a,b)=>a.title.localeCompare(b.title,'en'));
