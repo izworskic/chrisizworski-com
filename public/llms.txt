@@ -19,6 +19,18 @@ Current role: Solutions Consultant at Prepared.
 - Career timeline: https://chrisizworski.com/timeline/
 - Works index: https://chrisizworski.com/chris-izworski-works/
 
+## Directories and subscriptions
+
+- Tools by activity and place: https://chrisizworski.com/tools/
+- Additional regional and national tools: https://chrisizworski.com/tools/#more-places
+- Tools and field guides (RSS): https://chrisizworski.com/tools/feed.xml
+- Daily reports and garden journal: https://chrisizworski.com/chris-izworski-publications/#subscriptions
+- Michigan Birding Daily: https://daily.michiganbirdingreport.com/feed.xml
+- Michigan Trout Daily: https://daily.michigantroutreport.com/feed.xml
+- Great Lakes Gazette: https://gazette.chrisizworski.com/feed.xml
+- Freighter View Farms: https://freighterviewfarms.com/feed/
+- Original reporting by the named newspapers and broadcasters (RSS): https://chrisizworski.com/citations/reporting.xml
+
 ## Machine-Readable Source File
 
 - Source graph JSON: https://chrisizworski.com/sources.json
