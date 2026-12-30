@@ -519,7 +519,7 @@ const committedDriftHashEntries = [
   // pages. Verified semantically (parsed JSON-LD compared property by property) that nothing but
   // url / description / alumniOf moved on these routes. Re-crawl after deploy and these pins can
   // go back to the live snapshot.
-  ["/chris-izworski-biography/", "34735a415f173f65bcfa44dbf47892f6bf2c04c5808fe3a65031bafde2a7335a"],
+  ["/chris-izworski-biography/", "944377220d239e751e4157fa30cc4e90a4f045ead02a2704f34e36b1a87b861d"],
   // Oct 8 2026: feature four flagship tools and link reviewed engineering evidence.
   // Dec 22 2026: link the fishing, dispatch and implementation articles from their two project descriptions.
   ["/chris-izworski-works/", "f87ad5eb945f4a12f7ccf0eb52c0c559f45ce7e937b3ad4f79dc3f6801a39771"],
@@ -588,8 +588,8 @@ const committedDriftHashEntries = [
   ["/great-lakes-beaches/wenonah-park/", "fe2d6383afbd88ca0249617bc1214b2caf1bae6d5d8fedf25bcca91c148a2325"],
   ["/great-lakes-beaches/whitefish-point/", "74db52b313c7f5ed7d0e48da942e2a00bcf26806cad3fcfe5e174fd1f68e9dd4"],
   ["/great-lakes-beaches/wilderness-state-park/", "5caea63bf19bea813d01fa935317acd020edfcd0c8e41357af67c1dc35c9802e"],
-  // Dec 30 2026. The outdoor photo journal lastmod now includes its new guide notes. The URL list is identical.
-  ["/sitemap-reputation.xml", "2a1e086f1a6211aeb8133f94a61603afa14a673abab3fb71556ab3fd856aba96"],
+  // Dec 30 2026. Refresh lastmod for the reviewed journal and profile edits. The profile URL list is unchanged.
+  ["/sitemap-reputation.xml", "246316d8dc859d11465eb90ca3ba382c8e27112f8d7219875ed45b879df8be59"],
   // Dec 9 2026: repinned after the page-specific social preview image correction; page copy is unchanged.
   ["/zone-6a-planting-calendar/", "091ce902c945734ff144c9809116b2d8e5ffdd37a4a0a4267a757c17e47d80ca"],
   ["/great-lakes-beaches/ludington-state-park/", "0bf715840798576ecf6dec3cc4cbeb5a0d895dc619f57b6160f809d31606ec5e"],

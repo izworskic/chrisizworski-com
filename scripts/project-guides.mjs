@@ -74,6 +74,11 @@ export function plan(guides, pairs, catalog, photos, bytes) {
   });
   for (const pair of pairs) {
     required(/^\/[a-z0-9-]+\/$/.test(pair.path) && !entry(pair.path).pair && pair.frames.length === 2, pair.path);
+    if (pair.comparison) {
+      const { frame, label } = pair.comparison;
+      required(pair.frames.includes(frame) && /^[a-z-]+$/.test(frame) &&
+        typeof label === 'string' && label.trim(), 'check photograph comparison on ' + pair.path);
+    }
     const images = pair.frames.map(key => {
       const image = photos.get(key);
       required(image, 'unapproved frame ' + key);
@@ -88,11 +93,14 @@ export function plan(guides, pairs, catalog, photos, bytes) {
 }
 
 function photoBlock(pair, graph) {
-  const { title, note, images, path } = pair;
+  const { title, note, images, path, comparison } = pair;
   const figures = images.map(pic => {
+    const compare = comparison && pic.url.endsWith('#' + comparison.frame)
+      ? ' <a href="/outdoor-photo-composition/#' + comparison.frame + '">' + esc(comparison.label) + '</a>'
+      : '';
     return '<figure><a href="' + esc(local(pic.url)) + '"><img src="' + esc(local(pic.contentUrl)) +
       '" alt="' + esc(pic.name) + '" width="' + pic.width + '" height="' + pic.height +
-      '" loading="lazy" decoding="async"></a><figcaption>' + esc(pic.caption) + '</figcaption></figure>';
+      '" loading="lazy" decoding="async"></a><figcaption>' + esc(pic.caption) + compare + '</figcaption></figure>';
   }).join('\n');
   const by = images[0].creator ? (images[0].about ? 'Chris Izworski · Freighter View Farms' : 'Photographs by Chris Izworski') : 'Chris Izworski collection';
   const level = path === works ? 'h4' : 'h2';

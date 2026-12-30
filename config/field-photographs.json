@@ -3,24 +3,28 @@
     "path": "/michigan-paddling-map/",
     "title": "Look past the bend",
     "note": "The channel disappears behind tall grass. In the second photograph the bottom is visible beside the canoe. Zoom in on the last bend before your takeout and find a landmark you can recognize from the seat.",
+    "comparison": {"frame": "marsh-bend", "label": "Find the bend in the two views"},
     "frames": ["marsh-bend", "canoe-in-shallows"]
   },
   {
     "path": "/michigan-paddling/",
     "title": "What the water shows",
     "note": "In the first picture a paddle stroke leaves rings in the reflection. In the second the blade is out of the water. Watch a fixed point on shore for a few seconds and you can tell how far the canoe drifts between strokes.",
+    "comparison": {"frame": "paddle-wake", "label": "See where the wake disappears in a closer crop"},
     "frames": ["paddle-wake", "wooden-paddle"]
   },
   {
     "path": "/manistee-river-map/",
     "title": "Count the loose pieces",
     "note": "A pack, a barrel, the rods and the canoe all have to make it up the bank. These pictures from the canoe journal show why it helps to look at the landing as well as the river miles. Add a second carry when the load calls for it.",
+    "comparison": {"frame": "mountain-lake-landing", "label": "Compare the views of the landing"},
     "frames": ["canoe-packs", "mountain-lake-landing"]
   },
   {
     "path": "/michigan-trout-streams/",
     "title": "Read the water behind the fish",
     "note": "On the river, follow the broken water to the quieter seam beside the bank. The lake offers a different clue. Follow the edge of the trees until the shoreline turns, then look for that point on the map.",
+    "comparison": {"frame": "riverbank-catch", "label": "Which part of the river would you keep in the photo?"},
     "frames": ["riverbank-catch", "lakeside-catch"]
   },
   {
@@ -33,24 +37,28 @@
     "path": "/great-lakes-fish/",
     "title": "Which markings can you see?",
     "note": "Compare the spots on the first fish with the outline of the catfish’s head. A photograph that includes the tail and fins gives you more to work with when you return to a species guide. The catches pictured here come from the outdoor journal.",
+    "comparison": {"frame": "canoe-catch", "label": "See the markings on the catch"},
     "frames": ["canoe-catch", "catfish-from-a-boat"]
   },
   {
     "path": "/upper-peninsula-waterfalls/",
     "title": "Pick a view before picking a lens",
     "note": "One frame takes in both channels of a split fall. The other keeps the railing and the rock layers in view for scale. Use these examples from the trail journal to decide what you want in the frame when you reach an overlook.",
+    "comparison": {"frame": "waterfall-overlook", "label": "Frame the drop from the ledge to the pool"},
     "frames": ["split-waterfall", "waterfall-overlook"]
   },
   {
     "path": "/lake-superior-provincial-park/",
     "title": "Leave a little evening at camp",
     "note": "A short stretch of boulders can eat into the evening. These two moments from the trail journal make a useful pair when planning a day. Work back from the time you want the tent up and leave room for slow footing.",
+    "comparison": {"frame": "guitar-at-camp", "label": "Find supper in the camp photograph"},
     "frames": ["backpack-at-the-brook", "guitar-at-camp"]
   },
   {
     "path": "/michigan-destinations/",
     "title": "Look down at the trail",
     "note": "The roots underfoot and the winding bank beside the pack tell you more about the walk than a mileage figure alone. When comparing trails, look for a view of the tread as well as the view at the end.",
+    "comparison": {"frame": "backpacking-by-water", "label": "Compare a trail portrait with its setting"},
     "frames": ["roots-across-the-trail", "backpacking-by-water"]
   },
   {
@@ -69,6 +77,7 @@
     "path": "/chris-izworski-works/",
     "title": "A garden calendar in two photographs",
     "note": "The radishes come out of the ground in one short harvest. The flower border changes a few blooms at a time. That difference matters when choosing between a planting date and a window for a garden visit.",
+    "comparison": {"frame": "raised-bed-radishes", "label": "Take a closer look at the harvest"},
     "frames": ["raised-bed-radishes", "summer-flower-border"]
   },
   {

@@ -1,3 +1,11 @@
+### 2026-12-30 | Cropping outdoor photographs
+
+The six journal notes in #2513 are live at b55e5be. A new guide lets a reader compare the full frame with a tighter crop on twelve photographs. The journal remains the home of the originals. Nine related pages show ten photographs with captions and credits. Nine guide and project pages link to individual comparisons. Four pages now allow large image previews.
+
+Local checks covered the photo records, links, sitemaps, keyboard controls and narrow and wide screens. The pull request tracks the release checks and live verification. Search Console and AdSense were not used. The effect on discovery is unmeasured.
+
+After a full 28 days, compare image discovery on the guide and its referring pages with the preceding period.
+
 ### 2026-12-30 | From the outdoor journal to the trail guides
 
 Six photographs now have short notes pointing to the paddling, fish, waterfall, trail and camp guides and the official Colonial Michilimackinac visitor page. The journal keeps the same lead, files, credits and enlarged captions.
