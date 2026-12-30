@@ -2,7 +2,7 @@
 
 Release #2519 restored the actual Skyway date in production. The Fieldbook now pairs each of 50 project entries with a printable, two-case worksheet. Visitors can test their own dates, distances or observations and see what changes, with an explanation of Chris Izworski’s work and direct links to the original tools. The main tools still own the current answer. No feeds, product mirrors, redirects, storage, ad logic or tracking changes. No measured traffic or revenue lift.
 
-Each new path returned its own title, byline, canonical, examples and original-tool link on a protected preview before sitemap inclusion. The public PR records local tests, browser checks and the release review. The existing Works digest was refreshed only for the new links and asset version.
+Each new path returned its own title, byline, canonical, examples and original-tool link on a protected preview before inclusion in the dedicated Fieldbook sitemap. The public PR records local tests, browser checks and the release review. The existing Works digest was refreshed only for the new links and asset version.
 
 Next compare planner discovery, original-tool clicks and combined search clicks after 28 complete reporting days with the preceding period. Check for displaced visits to the original tools.
 
@@ -35,6 +35,14 @@ The Michigan reporting and citations update in #2515 is live at 8399e3c. The hom
 The pull request records the content, link, date and release checks. This editorial change has no measured traffic or revenue outcome.
 
 Next compare the published biography with the project introductions and test the guide filters.
+
+### 2026-12-30 | Browse regional tools and follow original reporting
+
+The profile update in #2516 is live at 1a009ab. Michigan Birding Daily #10 is live and the archive links to its feed. The Tools directory groups additional destinations by subject. The reporting page links to original stories. The deployment build creates RSS feeds for both directories.
+
+The pull request records the source, browser and release checks. There are no post-release Search Console or AdSense measurements for these changes yet.
+
+Next open a feed item on the live site and compare the link and attribution with the original publication.
 
 ### 2026-12-30 | Michigan 911 reporting and citations
 

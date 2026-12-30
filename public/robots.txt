@@ -28,3 +28,4 @@ Sitemap: https://chrisizworski.com/sitemap-index.xml
 Sitemap: https://chrisizworski.com/national-tools/dark-sky/sitemap.xml
 Sitemap: https://chrisizworski.com/sitemap-up-waterfalls.xml
 Sitemap: https://chrisizworski.com/sitemap-shorefeel-beaches.xml
+Sitemap: https://chrisizworski.com/sitemap-fieldbook.xml

@@ -164,6 +164,7 @@ const lastCommitDate = lastContentCommitDate;
 // it indexes images, not pages, so it has no page dateModified to agree with.
 const SITEMAPS = [
   "sitemap.xml",
+  "sitemap-fieldbook.xml",
   "sitemap-ice-out.xml",
   "sitemap-beaches.xml",
   "sitemap-shorefeel-beaches.xml",

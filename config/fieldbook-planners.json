@@ -494,7 +494,7 @@
     ]
   },
   {
-    "slug": "michigan-ice",
+    "slug": "michigan-ice-report",
     "updated": "2026-12-30",
     "name": "Michigan ice reports",
     "title": "Michigan Ice Report Age Calculator",
@@ -547,10 +547,6 @@
     "related": [
       "great-lakes-buoys",
       "michigan-snow-depth"
-    ],
-    "image": [
-      "https://chrisizworski.com/assets/visual-discovery/michigan-ice-social.jpg",
-      "Ice-covered Tawas Bay, Lake Huron, Michigan, January 2024. Historical NOAA photograph; not current conditions."
     ]
   },
   {
@@ -612,7 +608,7 @@
     ],
     "related": [
       "great-lakes-birding",
-      "michigan-ice"
+      "michigan-ice-report"
     ],
     "image": [
       "https://chrisizworski.com/assets/garden/chris-izworski-garden-photograph-bay-city-michigan.jpg",
@@ -1456,7 +1452,7 @@
     ],
     "related": [
       "great-lakes-buoys",
-      "michigan-ice"
+      "michigan-ice-report"
     ],
     "image": [
       "https://chrisizworski.com/assets/garden/chris-izworski-photographer-garden-scene-august-2024-saginaw-bay.jpg",
@@ -2637,7 +2633,7 @@
     ],
     "related": [
       "saginaw-bay-fishing",
-      "michigan-ice"
+      "michigan-ice-report"
     ],
     "image": [
       "https://chrisizworski.com/assets/garden/chris-izworski-garden-photograph.jpg",
