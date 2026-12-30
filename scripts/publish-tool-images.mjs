@@ -1,4 +1,5 @@
 import {connect} from './related-reading.mjs';
+import {publishReadingGuides} from './reading-guides.mjs';
 import {publishFeeds} from './reader-feeds.mjs';
 import { publishGuides } from './project-guides.mjs';
 import {categoryLinks, linkCategory} from './tool-category-links.mjs';
@@ -57,6 +58,7 @@ function addImage(canonical, image) {
   }
 }
 
+publishReadingGuides({read,write,inspect});
 publishGuides({
   read, write, inspect, addImage, previews: pages,
   bytes: file => fs.readFileSync(path.join(root, file)),

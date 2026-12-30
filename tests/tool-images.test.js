@@ -44,3 +44,24 @@ test('canonical HTML only, preserving identity, other directives, non-HTML scrip
   const other=input.replace(p.canonical,'https://example.org/');
   assert.equal(applyToolImage(other,proxy),other);
 });
+
+test('reference pictures credit the photographer and preserve the original decision', () => {
+  const sources = rows.filter(p=>p.reference);
+  assert.deepEqual(sources.map(p=>p.id).sort(), ['gauley','oregon','price','thunderHole','waterfalls']);
+  for (const p of sources) {
+    const body='<main><button>Show conditions</button></main>';
+    const input='<head><title>Guide</title><meta name="description" content="Today"><link rel="canonical" href="'+p.canonical+'"></head><body>'+body+'<footer></footer></body>';
+    const out=applyToolImage(input,[p]);
+    assert.equal(applyToolImage(out,[p]),out);
+    assert.ok(out.includes(body));
+    assert.ok(out.includes('href="'+p.reference.link+'"'));
+    assert.ok(out.includes('href="'+p.reference.source+'"'));
+    assert.ok(out.includes('content="'+p.image+'"'));
+    assert.equal((out.match(/data-tool-picture/g)||[]).length,1);
+    const page=[...out.matchAll(/<script type="application\/ld\+json">([^]*?)<\/script>/g)]
+      .map(m=>JSON.parse(m[1])).find(o=>o['@type']==='WebPage');
+    assert.equal(page.primaryImageOfPage.creditText,p.reference.credit);
+    assert.equal(page.primaryImageOfPage.creator,undefined);
+    assert.throws(()=>applyToolImage(input,[{...p,reference:{...p.reference,link:'javascript:alert(1)'}}]),/reference/);
+  }
+});

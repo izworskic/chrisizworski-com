@@ -1,3 +1,15 @@
+### 2026-12-30 | National tool photographs and field links
+
+Release #2520 at ae415df is live. Both RSS outputs matched the build. All 279 directory destinations resolved and both reporting pages linked to all 20 original sources. The new links and image metadata were checked on the live tools. Search Console and AdSense direction for the new release is unmeasured.
+
+Add credited reference photos where the tool did not yet offer an image preview. Keep the elk guide aligned with its source project. Follow the original photograph or open one related guide without changing the live result. No changes to controls, data, attribution of other photos, analytics or ads. The PR records checks and source revisions.
+
+The 50 planners from #2521 and the square-foot garden planner now appear in the directory and feed. The directory lists worksheets by activity. Each generated worksheet keeps its own image and original-tool link. The elk sitemap entry follows the date of the photo change.
+
+Comparing the planner links with the live directory and sitemaps added 68 more distinct guide and reference destinations. The tool feed now has 398 links and includes every worksheet and its source. Matching previews cover all 50 worksheets and 50 related field guides plus the national directory. Guide previews are applied at build time, ahead of the project story sections so both steps can be rerun. The winter trips guide replaces a broken default image. The historic bridge span is from the Library of Congress collection (Joe Elliot, 1995), and the Perseid exposure is by NASA photographer Bill Ingalls (2021).
+
+Next verify the photographic credits and next links on the public national guides.
+
 ### 2026-12-30 | Standalone Fieldbook comparisons
 
 Release #2519 restored the actual Skyway date in production. The Fieldbook now pairs each of 50 project entries with a printable, two-case worksheet. Visitors can test their own dates, distances or observations and see what changes, with an explanation of Chris Izworski’s work and direct links to the original tools. The main tools still own the current answer. No feeds, product mirrors, redirects, storage, ad logic or tracking changes. No measured traffic or revenue lift.

@@ -37,6 +37,20 @@ test('directory subscriptions use one canonical per tool and XML-safe text',asyn
   }
   const sample={...channels()[0],rows:[{title:'Wet & windy <today>',url:origin+'water/'}]};
   assert.match(rss(sample),/Wet &amp; windy &lt;today&gt;/);
+  const {pages,route} = require('../scripts/fieldbook-pages.cjs');
+  for (const worksheet of pages) {
+    const link = route(worksheet);
+    assert.ok(urls.has(normalize(link)),link);
+    assert.ok(urls.has(normalize(worksheet.url)),worksheet.url);
+    const guide = read('public'+link+'index.html');
+    assert.ok(guide.includes('href="'+origin+'tools/feed.xml"'));
+    assert.ok(guide.includes('href="'+worksheet.url+'"'));
+  }
+  const guides=read('public/tools/index.html').split('id="browse-field-guides"')[1].split('id="fieldbook-comparisons"')[0];
+  const destinations=links(guides);
+  assert.ok(destinations.size>=68);
+  for (const url of destinations) assert.ok(urls.has(url),url);
+  assert.ok(urls.has(normalize('https://garden.chrisizworski.com/')));
   assert.ok(urls.has(normalize(origin+'melvin-price/')));
   assert.ok(!urls.has(normalize(origin+'national-tools/melvin-price-live/')));
 });
@@ -51,5 +65,22 @@ test('contextual links keep the decision, the sources and existing anchors intac
     assert.equal(next,connect(next,id,registry),id);
     assert.ok(links(next).has(normalize(registry.tools.find(x=>x.id===to).canonical)),id);
     assert.equal(next.replace(/\n<p data-reader-next[^]*?<\/p>\n/,''),before,id);
+  }
+});
+
+test('guide metadata survives regeneration without changing body, source or calculations', async()=>{
+  const {previewForGuide}=await import('../scripts/reading-guides.mjs');
+  const pages=JSON.parse(read('config/reading-guides.json')).filter(g=>g.preview);
+  assert.equal(pages.length,51);
+  for(const g of pages) {
+    const src=read(g.file || 'public'+g.path+(g.path.endsWith('/')?'index.html':''));
+    const out=previewForGuide(src,g);
+    assert.equal(out.slice(out.indexOf('</head>')),src.slice(src.indexOf('</head>')),g.path);
+    assert.equal((out.match(/"og:image"/g)||[]).length,1,g.path);
+    assert.equal((out.match(/"twitter:image"/g)||[]).length,1,g.path);
+    assert.ok(out.includes('type="application/rss+xml"'),g.path);
+    assert.equal(previewForGuide(out,g),out,g.path);
+    assert.throws(()=>previewForGuide(src,{...g,path:'/wrong-path/'}),/canonical/);
+    assert.throws(()=>previewForGuide(out,{...g,preview:origin+'changed.jpg'}),/Review changed/);
   }
 });
