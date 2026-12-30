@@ -1,3 +1,9 @@
+### 2026-12-30 | Skyway sitemap date after the Fieldbook release
+
+Release #2518 is live at 6555e0c. Production served all 50 distinct project notes and original destinations, plus 14 individual worksheets and their return links. The build inserted the Skyway entry using a fixed December 22 date although the live guide was updated on December 30. The generator now reads its canonical WebPage date. The PR covers insertion, replacement and invalid dates. No tool decision, live source, ad or visitor interface changes. No traffic or revenue effect measured.
+
+Next verify the generated Skyway sitemap date against the production page.
+
 ### 2026-12-30 | A Fieldbook for the Projects page
 
 Release #2517 is live at b44d955. The 14 original guides served their own credited worksheet, chapter link and canonical address in production. The release check flagged seven older modification dates. The follow-up uses the actual December 30 content change for the affected pages and corresponding sitemap entries.
