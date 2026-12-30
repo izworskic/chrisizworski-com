@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- GitHub Pages cross-submission. Keep page and image locations in sync with https://izworskic.github.io/sitemap.xml. Dates belong to the original feed. -->
+<urlset xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://izworskic.github.io/</loc>
+    <image:image><image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-backpacking-by-water.webp</image:loc></image:image></url>
+  <url><loc>https://izworskic.github.io/about/</loc>
+    <image:image><image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-riverbank-catch.webp</image:loc></image:image>
+    <image:image><image:loc>https://izworskic.github.io/images/chris-izworski-portrait.webp</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-zone-6a-garden-september-2023-bay-city.jpg</image:loc></image:image></url>
+  <url><loc>https://izworskic.github.io/911/</loc>
+    <image:image><image:loc>https://chrisizworski.com/assets/portraits/chris-izworski.webp</image:loc></image:image>
+    <image:image><image:loc>https://izworskic.github.io/911/chris-izworski-call-outcomes.svg</image:loc></image:image></url>
+  <url><loc>https://izworskic.github.io/projects/</loc>
+    <image:image><image:loc>https://izworskic.github.io/images/freighter-in-the-last-light.jpg</image:loc></image:image></url>
+  <url><loc>https://izworskic.github.io/writing/</loc>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-seed-saving-garden.jpg</image:loc></image:image></url>
+  <url><loc>https://izworskic.github.io/saginaw-bay/</loc>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-photograph-bay-city-michigan.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-seed-saving-garden.jpg</image:loc></image:image></url>
+  <url><loc>https://izworskic.github.io/911/michigan-calls/</loc>
+    <image:image><image:loc>https://izworskic.github.io/911/michigan-calls/michigan-911-call-mix.png</image:loc></image:image></url>
+  <url><loc>https://izworskic.github.io/saginaw-bay/notebook/</loc>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-garden-photograph.jpg</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/garden/chris-izworski-striped-caterpillar-dill-2026.webp</image:loc></image:image>
+    <image:image><image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-riverbank-catch.webp</image:loc></image:image></url>
+</urlset>
