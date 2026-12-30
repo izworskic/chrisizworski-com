@@ -67,7 +67,10 @@ test('indexing, creator identity, navigation, and search intent are protected', 
   assert.equal(nodes.find(x => x['@type'] === 'Person')?.['@id'], 'https://chrisizworski.com/#person');
   assert.equal(nodes.find(x => x['@type'] === 'CollectionPage')?.author?.['@id'], 'https://chrisizworski.com/#person');
   assert.equal(nodes.find(x => x['@type'] === 'ItemList')?.numberOfItems, 20);
-  assert.match(sitemap, /<loc>https:\/\/chrisizworski.com\/michigan-destinations\/<\/loc>\s*<lastmod>2026-11-23<\/lastmod>/);
+  const modified = nodes.find(x => x['@type'] === 'CollectionPage').dateModified;
+  assert.match(modified, /^\d{4}-\d{2}-\d{2}$/);
+  assert.ok(modified >= '2026-12-29' && modified <= new Date().toISOString().slice(0,10));
+  assert.equal(sitemap.match(/<loc>https:\/\/chrisizworski\.com\/michigan-destinations\/<\/loc>\s*<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/)?.[1], modified);
   assert.match(tools, /href="\/michigan-destinations\/"/);
   const node = registry.tools.find(x => x.id === 'michigan-adventure-finder');
   assert.equal(node.canonical, 'https://chrisizworski.com/michigan-destinations/');

@@ -89,6 +89,7 @@ export function renderJsonLd(companies, dateModified) {
         name: 'Free Seed Catalogs to Request Now',
         description: "How to get each seed company's catalog: free print, paid print or a downloadable copy, with request pages checked every week.",
         datePublished: '2026-12-01',
+        hasPart: { '@id': 'https://chrisizworski.com/seed-catalogs/#field-photographs' },
         dateModified,
         author: { '@id': 'https://chrisizworski.com/#person' },
         publisher: { '@id': 'https://chrisizworski.com/#person' },
