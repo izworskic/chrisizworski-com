@@ -71,9 +71,9 @@ test('contextual links keep the decision, the sources and existing anchors intac
 test('guide metadata survives regeneration without changing body, source or calculations', async()=>{
   const {previewForGuide}=await import('../scripts/reading-guides.mjs');
   const pages=JSON.parse(read('config/reading-guides.json')).filter(g=>g.preview);
-  assert.equal(pages.length,50);
+  assert.equal(pages.length,51);
   for(const g of pages) {
-    const src=read('public'+g.path+(g.path.endsWith('/')?'index.html':''));
+    const src=read(g.file || 'public'+g.path+(g.path.endsWith('/')?'index.html':''));
     const out=previewForGuide(src,g);
     assert.equal(out.slice(out.indexOf('</head>')),src.slice(src.indexOf('</head>')),g.path);
     assert.equal((out.match(/"og:image"/g)||[]).length,1,g.path);

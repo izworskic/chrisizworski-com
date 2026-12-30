@@ -53,7 +53,7 @@
   {"path": "/national-tools/planting/dig-dahlias/", "title": "Lifting dahlia tubers"},
   {"path": "/national-tools/planting/cover-crops/", "title": "Choosing a cover crop"},
   {"path": "/national-tools/planting/prune-hydrangeas/", "title": "Pruning hydrangeas"},
-  {"path": "/national-tools/", "title": "U.S. outdoor tools"},
+  {"path": "/national-tools/", "title": "U.S. outdoor tools", "file": "public/synced-national-tools/index.html", "preview": "https://chrisizworski.com/assets/beach-report/sleeping-bear-beach-nps.jpg", "alt": "Lake Michigan shoreline at Sleeping Bear Dunes National Lakeshore"},
   {"path": "/national-tools/water/", "title": "Waterfalls and river trips"},
   {"path": "/national-tools/fall/", "title": "Fall color and frost"},
   {"path": "/national-park-phenomena-field-guide/", "title": "Seasonal events in national parks", "preview": "https://chrisizworski.com/assets/national-park-phenomena/yosemite-horsetail-firefall.jpg", "alt": "Horsetail Fall in the evening light at Yosemite National Park"},

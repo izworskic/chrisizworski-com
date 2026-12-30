@@ -58,6 +58,7 @@ function addImage(canonical, image) {
   }
 }
 
+publishReadingGuides({read,write,inspect});
 publishGuides({
   read, write, inspect, addImage, previews: pages,
   bytes: file => fs.readFileSync(path.join(root, file)),
@@ -66,5 +67,4 @@ if (inspect && sitemap!==read('public/image-sitemap.xml')) throw Error('Tool ima
 if (!inspect) write('public/image-sitemap.xml',sitemap);
 console.log('Canonical tool previews checked for '+pages.length+' static pages and '+proxy.length+' shell records.');
 
-publishReadingGuides({read,write,inspect});
 publishFeeds(inspect);

@@ -6,7 +6,7 @@ Add credited reference photos where the tool did not yet offer an image preview.
 
 The 50 planners from #2521 and the square-foot garden planner now appear in the directory and feed. The directory lists worksheets by activity. Each generated worksheet keeps its own image and original-tool link. The elk sitemap entry follows the date of the photo change.
 
-Comparing the planner links with the live directory and sitemaps added 68 more distinct guide and reference destinations. The tool feed now has 398 links and includes every worksheet and its source. Matching previews cover all 50 worksheets and 50 related field guides. The winter trips guide replaces a broken default image. The historic bridge span is from the Library of Congress collection (Joe Elliot, 1995), and the Perseid exposure is by NASA photographer Bill Ingalls (2021).
+Comparing the planner links with the live directory and sitemaps added 68 more distinct guide and reference destinations. The tool feed now has 398 links and includes every worksheet and its source. Matching previews cover all 50 worksheets and 50 related field guides plus the national directory. Guide previews are applied at build time, ahead of the project story sections so both steps can be rerun. The winter trips guide replaces a broken default image. The historic bridge span is from the Library of Congress collection (Joe Elliot, 1995), and the Perseid exposure is by NASA photographer Bill Ingalls (2021).
 
 Next verify the photographic credits and next links on the public national guides.
 

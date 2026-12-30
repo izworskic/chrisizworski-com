@@ -36,7 +36,7 @@ export function previewForGuide(html,{path,preview,alt,replace}) {
 export function publishReadingGuides({read,write,inspect}) {
   for(const guide of JSON.parse(read('config/reading-guides.json'))) {
     if(!guide.preview) continue; // Routed tools publish in their own projects.
-    const file='public'+guide.path+(guide.path.endsWith('/')?'index.html':'');
+    const file=guide.file || 'public'+guide.path+(guide.path.endsWith('/')?'index.html':'');
     const src=read(file);
     const output=previewForGuide(src,guide);
     if(inspect && src!==output) throw Error('Guide preview missing on '+guide.path);
