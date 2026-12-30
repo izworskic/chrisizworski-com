@@ -1,3 +1,11 @@
+### 2026-12-30 | Michigan 911 reporting and citations
+
+The outdoor photo comparison in #2514 is live at c7dd295. The press and news pages now lead readers to the newspaper accounts of the Bay and Saginaw County appointments. Two 2011 reports cover river flooding and the start of Bay Alerts. The citation file has 20 distinct stories from five outlets and links to the original publications.
+
+Local checks covered the source catalog, all 20 imported references and 15 pages on phone and desktop screens. The pull request tracks the release checks and deployment. Search Console and AdSense were not used to measure this release. Its effect on discovery is unmeasured.
+
+Next check the published citation download against the original newspaper and broadcast links after deployment.
+
 ### 2026-12-30 | Cropping outdoor photographs
 
 The six journal notes in #2513 are live at b55e5be. A new guide lets a reader compare the full frame with a tighter crop on twelve photographs. The journal remains the home of the originals. Nine related pages show ten photographs with captions and credits. Nine guide and project pages link to individual comparisons. Four pages now allow large image previews.
