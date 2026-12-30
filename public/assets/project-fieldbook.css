@@ -1,0 +1,46 @@
+#fieldbook {margin:0 0 2rem;color:#193d34;background:#fffcf5;border:1px solid #b9c9bc;border-radius:10px}
+#fieldbook,#fieldbook .fb-guide {scroll-margin-top:1rem}
+#fieldbook [hidden]{display:none!important}
+#fieldbook * {min-width:0}
+#fieldbook summary{display:list-item;cursor:pointer;list-style-position:inside}
+#fieldbook summary::marker{color:#7b5321;font-size:.88em}
+#fieldbook>summary{color:#fff9ed;background:#164e40;border-radius:9px;padding:1rem 1.15rem;line-height:1.5}
+#fieldbook>summary::marker{color:#efd49c}
+#fieldbook>summary strong{font-size:1.4rem}
+#fieldbook>summary span{display:inline-block;margin-left:1rem;color:#f4ecd9;font:500 .96rem/1.5 system-ui,sans-serif}
+#fieldbook[open]>summary{border-radius:9px 9px 0 0}
+#fieldbook a{color:#125546;text-underline-offset:3px}
+#fieldbook :focus-visible{outline:3px solid #a1541a;outline-offset:3px}
+#fieldbook .fb-intro{padding:1rem 1.1rem;line-height:1.55}
+#fieldbook .fb-filter,#fieldbook .fb-values{display:grid;gap:.75rem;align-items:end}
+#fieldbook .fb-filter{grid-template-columns:1.5fr 1fr auto;background:#f1eee2;padding:1rem 1.1rem}
+#fieldbook .fb-filter p{grid-column:1/-1;font:600 .9rem/1.45 system-ui,sans-serif}
+#fieldbook label{display:block;font:600 .89rem/1.4 system-ui,sans-serif}
+#fieldbook input,#fieldbook select,#fieldbook button{display:block;padding:.52rem .65rem;background:white;font:400 1rem/1.4 system-ui,sans-serif;border:1px solid #698476;color:#143c30;border-radius:5px;min-height:46px}
+#fieldbook input,#fieldbook select{width:100%;max-width:100%;margin-top:.35rem}
+#fieldbook button{cursor:pointer;font-size:.92rem;font-weight:600}
+#fieldbook button:disabled{cursor:default;border-color:#b4c2b9;background:transparent;color:#53655e}
+#fieldbook .fb-index{padding:0 1.1rem}
+#fieldbook .fb-guide{border-bottom:1px solid #dbdccf}
+#fieldbook .fb-guide:last-child{border-bottom:0}
+#fieldbook .fb-guide summary{font-size:1.15rem;line-height:1.45;font-weight:700;padding:1rem 0}
+#fieldbook .fb-guide summary:hover,#fieldbook button:enabled:hover{color:#784516;text-decoration:underline}
+#fieldbook .fb-guide[open]>summary{font:700 .92rem/1.5 system-ui,sans-serif;color:#76501d;padding-bottom:.5rem}
+#fieldbook h3{font-size:1.55rem;color:#153d33;line-height:1.2}
+#fieldbook .fb-content{padding-bottom:1.15rem;line-height:1.55}
+#fieldbook .fb-content p{margin-top:.68rem}
+#fieldbook p.fb-origin{margin:1.1rem 0;padding-left:1rem;border-left:3px solid #b7863e;color:#4d3e2b}
+#fieldbook .fb-plan{background:#edf3ec;border-radius:.5rem;padding:1rem;font:400 .95rem/1.52 system-ui,sans-serif}
+#fieldbook h4{font:700 1.2rem/1.25 Georgia,serif}
+#fieldbook .fb-values{grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr));margin:1rem 0}
+#fieldbook output{display:block;font-weight:650;white-space:pre-line;line-height:1.55;border-top:1px solid #9fb9aa;padding:.85rem 0;font-variant-numeric:tabular-nums}
+#fieldbook .fb-actions{display:flex;gap:.65rem;flex-wrap:wrap}
+#fieldbook .fb-more{font-size:.98rem}
+@media(max-width:620px){
+  #fieldbook>summary span{display:block;margin:.25rem 0 0}
+  #fieldbook .fb-filter{grid-template-columns:1fr auto}
+  #fieldbook .fb-filter label:first-child{grid-column:1/-1}
+  #fieldbook h3{font-size:1.38rem}
+}
+@media(max-width:375px){#fieldbook .fb-filter{grid-template-columns:1fr}}
+@media print{#fieldbook .fb-guide:not([open]),#fieldbook .fb-filter,#fieldbook .fb-actions,#fieldbook .fb-more{display:none}}

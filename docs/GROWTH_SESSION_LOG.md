@@ -1,3 +1,11 @@
+### 2026-12-30 | A Fieldbook for the Projects page
+
+Release #2517 is live at b44d955. The 14 original guides served their own credited worksheet, chapter link and canonical address in production. The release check flagged seven older modification dates. The follow-up uses the actual December 30 content change for the affected pages and corresponding sitemap entries.
+
+The existing Projects page gains a searchable Fieldbook covering 50 tools by Chris Izworski. Choosing a question reveals a specific project note, a link to the current tool and a calculation. Browser inputs stay out of URLs and the worksheet sends no data. The 14 individual worksheets link to their own entry. All original sources and primary answers remain available. No new public pages, feeds, ads, tracking or build steps. Selection used recent Search Console reports, with no measured traffic or revenue impact and no AdSense comparison. The PR tracks checks and release.
+
+Next compare requests for the existing guide URLs after a complete reporting window.
+
 ### 2026-12-30 | Practical worksheets for existing guides
 
 The preceding guide and biography release is on main at 1a009ab. This change adds optional calculations and a short account of Chris Izworski’s work at the point where a reader can use it. It keeps the original decision, sources, titles, canonical addresses, photographs and ad configuration. No new public pages or data feeds.

@@ -89,4 +89,12 @@
     update();
     controls.hidden = false;
   }
+  // A direct link to the worksheet should also reveal its fields and creator note.
+  function showWorksheet() {
+    if (location.hash !== '#field-worksheet') return;
+    const sheet = document.querySelector('details[data-ci-worksheet]#field-worksheet');
+    if (sheet) sheet.open = true;
+  }
+  window.addEventListener('hashchange', showWorksheet);
+  showWorksheet();
 })();
