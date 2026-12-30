@@ -1,0 +1,15 @@
+details.ciw {display:block; box-sizing:border-box; background:#f5f7f2; color:#173e35; font:normal 1rem/1.5 system-ui,sans-serif; text-align:left; max-width:54rem; margin:1.5rem auto; border:1px solid #c0d1c9; border-left:4px solid #19604f; border-radius:8px; padding:0; grid-column:1/-1; overflow-wrap:anywhere; color-scheme:light}
+details.ciw * {box-sizing:border-box; min-width:0}
+details.ciw summary {display:list-item; cursor:pointer; list-style:revert; padding:1rem; font:700 1.05rem/1.45 system-ui,sans-serif; color:#173e35; background:none}
+details.ciw summary::after {content:none}
+details.ciw .ciw-body {padding:0 1rem 1rem}
+details.ciw p, details.ciw label {font:inherit; color:inherit; text-transform:none; margin:.4rem 0 .85rem; letter-spacing:normal}
+details.ciw a {color:#125646; text-decoration:underline; text-underline-offset:3px}
+details.ciw .ciw-grid {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(13rem,100%),1fr)); gap:.75rem; align-items:end}
+details.ciw label {display:block; font-weight:650; font-size:.93rem; margin:0}
+details.ciw input {display:block; margin:.3rem 0 0; font:400 1rem/1.4 system-ui,sans-serif; width:100%; min-height:46px; background:white; color:#163932; border:1px solid #728d80; border-radius:.35rem; padding:.55rem}
+details.ciw :focus-visible {outline:3px solid #905123; outline-offset:2px}
+details.ciw output {display:block; background:#e0eee6; color:#123e31; font-weight:650; margin-top:.8rem; padding:.75rem; border-radius:5px}
+details.ciw button {color:#125646; background:none; border:none; padding:.4rem 0; min-height:44px; font:inherit; text-decoration:underline; cursor:pointer}
+details.ciw p.ciw-credit {font-size:.93rem; margin:.7rem 0 0; padding-top:.8rem; border-top:1px solid #c0d1c9}
+details.ciw [hidden] {display:none!important}

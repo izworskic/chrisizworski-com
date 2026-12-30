@@ -1,3 +1,11 @@
+### 2026-12-30 | Practical worksheets for existing guides
+
+The preceding guide and biography release is on main at 1a009ab. This change adds optional calculations and a short account of Chris Izworski’s work at the point where a reader can use it. It keeps the original decision, sources, titles, canonical addresses, photographs and ad configuration. No new public pages or data feeds.
+
+The pull request tracks verification and deployment. Recent Search Console reports helped select the pages. Topic searches were evident, while author-query coverage was inconclusive. No AdSense comparison or release effect is claimed. No known primary-answer regression in local checks.
+
+Next check the published worksheet controls and their project links on a phone.
+
 ### 2026-12-30 | Current work and field guides
 
 The Michigan reporting and citations update in #2515 is live at 8399e3c. The homepage, biography and short press bios now introduce the Great Lakes tools, photography, garden and current role at Prepared. The guide opens with outdoor topics. The dated career record and original reporting remain available. The same author description accompanies the field guides.

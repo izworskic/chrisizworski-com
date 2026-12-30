@@ -280,6 +280,8 @@ footer{text-align:center;padding:18px;border-top:1px solid var(--border);font-si
 </script>
 <meta name="robots" content="max-image-preview:large">
 <link rel="stylesheet" href="/assets/author-notes.css">
+<link rel="stylesheet" href="/assets/field-worksheets.css?v=1">
+<script defer src="/assets/field-worksheets.js?v=1"></script>
 </head>
 <body data-analytics-page="great-lakes-birding">
 <header class="site-header"><p class="site-title"><a href="/">Chris Izworski</a></p></header>
@@ -373,6 +375,24 @@ footer{text-align:center;padding:18px;border-top:1px solid var(--border);font-si
 </tbody>
 </table>
 </div>
+<details class="ciw" data-ci-worksheet="count" id="field-worksheet">
+  <summary>How do two mornings of birding compare?</summary>
+  <div class="ciw-body">
+    <p>Count the same species from a fixed viewpoint. Divide the number seen by minutes watched, then multiply by 60. Keep a note of wind, visibility and any flocks you might have counted twice.</p>
+    <div class="ciw-panel" hidden>
+      <div class="ciw-grid">
+        <label>First count<input type="number" min="0" max="100000" step="1" inputmode="numeric"></label>
+        <label>First visit (min)<input type="number" min="1" max="1440" step="1" inputmode="numeric"></label>
+        <label>Second count<input type="number" min="0" max="100000" step="1" inputmode="numeric"></label>
+        <label>Second visit (min)<input type="number" min="1" max="1440" step="1" inputmode="numeric"></label>
+      </div>
+      <output aria-live="polite"></output>
+      <button type="button">Clear entries</button>
+    </div>
+    <p class="ciw-credit"><a href="/chris-izworski-works/#bay-watch">Chris Izworski</a> photographed flocks over Saginaw Bay and wrote about a morning watching cormorants. Recording how long you watched makes two shoreline counts easier to compare.</p>
+  </div>
+</details>
+
 <h2>Top Michigan Birding Hotspots</h2>
 <div class="bird-table" role="region" aria-label="Top Michigan Birding Hotspots" tabindex="0">
 <table>

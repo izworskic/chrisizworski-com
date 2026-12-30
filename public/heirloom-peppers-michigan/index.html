@@ -228,6 +228,8 @@ tr:last-child td{border-bottom:none}
 <script defer src="/assets/tool-engagement.js"></script>
 <link rel="stylesheet" href="/assets/garden-tools/garden-path.css?v=20261215">
 <link rel="stylesheet" href="/assets/garden-tools/garden-notebook.css?v=20261219">
+<link rel="stylesheet" href="/assets/field-worksheets.css?v=1">
+<script defer src="/assets/field-worksheets.js?v=1"></script>
 </head>
 <body class="fvfu" data-analytics-page="heirloom-peppers-michigan">
 <nav class="farm-path" aria-label="Michigan garden">
@@ -377,6 +379,22 @@ Peppers want ten weeks of indoor growing before they go outside, and I have lear
 </div>
 
 <p>From the Freighter View Farms journal: <a href="https://freighterviewfarms.com/2026/02/17/the-onion-trays-and-the-long-light-of-february/" target="_blank" rel="noopener">The Onion Trays and the Long Light of February</a> and <a href="https://freighterviewfarms.com/2026/06/02/the-garden-is-in-and-the-season-turns/" target="_blank" rel="noopener">The Garden Is In, and the Season Turns</a>.</p>
+
+<details class="ciw" data-ci-worksheet="peppers" id="field-worksheet">
+  <summary>When might these peppers turn color?</summary>
+  <div class="ciw-body">
+    <p>Find the stage the seed packet describes. Use days from transplant to full color for a ripe pepper, or the green picking date if that is your goal. Add those days to the date you set the plant outdoors.</p>
+    <div class="ciw-panel" hidden>
+      <div class="ciw-grid">
+        <label>Outdoor transplant day<input type="date"></label>
+        <label>Days to the chosen stage<input type="number" min="1" max="365" step="1" inputmode="numeric"></label>
+      </div>
+      <output aria-live="polite"></output>
+      <button type="button">Clear entries</button>
+    </div>
+    <p class="ciw-credit"><a href="/chris-izworski-works/#garden-season">Chris Izworski</a> photographed his Shishito harvest and wrote about saving the seeds at Freighter View Farms. Tracking the green and ripe stages separately helps explain what a packet’s maturity date means.</p>
+  </div>
+</details>
 
 <h2>Saving Seeds from Heirloom Peppers</h2>
 

@@ -26,6 +26,8 @@
 <script defer src="./approach.js?v=20261204-report-evidence"></script>
 <script defer src="/assets/ship-watch-live-map.js?v=20261204-report-evidence"></script>
 <noscript><style>.live-watch[data-ship-watch],[data-live-park],[data-js-only]{display:none!important}</style></noscript>
+<link rel="stylesheet" href="/assets/field-worksheets.css?v=1">
+<script defer src="/assets/field-worksheets.js?v=1"></script>
 </head>
 <body data-analytics-page="marquette-ore-dock">
 <a class="skip" href="#main">Skip to Marquette Ore Dock Ship Watch</a>
@@ -105,6 +107,24 @@
   <p>The cargo is taconite. After mining, the ore is crushed and the iron separated out, then mixed with a binder, rolled into balls about an inch across and fired in a kiln at more than 2,000 degrees Fahrenheit. Cliffs owns and operates the dock; its Upper Peninsula mines feed it.</p>
   <p class="note">Sources: <a href="https://www.interlochenpublicradio.org/michigan-arts-culture/2015-09-01/marquette-ore-docks-a-reminder-of-the-citys-maritime-and-mining-heritage">Interlochen Public Radio</a> (pockets, capacity, owner); <a href="https://clui.org/ludb/site/marquette-lsi-railroad-ore-dock">Center for Land Use Interpretation</a> (Tilden Mine); <a href="https://michiganrailroads.com/stations-locations/116-marquette-county-52/629-marquette-county-ore-docks/7364-presque-isle-mi-ls-i-1912-concrete-dock">Michigan Railroads</a> (height, pockets); <a href="https://www.travelmarquette.com/blog/post/oredocks/">Travel Marquette</a> (taconite).</p>
 </section>
+
+<details class="ciw" data-ci-worksheet="watch" id="field-worksheet">
+  <summary>When should I head to Presque Isle to watch a ship?</summary>
+  <div class="ciw-body">
+    <p>Start with your estimate for the Upper Harbor dock in Eastern time. Subtract your drive, the walk from the lot and your preferred margin. Check access and the latest ship position before leaving. Use local clock times on a day without a clock change.</p>
+    <div class="ciw-panel" hidden>
+      <div class="ciw-grid">
+        <label>Estimated passage<input type="time"></label>
+        <label>Drive (min)<input type="number" min="0" max="720" step="1" inputmode="numeric"></label>
+        <label>Park and walk (min)<input type="number" min="0" max="720" step="1" inputmode="numeric"></label>
+        <label>Time to spare (min)<input type="number" min="0" max="720" step="1" inputmode="numeric"></label>
+      </div>
+      <output aria-live="polite"></output>
+      <button type="button">Clear entries</button>
+    </div>
+    <p class="ciw-credit"><a href="/chris-izworski-works/#ship-watch">Chris Izworski</a>’s Marquette watch separates the working Upper Harbor dock from the old structure downtown. The approach map helps visitors follow a ship bound for the working pier.</p>
+  </div>
+</details>
 
 <section aria-labelledby="season-title">
   <h2 class="sh" id="season-title">Shipping season</h2>

@@ -105,6 +105,8 @@ p{font-size:1rem;color:#444;margin-bottom:16px}
 <link rel="stylesheet" href="/assets/garden-tools/fvf-universe.css?v=20261113c">
 <link rel="stylesheet" href="/assets/garden-tools/garden-path.css?v=20261215">
 <link rel="stylesheet" href="/assets/garden-tools/garden-notebook.css?v=20261219">
+<link rel="stylesheet" href="/assets/field-worksheets.css?v=1">
+<script defer src="/assets/field-worksheets.js?v=1"></script>
 </head>
 <body class="fvfu">
 <nav class="farm-path" aria-label="Michigan garden">
@@ -180,7 +182,23 @@ p{font-size:1rem;color:#444;margin-bottom:16px}
     </div>
   </div>
 
-  <h2>What to Bring to a Seed Swap</h2>
+  <details class="ciw" data-ci-worksheet="seeds" id="field-worksheet">
+  <summary>What should I write on a seed swap packet?</summary>
+  <div class="ciw-body">
+    <p>Label the variety, harvest year and test date. Divide sprouts by seeds tested, then multiply by 100. Include the sample size beside the percentage so the next gardener knows how much you tested.</p>
+    <div class="ciw-panel" hidden>
+      <div class="ciw-grid">
+        <label>Seeds tested<input type="number" min="1" max="100000" step="1" inputmode="numeric"></label>
+        <label>Seeds that sprouted<input type="number" min="0" max="100000" step="1" inputmode="numeric"></label>
+      </div>
+      <output aria-live="polite"></output>
+      <button type="button">Clear entries</button>
+    </div>
+    <p class="ciw-credit"><a href="/chris-izworski-works/#garden-season">Chris Izworski</a>’s Freighter View Farms photographs show handwritten seed labels and packets saved from his garden. A test date and sprout count add a useful detail for anyone sharing seed.</p>
+  </div>
+</details>
+
+<h2>What to Bring to a Seed Swap</h2>
   <div class="what-to-bring">
     <p>Seed swaps run on reciprocity. The more you bring, the better your access to rare varieties. For Zone 6a Michigan gardeners, the most traded and valued seeds are:</p>
     <ul class="resource-list">
