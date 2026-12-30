@@ -68,11 +68,18 @@ test('the source lists take readers to public records and original reporting', (
   const directory = readFileSync('public/llms.txt', 'utf8');
   const roster = content('chris-izworski-public-records');
   const forum = 'https://www.michigan.gov/msp/divisions/911committee/911-technology-forum/agenda';
-  assert.ok(links(roster).includes(forum));
-  assert.match(roster, /10 a.m. session/);
+  const active = 'https://www.michigan.gov/msp/divisions/911committee/emerging-technology';
+  const committee = content('chris-izworski-michigan-911-committee');
+  assert.ok(links(roster).includes(active) && links(committee).includes(active));
+  assert.match(committee, /September 2026 Technology Forum agenda/);
+  assert.match(committee, /original agenda link has expired/);
+  assert.ok(!sources.includes(forum) && !directory.includes(forum));
+  for (const slug of ['chris-izworski-michigan-911-committee', 'chris-izworski-public-records']) {
+    assert.ok(!read(slug).includes(forum), slug);
+  }
   assert.equal(sources.length, new Set(sources).size);
   const reports = links(content(local)).filter(url => url.startsWith('https://www.mlive.com/'));
-  for (const url of [file, forum, ...reports]) {
+  for (const url of [file, active, ...reports]) {
     assert.ok(sources.includes(url), url);
     assert.ok(directory.includes(url), url);
   }

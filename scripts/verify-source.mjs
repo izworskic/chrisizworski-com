@@ -588,8 +588,8 @@ const committedDriftHashEntries = [
   ["/great-lakes-beaches/wenonah-park/", "fe2d6383afbd88ca0249617bc1214b2caf1bae6d5d8fedf25bcca91c148a2325"],
   ["/great-lakes-beaches/whitefish-point/", "74db52b313c7f5ed7d0e48da942e2a00bcf26806cad3fcfe5e174fd1f68e9dd4"],
   ["/great-lakes-beaches/wilderness-state-park/", "5caea63bf19bea813d01fa935317acd020edfcd0c8e41357af67c1dc35c9802e"],
-  // Dec 30 2026. Only lastmod changed on 17 reviewed pages. The URL list is identical.
-  ["/sitemap-reputation.xml", "cfb560c3a4afbfafe20d316e2e8303f5ab2f9f5e9a1758aa45450e30a6ddda45"],
+  // Dec 30 2026. Only lastmod changed on 18 reviewed pages. The URL list is identical.
+  ["/sitemap-reputation.xml", "31dce7532960e99e6d0a35ed5672fc508fecd1a5c4b8b9f1510df6dea850f178"],
   // Dec 9 2026: repinned after the page-specific social preview image correction; page copy is unchanged.
   ["/zone-6a-planting-calendar/", "091ce902c945734ff144c9809116b2d8e5ffdd37a4a0a4267a757c17e47d80ca"],
   ["/great-lakes-beaches/ludington-state-park/", "0bf715840798576ecf6dec3cc4cbeb5a0d895dc619f57b6160f809d31606ec5e"],
