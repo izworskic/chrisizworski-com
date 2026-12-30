@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-25",
+  "version": "2026-12-29",
   "entity": {
     "name": "Chris Izworski",
     "canonical_person_id": "https://chrisizworski.com/#person",
@@ -306,7 +306,7 @@
       "name": "Michigan Trout Report",
       "url": "https://michigantroutreport.com/",
       "profile_url": "https://michigantroutreport.com/chris-izworski",
-      "field_notes_url": "https://michigantroutreport.com/chris-izworski-michigan-trout-field-notes",
+      "field_notes_url": "https://michigantroutreport.com/how-to-read-michigan-trout-water/#au-sable",
       "authored_guide_url": "https://michigantroutreport.com/how-to-read-michigan-trout-water/",
       "creator_id": "https://chrisizworski.com/#person"
     },
