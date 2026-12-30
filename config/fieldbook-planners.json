@@ -1,0 +1,3081 @@
+[
+  {
+    "slug": "heirloom-tomatoes-michigan",
+    "updated": "2026-12-30",
+    "name": "Michigan heirloom tomatoes",
+    "title": "Michigan Heirloom Tomato Harvest Planner",
+    "category": "Garden",
+    "question": "How much of a head start does an earlier transplant buy you?",
+    "url": "https://chrisizworski.com/heirloom-tomatoes-michigan/",
+    "key": "heirloom-tomatoes-michigan",
+    "chapter": "garden-season",
+    "story": "At Freighter View Farms in Bay City, Chris Izworski grew nine tomato varieties side by side. Mortgage Lifter kept producing through a wet July. That kind of steady harvest matters when the goal is a batch of salsa.",
+    "mode": "tomatoes",
+    "examples": [
+      [
+        "Early bed",
+        [
+          "2027-05-24"
+        ]
+      ],
+      [
+        "Later bed",
+        [
+          "2027-06-07"
+        ]
+      ]
+    ],
+    "example": "Two beds planted two weeks apart shift the estimated first picks by 14 days. That gap could give you tomatoes for the table while you wait for enough ripe fruit to fill the canner.",
+    "advice": "Try the same variety in both beds. Mark the first ripe tomato and the first day you could pick a full bowl. Those dates answer two different garden questions.",
+    "steps": [
+      [
+        "Compare varieties",
+        "tomato-varieties",
+        "Stupice takes roughly 52–60 days after transplanting. Cherokee Purple takes about 80. A cool spell can move both dates back."
+      ],
+      [
+        "Plan a salsa batch",
+        "field-note",
+        "A first ripe tomato is enough for a sandwich. For salsa, note when several plants start giving you ripe fruit on the same day."
+      ]
+    ],
+    "checks": [
+      "Choose a transplant date",
+      "Record the first ripe fruit",
+      "Mark the first harvest big enough for salsa"
+    ],
+    "reference": [
+      "Tomato notes at Freighter View Farms",
+      "https://freighterviewfarms.com/about/#tomato-notes"
+    ],
+    "related": [
+      "when-to-plant-tomatoes-michigan",
+      "heirloom-seed-saving-guide"
+    ],
+    "image": [
+      "https://chrisizworski.com/assets/garden/chris-izworski-fresh-harvested-tomatoes.jpg",
+      "The tomato harvest at Freighter View Farms"
+    ],
+    "photo": true
+  },
+  {
+    "slug": "soo-locks",
+    "updated": "2026-12-30",
+    "name": "Soo Locks",
+    "title": "Soo Locks Visit Planner",
+    "category": "Ships",
+    "question": "When should you leave to watch a particular ship from the platform?",
+    "url": "https://chrisizworski.com/soo-locks/",
+    "key": "soo-locks",
+    "chapter": "lock-watch",
+    "story": "Chris Izworski built the Soo Locks schedule around a visitor’s question. Will the ship reach the platform while I’m there? His method follows distance along the channel and shows why an arrival time can change.",
+    "mode": "watch",
+    "examples": [
+      [
+        "Short walk",
+        [
+          "2027-07-10T14:30",
+          "35",
+          "10",
+          "15"
+        ]
+      ],
+      [
+        "Longer walk",
+        [
+          "2027-07-10T14:30",
+          "35",
+          "25",
+          "15"
+        ]
+      ]
+    ],
+    "example": "For a 2:30 p.m. passage, the short walk puts departure at 1:30. If parking adds 15 minutes on foot, leave at 1:15 to keep the same margin.",
+    "advice": "Pick the vessel before choosing a time. Recheck the lineup when you reach your leave-by time. A change in lock order can undo a carefully timed drive.",
+    "steps": [
+      [
+        "Check the day’s lineup",
+        "soo-schedule-answer",
+        "A ship on the St. Marys River can still wait for a chamber. Check the estimate against the latest position and the lock information line."
+      ],
+      [
+        "Choose a viewing window",
+        "soo-lock-watch",
+        "Allow time to walk from parking. A ship arriving at the locks and a ship passing your spot on the platform are two different moments."
+      ]
+    ],
+    "checks": [
+      "Check public viewing hours",
+      "Match the ship and direction",
+      "Refresh its position before leaving"
+    ],
+    "reference": [
+      "U.S. Army Corps of Engineers visitor hours",
+      "https://www.lrd.usace.army.mil/Missions/Recreation/Display/Article/3833525/soo-locks-visitor-center/"
+    ],
+    "related": [
+      "great-lakes-freighter-tracking",
+      "great-lakes-maritime-history"
+    ],
+    "image": [
+      "https://chrisizworski.com/assets/visual-discovery/soo-locks-social.jpg",
+      "Historic photograph of Burns Harbor and John J. Boland waiting at the Soo Locks on May 30, 2012; USACE photo by Michelle Hill."
+    ]
+  },
+  {
+    "slug": "sunshine-skyway-bridge",
+    "updated": "2026-12-30",
+    "name": "Sunshine Skyway Bridge",
+    "title": "Sunshine Skyway Route Comparison",
+    "category": "Travel",
+    "question": "How much delay would make the alternate drive quicker?",
+    "url": "https://chrisizworski.com/sunshine-skyway-bridge/",
+    "key": "sunshine-skyway-bridge",
+    "chapter": "crossing",
+    "story": "Chris Izworski put the official bridge report, wind readings and approach camera in one place. Each answers a different question for a driver at the Sunshine Skyway.",
+    "mode": "drive",
+    "examples": [
+      [
+        "First check",
+        [
+          "32",
+          "59"
+        ]
+      ],
+      [
+        "Later check",
+        [
+          "63",
+          "55"
+        ]
+      ]
+    ],
+    "example": "The bridge saves 27 minutes in the first comparison. With the revised travel times the other drive saves eight. That reversal matters only if both roads are available.",
+    "advice": "Use one origin and one destination. Compare the entire drive at a single departure time, then refresh both estimates together if a restriction changes.",
+    "steps": [
+      [
+        "Check official status",
+        "statusPanel",
+        "Read the notice time, affected direction and vehicle restrictions together. If the report is missing or old, confirm with FL511 before planning the crossing."
+      ],
+      [
+        "Compare routes",
+        "crossingCompanion",
+        "Use the same departure time and endpoints for both routes. Traffic getting to the bridge can change the comparison even when the span itself looks clear."
+      ]
+    ],
+    "checks": [
+      "Verify FL511 status and restrictions",
+      "Check both approaches",
+      "Refresh route times before departing"
+    ],
+    "reference": [
+      "Official FL511 traffic report",
+      "https://fl511.com/"
+    ],
+    "related": [
+      "mackinac-bridge-live",
+      "gordie-howe-bridge-wait-time",
+      "flight-tracker"
+    ],
+    "image": [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Sunshine_Skyway_Bridge_from_the_Pier.jpg/1280px-Sunshine_Skyway_Bridge_from_the_Pier.jpg",
+      "Sunshine Skyway Bridge crossing Tampa Bay in Florida"
+    ]
+  },
+  {
+    "slug": "great-lakes-freighter-tracking",
+    "updated": "2026-12-30",
+    "name": "Great Lakes freighters",
+    "title": "Great Lakes Freighter Photo Log",
+    "category": "Ships",
+    "question": "How close in time is the ship’s last position to your photograph?",
+    "url": "https://chrisizworski.com/great-lakes-freighter-tracking/",
+    "key": "great-lakes-freighter-tracking",
+    "chapter": "ship-watch",
+    "story": "The freighters Chris Izworski watches from Saginaw Bay gave Freighter View Farms its name. His ship map gives him a way to put a name and a direction to a silhouette on the horizon.",
+    "mode": "age",
+    "examples": [
+      [
+        "Earlier report",
+        [
+          "2027-06-05T18:12",
+          "2027-06-05T18:36"
+        ]
+      ],
+      [
+        "Later report",
+        [
+          "2027-06-05T18:34",
+          "2027-06-05T18:36"
+        ]
+      ]
+    ],
+    "example": "The first position is 24 minutes older than the picture. The second narrows the gap to two minutes. Neither timestamp alone identifies the vessel.",
+    "advice": "Set the check time to the camera clock. Match the bearing and direction with the hull you photographed. If several ships fit, keep the name tentative in the caption.",
+    "labels": [
+      "Vessel report",
+      "Photo taken"
+    ],
+    "steps": [
+      [
+        "Identify a vessel",
+        "live-map",
+        "Search by vessel name or MMSI. Zoom out and look for another ship on the same bearing. An old dot can put the wrong name on your photo."
+      ],
+      [
+        "Check the Straits",
+        "mackinac-ship-window",
+        "At the Mackinac Bridge, check which way the ship is moving. Look again after the next report to see whether it is still approaching."
+      ]
+    ],
+    "checks": [
+      "Write down the sighting time",
+      "Match name or MMSI and heading",
+      "Check the age of the last position"
+    ],
+    "related": [
+      "soo-locks",
+      "detroit-river-freighters"
+    ],
+    "image": [
+      "https://chrisizworski.com/assets/garden/chris-izworski-garden-photograph.jpg",
+      "Waterfowl and a distant freighter on Saginaw Bay"
+    ],
+    "photo": true
+  },
+  {
+    "slug": "welland-canal",
+    "updated": "2026-12-30",
+    "name": "Welland Canal",
+    "title": "Welland Canal Lock Visit Planner",
+    "category": "Ships",
+    "question": "Which lock gives you more time to reach a public viewing spot?",
+    "url": "https://chrisizworski.com/welland-canal/",
+    "key": "welland-canal",
+    "chapter": "lock-watch",
+    "story": "Chris Izworski built the Welland Canal guide around the choice between Locks 3, 7 and 8. The map puts each ship in context so visitors can check which chamber its estimate actually names.",
+    "mode": "watch",
+    "examples": [
+      [
+        "First lock",
+        [
+          "2027-07-19T11:20",
+          "25",
+          "10",
+          "10"
+        ]
+      ],
+      [
+        "Second lock",
+        [
+          "2027-07-19T12:05",
+          "45",
+          "15",
+          "10"
+        ]
+      ]
+    ],
+    "example": "The second passage is 45 minutes later. A longer drive and walk absorb 25 of those minutes. You can leave only 20 minutes later.",
+    "advice": "Compare two estimates for the same vessel in the same direction. If the later lock loses its time estimate, keep the arrival undecided until a fresh report appears.",
+    "steps": [
+      [
+        "Read the traffic list",
+        "trafficBrief",
+        "Find the last lock the ship passed. Two ships near the same chamber can be heading opposite ways, and their turns can change."
+      ],
+      [
+        "Pick a lock",
+        "shoreWatchTitle",
+        "Compare the approach on the map with your travel time. Check public access before switching locks to chase a moving ship."
+      ]
+    ],
+    "checks": [
+      "Check the official order of turn",
+      "Choose a public viewing spot",
+      "Verify direction again on arrival"
+    ],
+    "reference": [
+      "Seaway order of turn",
+      "https://www.seaway-greatlakes.com/vessel-transit/order-of-turn"
+    ],
+    "related": [
+      "st-lawrence-seaway",
+      "great-lakes-freighter-tracking",
+      "fort-madison-live"
+    ],
+    "image": [
+      "https://chrisizworski.com/assets/visual-discovery/welland-canal-social.jpg",
+      "The freighter Algoberta entering Lock 3 of the Welland Canal in St. Catharines, Ontario, on July 25, 2024. Dated photograph, not a live vessel position."
+    ]
+  },
+  {
+    "slug": "white-christmas-odds",
+    "updated": "2026-12-30",
+    "name": "White Christmas odds",
+    "title": "White Christmas Odds Comparison",
+    "category": "Weather",
+    "question": "How much does the gap between two towns change when the estimates update?",
+    "url": "https://chrisizworski.com/national-tools/white-christmas/",
+    "key": "white-christmas",
+    "chapter": "holiday-snow",
+    "story": "Chris Izworski’s national calculator lets readers compare local Christmas snow history with the weather evidence available for the coming holiday.",
+    "mode": "odds",
+    "examples": [
+      [
+        "Earlier outlook",
+        [
+          "35",
+          "60"
+        ]
+      ],
+      [
+        "Next outlook",
+        [
+          "48",
+          "63"
+        ]
+      ]
+    ],
+    "example": "The gap between the towns shrinks from 25 percentage points to 15. Both estimates rise, but the first town gains more ground.",
+    "advice": "Keep the towns in the same order. Compare two outlooks for the same holiday and the same definition of snow. Record the date of each outlook.",
+    "labels": [
+      "First town (%)",
+      "Second town (%)"
+    ],
+    "steps": [
+      [
+        "Read the estimate",
+        "drivers-title",
+        "Look for the historical baseline first. As the date gets closer, see which recent observations or weather signals the forecast actually includes."
+      ],
+      [
+        "Compare places",
+        "wc-map-title",
+        "A city result can hide differences in elevation. Check the nearest location with observations before applying a regional number to a particular address."
+      ]
+    ],
+    "checks": [
+      "Use the same target year",
+      "Check whether both estimates include weather",
+      "Record the towns and update dates"
+    ],
+    "related": [
+      "michigan-white-christmas",
+      "michigan-snow-depth"
+    ],
+    "image": [
+      "https://chrisizworski.com/assets/white-christmas-hero-final.webp",
+      "Lighted Christmas tree beside a snowy village church"
+    ]
+  },
+  {
+    "slug": "gordie-howe-bridge-wait-time",
+    "updated": "2026-12-30",
+    "name": "Gordie Howe Bridge",
+    "title": "Gordie Howe Bridge Trip Comparison",
+    "category": "Travel",
+    "question": "Can a shorter border wait outweigh the drive to the bridge?",
+    "url": "https://chrisizworski.com/gordie-howe-bridge-wait-time/",
+    "key": "gordie-howe-bridge-wait-time",
+    "chapter": "crossing",
+    "story": "Chris Izworski pairs the Gordie Howe approach camera with separate waits for each direction. The comparison below adds the drive through Detroit and Windsor.",
+    "mode": "border",
+    "examples": [
+      [
+        "Early departure",
+        [
+          "32",
+          "20",
+          "45",
+          "4"
+        ]
+      ],
+      [
+        "Later departure",
+        [
+          "32",
+          "8",
+          "45",
+          "9"
+        ]
+      ]
+    ],
+    "example": "Route B wins by three minutes at first. When the waits change, route A wins by 14. The driving portions stayed the same.",
+    "advice": "Make the Gordie Howe route A. Count the approach and the drive after inspection, and leave out any delay your routing app has already counted as a border wait.",
+    "steps": [
+      [
+        "Find the approach camera",
+        "cameraHeading",
+        "The Ontario view shows a stretch of roadway. A clear frame leaves the queue beyond the frame unknown. Check the image timestamp."
+      ],
+      [
+        "Compare the border wait",
+        "detailLiveHeadline",
+        "A posted inspection wait covers only part of the drive. Add travel to the crossing and the trip from the far side to your destination."
+      ]
+    ],
+    "checks": [
+      "Choose the direction and lane",
+      "Verify operating status",
+      "Include the approach and onward drive"
+    ],
+    "reference": [
+      "CBP wait for U.S. entry",
+      "https://bwt.cbp.gov/details/03380102/POV"
+    ],
+    "related": [
+      "detroit-windsor-tunnel-wait-time",
+      "rainbow-bridge-wait-times"
+    ],
+    "image": [
+      "https://chrisizworski.com/assets/search/michigan-border-crossings.jpg",
+      "Illustration from the Gordie Howe Bridge tool"
+    ]
+  },
+  {
+    "slug": "great-lakes-freighter-winter-layup",
+    "updated": "2026-12-30",
+    "name": "Freighter winter layup",
+    "title": "Great Lakes Freighter Winter Berth Log",
+    "category": "Ships",
+    "question": "How long has it been since a ship was recorded at a winter berth?",
+    "url": "https://chrisizworski.com/great-lakes-freighter-winter-layup/",
+    "key": "great-lakes-freighter-winter-layup",
+    "chapter": "ship-watch",
+    "story": "Chris Izworski’s winter fleet project follows where Great Lakes freighters spend the off-season. A dated arrival and a ship’s latest position each have a place in the record.",
+    "mode": "days",
+    "examples": [
+      [
+        "First sighting",
+        [
+          "2027-01-08",
+          "2027-02-03"
+        ]
+      ],
+      [
+        "Confirmed arrival",
+        [
+          "2027-01-12",
+          "2027-02-03"
+        ]
+      ]
+    ],
+    "example": "Counting from the first sighting gives 26 days. A later arrival record gives 22. Keep both dates so a photograph near the dock does not become an unsupported arrival date.",
+    "advice": "Record where each date came from. A confirmed arrival and a later sighting bound the record. To claim a continuous stay, check for movement in between.",
+    "labels": [
+      "Record date",
+      "As of"
+    ],
+    "steps": [
+      [
+        "Find the winter berth",
+        "map-title",
+        "Select the season before the harbor. A berth on last winter’s roster is a useful place to start a search, even if the ship goes elsewhere this year."
+      ],
+      [
+        "Check for later movement",
+        "winter-ais",
+        "Compare the arrival report with a more recent position. If they disagree, look for a departure before describing the ship as laid up."
+      ]
+    ],
+    "checks": [
+      "Match the ship and season",
+      "Find the dated arrival source",
+      "Check for a later departure"
+    ],
+    "related": [
+      "great-lakes-winter-freighter-guide",
+      "great-lakes-freighter-tracking"
+    ],
+    "image": [
+      "https://chrisizworski.com/assets/freighter-winter-hero.jpg",
+      "Mesabi Miner in heavy winter ice in the Duluth Ship Canal"
+    ]
+  },
+  {
+    "slug": "michigan-ice-report",
+    "updated": "2026-12-30",
+    "name": "Michigan ice reports",
+    "title": "Michigan Ice Report Age Calculator",
+    "category": "Weather",
+    "question": "How much time separates the ice observations you’re comparing?",
+    "url": "https://chrisizworski.com/michigan-ice/",
+    "key": "michigan-ice",
+    "chapter": "bay-watch",
+    "story": "From his home on Saginaw Bay, Chris Izworski can see one stretch of shoreline. His ice report lets readers compare a local view with dated observations across Michigan waters.",
+    "mode": "age",
+    "examples": [
+      [
+        "Morning chart",
+        [
+          "2027-02-06T07:30",
+          "2027-02-06T12:00"
+        ]
+      ],
+      [
+        "Shore report",
+        [
+          "2027-02-06T11:15",
+          "2027-02-06T12:00"
+        ]
+      ]
+    ],
+    "example": "At noon the chart is four and a half hours old. The shore report is 45 minutes old. The newer observation may cover only one sheltered corner.",
+    "advice": "Write down the exact water and coverage of each report. A timestamp measures age only. It cannot establish local ice strength or whether anyone can travel on it.",
+    "labels": [
+      "Ice observation",
+      "When you checked"
+    ],
+    "steps": [
+      [
+        "Find your water",
+        "water-picker",
+        "Select the exact lake or bay. A sheltered arm and the main basin can look different even on the same chart."
+      ],
+      [
+        "Read the chart date",
+        "scan-title",
+        "Record when the chart was observed and what changed afterward. Keep any gaps explicit. This worksheet cannot determine whether ice will support anyone."
+      ]
+    ],
+    "checks": [
+      "Match the water and chart footprint",
+      "Record observation time and gaps",
+      "Check current local advisories"
+    ],
+    "related": [
+      "great-lakes-buoys",
+      "michigan-snow-depth"
+    ]
+  },
+  {
+    "slug": "waterfowl-freeze-line",
+    "updated": "2026-12-30",
+    "name": "Waterfowl freeze line",
+    "title": "Waterfowl Freeze Line Count Comparison",
+    "category": "Wildlife",
+    "question": "Did the count change after the freeze, or did you spend longer looking?",
+    "url": "https://chrisizworski.com/waterfowl-freeze-line/",
+    "key": "waterfowl-freeze-line",
+    "chapter": "bay-watch",
+    "story": "Chris Izworski photographs waterfowl along Saginaw Bay. His freeze-line map puts field sightings beside the weather that can change which parts of a marsh remain open.",
+    "mode": "birds",
+    "examples": [
+      [
+        "Before the freeze",
+        [
+          "12",
+          "30",
+          "18",
+          "60"
+        ]
+      ],
+      [
+        "After the freeze",
+        [
+          "9",
+          "30",
+          "14",
+          "60"
+        ]
+      ]
+    ],
+    "example": "A longer second watch produces more birds on both days. Per hour, the first spot leads in both comparisons. The rate falls at both spots after the freeze.",
+    "advice": "Use the same overlook and species for each repeat. Note how much water you could actually see. A shift beyond a point or reed bed can change the count.",
+    "labels": [
+      "First spot · birds",
+      "First spot (min)",
+      "Second spot · birds",
+      "Second spot (min)"
+    ],
+    "steps": [
+      [
+        "Read a regional report",
+        "detail-title",
+        "Compare the observation date with the cold spell. A large flock reported before a freeze may have moved on by the next count."
+      ],
+      [
+        "Find a viewing spot",
+        "public-viewing",
+        "Choose a public overlook where you can scan both sheltered water and the open edge. Log what you could see from shore."
+      ]
+    ],
+    "checks": [
+      "Pick an accessible overlook",
+      "Time the count and record species",
+      "Note the open water in view"
+    ],
+    "related": [
+      "great-lakes-birding",
+      "michigan-ice-report"
+    ],
+    "image": [
+      "https://chrisizworski.com/assets/garden/chris-izworski-garden-photograph-bay-city-michigan.jpg",
+      "A flock taking flight above Saginaw Bay"
+    ],
+    "photo": true
+  },
+  {
+    "slug": "detroit-river-freighters",
+    "updated": "2026-12-30",
+    "name": "Detroit River freighters",
+    "title": "Detroit River Freighter View Planner",
+    "category": "Ships",
+    "question": "Which side trip leaves more time to get to the river before a ship passes?",
+    "url": "https://chrisizworski.com/detroit-river-freighters/",
+    "key": "detroit-river-freighters",
+    "chapter": "ship-watch",
+    "story": "Chris Izworski’s Detroit River watch connects a moving freighter to two public views. The direction of travel helps a visitor choose between the RiverWalk and Belle Isle.",
+    "mode": "watch",
+    "examples": [
+      [
+        "RiverWalk",
+        [
+          "2027-06-16T15:20",
+          "20",
+          "12",
+          "8"
+        ]
+      ],
+      [
+        "Belle Isle",
+        [
+          "2027-06-16T15:42",
+          "31",
+          "9",
+          "8"
+        ]
+      ]
+    ],
+    "example": "The later view buys 22 minutes on the water. Its approach takes eight minutes longer, leaving 14 more minutes before you have to start driving.",
+    "advice": "Use each location’s own passage estimate. A vessel traveling the other way will reach the two viewpoints in the opposite order.",
+    "labels": [
+      "Estimated passage",
+      "Drive (min)",
+      "Walk from parking (min)",
+      "Time to spare (min)"
+    ],
+    "steps": [
+      [
+        "Read the river board",
+        "rswBoard",
+        "Compare the two named viewing windows. If you can reach only the later one, check whether the ship is still moving toward it."
+      ],
+      [
+        "Check both cameras",
+        "rswCamsTitle",
+        "Use the Ambassador Bridge and Belle Isle views to orient yourself. Check frame times before matching a wake to a vessel."
+      ]
+    ],
+    "checks": [
+      "Choose RiverWalk or Belle Isle",
+      "Match the moving vessel",
+      "Allow time to park and walk"
+    ],
+    "related": [
+      "great-lakes-freighter-tracking",
+      "soo-locks"
+    ],
+    "image": [
+      "https://chrisizworski.com/assets/tool-images/detroit-freighters.jpg",
+      "Map of Detroit River showing Detroit, Trenton"
+    ]
+  },
+  {
+    "slug": "michigan-snow-totals",
+    "updated": "2026-12-30",
+    "name": "Michigan snow totals",
+    "title": "Michigan Snowfall Comparison",
+    "category": "Weather",
+    "question": "Did two stations report different amounts or different pieces of the storm?",
+    "url": "https://chrisizworski.com/michigan-snow-totals/",
+    "key": "michigan-snow-totals",
+    "chapter": "snow-on-ground",
+    "story": "Chris Izworski keeps falling snow and snow still on the ground in separate tools. Here the report window explains why two observations from the same storm can differ.",
+    "mode": "snow",
+    "examples": [
+      [
+        "Six hours",
+        [
+          "3.5",
+          "5"
+        ]
+      ],
+      [
+        "Full storm",
+        [
+          "9",
+          "8.5"
+        ]
+      ]
+    ],
+    "example": "The second station leads by 1.5 inches partway through. By the end the first leads by half an inch. The early totals are already included in the full-storm reports.",
+    "advice": "Pair stations by their observation windows. If the periods overlap, keep the short and long reports in separate rows of your notes.",
+    "labels": [
+      "First station (in)",
+      "Second station (in)"
+    ],
+    "steps": [
+      [
+        "Match the report windows",
+        "report-focus",
+        "Use the station, start and end times to spot overlapping reports. Adding overlapping observations counts some of the same flakes twice."
+      ],
+      [
+        "Look beyond the biggest number",
+        "mapHeading",
+        "Compare nearby observations with similar end times. A single large report is useful for that spot, even if the rest of the county saw much less."
+      ]
+    ],
+    "checks": [
+      "Use matching accumulation periods",
+      "Record each station and end time",
+      "Check nearby reports for context"
+    ],
+    "related": [
+      "michigan-snow-depth",
+      "lake-effect-snow",
+      "frozen-pipe-risk-by-zip"
+    ],
+    "image": [
+      "https://chrisizworski.com/assets/visual-discovery/michigan-snow-totals-social.jpg",
+      "Heavy snow falls at night around the National Weather Service Marquette office during the May 2023 Upper Peninsula snowstorm; photo by Daniel Jablonski."
+    ]
+  },
+  {
+    "slug": "michigan-winter-trails",
+    "updated": "2026-12-30",
+    "name": "Michigan winter trails",
+    "title": "Michigan Winter Trail Time Planner",
+    "category": "Trails",
+    "question": "Can two groups leave together and get back to the trailhead at the same time?",
+    "url": "https://chrisizworski.com/michigan-winter-trails/",
+    "key": "michigan-winter-trails",
+    "chapter": "trail-plans",
+    "story": "Chris Izworski’s winter trail guide starts with the activity. The same park can send skiers and snowshoers to different lots, so he identifies named routes and winter access.",
+    "mode": "pace",
+    "examples": [
+      [
+        "Snowshoe loop",
+        [
+          "3",
+          "1.5",
+          "15"
+        ]
+      ],
+      [
+        "Ski loop",
+        [
+          "6",
+          "3",
+          "10"
+        ]
+      ]
+    ],
+    "example": "The routes differ by three miles, but both groups spend two hours moving. The extra five minutes on the snowshoe loop come from stops.",
+    "advice": "Choose an agreed return point that both routes reach. If the parking lots differ, add the walk between them before setting a meeting time.",
+    "steps": [
+      [
+        "Match the trail to the activity",
+        "explore",
+        "Check the named winter route for each person. Look for activity restrictions, designated lanes and the correct trailhead before settling on a loop."
+      ],
+      [
+        "Check winter access",
+        "trl-winter-access",
+        "Confirm that the access road and parking area are in use for the season. Agree on a return time if the group splits up."
+      ]
+    ],
+    "checks": [
+      "Confirm permitted uses",
+      "Match the winter parking lot",
+      "Set a meeting point and time"
+    ],
+    "related": [
+      "michigan-cross-country-skiing",
+      "michigan-snow-depth"
+    ],
+    "image": [
+      "https://www.nps.gov/piro/planyourvisit/images/Munising-Snowshoe-Trail-Jan-2021-13.JPG?maxwidth=650&autorotate=false",
+      "Snowshoers on a wooded winter trail near Munising"
+    ]
+  },
+  {
+    "slug": "duluth-canal-park-arrival",
+    "updated": "2026-12-30",
+    "name": "Duluth Canal Park",
+    "title": "Duluth Canal Park Arrival Planner",
+    "category": "Ships",
+    "question": "How early should you get to the canal for a lift bridge photograph?",
+    "url": "https://chrisizworski.com/duluth-canal-park/",
+    "key": "duluth-canal-park",
+    "chapter": "ship-watch",
+    "story": "Chris Izworski designed his Duluth watch around the moment a ship passes the Aerial Lift Bridge. The harbor schedule and canal camera let a visitor check that estimate against the view.",
+    "mode": "watch",
+    "examples": [
+      [
+        "At the rail",
+        [
+          "2027-08-04T09:10",
+          "20",
+          "8",
+          "10"
+        ]
+      ],
+      [
+        "Camera setup",
+        [
+          "2027-08-04T09:10",
+          "20",
+          "8",
+          "25"
+        ]
+      ]
+    ],
+    "example": "The same 9:10 a.m. passage gives an 8:32 departure for a quick look and 8:17 if you need another 15 minutes to set up the shot.",
+    "advice": "Use Duluth local time. Set a second check before leaving the parking area so a revised estimate can change your choice of viewpoint.",
+    "labels": [
+      "Bridge passage",
+      "Drive (min)",
+      "Parking and walk (min)",
+      "Setup and margin (min)"
+    ],
+    "steps": [
+      [
+        "Check the harbor schedule",
+        "published-arrivals",
+        "Read the direction beside the ship. A harbor arrival estimate can refer to a different point in the trip from the moment it passes the bridge."
+      ],
+      [
+        "Open the canal camera",
+        "cameraTitle",
+        "Match the vessel to the most recent map report. A ship in the harbor can be waiting at a dock rather than heading for the canal."
+      ]
+    ],
+    "checks": [
+      "Check the canal and direction",
+      "Use Central time for both entries",
+      "Refresh the camera and schedule"
+    ],
+    "related": [
+      "great-lakes-freighter-tracking",
+      "lake-superior-circle-tour"
+    ],
+    "image": [
+      "https://chrisizworski.com/assets/visual-discovery/duluth-canal-park-social.jpg",
+      "Archival photograph of the lake freighter Edgar B. Speer passing beneath Duluth's Aerial Lift Bridge at the Duluth-Superior Harbor. Capture date unknown; not current conditions or live vessel positions."
+    ]
+  },
+  {
+    "slug": "days-getting-longer",
+    "updated": "2026-12-30",
+    "name": "Daylight by town",
+    "title": "Daylight After Work Calculator",
+    "category": "Sky",
+    "question": "Which evening gives you enough daylight to finish a walk?",
+    "url": "https://chrisizworski.com/days-getting-longer/",
+    "key": "days-getting-longer",
+    "chapter": "first-thaw",
+    "story": "Chris Izworski’s daylight tool follows two signs of the season returning to Michigan. One is the length of the day. The other is how late the sun stays up after work.",
+    "mode": "evening",
+    "examples": [
+      [
+        "First evening",
+        [
+          "2027-03-02T17:30",
+          "2027-03-02T18:05"
+        ]
+      ],
+      [
+        "Later evening",
+        [
+          "2027-03-10T17:30",
+          "2027-03-10T18:20"
+        ]
+      ]
+    ],
+    "example": "A 45-minute walk would run ten minutes past sunset in the first example. The second evening leaves five minutes before sunset.",
+    "advice": "Try your usual start time on two dates. Include the drive to the trailhead in the start time. The result ends at sunset and leaves twilight out.",
+    "labels": [
+      "Ready to walk",
+      "Sunset"
+    ],
+    "steps": [
+      [
+        "Look up your town",
+        "dl-tool-title",
+        "Use one location for both dates. If the clock changes between them, the change in sunset on the clock can be much bigger than the change in day length."
+      ],
+      [
+        "Find a later sunset",
+        "dl-when",
+        "Choose the first evening that leaves you enough time for your usual walk. Compare it with the same start time a week later."
+      ]
+    ],
+    "checks": [
+      "Select one town and date",
+      "Check local sunset",
+      "Write down your usual finish time"
+    ],
+    "related": [
+      "meteor-shower",
+      "great-lakes-birding"
+    ],
+    "image": [
+      "https://chrisizworski.com/assets/tool-images/days-getting-longer.jpg",
+      "Example of the Are the Days Getting Longer? interface"
+    ]
+  },
+  {
+    "slug": "flight-tracker",
+    "updated": "2026-12-30",
+    "name": "Inbound flight tracker",
+    "title": "Flight Connection Time Calculator",
+    "category": "Travel",
+    "question": "How much time remains before boarding closes if your inbound flight slips?",
+    "url": "https://chrisizworski.com/flight-tracker/",
+    "key": "flight-tracker",
+    "chapter": "arriving-plane",
+    "story": "Chris Izworski’s flight tracker follows the aircraft assigned to the next departure. Looking back one leg gives travelers context for a delay at their own gate.",
+    "mode": "connect",
+    "examples": [
+      [
+        "Original arrival",
+        [
+          "2027-04-16T13:20",
+          "2027-04-16T14:15"
+        ]
+      ],
+      [
+        "Revised arrival",
+        [
+          "2027-04-16T13:52",
+          "2027-04-16T14:15"
+        ]
+      ]
+    ],
+    "example": "The transfer window drops from 55 minutes to 23. A 25-minute transfer would use more than the entire revised window.",
+    "advice": "Use the boarding cutoff for the next flight. Check the terminal, any required checks and the time needed to get off the arriving aircraft separately.",
+    "labels": [
+      "Gate arrival",
+      "Boarding closes"
+    ],
+    "steps": [
+      [
+        "Find the aircraft",
+        "flight-form",
+        "A flight number can repeat every day. Match the date and departure airport, then look for the aircraft identifier on both legs."
+      ],
+      [
+        "Check your connection",
+        "connection-panel",
+        "Use the latest arrival time and your next boarding cutoff in the same time zone. The airline has the final word on gates and boarding."
+      ]
+    ],
+    "checks": [
+      "Confirm the flight date and airport",
+      "Recheck the aircraft assignment",
+      "Verify boarding cutoff with the airline"
+    ],
+    "related": [
+      "days-getting-longer",
+      "sunshine-skyway-bridge",
+      "shoshone-falls"
+    ],
+    "image": [
+      "https://chrisizworski.com/assets/tool-images/flight-tracker.jpg",
+      "Example of the Flight Tracker — Where Is My Plane? interface"
+    ]
+  },
+  {
+    "slug": "great-lakes-maritime-history",
+    "updated": "2026-12-30",
+    "name": "Great Lakes maritime history",
+    "title": "Great Lakes Maritime Photo Dating Guide",
+    "category": "Ships",
+    "question": "Which date in a family caption is closest to a documented event?",
+    "url": "https://chrisizworski.com/great-lakes-maritime-history/",
+    "key": "great-lakes-maritime-history",
+    "chapter": "lock-watch",
+    "story": "Chris Izworski’s history guide looks at two generations of the Poe Lock. The timeline helps date older photographs of the same stretch of river.",
+    "mode": "years",
+    "examples": [
+      [
+        "Album date",
+        [
+          "1957",
+          "1968"
+        ]
+      ],
+      [
+        "Print annotation",
+        [
+          "1971",
+          "1968"
+        ]
+      ]
+    ],
+    "example": "One date is 11 calendar years from the reference year. The second is three years away. A handwritten date could describe when the print was made.",
+    "advice": "Compare the direction of the gap as well as its size. Was the structure shown in the photograph already there? Record the original caption before adding a correction.",
+    "labels": [
+      "Date on photo (year)",
+      "Reference year"
+    ],
+    "steps": [
+      [
+        "Compare the two locks",
+        "two-poe-locks",
+        "Look for the chamber, gates and neighboring structures. Mark what the image itself shows separately from what a later caption says."
+      ],
+      [
+        "Trace the date",
+        "two-poe-locks",
+        "Set the year of the photograph beside the date of the event being described. Keep an approximate date approximate until a record narrows it."
+      ]
+    ],
+    "checks": [
+      "Record the original caption",
+      "Compare dated landmarks",
+      "Save the archive or collection name"
+    ],
+    "related": [
+      "soo-locks",
+      "great-lakes-shipwrecks"
+    ],
+    "image": [
+      "https://chrisizworski.com/assets/search/chris-izworski-great-lakes.jpg",
+      "Illustration from the Great Lakes maritime history tool"
+    ]
+  },
+  {
+    "slug": "when-to-plant-tomatoes-michigan",
+    "updated": "2026-12-30",
+    "name": "Michigan tomato planting",
+    "title": "Michigan Tomato Seed Starting Planner",
+    "category": "Garden",
+    "question": "How far should you move the indoor sowing window if the garden warms late?",
+    "url": "https://chrisizworski.com/when-to-plant-tomatoes-michigan/",
+    "key": "when-to-plant-tomatoes-michigan",
+    "chapter": "garden-season",
+    "story": "Chris Izworski grows tomatoes near Saginaw Bay. His planting guide connects Michigan frost stations to the soil and overnight conditions a gardener can check at home.",
+    "mode": "sow",
+    "examples": [
+      [
+        "Earlier planting",
+        [
+          "2027-05-24"
+        ]
+      ],
+      [
+        "Later planting",
+        [
+          "2027-06-04"
+        ]
+      ]
+    ],
+    "example": "Moving transplant day back 11 days takes the indoor window from March 29–April 12 to April 9–23. The two windows overlap April 9–12.",
+    "advice": "If two beds warm at different times, sowing during the overlap can simplify the seed trays. Revisit the outdoor dates as the soil warms.",
+    "steps": [
+      [
+        "Find a local date",
+        "tomato-check",
+        "Compare the frost station with your garden. A low spot can stay cold after a nearby station warms up. Check the soil and the overnight forecast."
+      ],
+      [
+        "Look at seedling growth",
+        "field-pair-title",
+        "Write down when the seedlings emerge and when you start hardening them off. Next year you’ll know how long your own setup took."
+      ]
+    ],
+    "checks": [
+      "Choose a tentative transplant day",
+      "Mark the indoor sowing window",
+      "Recheck local conditions before planting"
+    ],
+    "reference": [
+      "MSU Extension tomato guide (PDF)",
+      "https://www.canr.msu.edu/uploads/resources/pdfs/tomatoes.pdf"
+    ],
+    "related": [
+      "heirloom-tomatoes-michigan",
+      "michigan-seed-libraries",
+      "heirloom-peppers-michigan"
+    ],
+    "image": [
+      "https://chrisizworski.com/assets/garden/chris-izworski-garden-photograph-saginaw-bay.jpg",
+      "A ribbed yellow tomato on the vine at Freighter View Farms"
+    ],
+    "photo": true
+  },
+  {
+    "slug": "michigan-snow-depth",
+    "updated": "2026-12-30",
+    "name": "Michigan snow depth",
+    "title": "Michigan Snow Depth Comparison",
+    "category": "Weather",
+    "question": "Which location held on to more snow between two mornings?",
+    "url": "https://chrisizworski.com/michigan-snow-depth/",
+    "key": "michigan-snow-depth",
+    "chapter": "snow-on-ground",
+    "story": "Chris Izworski built this map for the next question after a snowstorm. Where did enough snow stay on the ground to make a trip worth considering?",
+    "mode": "depth",
+    "examples": [
+      [
+        "First morning",
+        [
+          "10",
+          "8"
+        ]
+      ],
+      [
+        "Next morning",
+        [
+          "6",
+          "7"
+        ]
+      ]
+    ],
+    "example": "The first location starts two inches deeper and ends an inch shallower. Its depth drops by four inches while the second drops by one.",
+    "advice": "Use the same pair of reporting sites on both mornings. Melting and settling can reduce depth even when the total snowfall record stays the same.",
+    "labels": [
+      "First site (in)",
+      "Second site (in)"
+    ],
+    "steps": [
+      [
+        "Check the nearest reading",
+        "sdLocal",
+        "Look at the observation date and where the station sits. A measurement in a clearing can differ from the woods or a groomed track."
+      ],
+      [
+        "Compare destinations",
+        "best-snow",
+        "Check whether the two readings cover the same morning. Compare the drive with the trail operator’s latest surface report."
+      ]
+    ],
+    "checks": [
+      "Match observation dates",
+      "Check station proximity",
+      "Confirm the trail surface locally"
+    ],
+    "related": [
+      "michigan-snow-totals",
+      "michigan-ski-trail-conditions"
+    ],
+    "image": [
+      "https://phenology.chrisizworski.com/almanac/plates/traverse-city-winter-orchard-tracks.webp",
+      "Tracks in the snow between orchard rows"
+    ]
+  },
+  {
+    "slug": "michigan-maple-sap-run",
+    "updated": "2026-12-30",
+    "name": "Michigan maple season",
+    "title": "Michigan Maple Sap Yield Calculator",
+    "category": "Garden",
+    "question": "Which collection produced more sap per working tap?",
+    "url": "https://chrisizworski.com/michigan-maple-sap-run/",
+    "key": "michigan-maple-sap-run",
+    "chapter": "first-thaw",
+    "story": "Chris Izworski’s Michigan maple forecast follows the change from freezing nights to warmer days. Your own collection records can show how the trees responded.",
+    "mode": "sap",
+    "examples": [
+      [
+        "Near the house",
+        [
+          "12",
+          "8"
+        ]
+      ],
+      [
+        "Back stand",
+        [
+          "18",
+          "15"
+        ]
+      ]
+    ],
+    "example": "The larger collection came from the back stand. The smaller group averaged 1.5 gallons per tap compared with 1.2 in the back stand.",
+    "advice": "Record gallons before boiling and include only the taps that fed that container. Match collection intervals before drawing conclusions about the trees.",
+    "steps": [
+      [
+        "Read the temperature swing",
+        "weather-chart-title",
+        "Note the forecast low and the following high, then record the actual collection. A favorable forecast cannot tell you how many gallons are waiting."
+      ],
+      [
+        "Plan a sugarhouse visit",
+        "sugarhouses",
+        "Check the public event date separately from sap conditions. A good collection day and an open house can fall on different weekends."
+      ]
+    ],
+    "checks": [
+      "Record the collection interval",
+      "Count working taps",
+      "Measure the same batch before boiling"
+    ],
+    "related": [
+      "michigan-bloom-tracker",
+      "days-getting-longer"
+    ],
+    "image": [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Maple_sap_buckets_-_Beaver_Meadow_Audubon_Center.jpg/1920px-Maple_sap_buckets_-_Beaver_Meadow_Audubon_Center.jpg",
+      "Real maple collection buckets hanging on tapped trees in a late-winter sugarbush; historic reference photograph, not today's Michigan conditions"
+    ]
+  },
+  {
+    "slug": "great-lakes-shipwrecks",
+    "updated": "2026-12-30",
+    "name": "Great Lakes shipwrecks",
+    "title": "Great Lakes Shipwreck Timeline Guide",
+    "category": "Ships",
+    "question": "How long after a loss was the site reported and then identified?",
+    "url": "https://chrisizworski.com/great-lakes-shipwrecks/",
+    "key": "great-lakes-shipwrecks",
+    "chapter": "shore-stops",
+    "story": "Chris Izworski organized Great Lakes wreck records by lake, period and cause. Those details help readers tell the stories of ships with similar names apart.",
+    "mode": "years",
+    "examples": [
+      [
+        "First report",
+        [
+          "1912",
+          "1987"
+        ]
+      ],
+      [
+        "Identification",
+        [
+          "1912",
+          "2004"
+        ]
+      ]
+    ],
+    "example": "The first report falls 75 calendar years after the loss. Identification comes 92 years after the loss, leaving 17 years between those milestones.",
+    "advice": "Mark a reported location, a site visit and a confirmed identification as separate events. Record who made each claim and the date of the source.",
+    "labels": [
+      "Year lost",
+      "Record year"
+    ],
+    "steps": [
+      [
+        "Search the wreck table",
+        "wrTable",
+        "A reused ship name can point to the wrong hull. Narrow the results with the lake and the period, then compare the details in the source."
+      ],
+      [
+        "Read the location notes",
+        "wreckAccessNote",
+        "Keep a reported loss position separate from a confirmed wreck location. A point on a historical map says nothing about current access."
+      ]
+    ],
+    "checks": [
+      "Match vessel and lake",
+      "Record the loss year and source",
+      "Note uncertainty in the location"
+    ],
+    "related": [
+      "great-lakes-maritime-history",
+      "lake-superior-circle-tour"
+    ],
+    "image": [
+      "https://chrisizworski.com/assets/tool-images/shipwrecks.jpg",
+      "Locator map for Alpena in the Thunder Bay area"
+    ]
+  },
+  {
+    "slug": "shoshone-falls",
+    "updated": "2026-12-30",
+    "name": "Shoshone Falls",
+    "title": "Shoshone Falls Side Trip Planner",
+    "category": "Travel",
+    "question": "How much of the drive can you give to the overlook and still reach the next stop?",
+    "url": "https://chrisizworski.com/shoshone-falls/",
+    "key": "shoshone-falls",
+    "chapter": "overlook",
+    "story": "Chris Izworski’s Shoshone Falls guide brings the overlook camera and river context into the same trip decision. The side-trip calculation gives the stop a place in the day’s drive.",
+    "mode": "stop",
+    "examples": [
+      [
+        "Quick overlook",
+        [
+          "15",
+          "25",
+          "20"
+        ]
+      ],
+      [
+        "Longer visit",
+        [
+          "15",
+          "65",
+          "20"
+        ]
+      ]
+    ],
+    "example": "A quick visit uses exactly an hour. Staying another 40 minutes puts the detour at an hour and 40 minutes, with the same 35 minutes on the road.",
+    "advice": "Use the actual turn off your route for both legs. Include the parking search and walk in the stop, then compare your remaining time with the next opening hours.",
+    "steps": [
+      [
+        "Read the flow evidence",
+        "why",
+        "Compare the camera timestamp with the river reading. Water measured elsewhere on the river may tell a different story from the view over the lip."
+      ],
+      [
+        "Plan a short visit",
+        "visit-plan",
+        "Budget for the drive off your route, parking and time at the overlook. Keep Dierkes Lake or Perrine Bridge as a separate stop."
+      ]
+    ],
+    "checks": [
+      "Check the camera date",
+      "Confirm park access",
+      "Include the return drive"
+    ],
+    "related": [
+      "lake-superior-circle-tour",
+      "days-getting-longer"
+    ],
+    "image": [
+      "https://upload.wikimedia.org/wikipedia/commons/b/b1/Shoshone_Falls%2C_Idaho.jpg",
+      "Shoshone Falls on the Snake River in Idaho"
+    ]
+  },
+  {
+    "slug": "michigan-seed-libraries",
+    "updated": "2026-12-30",
+    "name": "Michigan seed libraries",
+    "title": "Michigan Seed Library Sprout Test",
+    "category": "Garden",
+    "question": "Which seed sample gives you the best evidence for a packet label?",
+    "url": "https://chrisizworski.com/michigan-seed-libraries/",
+    "key": "michigan-seed-libraries",
+    "chapter": "garden-season",
+    "story": "Chris Izworski’s Freighter View Farms photographs show handwritten seed labels and packets saved from his garden. A test date and sprout count add a useful detail for anyone sharing seed.",
+    "mode": "germ",
+    "examples": [
+      [
+        "Small sample",
+        [
+          "5",
+          "5"
+        ]
+      ],
+      [
+        "Larger sample",
+        [
+          "20",
+          "17"
+        ]
+      ]
+    ],
+    "example": "All five seeds sprout in the first test. One missed sprout would change that rate by 20 percentage points. In the larger sample one seed changes it by five points.",
+    "advice": "Write both counts on the envelope. A test of 17 out of 20 tells the next gardener more than a percentage alone.",
+    "steps": [
+      [
+        "Find a seed library",
+        "",
+        "Ask your local branch about packet limits, seasonal availability and its return policy. Photograph or copy the label before sowing."
+      ],
+      [
+        "Keep the variety straight",
+        "field-photographs",
+        "Write down the variety, branch and date. Keep each seed lot separate so a good result leads you back to the right packet."
+      ]
+    ],
+    "checks": [
+      "Copy the variety and source",
+      "Count the seeds in your test",
+      "Label anything you plan to share"
+    ],
+    "related": [
+      "heirloom-seed-saving-guide",
+      "when-to-plant-tomatoes-michigan"
+    ],
+    "image": [
+      "https://chrisizworski.com/assets/garden/chris-izworski-garden-produce-november-2024-saginaw-bay-shoreline.jpg",
+      "Envelopes of seed saved for another planting"
+    ],
+    "photo": true
+  },
+  {
+    "slug": "saginaw-bay-fishing",
+    "updated": "2026-12-30",
+    "name": "Saginaw Bay fishing",
+    "title": "Saginaw Bay Fishing Report Clock",
+    "category": "Water",
+    "question": "Do the launch and open-bay readings describe the same part of the morning?",
+    "url": "https://saginawbay.chrisizworski.com/",
+    "key": "saginawbay",
+    "chapter": "bay-watch",
+    "story": "Chris Izworski lives along Saginaw Bay near the Kawkawlin River. His fishing report compares wind exposure around the bay so anglers can look beyond the water in front of them.",
+    "mode": "age",
+    "examples": [
+      [
+        "At the launch",
+        [
+          "2027-06-20T06:55",
+          "2027-06-20T07:10"
+        ]
+      ],
+      [
+        "Offshore buoy",
+        [
+          "2027-06-20T05:40",
+          "2027-06-20T07:10"
+        ]
+      ]
+    ],
+    "example": "At 7:10 the launch report is 15 minutes old and the offshore report is 90 minutes old. That leaves a 75-minute gap between observations.",
+    "advice": "Use the wind observation time at each station. A fresh water temperature entry can appear next to a much older wind reading.",
+    "labels": [
+      "Station observation",
+      "Time at launch"
+    ],
+    "steps": [
+      [
+        "Compare the shorelines",
+        "",
+        "Choose the part of the bay you intend to fish. Compare wind exposure along the route with observations at the launch and out on the water."
+      ],
+      [
+        "Check the return trip",
+        "",
+        "Review the marine forecast for the hour you expect to return. If a station goes quiet, leave that stretch unconfirmed."
+      ]
+    ],
+    "checks": [
+      "Identify the launch and fishing area",
+      "Record the nearest station and time",
+      "Review the latest marine forecast"
+    ],
+    "related": [
+      "great-lakes-buoys",
+      "michigan-ice-report"
+    ],
+    "image": [
+      "https://chrisizworski.com/assets/garden/chris-izworski-photographer-garden-scene-august-2024-saginaw-bay.jpg",
+      "A freighter silhouetted against the evening sky on Saginaw Bay"
+    ],
+    "photo": true
+  },
+  {
+    "slug": "michigan-cross-country-skiing",
+    "updated": "2026-12-30",
+    "name": "Michigan cross-country skiing",
+    "title": "Michigan Cross-Country Ski Loop Planner",
+    "category": "Trails",
+    "question": "Will the longer loop fit between the start of your ski and your return time?",
+    "url": "https://chrisizworski.com/michigan-cross-country-skiing/",
+    "key": "michigan-cross-country-skiing",
+    "chapter": "trail-plans",
+    "story": "Chris Izworski separates choosing a Michigan ski trail from checking its condition today. His route guide covers terrain and distance, while the trail map points to operator reports.",
+    "mode": "pace",
+    "examples": [
+      [
+        "Short loop",
+        [
+          "4.5",
+          "3",
+          "15"
+        ]
+      ],
+      [
+        "Long loop",
+        [
+          "7.5",
+          "3",
+          "20"
+        ]
+      ]
+    ],
+    "example": "At three miles an hour, the short loop takes one hour and 45 minutes with stops. The long one takes two hours and 50 minutes. It adds 65 minutes.",
+    "advice": "Start with your pace on similar terrain. Try a second pass with a slower pace if you expect soft snow, and check where the cutoffs join the return route.",
+    "steps": [
+      [
+        "Compare the loops",
+        "trail-picks",
+        "Look for a shorter return option before committing to the outer loop. Time spent climbing and stopping can matter more than the mileage."
+      ],
+      [
+        "Check another region",
+        "xc-regions-title",
+        "Pick a second trail system with a current trail report. A deeper snow estimate by itself cannot tell you whether the tracks are set."
+      ]
+    ],
+    "checks": [
+      "Choose classic or skate",
+      "Check the latest grooming note",
+      "Identify the shorter return route"
+    ],
+    "reference": [
+      "Michigan DNR ski trails",
+      "https://www.michigan.gov/dnr/things-to-do/winter/xc-skiing"
+    ],
+    "related": [
+      "michigan-ski-trail-conditions",
+      "michigan-winter-trails"
+    ],
+    "image": [
+      "https://chrisizworski.com/assets/tool-images/xc-planning.jpg",
+      "Map of Upper Midwest showing Duluth, Marquette, Traverse City"
+    ]
+  },
+  {
+    "slug": "michigan-whitetails",
+    "updated": "2026-12-30",
+    "name": "Michigan whitetails",
+    "title": "Michigan Whitetail Sighting Log",
+    "category": "Wildlife",
+    "question": "Did sightings change between stands after accounting for the length of each sit?",
+    "url": "https://whitetail.chrisizworski.com/",
+    "key": "whitetail",
+    "chapter": "deer-season",
+    "story": "Chris Izworski has hunted deer for more than forty years. He values the quiet and the tradition of hunting with family and friends. His Michigan outlook adds weather and crop information to what hunters learn from time in the woods.",
+    "mode": "deer",
+    "examples": [
+      [
+        "Morning sits",
+        [
+          "3",
+          "90",
+          "4",
+          "180"
+        ]
+      ],
+      [
+        "Evening sits",
+        [
+          "2",
+          "120",
+          "3",
+          "120"
+        ]
+      ]
+    ],
+    "example": "In the morning, three sightings in 90 minutes outpace four in three hours. With equal evening sits, the second stand has the higher rate.",
+    "advice": "Keep a count of sightings, including a note when one deer may have appeared more than once. Rates describe those sits and cannot predict the next one.",
+    "labels": [
+      "First stand · sightings",
+      "First sit (min)",
+      "Second stand · sightings",
+      "Second sit (min)"
+    ],
+    "steps": [
+      [
+        "Read the regional outlook",
+        "",
+        "Use the regional weather and harvest notes to choose what to look for. The field beside your stand may still be standing after others have been cut."
+      ],
+      [
+        "Keep a field record",
+        "",
+        "Write down the hours you actually watched and which cover was visible. A quiet half hour and a full morning deserve different entries."
+      ]
+    ],
+    "checks": [
+      "Record cover and crop changes",
+      "Note the wind and observation period",
+      "Keep morning and evening counts separate"
+    ],
+    "related": [
+      "days-getting-longer",
+      "michigan-bloom-tracker"
+    ]
+  },
+  {
+    "slug": "marquette-ore-dock",
+    "updated": "2026-12-30",
+    "name": "Marquette Ore Dock",
+    "title": "Marquette Ore Dock Visit Planner",
+    "category": "Ships",
+    "question": "How much time should you set aside for the walk to the Upper Harbor view?",
+    "url": "https://chrisizworski.com/marquette-ore-dock/",
+    "key": "marquette-ore-dock",
+    "chapter": "ship-watch",
+    "story": "Chris Izworski’s Marquette watch separates the working Upper Harbor dock from the old structure downtown. The approach map helps visitors follow a ship bound for the working pier.",
+    "mode": "watch",
+    "examples": [
+      [
+        "Nearer view",
+        [
+          "2027-08-09T16:15",
+          "25",
+          "10",
+          "15"
+        ]
+      ],
+      [
+        "Longer approach",
+        [
+          "2027-08-09T16:15",
+          "25",
+          "30",
+          "15"
+        ]
+      ]
+    ],
+    "example": "For a 4:15 p.m. estimate, leaving at 3:25 allows for the shorter walk. A 30-minute approach moves the start to 3:05.",
+    "advice": "Check that the ship is headed for the Upper Harbor. Use the extra time for a second position check before walking out to your public viewpoint.",
+    "labels": [
+      "Estimated approach",
+      "Drive (min)",
+      "Park and walk (min)",
+      "Extra time (min)"
+    ],
+    "steps": [
+      [
+        "Check the approach",
+        "approach-title",
+        "Match the ship’s direction to the working pier and compare the newest report with the last one. A vessel outside the harbor may be waiting."
+      ],
+      [
+        "Choose the shore view",
+        "shore-title",
+        "Use the public viewpoint information for Presque Isle. Check access before the drive and plan for the walk from the parking area."
+      ]
+    ],
+    "checks": [
+      "Identify the Upper Harbor dock",
+      "Check vessel direction",
+      "Confirm public access and walking time"
+    ],
+    "related": [
+      "great-lakes-freighter-tracking",
+      "great-lakes-winter-freighter-guide"
+    ],
+    "image": [
+      "https://chrisizworski.com/marquette-ore-dock/ore-dock-from-presque-isle.webp",
+      "Ore boat and the working ore dock viewed from the public shoreline at Presque Isle Park"
+    ]
+  },
+  {
+    "slug": "mackinac-bridge-live",
+    "updated": "2026-12-30",
+    "name": "Mackinac Bridge",
+    "title": "Mackinac Bridge Notice Timer",
+    "category": "Travel",
+    "question": "How old will the notice be when you actually reach the bridge?",
+    "url": "https://chrisizworski.com/mackinac-bridge-live/",
+    "key": "mackinac-bridge-live",
+    "chapter": "crossing",
+    "story": "Chris Izworski’s Mackinac Bridge guide puts the authority’s message alongside wind and camera information so a driver can check the specific vehicle restriction.",
+    "mode": "age",
+    "examples": [
+      [
+        "At departure",
+        [
+          "2027-03-01T08:40",
+          "2027-03-01T09:00"
+        ]
+      ],
+      [
+        "At the bridge",
+        [
+          "2027-03-01T08:40",
+          "2027-03-01T11:30"
+        ]
+      ]
+    ],
+    "example": "The same notice would age from 20 minutes to two hours and 50 minutes during the drive. A new notice could supersede it at any point.",
+    "advice": "Use the authority’s posting time for both calculations. Check again before crossing, especially if the vehicle type or direction named in the notice changes.",
+    "labels": [
+      "Notice posted",
+      "Comparison time"
+    ],
+    "steps": [
+      [
+        "Read the official notice",
+        "officialStatusHeading",
+        "Look for changes to traffic instructions, lane use or vehicle classes. An earlier screen capture can miss a new restriction."
+      ],
+      [
+        "Plan for a later crossing",
+        "plannerHeading",
+        "Compare the period you intend to cross with the notice time. If the trip is still hours away, make a separate check near departure."
+      ]
+    ],
+    "checks": [
+      "Identify the vehicle class",
+      "Read the latest authority message",
+      "Recheck before departure"
+    ],
+    "reference": [
+      "Mackinac Bridge Authority report",
+      "https://www.mackinacbridge.org/fares-traffic/conditions/"
+    ],
+    "related": [
+      "great-lakes-freighter-tracking",
+      "lake-effect-snow"
+    ],
+    "image": [
+      "https://chrisizworski.com/assets/search/mackinac-bridge-live.jpg",
+      "Photograph of the Mackinac Bridge crossing the Straits of Mackinac"
+    ]
+  },
+  {
+    "slug": "au-sable-river",
+    "updated": "2026-12-30",
+    "name": "Au Sable River",
+    "title": "Au Sable River Float and Shuttle Planner",
+    "category": "Water",
+    "question": "Which stretch leaves enough time to collect the car at the end of the paddle?",
+    "url": "https://ausable.chrisizworski.com/",
+    "key": "ausable",
+    "chapter": "river-day",
+    "story": "Chris Izworski brings his interest in backcountry canoeing and trout fishing to this Au Sable map. Access points and a take-out plan give a stretch of river a beginning and an end.",
+    "mode": "float",
+    "examples": [
+      [
+        "Longer shuttle",
+        [
+          "180",
+          "55",
+          "25"
+        ]
+      ],
+      [
+        "Longer float",
+        [
+          "210",
+          "20",
+          "20"
+        ]
+      ]
+    ],
+    "example": "The first stretch has half an hour less paddling, yet it takes ten minutes longer overall. The difference is in the shuttle and breaks.",
+    "advice": "Include every drive between launch and landing. Agree on who will take the keys and how the group will retrieve the boat and the second car.",
+    "steps": [
+      [
+        "Choose a river stretch",
+        "",
+        "Follow the branch downstream and check for dams or required carries. Verify the landing you intend to use before arranging the shuttle."
+      ],
+      [
+        "Set up the shuttle",
+        "",
+        "Put the take-out, keys and vehicle plan in writing. Compare the map’s float estimate with current conditions and the pace of your group."
+      ]
+    ],
+    "checks": [
+      "Verify both access points",
+      "Confirm flow and any carries",
+      "Record who has the keys"
+    ],
+    "related": [
+      "isle-royale-canoe-routes",
+      "days-getting-longer"
+    ],
+    "image": [
+      "https://ausable.chrisizworski.com/og.png",
+      "Map of access points and float segments on the Au Sable River"
+    ]
+  },
+  {
+    "slug": "michigan-ski-trail-conditions",
+    "updated": "2026-12-30",
+    "name": "Ski trail conditions",
+    "title": "Michigan Ski Trail Grooming Report Timer",
+    "category": "Trails",
+    "question": "How much older will a grooming report be by the time you reach the trail?",
+    "url": "https://xcski.chrisizworski.com/",
+    "key": "xcski",
+    "chapter": "trail-plans",
+    "story": "Chris Izworski’s ski map links individual trails to operator reports. A snow estimate for a trailhead and a recent grooming note tell skiers different things.",
+    "mode": "age",
+    "examples": [
+      [
+        "Trail close by",
+        [
+          "2027-01-14T06:00",
+          "2027-01-14T09:00"
+        ]
+      ],
+      [
+        "Trail farther away",
+        [
+          "2027-01-14T07:00",
+          "2027-01-14T11:00"
+        ]
+      ]
+    ],
+    "example": "The distant trail was groomed an hour later. With the longer drive, its report would still be an hour older when you arrive.",
+    "advice": "Use the last grooming time for your intended loop. If a report gives only a date, leave the hour unknown and consult the operator.",
+    "labels": [
+      "Last grooming",
+      "Arrival at trail"
+    ],
+    "steps": [
+      [
+        "Read the trail report",
+        "xc-weekend-planner",
+        "Look for the last pass on the exact loop you plan to ski. Check whether both the skate lane and classic tracks were prepared."
+      ],
+      [
+        "Compare nearby trails",
+        "ski-board",
+        "Use the regional map to find another trail. Keep modeled snow and a groomer’s direct observation in separate columns of your notes."
+      ]
+    ],
+    "checks": [
+      "Note the last grooming time",
+      "Check for later snow or thaw",
+      "Confirm the named loop with the operator"
+    ],
+    "related": [
+      "michigan-cross-country-skiing",
+      "michigan-snow-depth"
+    ],
+    "image": [
+      "https://chrisizworski.com/assets/tool-images/xc-planning.jpg",
+      "Upper Midwest map from the Michigan ski trail guide"
+    ]
+  },
+  {
+    "slug": "great-lakes-winter-freighter-guide",
+    "updated": "2026-12-30",
+    "name": "Winter freighter watching",
+    "title": "Winter Freighter Harbor Stop Planner",
+    "category": "Ships",
+    "question": "Can you fit a second harbor view into a winter photography drive?",
+    "url": "https://chrisizworski.com/great-lakes-winter-freighter-guide/",
+    "key": "great-lakes-winter-freighter-guide",
+    "chapter": "ship-watch",
+    "story": "Chris Izworski’s winter guide follows the fleet from the shipping lanes to the harbors. His shore stops give photographers somewhere to look even when the ships stay put.",
+    "mode": "stop",
+    "examples": [
+      [
+        "Short stop",
+        [
+          "10",
+          "20",
+          "10"
+        ]
+      ],
+      [
+        "Second harbor",
+        [
+          "35",
+          "30",
+          "25"
+        ]
+      ]
+    ],
+    "example": "One stop takes 40 minutes. The second adds 90 minutes. If each returns to the original route, the two together use two hours and ten minutes.",
+    "advice": "Avoid counting the same road twice. If you travel directly between harbors, replace the first return leg and the second approach with that single drive.",
+    "steps": [
+      [
+        "Pick an overlook",
+        "explore",
+        "Compare the public view, walking distance and winter access. Pick a harbor with a second view in case the first is closed."
+      ],
+      [
+        "Look for a moving ship",
+        "wfg-start-title",
+        "Check for recent vessel movement before committing to a long drive. A confirmed winter berth makes a good stationary subject."
+      ]
+    ],
+    "checks": [
+      "Choose a ship or harbor",
+      "Confirm winter public access",
+      "Allow time to return to the route"
+    ],
+    "related": [
+      "great-lakes-freighter-winter-layup",
+      "marquette-ore-dock"
+    ],
+    "image": [
+      "https://chrisizworski.com/assets/freighter-winter-hero.jpg",
+      "Mesabi Miner in heavy winter ice in the Duluth Ship Canal"
+    ]
+  },
+  {
+    "slug": "lake-effect-snow",
+    "updated": "2026-12-30",
+    "name": "Lake-effect snow",
+    "title": "Lake-Effect Snow Travel Window Planner",
+    "category": "Weather",
+    "question": "How long would each drive overlap the forecast snow band?",
+    "url": "https://chrisizworski.com/lake-effect-snow/",
+    "key": "lake-effect-snow",
+    "chapter": "snow-on-ground",
+    "story": "Chris Izworski’s lake-effect outlook follows the timing of a band across the snowbelts. It connects an hourly forecast with the part of a trip that may cross it.",
+    "mode": "overlap",
+    "examples": [
+      [
+        "Early drive",
+        [
+          "2027-01-19T15:00",
+          "2027-01-19T19:00",
+          "2027-01-19T13:30",
+          "2027-01-19T15:30"
+        ]
+      ],
+      [
+        "Later drive",
+        [
+          "2027-01-19T15:00",
+          "2027-01-19T19:00",
+          "2027-01-19T18:30",
+          "2027-01-19T20:30"
+        ]
+      ]
+    ],
+    "example": "Both drives overlap the forecast window by 30 minutes, one at the beginning of the band and one at the end. Timing alone cannot tell you how the roads will look.",
+    "advice": "Enter the time you expect to be in the affected stretch. Use the latest forecast and road reports as conditions change, even if the two windows do not overlap.",
+    "labels": [
+      "Band begins",
+      "Band ends",
+      "Enter the stretch",
+      "Leave the stretch"
+    ],
+    "steps": [
+      [
+        "Choose a snowbelt",
+        "choose-title",
+        "Match the forecast to the section of road and the hours you’ll be there. Look for a wind shift during the trip."
+      ],
+      [
+        "Compare the hourly outlook",
+        "forecast-story-heading",
+        "Compare timing with current warnings and state road reports. A forecast for a neighboring town leaves the rest of the route uncertain."
+      ]
+    ],
+    "checks": [
+      "Choose two points on the route",
+      "Use the same local clock",
+      "Check warnings and road reports"
+    ],
+    "related": [
+      "michigan-snow-totals",
+      "mackinac-bridge-live"
+    ],
+    "image": [
+      "https://chrisizworski.com/assets/tool-images/lake-effect-snow.jpg",
+      "Map of Lake-effect country showing Buffalo, Oswego, Erie"
+    ]
+  },
+  {
+    "slug": "fort-madison-live",
+    "updated": "2026-12-30",
+    "name": "Fort Madison swing bridge",
+    "title": "Fort Madison Bridge Watch Planner",
+    "category": "Ships",
+    "question": "When should you head for the river if the tow’s expected passage shifts?",
+    "url": "https://chrisizworski.com/national-tools/fort-madison-live/",
+    "key": "fort-madison-live",
+    "chapter": "ship-watch",
+    "story": "Chris Izworski took his interest in ship watching inland to Fort Madison. The guide brings the tow, the railroad and the moving span into the same view.",
+    "mode": "watch",
+    "examples": [
+      [
+        "Earlier estimate",
+        [
+          "2027-07-04T13:15",
+          "22",
+          "8",
+          "15"
+        ]
+      ],
+      [
+        "Revised estimate",
+        [
+          "2027-07-04T13:45",
+          "22",
+          "8",
+          "15"
+        ]
+      ]
+    ],
+    "example": "A 30-minute shift in passage moves the departure from 12:30 to 1 p.m. when travel time stays fixed. The bridge opening can have its own timing.",
+    "advice": "Use local time at Fort Madison for the whole comparison. Watch for a stationary tow and confirm the swing on the camera or from a public viewing area.",
+    "labels": [
+      "Estimated passage",
+      "Drive (min)",
+      "Walk to viewpoint (min)",
+      "Extra time (min)"
+    ],
+    "steps": [
+      [
+        "Follow a tow",
+        "watch",
+        "Watch the direction on the Mississippi. A slow or waiting tow can change the modeled window before it reaches the bridge."
+      ],
+      [
+        "Check the camera",
+        "camera",
+        "Verify the frame time and identify the moving span. Write down train movements separately from river traffic."
+      ]
+    ],
+    "checks": [
+      "Confirm the tow direction",
+      "Check local time and camera freshness",
+      "Record the actual swing if observed"
+    ],
+    "related": [
+      "welland-canal",
+      "duluth-canal-park-arrival"
+    ]
+  },
+  {
+    "slug": "michigan-bloom-tracker",
+    "updated": "2026-12-30",
+    "name": "Michigan bloom tracker",
+    "title": "Michigan Bloom Report Calendar",
+    "category": "Garden",
+    "question": "How many days separate the last garden photograph from your planned visit?",
+    "url": "https://phenology.chrisizworski.com/bloom-tracker",
+    "key": "bloom-tracker",
+    "chapter": "first-thaw",
+    "story": "Chris Izworski grows flowers at Freighter View Farms. His Michigan bloom tracker extends that interest across gardens and orchards, where bloom dates can differ by weeks.",
+    "mode": "days",
+    "examples": [
+      [
+        "Garden one",
+        [
+          "2027-04-24",
+          "2027-05-03"
+        ]
+      ],
+      [
+        "Garden two",
+        [
+          "2027-04-30",
+          "2027-05-03"
+        ]
+      ]
+    ],
+    "example": "The photographs would be nine and three days old on the visit date. The fresher image may still show an earlier stage if it was taken in a cooler spot.",
+    "advice": "Use the day the photograph was taken. Match the variety and stage before comparing two gardens, and note whether the photo shows one plant or the whole bed.",
+    "labels": [
+      "Photo taken",
+      "Planned visit"
+    ],
+    "steps": [
+      [
+        "Follow the bloom wave",
+        "bloom-wave-title",
+        "Check whether a report describes buds, the first open flowers or a full display. A photograph of one early tree can be misleading."
+      ],
+      [
+        "Pick a destination",
+        "where-title",
+        "Look for a new garden update before booking a long drive. Note the garden, cultivar and observation date when comparing spring to spring."
+      ]
+    ],
+    "checks": [
+      "Choose the flower and garden",
+      "Record the observed bloom stage",
+      "Check visiting hours and a recent update"
+    ],
+    "related": [
+      "michigan-maple-sap-run",
+      "great-lakes-birding",
+      "michigan-whitetails"
+    ],
+    "image": [
+      "https://phenology.chrisizworski.com/bloom-tracker-social.png",
+      "Michigan bloom tracker"
+    ]
+  },
+  {
+    "slug": "heirloom-peppers-michigan",
+    "updated": "2026-12-30",
+    "name": "Michigan heirloom peppers",
+    "title": "Michigan Heirloom Pepper Harvest Planner",
+    "category": "Garden",
+    "question": "How far apart could your first green picking and first fully colored harvest be?",
+    "url": "https://chrisizworski.com/heirloom-peppers-michigan/",
+    "key": "heirloom-peppers-michigan",
+    "chapter": "garden-season",
+    "story": "Chris Izworski photographed his Shishito harvest and wrote about saving the seeds at Freighter View Farms. Tracking the green and ripe stages separately helps explain what a packet’s maturity date means.",
+    "mode": "maturity",
+    "examples": [
+      [
+        "Green picking",
+        [
+          "2027-06-03",
+          "60"
+        ]
+      ],
+      [
+        "Full color",
+        [
+          "2027-06-03",
+          "82"
+        ]
+      ]
+    ],
+    "example": "Counting from June 3 puts the 60-day mark on August 2 and the 82-day mark on August 24. That leaves 22 days between the two stages.",
+    "advice": "Use maturity figures from the packet for the stages it actually names. If you have only one stage, record the other in your garden this season.",
+    "steps": [
+      [
+        "Compare peppers",
+        "",
+        "Look at Shishito for small picking-size fruit or King of the North for a bell. Check which stage the listed number of days refers to."
+      ],
+      [
+        "Keep a harvest record",
+        "field-photographs",
+        "Mark the first usable green fruit and the first full color separately. Next year those two dates will tell you which plants earned space."
+      ]
+    ],
+    "checks": [
+      "Copy the maturity stage and days",
+      "Mark the transplant day",
+      "Log green and fully colored harvests"
+    ],
+    "reference": [
+      "Freighter View Farms planting journal",
+      "https://freighterviewfarms.com/2026/06/02/the-garden-is-in-and-the-season-turns/"
+    ],
+    "related": [
+      "heirloom-tomatoes-michigan",
+      "heirloom-seed-saving-guide"
+    ],
+    "image": [
+      "https://chrisizworski.com/assets/garden/chris-izworski-shishito-peppers-harvested-from-the-garden.jpg",
+      "Shishito peppers from Freighter View Farms"
+    ],
+    "photo": true
+  },
+  {
+    "slug": "michigan-white-christmas",
+    "updated": "2026-12-30",
+    "name": "Michigan White Christmas",
+    "title": "Michigan White Christmas Odds Worksheet",
+    "category": "Weather",
+    "question": "Is the gap between two Michigan towns wider in the current outlook than in their history?",
+    "url": "https://chrisizworski.com/white-christmas-michigan/",
+    "key": "white-christmas-michigan",
+    "chapter": "holiday-snow",
+    "story": "Chris Izworski’s Michigan companion to the national snow calculator brings the comparison home to Bay City, the lakeshore and the Upper Peninsula.",
+    "mode": "odds",
+    "examples": [
+      [
+        "Historical pair",
+        [
+          "45",
+          "65"
+        ]
+      ],
+      [
+        "Current pair",
+        [
+          "58",
+          "72"
+        ]
+      ]
+    ],
+    "example": "The historical difference is 20 percentage points. In the example outlook it narrows to 14. The first town gained more even though its estimate is still lower.",
+    "advice": "Match the same two stations, in the same order, for both rows. Use one definition of snow on the ground and record the forecast issue date.",
+    "labels": [
+      "First town (%)",
+      "Second town (%)"
+    ],
+    "steps": [
+      [
+        "Check the Michigan outlook",
+        "wc-mi-live-title",
+        "Read the station or town name closely around the lakeshore. A statewide estimate can hide a sharp local change in snow cover."
+      ],
+      [
+        "Check a second town",
+        "mi-place",
+        "Compare two local estimates in percentage points. Keep the historical baseline separate from an estimate updated with current weather."
+      ]
+    ],
+    "checks": [
+      "Match forecast dates",
+      "Record both town estimates",
+      "Check recent snow depth separately"
+    ],
+    "related": [
+      "white-christmas-odds",
+      "michigan-snow-depth"
+    ],
+    "image": [
+      "https://chrisizworski.com/assets/white-christmas-hero-final.webp",
+      "Lighted Christmas tree beside a snowy village church"
+    ]
+  },
+  {
+    "slug": "michigan-snow-day-map",
+    "updated": "2026-12-30",
+    "name": "Michigan snow day map",
+    "title": "Michigan Snow Day Map Comparison",
+    "category": "Weather",
+    "question": "How far apart are two town estimates along the same school route?",
+    "url": "https://chrisizworski.com/michigan-snow-day-map/",
+    "key": "michigan-snow-day-map",
+    "chapter": "winter-morning",
+    "story": "Chris Izworski’s Michigan map lets families compare weather estimates along a school route. Each district still makes and announces its own decision.",
+    "mode": "odds",
+    "examples": [
+      [
+        "Evening check",
+        [
+          "35",
+          "60"
+        ]
+      ],
+      [
+        "Morning check",
+        [
+          "50",
+          "55"
+        ]
+      ]
+    ],
+    "example": "The difference narrows from 25 percentage points to five. The first estimate rises while the second falls, so averaging them would hide the change.",
+    "advice": "Use two locations on the route and keep the school date fixed. Check the district announcement before changing drop-off or pickup plans.",
+    "labels": [
+      "First town (%)",
+      "Second town (%)"
+    ],
+    "steps": [
+      [
+        "Read the statewide picture",
+        "sdm-answer-title",
+        "Check the date first. A late-night forecast for the next school morning can look different from yesterday’s outlook."
+      ],
+      [
+        "Compare towns",
+        "sdm-towns-title",
+        "Find the town nearest the bus route and another along it. A district can cover both. Its official decision is the one to use."
+      ]
+    ],
+    "checks": [
+      "Confirm the school date",
+      "Check the district’s own channel",
+      "Record a backup pickup plan"
+    ],
+    "related": [
+      "snow-day-calculator",
+      "michigan-snow-totals"
+    ],
+    "image": [
+      "https://chrisizworski.com/assets/tool-images/michigan-snow-day-map.jpg",
+      "Map of Michigan school weather showing Lansing, Bay City, Gaylord"
+    ]
+  },
+  {
+    "slug": "manitou-island-ferry",
+    "updated": "2026-12-30",
+    "name": "Manitou Island ferry",
+    "title": "Manitou Island Ferry Check-In Planner",
+    "category": "Water",
+    "question": "When should you leave home to meet the check-in deadline in Leland?",
+    "url": "https://chrisizworski.com/manitou-island-ferry/",
+    "key": "manitou-island-ferry",
+    "chapter": "island-day",
+    "story": "Chris Izworski built the Manitou planner around both ends of the crossing. The date of the return sailing matters as much as the departure from Leland.",
+    "mode": "ferry",
+    "examples": [
+      [
+        "Light packs",
+        [
+          "2027-06-12T08:30",
+          "80",
+          "15",
+          "15"
+        ]
+      ],
+      [
+        "More gear",
+        [
+          "2027-06-12T08:30",
+          "80",
+          "35",
+          "15"
+        ]
+      ]
+    ],
+    "example": "For a hypothetical 8:30 check-in, a light load puts departure at 6:40 a.m. Another 20 minutes to unload moves that to 6:20.",
+    "advice": "Copy the required check-in time from the operator for your sailing. Verify the island, return date and current dock access before making the drive.",
+    "steps": [
+      [
+        "Read the access notice",
+        "access-heading",
+        "Check the latest National Park Service notice for North or South Manitou. A change at one dock can affect only part of the schedule."
+      ],
+      [
+        "Work back from check-in",
+        "crossing-planner",
+        "Use the operator’s required arrival time. Add unloading and parking before counting back the drive to Leland."
+      ]
+    ],
+    "checks": [
+      "Verify island and dock status",
+      "Confirm both sailings with the operator",
+      "Record the check-in deadline"
+    ],
+    "reference": [
+      "National Park Service island access",
+      "https://www.nps.gov/slbe/planyourvisit/the-manitou-islands.htm"
+    ],
+    "related": [
+      "isle-royale-canoe-routes",
+      "lake-superior-circle-tour"
+    ],
+    "image": [
+      "https://upload.wikimedia.org/wikipedia/commons/7/78/Southmanitoulighthouse.jpg",
+      "South Manitou Island lighthouse, August 2004. The lighthouse is closed in the 2026 access notice."
+    ]
+  },
+  {
+    "slug": "vandenberg-launch-viewing",
+    "updated": "2026-12-30",
+    "name": "Vandenberg launch viewing",
+    "title": "Vandenberg Launch Viewing Window Planner",
+    "category": "Sky",
+    "question": "Which viewing spot stays accessible for more of the launch window?",
+    "url": "https://chrisizworski.com/vandenberg-rocket-launch-viewing/",
+    "key": "vandenberg-rocket-launch-viewing",
+    "chapter": "evening-watch",
+    "story": "Chris Izworski’s Vandenberg guide pairs each public viewing spot with access and coastal weather considerations. That gives visitors a second choice when the viewing window changes.",
+    "mode": "overlap",
+    "examples": [
+      [
+        "Coastal spot",
+        [
+          "2027-05-21T19:15",
+          "2027-05-21T20:00",
+          "2027-05-21T18:30",
+          "2027-05-21T19:30"
+        ]
+      ],
+      [
+        "Inland spot",
+        [
+          "2027-05-21T19:15",
+          "2027-05-21T20:00",
+          "2027-05-21T19:25",
+          "2027-05-21T20:15"
+        ]
+      ]
+    ],
+    "example": "The coastal example offers 15 minutes in common. The inland example offers 35 minutes but misses the first ten minutes of the window.",
+    "advice": "Use the same local clock for the announcement and your access hours. A closure or postponement changes the inputs. The overlap says nothing about cloud cover.",
+    "labels": [
+      "Launch window opens",
+      "Launch window closes",
+      "Arrive at spot",
+      "Must leave by"
+    ],
+    "steps": [
+      [
+        "Compare viewing spots",
+        "where-to-watch",
+        "Compare the public options around Lompoc. Check restrictions for the specific launch day before setting out for a beach or park."
+      ],
+      [
+        "Choose a backup",
+        "choose",
+        "If the window shifts, compare the revised time with access hours again. Keep an inland location in mind if fog covers the coast."
+      ]
+    ],
+    "checks": [
+      "Confirm local launch time",
+      "Check public access and closures",
+      "Name an alternate viewpoint"
+    ],
+    "related": [
+      "meteor-shower",
+      "days-getting-longer"
+    ],
+    "image": [
+      "https://chrisizworski.com/assets/tool-images/rocket-vandenberg-viewing.jpg",
+      "Locator map for Lompoc in the Vandenberg area"
+    ]
+  },
+  {
+    "slug": "lake-superior-circle-tour",
+    "updated": "2026-12-30",
+    "name": "Lake Superior Circle Tour",
+    "title": "Lake Superior Circle Tour Mileage Planner",
+    "category": "Travel",
+    "question": "How does one more day off the road change the rest of the trip?",
+    "url": "https://chrisizworski.com/lake-superior-circle-tour/",
+    "key": "lake-superior-circle-tour",
+    "chapter": "shore-stops",
+    "story": "Chris Izworski’s Lake Superior map lets travelers change the pace of a full circuit. His route options make room for the stops that turn a drive around the lake into a photography trip.",
+    "mode": "tour",
+    "examples": [
+      [
+        "Two rest days",
+        [
+          "1320",
+          "10",
+          "2"
+        ]
+      ],
+      [
+        "Three rest days",
+        [
+          "1320",
+          "10",
+          "3"
+        ]
+      ]
+    ],
+    "example": "An extra day at a favorite stop moves the average from 165 miles to about 189 on each driving day. That adds nearly 24 miles to the daily target.",
+    "advice": "Mark where the long gaps between overnight stops fall. Keep side trips in the mileage total and check the longest day against time for meals, walks and photographs.",
+    "steps": [
+      [
+        "Compare routes",
+        "circle-tour-answer",
+        "Trace one full day, including the side roads to overlooks. A short section of shoreline can take most of a day once you add walks and photographs."
+      ],
+      [
+        "Set a daily pace",
+        "circle-tour-pace",
+        "Take rest days out of the driving-day count. Use the resulting average to spot days that ask too much, then move an overnight stop."
+      ]
+    ],
+    "checks": [
+      "Pick the must-see stops",
+      "Mark rest days and border crossings",
+      "Check the longest driving day separately"
+    ],
+    "related": [
+      "duluth-canal-park-arrival",
+      "marquette-ore-dock",
+      "manitou-island-ferry"
+    ],
+    "image": [
+      "https://chrisizworski.com/assets/search/lake-superior-circle-tour-map.png",
+      "Lake Superior Circle Tour route map with 31 stops and 7-, 10-, and 15-day itineraries"
+    ]
+  },
+  {
+    "slug": "great-lakes-birding",
+    "updated": "2026-12-30",
+    "name": "Great Lakes birding",
+    "title": "Great Lakes Birding Count Worksheet",
+    "category": "Wildlife",
+    "question": "Which shoreline gives the higher count after you adjust for time spent watching?",
+    "url": "https://chrisizworski.com/great-lakes-birding/",
+    "key": "great-lakes-birding",
+    "chapter": "bay-watch",
+    "story": "Chris Izworski photographed flocks over Saginaw Bay and wrote about a morning watching cormorants. Recording how long you watched makes two shoreline counts easier to compare.",
+    "mode": "birds",
+    "examples": [
+      [
+        "Morning visits",
+        [
+          "8",
+          "30",
+          "12",
+          "60"
+        ]
+      ],
+      [
+        "Afternoon visits",
+        [
+          "6",
+          "30",
+          "14",
+          "60"
+        ]
+      ]
+    ],
+    "example": "The first shoreline leads 16 to 12 per hour in the morning. In the afternoon the second leads 14 to 12. A single all-day total would miss the reversal.",
+    "advice": "Pick one species and one counting method. Note when a flock circles back or drifts behind a point so you can flag possible repeat sightings.",
+    "labels": [
+      "First shore · birds",
+      "First watch (min)",
+      "Second shore · birds",
+      "Second watch (min)"
+    ],
+    "steps": [
+      [
+        "Choose a habitat",
+        "birding-field-evidence",
+        "Compare recent reports for the species you hope to see. Check the time spent looking before comparing a short visit with an all-day count."
+      ],
+      [
+        "Read the Saginaw Bay note",
+        "field-note",
+        "Try keeping one fixed view for a measured interval. Note how wind and visibility change before counting another flock at a second spot."
+      ]
+    ],
+    "checks": [
+      "Name the species and habitat",
+      "Time each observation",
+      "Record visibility and any repeat flocks"
+    ],
+    "related": [
+      "waterfowl-freeze-line",
+      "days-getting-longer"
+    ],
+    "image": [
+      "https://chrisizworski.com/assets/garden/chris-izworski-garden-photograph-bay-city-michigan.jpg",
+      "A flock lifting off the Saginaw Bay shoreline"
+    ],
+    "photo": true
+  },
+  {
+    "slug": "frozen-pipe-risk-by-zip",
+    "updated": "2026-12-30",
+    "name": "Frozen pipe outlook",
+    "title": "Frozen Pipe Outlook Duration Calculator",
+    "category": "Weather",
+    "question": "How long does each outdoor cold period last across midnight?",
+    "url": "https://chrisizworski.com/frozen-pipe-risk-by-zip/",
+    "key": "frozen-pipe-risk-by-zip",
+    "chapter": "winter-morning",
+    "story": "Chris Izworski’s forecast shows how long an outdoor cold spell may last. The household checklist keeps the location of the plumbing in view alongside the forecast.",
+    "mode": "interval",
+    "examples": [
+      [
+        "First night",
+        [
+          "2027-01-07T23:00",
+          "2027-01-08T06:00"
+        ]
+      ],
+      [
+        "Second night",
+        [
+          "2027-01-08T19:30",
+          "2027-01-09T08:00"
+        ]
+      ]
+    ],
+    "example": "The first period runs seven hours and the second runs 12 hours and 30 minutes. The second is five and a half hours longer outdoors.",
+    "advice": "Use the same temperature threshold for both nights. A break above that threshold ends the interval. Check the house separately and consult the Red Cross guidance linked below.",
+    "steps": [
+      [
+        "Look at the hourly forecast",
+        "fpBanner",
+        "Check whether the coldest hours are consecutive. The weather station measures outdoor air and cannot see the insulation or heat at a pipe."
+      ],
+      [
+        "Review the household checklist",
+        "fpChecklist",
+        "Use the linked Red Cross guidance for prevention and response. Keep a plumber’s contact information available if the situation is unclear."
+      ]
+    ],
+    "checks": [
+      "Confirm the location and forecast time",
+      "Note which spaces contain plumbing",
+      "Review the Red Cross guidance"
+    ],
+    "reference": [
+      "American Red Cross pipe guidance",
+      "https://www.redcross.org/get-help/how-to-prepare-for-emergencies/types-of-emergencies/winter-storm/frozen-pipes.html"
+    ],
+    "related": [
+      "lake-effect-snow",
+      "michigan-snow-totals"
+    ],
+    "image": [
+      "https://chrisizworski.com/assets/visual-discovery/frozen-pipe-risk-social.jpg",
+      "Example temperature graph and the length of a freeze"
+    ]
+  },
+  {
+    "slug": "great-lakes-buoys",
+    "updated": "2026-12-30",
+    "name": "Great Lakes buoys",
+    "title": "Great Lakes Buoy Reading Timer",
+    "category": "Water",
+    "question": "Are the wind and wave readings from the same time at your buoy?",
+    "url": "https://chrisizworski.com/great-lakes-buoys/",
+    "key": "great-lakes-buoys",
+    "chapter": "bay-watch",
+    "story": "Chris Izworski watches the water from his home on Saginaw Bay. His buoy map gives readers a way to compare that shoreline view with dated measurements farther out.",
+    "mode": "age",
+    "examples": [
+      [
+        "Wind reading",
+        [
+          "2027-07-12T10:50",
+          "2027-07-12T11:05"
+        ]
+      ],
+      [
+        "Wave reading",
+        [
+          "2027-07-12T10:20",
+          "2027-07-12T11:05"
+        ]
+      ]
+    ],
+    "example": "The wind measurement is 15 minutes old. The waves were measured 30 minutes earlier than the wind. A single station update time can hide that gap.",
+    "advice": "Read the sensor timestamps separately and convert them to the same time zone before comparing. If a sensor has stopped reporting, leave its reading unknown.",
+    "labels": [
+      "Sensor timestamp",
+      "Reading checked"
+    ],
+    "steps": [
+      [
+        "Find a station",
+        "station-map",
+        "Check the station identifier and the sensor you need. Wind, waves and water temperature may have different update times or gaps."
+      ],
+      [
+        "Read the station details",
+        "mapStationTitle",
+        "Check the selected reading against the current marine forecast and a nearby station. An idle sensor leaves a gap in the picture."
+      ]
+    ],
+    "checks": [
+      "Match the station and shoreline",
+      "Record the specific sensor time",
+      "Check the marine forecast and warnings"
+    ],
+    "reference": [
+      "NOAA buoy directory",
+      "https://www.ndbc.noaa.gov/"
+    ],
+    "related": [
+      "saginaw-bay-fishing",
+      "michigan-ice-report"
+    ],
+    "image": [
+      "https://chrisizworski.com/assets/garden/chris-izworski-garden-photograph.jpg",
+      "Freighter and waterfowl on Saginaw Bay"
+    ],
+    "photo": true
+  },
+  {
+    "slug": "snow-day-calculator",
+    "updated": "2026-12-30",
+    "name": "Snow day calculator",
+    "title": "Snow Day Calculator Update Log",
+    "category": "Weather",
+    "question": "Which forecast update moved the estimate most for your school morning?",
+    "url": "https://chrisizworski.com/snow-day-calculator/",
+    "key": "snow-day-calculator",
+    "chapter": "winter-morning",
+    "story": "Chris Izworski built the local calculator to show which part of a winter forecast is driving an estimate for the next school morning.",
+    "mode": "odds",
+    "examples": [
+      [
+        "First update",
+        [
+          "25",
+          "48"
+        ]
+      ],
+      [
+        "Second update",
+        [
+          "48",
+          "56"
+        ]
+      ]
+    ],
+    "example": "The first update adds 23 percentage points. The next adds eight. The estimate ends higher even though the size of the change has slowed.",
+    "advice": "Keep the location and school date the same, and use the ending number in the first pair to start the next pair. Check official announcements independently.",
+    "labels": [
+      "Previous estimate (%)",
+      "New estimate (%)"
+    ],
+    "steps": [
+      [
+        "Run a local estimate",
+        "sd-tool-title",
+        "Confirm the location and the morning being estimated. Check which weather factor contributes most before comparing another place."
+      ],
+      [
+        "Understand the estimate",
+        "sd-how",
+        "A forecast can change as snow or ice timing shifts. Only the district can announce a closure or delay."
+      ]
+    ],
+    "checks": [
+      "Record the first update time",
+      "Match the date for the second check",
+      "Verify the district announcement"
+    ],
+    "related": [
+      "michigan-snow-day-map",
+      "lake-effect-snow"
+    ],
+    "image": [
+      "https://chrisizworski.com/assets/tool-images/snow-day-calculator.jpg",
+      "Example of the Snow Day Calculator interface"
+    ]
+  },
+  {
+    "slug": "isle-royale-canoe-routes",
+    "updated": "2026-12-30",
+    "name": "Isle Royale canoe routes",
+    "title": "Isle Royale Canoe Portage Planner",
+    "category": "Water",
+    "question": "How much walking will a second load add to your canoe route?",
+    "url": "https://chrisizworski.com/isle-royale-map/",
+    "key": "isle-royale-map",
+    "chapter": "island-day",
+    "story": "Backcountry canoeing is one of Chris Izworski’s favorite ways to travel. His Isle Royale planner separates time on the water from the work of moving boats and gear between lakes.",
+    "mode": "carry",
+    "examples": [
+      [
+        "Single carry",
+        [
+          "0.5",
+          "1"
+        ]
+      ],
+      [
+        "Double carry",
+        [
+          "0.5",
+          "2"
+        ]
+      ]
+    ],
+    "example": "A half-mile trail takes half a mile on foot with one load. A second load adds an empty return and one more loaded walk, bringing the total to 1.5 miles per paddler.",
+    "advice": "Add up the one-way trail lengths first. If only some trails take a second load, calculate those separately, then add each paddler’s two walking totals.",
+    "labels": [
+      "Portage distance (mi)",
+      "Loads per paddler"
+    ],
+    "steps": [
+      [
+        "Sketch the route",
+        "trip-heading",
+        "Separate paddling miles from trail miles. List every carry and check both landings against current park information before relying on the route."
+      ],
+      [
+        "Compare daily effort",
+        "trip-days-title",
+        "Count loaded and empty walks separately. A party that splits gear may have different totals for different paddlers."
+      ]
+    ],
+    "checks": [
+      "List the one-way portage distances",
+      "Choose the number of loads per person",
+      "Verify landings and current park notices"
+    ],
+    "related": [
+      "au-sable-river",
+      "lake-superior-circle-tour"
+    ],
+    "image": [
+      "https://chrisizworski.com/assets/tool-images/isle-royale-map.jpg",
+      "Isle Royale route map"
+    ]
+  },
+  {
+    "slug": "heirloom-seed-saving-guide",
+    "updated": "2026-12-30",
+    "name": "Saving heirloom seeds",
+    "title": "Heirloom Seed Saving Germination Log",
+    "category": "Garden",
+    "question": "How do two saved seed lots compare when the samples are different sizes?",
+    "url": "https://chrisizworski.com/heirloom-seed-saving-guide/",
+    "key": "heirloom-seed-saving-guide",
+    "chapter": "garden-season",
+    "story": "At Freighter View Farms, Chris Izworski documents the path from ripe tomatoes to labeled seed packets. A small test in spring closes the loop on last season’s seed.",
+    "mode": "germ",
+    "examples": [
+      [
+        "Last year’s seed",
+        [
+          "20",
+          "16"
+        ]
+      ],
+      [
+        "Older seed",
+        [
+          "30",
+          "21"
+        ]
+      ]
+    ],
+    "example": "The older lot produced more seedlings but had a lower sprouting rate. Sixteen out of 20 is 80 percent, while 21 out of 30 is 70 percent.",
+    "advice": "Keep variety, harvest year, storage and test date with both results. Count sprouts after the same interval and record how many seeds went into each test.",
+    "steps": [
+      [
+        "Follow a seed lot",
+        "field-note",
+        "Mark the plant before harvest. Keep seed from different fruits or plants apart until you can match every batch to a label."
+      ],
+      [
+        "Follow the processing steps",
+        "field-photographs",
+        "Use the crop’s own wet or dry method. On the envelope, record variety, harvest year and the result of a small germination test."
+      ]
+    ],
+    "checks": [
+      "Label crop, variety and year",
+      "Record processing and storage",
+      "Count seedlings from a measured sample"
+    ],
+    "reference": [
+      "Seed Savers Exchange tomato guide",
+      "https://seedsavers.org/grow-tomato/"
+    ],
+    "related": [
+      "michigan-seed-libraries",
+      "heirloom-tomatoes-michigan"
+    ],
+    "image": [
+      "https://chrisizworski.com/assets/garden/chris-izworski-small-scale-heirloom-farm-november-2024-bay.jpg",
+      "Labeled seed envelopes at Freighter View Farms"
+    ],
+    "photo": true
+  },
+  {
+    "slug": "meteor-shower",
+    "updated": "2026-12-30",
+    "name": "Meteor showers",
+    "title": "Meteor Shower Viewing Window Planner",
+    "category": "Sky",
+    "question": "How much of the viewing window is left once you reach a darker site?",
+    "url": "https://chrisizworski.com/national-tools/meteor-shower/",
+    "key": "meteor-shower",
+    "chapter": "evening-watch",
+    "story": "Chris Izworski’s sky guide turns a shower’s peak date into local viewing hours. It puts the moon and cloud forecast alongside the time an observer has available.",
+    "mode": "overlap",
+    "examples": [
+      [
+        "Near home",
+        [
+          "2027-08-12T23:00",
+          "2027-08-13T02:00",
+          "2027-08-12T22:45",
+          "2027-08-13T00:30"
+        ]
+      ],
+      [
+        "Farther away",
+        [
+          "2027-08-12T23:00",
+          "2027-08-13T02:00",
+          "2027-08-12T23:40",
+          "2027-08-13T01:00"
+        ]
+      ]
+    ],
+    "example": "The nearby example offers 90 minutes of overlap. The drive to the second site cuts the viewing window to 80 minutes despite the later finish.",
+    "advice": "Use the following date after midnight. Take parking and the walk into account before entering the first minute you could start watching.",
+    "labels": [
+      "Viewing starts",
+      "Viewing ends",
+      "Ready to watch",
+      "Finish by"
+    ],
+    "steps": [
+      [
+        "Find the local hour",
+        "hours-title",
+        "Check the date carefully after midnight. A peak listed for the next morning may belong to the night you are planning now."
+      ],
+      [
+        "Choose a darker view",
+        "dark-sky-title",
+        "Compare an accessible nearby view with the extra drive to a darker location. Check whether clouds are expected to move during that drive."
+      ]
+    ],
+    "checks": [
+      "Confirm the local date after midnight",
+      "Check clouds and moonlight",
+      "Verify nighttime access"
+    ],
+    "related": [
+      "days-getting-longer",
+      "vandenberg-launch-viewing"
+    ]
+  },
+  {
+    "slug": "rainbow-bridge-wait-times",
+    "updated": "2026-12-30",
+    "name": "Rainbow Bridge",
+    "title": "Rainbow Bridge Vehicle Trip Comparison",
+    "category": "Travel",
+    "question": "How much of a wait advantage survives the drive to a different Niagara crossing?",
+    "url": "https://chrisizworski.com/rainbow-bridge-wait-times/",
+    "key": "rainbow-bridge-wait-times",
+    "chapter": "crossing",
+    "story": "Chris Izworski’s Niagara crossing guide separates the walk across Rainbow Bridge from the vehicle queue. The relevant report depends on how you plan to cross.",
+    "mode": "border",
+    "examples": [
+      [
+        "Initial check",
+        [
+          "24",
+          "25",
+          "38",
+          "8"
+        ]
+      ],
+      [
+        "Later check",
+        [
+          "24",
+          "17",
+          "38",
+          "11"
+        ]
+      ]
+    ],
+    "example": "The alternate route adds 14 minutes of driving. A 17-minute wait advantage saves three minutes overall. When the wait advantage shrinks to six minutes, Rainbow Bridge wins by eight.",
+    "advice": "Enter the Rainbow Bridge drive as route A. Compare the same direction and lane type for both crossings. A vehicle wait cannot estimate a pedestrian trip.",
+    "steps": [
+      [
+        "Check the lane and camera",
+        "camera",
+        "Look at the approach for the country you’re entering. Add the drive to the bridge separately from the reported border delay."
+      ],
+      [
+        "Check walking access",
+        "walking",
+        "Review the operator’s pedestrian information for both directions. Plan for the walk back and check the current entry requirements."
+      ]
+    ],
+    "checks": [
+      "Choose the correct travel mode",
+      "Check current operator and border notices",
+      "Include the return crossing"
+    ],
+    "related": [
+      "gordie-howe-bridge-wait-time",
+      "detroit-windsor-tunnel-wait-time"
+    ],
+    "image": [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Rainbow_Bridge%2C_July_2026.jpg/1920px-Rainbow_Bridge%2C_July_2026.jpg",
+      "Rainbow Bridge at Niagara Falls"
+    ]
+  },
+  {
+    "slug": "st-lawrence-seaway",
+    "updated": "2026-12-30",
+    "name": "St. Lawrence Seaway",
+    "title": "St. Lawrence Seaway Lock Visit Planner",
+    "category": "Ships",
+    "question": "Will a later lock give you more time after you account for the drive between viewpoints?",
+    "url": "https://chrisizworski.com/st-lawrence-seaway/",
+    "key": "st-lawrence-seaway",
+    "chapter": "lock-watch",
+    "story": "Chris Izworski’s Seaway map follows the chain of locks between Montreal and Lake Ontario. It connects one ship’s reported position with the order of turn at the selected lock.",
+    "mode": "watch",
+    "examples": [
+      [
+        "First viewpoint",
+        [
+          "2027-06-06T10:40",
+          "30",
+          "10",
+          "15"
+        ]
+      ],
+      [
+        "Second viewpoint",
+        [
+          "2027-06-06T11:25",
+          "60",
+          "15",
+          "15"
+        ]
+      ]
+    ],
+    "example": "The passage times are 45 minutes apart. The farther viewpoint takes 35 more minutes to reach, leaving just ten extra minutes before departure.",
+    "advice": "Compare each drive from the same starting point. To visit both locks in sequence, change the origin of the second drive and check the latest order of turn.",
+    "labels": [
+      "Estimated lock arrival",
+      "Drive (min)",
+      "Park and walk (min)",
+      "Extra time (min)"
+    ],
+    "steps": [
+      [
+        "Read the lock order",
+        "ship-watch",
+        "Select one lock at a time. A vessel in the queue can change position, and the published order alone cannot give an exact passage minute."
+      ],
+      [
+        "Find the vessel",
+        "ship-finder",
+        "Compare the ship’s name and most recent position with the selected lock. For a shore visit, verify public access and local time."
+      ]
+    ],
+    "checks": [
+      "Select a chamber and direction",
+      "Check order and position time",
+      "Allow for parking and walking"
+    ],
+    "reference": [
+      "Official Seaway notices",
+      "https://greatlakes-seaway.com/news-and-information/notices/seaway-notices/"
+    ],
+    "related": [
+      "welland-canal",
+      "great-lakes-freighter-tracking"
+    ],
+    "image": [
+      "https://chrisizworski.com/assets/seaway/eisenhower-deck.jpg",
+      "Visitors watching a red freighter from the observation deck at Eisenhower Lock"
+    ]
+  },
+  {
+    "slug": "detroit-windsor-tunnel-wait-time",
+    "updated": "2026-12-30",
+    "name": "Detroit–Windsor Tunnel",
+    "title": "Detroit–Windsor Tunnel Trip Comparison",
+    "category": "Travel",
+    "question": "When does downtown traffic erase the tunnel’s shorter inspection wait?",
+    "url": "https://chrisizworski.com/detroit-windsor-tunnel-wait-time/",
+    "key": "detroit-windsor-tunnel-wait-time",
+    "chapter": "crossing",
+    "story": "Chris Izworski’s tunnel guide pairs the Goyeau Street camera with directional waits. A traveler comparing the tunnel with a bridge can add the drive on both sides.",
+    "mode": "border",
+    "examples": [
+      [
+        "First drive",
+        [
+          "24",
+          "8",
+          "19",
+          "18"
+        ]
+      ],
+      [
+        "Heavier traffic",
+        [
+          "39",
+          "8",
+          "19",
+          "18"
+        ]
+      ]
+    ],
+    "example": "In the first comparison the tunnel saves five minutes. Adding 15 minutes to the downtown drive makes the bridge ten minutes quicker with no change at inspection.",
+    "advice": "Use the tunnel for route A and a bridge for route B. Include the drive from each exit to the same destination. Keep reports for the opposite direction out of this comparison.",
+    "steps": [
+      [
+        "Check the Goyeau approach",
+        "cameraHeading",
+        "Check the frame time and which approach the camera shows. A street view cannot show the whole inspection queue."
+      ],
+      [
+        "Check the wait by direction",
+        "detailLiveHeadline",
+        "Compare the agency time for your lane with a second eligible crossing. Check restrictions first and refresh both reports together."
+      ]
+    ],
+    "checks": [
+      "Confirm direction and lane eligibility",
+      "Check the two latest wait reports",
+      "Add the drive on both sides"
+    ],
+    "reference": [
+      "CBP wait for U.S. entry",
+      "https://bwt.cbp.gov/details/03380002/POV"
+    ],
+    "related": [
+      "gordie-howe-bridge-wait-time",
+      "rainbow-bridge-wait-times"
+    ],
+    "image": [
+      "https://chrisizworski.com/assets/search/michigan-border-crossings.jpg",
+      "Illustration from the Detroit–Windsor Tunnel tool"
+    ]
+  }
+]

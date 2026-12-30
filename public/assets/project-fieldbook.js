@@ -72,8 +72,90 @@ const planner = (() => {
 })();
   if (typeof module!=='undefined' && module.exports) module.exports=planner;
   if (typeof document==='undefined') return;
+  // A planner can be loaded directly without opening the project index.
+  function comparison(root){
+    const plans=Array.from(root.querySelectorAll('[data-scenario]'));
+    const heading=root.querySelector('[data-state]');
+    const note=root.querySelector('[data-example]');
+    const restart=root.querySelector('[data-restart]');
+    const restore=root.querySelector('[data-restore]');
+    const confirm=root.querySelector('[data-confirm]');
+    const first=plans[0].querySelector('input');
+    const all=Array.from(root.querySelectorAll('[data-scenario] input'));
+    const mode=root.dataset.mode;
+    let editing=false;
+    function update(){
+      const isBlank=all.every(el=>el.value===''&&!el.validity.badInput);
+      note.hidden=editing;
+      heading.textContent=editing?'Your comparison':'Worked example';
+      restart.hidden=editing&&isBlank;
+      restore.hidden=!editing;
+      restart.textContent=editing?'Clear numbers':'Use my numbers';
+      for(const plan of plans){
+        const inputs=Array.from(plan.querySelectorAll('input'));
+        const output=plan.querySelector('output');
+        const complete=inputs.every(el=>el.value!==''&&el.validity.valid);
+        const invalid=inputs.find(el=>!el.validity.valid);
+        const text=invalid?'Check '+invalid.dataset.label+' and its allowed range.':planner.solve(mode,inputs.map(el=>el.value));
+        output.textContent=text;
+        plan.querySelector('[data-output-label]').textContent=!editing?'Example result':complete?'Calculation':'Your numbers';
+        plan.querySelector('[data-scenario-title]').textContent=editing?'Plan '+plan.dataset.scenario:plan.dataset.caption;
+      }
+      root.querySelector('[data-example-hint]').hidden=editing;
+      root.querySelector('[data-mixed]').hidden=!editing||!all.some(el=>el.dataset.sample==='yes'&&el.value!=='');
+    }
+    function setForm(useExamples){
+      editing=!useExamples;
+      for (const input of all){
+        input.value=useExamples?input.defaultValue:'';
+        input.dataset.sample=useExamples?'yes':'no';
+      }
+      confirm.hidden=true;
+      update();
+      first.focus({preventScroll:true});
+    }
+    function change(event){
+      if(!all.includes(event.target))return;
+      editing=true;
+      event.target.dataset.sample='no';
+      confirm.hidden=true;
+      update();
+    }
+    root.addEventListener('input',change);
+    root.addEventListener('change',change);
+    function reset(example){
+      if(!editing||!all.some(el=>el.value!==''||el.validity.badInput))return setForm(example);
+      confirm.hidden=false;
+      confirm.querySelector('span').textContent=example?'Replace both plans with the examples?':'Clear both sets of numbers?';
+      const apply=confirm.querySelector('[data-yes]');
+      apply.textContent=example?'Restore both':'Clear both';
+      apply.onclick=()=>setForm(example);
+      const cancel=confirm.querySelector('[data-no]');
+      cancel.onclick=()=>{confirm.hidden=true;(example?restore:restart).focus()};
+      cancel.focus();
+    }
+    restart.onclick=()=>reset(false);
+    restore.onclick=()=>reset(true);
+    root.querySelector('[data-print]').onclick=()=>window.print();
+    for(const input of all){
+      input.readOnly=false;
+      input.dataset.sample=input.value===input.defaultValue?'yes':'no';
+      if(input.value!==input.defaultValue)editing=true;
+    }
+    update();
+    root.querySelector('[data-actions]').hidden=false;
+    const todos=Array.from(root.querySelectorAll('[data-check]'));
+    const tick=()=>{root.querySelector('[data-progress]').textContent=todos.filter(box=>box.checked).length+' of '+todos.length+' done'};
+    for(const todo of todos)todo.addEventListener('change',tick);
+    tick();
+    window.addEventListener('pageshow',()=>{update();tick()});
+  }
   const book=document.getElementById('fieldbook');
-  if (!book) return;
+  if (!book) {
+    const page=document.querySelector('main[data-comparison]');
+    if(page)comparison(page);
+    return;
+  }
   const controls=book.querySelector('.fb-filter');
   const query=controls.querySelector('input'), topic=controls.querySelector('select');
   const entries=Array.from(book.querySelectorAll('.fb-guide'));
