@@ -88,3 +88,50 @@ test('the source lists take readers to public records and original reporting', (
     assert.ok(!text.includes('www.wsgw.com/saginaw-county-911-to-use-ai-for-non-emergency-calls/'));
   }
 });
+
+const flood = 'https://www.mlive.com/news/bay-city/2011/04/flood_waters_causing_road_clos.html';
+const alerts = 'https://www.mlive.com/news/bay-city/2011/10/bay_county_emergency_authoriti_1.html';
+const award = 'https://www.miapco.org/uploads/7/6/5/7/7657490/past_award_winners.pdf#page=5';
+const references = '/citations/michigan-911-reporting.ris';
+
+test('readers can follow the two 2011 reports separately and check the county appointments', () => {
+  for (const slug of [local, 'citations', 'timeline', emergency]) {
+    const urls = links(content(slug));
+    assert.ok(urls.includes(flood) && urls.includes(alerts), slug);
+  }
+  const stories = links(content(local)).filter(url => url.startsWith('https://www.mlive.com/'));
+  assert.ok(stories.indexOf(flood) < stories.indexOf(alerts));
+  for (const slug of ['press', 'media', guide]) {
+    const urls = links(content(slug));
+    const cited = graph(slug).find(node => Array.isArray(node.citation)).citation;
+    for (const suffix of ['next_bay_county_911_director_p.html', 'saginaw-county-central-dispatch-gets-new-director.html']) {
+      const story = urls.find(url => url.endsWith(suffix));
+      assert.ok(story && cited.includes(story), slug + ': ' + suffix);
+    }
+  }
+  for (const slug of ['chris-izworski-apco', 'citations']) assert.ok(links(content(slug)).includes(award), slug);
+  assert.ok(links(content('press')).includes('https://www.saveourshoreline.org/board-of-directors'));
+});
+
+test('downloadable references lead to the original stories shown on the citations page', () => {
+  for (const slug of ['citations', 'press', guide]) assert.ok(links(content(slug)).includes(references), slug);
+  const catalog = JSON.parse(readFileSync('public/sources.json', 'utf8')).external_sources;
+  const reports = catalog.filter(row => ['www.mlive.com', 'www.ourmidland.com', 'bridgemi.com',
+    'www.wnem.com', 'www.wcmu.org'].includes(new URL(row.url).hostname));
+  const visible = new Set(links(content('citations')));
+  const records = readFileSync('public' + references, 'utf8').trim().split(/\r?\n\r?\n/);
+  assert.equal(records.length, 20);
+  const urls = records.map(record => {
+    assert.match(record, /^TY  - (NEWS|ELEC)\r?\n/);
+    assert.match(record, /\nER  -$/);
+    for (const field of ['TI', 'AU', 'T2', 'UR']) assert.ok(record.includes('\n' + field + '  - '), field);
+    assert.match(record, /^DA  - \d{4}\/\d{2}\/\d{2}$/m);
+    const url = record.match(/^UR  - (\S+)$/m)[1];
+    assert.ok(visible.has(url), url);
+    return url;
+  });
+  assert.deepEqual(urls.sort(), reports.map(row => row.url).sort());
+  assert.equal(new Set(urls).size, records.length);
+  assert.ok(records.find(row => row.includes(flood)).includes('AU  - Coleman, LaNia'));
+  assert.ok(records.find(row => row.includes('gets-new-director.html')).includes('AU  - Waterman, Cole'));
+});

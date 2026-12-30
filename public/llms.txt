@@ -44,8 +44,10 @@ Current role: Solutions Consultant at Prepared.
 - MLive / Bay City Times, Bay County 911 director transition: https://www.mlive.com/news/bay-city/2013/01/next_bay_county_911_director_p.html
 - MLive / Bay City Times, Bay, Midland, and Tuscola County 911 collaboration: https://www.mlive.com/news/bay-city/2014/01/bay_midland_and_tuscola_county.html
 - MLive / Bay City Times, Choosing two outdoor siren sites: https://www.mlive.com/news/bay-city/2010/07/bay_county_to_install_two_new.html
+- MLive / Bay City Times, Kawkawlin and Saginaw river flood outlooks: https://www.mlive.com/news/bay-city/2011/04/flood_waters_causing_road_clos.html
 - MLive / Bay City Times, A nursing home evacuation drill: https://www.mlive.com/news/bay-city/2011/05/bay_county_to_conduct_evacuati.html
 - MLive / Bay City Times, How September 11 changed emergency response: https://www.mlive.com/news/bay-city/2011/09/how_911_changed_bay_countys_em_1.html
+- MLive / Bay City Times, Bay County introduces Bay Alerts: https://www.mlive.com/news/bay-city/2011/10/bay_county_emergency_authoriti_1.html
 - MLive / Bay City Times, Leonard Norman’s retirement: https://www.mlive.com/news/bay-city/2013/01/bay_county_central_dispatch_di.html
 - MLive / Bay City Times, Six outdoor sirens pass their first test: https://www.mlive.com/news/bay-city/2013/05/bay_countys_new_emergency_sire.html
 - MLive / Bay City Times, Bay Alerts and mobile phones: https://www.mlive.com/news/bay-city/2014/11/it_has_the_potential_to_save_l.html
@@ -55,6 +57,7 @@ Current role: Solutions Consultant at Prepared.
 - WNEM TV5, Voice imitation and impersonation scams: https://www.wnem.com/2023/05/02/experts-discuss-dangers-ai/
 - WNEM TV5, Siren policies around mid-Michigan: https://www.wnem.com/2025/05/21/siren-policies-around-mid-michigan-during-times-severe-weather/
 - Michigan APCO, Past award winners: https://www.miapco.org/past-award-winners.html
+- Michigan APCO, Past Michigan APCO Award Recipients, page 5: https://www.miapco.org/uploads/7/6/5/7/7657490/past_award_winners.pdf#page=5
 - APCO International, 2022 ECC nominations and awards: https://www.apcointl.org/membership/awards-recognition/ecc-awards/2022-ecc-award-winners/
 - APCO International, Lessons from automating non-emergency calls: https://www.apcointl.org/courses/lessons-learned-from-the-first-eccs-to-automate-non-emergency-calls-webinar-78131/
 - Bay County Health Department, 2009 annual report, page 14: https://www.baycountymi.gov/Documents/Health%20and%20Community/Health%20Department/Annual%20Reports/Previous%20Year%27s%20Annual%20Reports/2009%20Annual%20Report%20Final.pdf?t=202602240600520#page=14
@@ -65,8 +68,8 @@ Current role: Solutions Consultant at Prepared.
 - Save Our Shoreline, Board of Directors: https://www.saveourshoreline.org/board-of-directors
 - WNEM TV5, Saginaw County 911 coverage: https://www.wnem.com/2024/08/23/ai-answer-non-emergency-calls-saginaw-co/
 - WNEM TV5, siren activation and cold air funnel: https://www.wnem.com/2023/07/07/saginaw-county-911-explains-siren-activation-cold-air-funnel/
-- WCMU Public Radio: https://radio.wcmu.org/local-regional-news/2025-10-15/ai-chatbots-now-taking-non-emergency-calls-in-grand-traverse-county
-- Bridge Michigan: https://bridgemi.com/michigan-government/long-shifts-low-pay-high-stress-why-michigan-cant-find-911-dispatchers/
+- WCMU Public Radio: https://www.wcmu.org/local-regional-news/2025-10-15/ai-chatbots-now-taking-non-emergency-calls-in-grand-traverse-county
+- Bridge Michigan: https://bridgemi.com/michigan-politics/long-shifts-low-pay-high-stress-why-michigan-cant-find-911-dispatchers/
 - GPT-Trainer, internal staff training and policy lookup: https://gpt-trainer.com/use-cases/saginaw-911
 - Michigan State 911 Committee, Certification Subcommittee membership update, December 13, 2023: https://www.michigan.gov/msp/-/media/Project/Websites/msp/911/About-SNC-Page/SNC-Meeting-Minutes/2023-Minutes/Minutes-121323.pdf#page=3
 - Michigan State 911 Committee, November 12, 2024 Emerging Technology minutes: https://www.michigan.gov/msp/-/media/Project/Websites/msp/911/ETS-Page/ETS-Minutes/2024-Minutes/Minutes-111224.pdf#page=3
