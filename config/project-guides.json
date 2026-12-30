@@ -1,0 +1,104 @@
+[
+  {
+    "id": "ship-watch",
+    "topic": "Ship watching",
+    "title": "Will the freighter get here before I leave?",
+    "copy": "Find the vessel on the [ship-tracker|Great Lakes ship map] and read the time beside its last position. A freighter making ten knots can cover ten nautical miles in the hour since its last report. Check the approach to [detroit-freighters|Detroit], [duluth-canal-park|Duluth’s lift bridge] or [marquette-ore-dock|Marquette’s ore dock] before picking a spot. If the same hull sits still all winter, check the [winter-layup|winter layup records]."
+  },
+  {
+    "id": "lock-watch",
+    "topic": "Canals",
+    "title": "Which lock will a ship reach next?",
+    "copy": "At the [soo-locks|Soo Locks], compare the reported approach with the schedule. On the [welland-canal|Welland Canal], choose a viewing spot along the ship’s direction of travel. On the [st-lawrence-seaway|St. Lawrence Seaway], read the order of turn for the lock you plan to visit. Two ships can be close together on a map and still have very different waits."
+  },
+  {
+    "id": "bay-watch",
+    "topic": "Saginaw Bay",
+    "title": "What can I tell from shore?",
+    "copy": "A line of ducks can mark a patch of open water. Check the [waterfowl-freeze-line|freeze line and dated bird reports] against the [michigan-ice|latest ice chart]. Then find the nearest reporting station on the [great-lakes-buoys|buoy map] and compare its exposure with your part of [saginaw-bay|Saginaw Bay]. A sheltered river mouth and the open bay can look very different on the same morning."
+  },
+  {
+    "id": "deer-season",
+    "topic": "Deer season",
+    "title": "Which stand fits the wind this evening?",
+    "copy": "Compare the morning and evening wind in the [whitetail|Michigan whitetail report]. Trace where the wind would carry your scent from each stand and on the walk in. Check the field edge when you arrive. A regional harvest report can miss the day the corn comes down beside your stand."
+  },
+  {
+    "id": "snow-on-ground",
+    "topic": "Snow cover",
+    "title": "Did the new snow stick?",
+    "copy": "The [lake-effect-snow|lake-effect forecast] shows where a band could move. The [michigan-snow-totals|snowfall reports] tell you what fell over a stated interval. Use [michigan-snow-depth|snow depth] to see what remains. Six inches overnight can leave a thin base after a thaw, so compare the observation times before driving north."
+  },
+  {
+    "id": "trail-plans",
+    "topic": "Winter trails",
+    "title": "Which trail is worth the drive?",
+    "copy": "Start with [michigan-winter-trails|winter trails by activity]. For skis, compare [xc-planning|terrain and distance] and then check the [xc-live|latest trail reports] for a link to the groomer’s most recent update. Snowmobilers can use the [snowmobile|snowmobile route planner] to check every connecting segment. One closed link can change the whole loop."
+  },
+  {
+    "id": "winter-morning",
+    "topic": "School and home",
+    "title": "What changes by morning?",
+    "copy": "Use the [michigan-snow-day-map|Michigan school map] to see how towns along a storm track differ. Look up your own ZIP in the [snow-day-calculator|snow day calculator] and leave the closure decision to the district. If the forecast stays cold after the snow ends, the [frozen-pipe-risk-by-zip|pipe freeze forecast] shows how long that cold could last."
+  },
+  {
+    "id": "holiday-snow",
+    "topic": "December travel",
+    "title": "Where might there be snow on Christmas morning?",
+    "copy": "Compare places on the [national-white-christmas|national White Christmas map], then narrow the trip with the [white-christmas-michigan|Michigan guide]. Check which years the figures describe. A town can have snow on the ground on December 25 even when the last flakes fell days earlier."
+  },
+  {
+    "id": "first-thaw",
+    "topic": "Spring timing",
+    "title": "How far along is spring?",
+    "copy": "An extra half hour of light is easy to measure with the [days-getting-longer|daylight calculator]. The woods follow a different clock. Look for a freeze followed by a thaw in the [maple-sap-run|maple forecast], then use the [bloom-tracker|bloom tracker] to compare the timing of apple and cherry blossoms at different Michigan stops."
+  },
+  {
+    "id": "garden-season",
+    "topic": "Garden planning",
+    "title": "Will this variety ripen in my garden?",
+    "copy": "Mark the first realistic transplant week with the [tomato-planting|Michigan tomato planting guide]. Work forward from there when comparing [heirloom-tomatoes-michigan|heirloom tomatoes] and [heirloom-peppers-michigan|peppers]. Check whether a [seed-catalogs|seed catalog] counts days from sowing or transplanting. If you plan to grow the same variety again, look up [seed-saving|isolation and seed cleaning] before laying out the beds."
+  },
+  {
+    "id": "river-day",
+    "topic": "River access",
+    "title": "Where does the trip end?",
+    "copy": "Trace the last mile first on the [ausable-field-map|Au Sable field map] or the [manistee-field-map|Manistee River map]. Find the takeout, then follow the road back to the launch. A bend that doubles back on itself can put two landings close together by road and a long way apart by water."
+  },
+  {
+    "id": "crossing",
+    "topic": "Bridge crossings",
+    "title": "Can I take this vehicle across, and what will I pay?",
+    "copy": "A trailer can change both answers. Read the [mackinac-bridge|Mackinac Bridge restrictions] before counting axles in the [mackinac-bridge-tolls|toll calculator]. The [sunshine-skyway|Sunshine Skyway] and [maryland-bay-bridge|Maryland Bay Bridge] each have their own wind and traffic reports. For a San Francisco trip, check the direction of travel on the [bay-area-bridge-tolls|Bay Area toll calculator]."
+  },
+  {
+    "id": "island-day",
+    "topic": "Island trips",
+    "title": "Does the return boat leave enough time?",
+    "copy": "Check the last sailing on the [great-lakes-ferries|Great Lakes ferry planners] before picking a trail. For a [ferry-manitou|Manitou Island trip], check dock access for the specific island. On the [isle-royale-map|Isle Royale map], add the portages to each day’s paddling time before committing to a return date."
+  },
+  {
+    "id": "shore-stops",
+    "topic": "Lake Superior",
+    "title": "Which stretch of shoreline deserves another stop?",
+    "copy": "On a [circle-tour|Lake Superior Circle Tour], use the [shipwrecks|shipwreck map] to put a vessel’s story beside the stretch of coast you’ll drive. Pick a wreck, find the nearest town and add that stop before dividing the day’s mileage. Check what you can actually see from land."
+  },
+  {
+    "id": "overlook",
+    "topic": "Waterfalls",
+    "title": "Is the waterfall worth a detour today?",
+    "copy": "At [shoshone-falls|Shoshone Falls in Idaho], check the date on the camera view before judging the water at the lip. A gauge elsewhere on the river measures the flow at that gauge. If the falls look thin, compare the time you have with the drive to Dierkes Lake or Perrine Bridge."
+  },
+  {
+    "id": "evening-watch",
+    "topic": "Night sky",
+    "title": "Will there be a clear view when it happens?",
+    "copy": "Compare the best hours on the [aurora|Michigan aurora forecast] with cloud cover to the north. For a rocket launch, the viewing direction and public access change with the site. Check coastal fog near [rocket-vandenberg-viewing|Vandenberg] or road closures near [rocket-starbase-viewing|Starbase] before settling on a spot."
+  },
+  {
+    "id": "arriving-plane",
+    "topic": "Flights",
+    "title": "Is the plane for my flight already here?",
+    "copy": "Search for the flight you booked in the [flight-tracker|inbound aircraft tracker]. If the assigned plane is still at the previous airport, check its next arrival against your boarding time. Check again after an equipment change. The flight number can stay the same while the airplane changes."
+  }
+]

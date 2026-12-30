@@ -846,3 +846,6 @@ body {
   font-weight: 700;
   color: var(--cedar-dark);
 }
+@media (max-width:600px){
+  .hm-masthead .hm-masthead__inner,.hm-masthead .hm-nav{flex-wrap:wrap;gap:10px 16px}
+}

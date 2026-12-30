@@ -57,3 +57,4 @@ main{max-width:760px;margin:0 auto;padding:0 1.1rem 2rem}
 .dl-tool .dl-result{margin-top:0;padding-top:0;border-top:0}
 .dl-form{margin-top:1.2rem;padding-top:1rem;border-top:1px solid var(--dl-line)}
 @media (max-width:480px){.dl-today{gap:.35rem}.dl-today li{padding:.5rem}.dl-today b{font-size:1rem}.dl-big{font-size:2.5rem}.dl-miles li{flex-direction:column;gap:.1rem}.dl-miles li span:last-child{text-align:left}}
+body .ciz-handoff a{display:inline-block;max-width:100%;white-space:normal;overflow-wrap:anywhere}
