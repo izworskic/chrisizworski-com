@@ -1,3 +1,11 @@
+### 2026-12-30 | A closer look at the field photographs
+
+Eight existing guides now connect observations on the bay, in the garden and on the Au Sable to the photographs and records behind them. The guide directory lists seven field notes in reading order with their section links and author. Four previews use the corresponding journal images. Five live pages had listed JPEGs as PNGs. The maritime table now scrolls within the page on narrow screens.
+
+Based on 6bef1f3. The focused tests and source checks passed. The built pages retained their addresses, titles and script lists. The original image credits are intact. The pull request tracks full verification and release. No new regression observed in the focused checks. Search Console and AdSense were not compared for this change. Impact is unmeasured.
+
+Next check whether the guide images are picked up after recrawl.
+
 ### 2026-12-30 | From the career timeline to the reporting
 
 The six section links from #2507 are live outside the menu at 16b8b89. The news guide, timeline and profile now point readers to original interviews, county records and professional recognition. Two old WSGW URLs returned 404s. Keep the titles and dates and use the companion coverage and government records for those projects. The Bay County transfer is on page 24 of the current scan, printed page 27.
