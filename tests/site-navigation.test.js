@@ -21,6 +21,29 @@ test('one shared navigation, stable first row, original destinations and page co
   }
 });
 
+test('the built homepage exposes the six section links once each outside the menu', async () => {
+  const html = await build(read('public/index.html'));
+  const header = html.match(/<header id="ci-nav"[^]*?<\/header>/)[0];
+  const visible = header.replace(/<details>[^]*?<\/details>/, '');
+  const sitemap = read('public/sitemap.xml');
+  for (const [route, label] of [
+    ['/tools/', 'Tools'], ['/guides/', 'Guides'], ['/start-here/', 'Start Here'],
+    ['/chris-izworski/', 'About Chris'], ['/chris-izworski-photos/', 'Photos'], ['/timeline/', 'Timeline']
+  ]) {
+    assert.equal(header.split('href="' + route + '"').length - 1, 1, route);
+    assert.ok(visible.match(/<a\b[^>]*>[^<]*<\/a>/g).some(a =>
+      a.includes('href="' + route + '"') && a.endsWith('>' + label + '</a>')), label);
+    const target = read('public' + route + 'index.html');
+    const url = 'https://chrisizworski.com' + route;
+    assert.ok(target.includes('<link rel="canonical" href="' + url + '"'), route);
+    assert.doesNotMatch(target, /<meta[^>]*name="(?:robots|googlebot)"[^>]*noindex/i);
+    assert.ok(sitemap.includes('<loc>' + url + '</loc>'), route);
+  }
+  const directory = await build(read('public/tools/index.html'), '/tools/');
+  const menu = directory.match(/<details><summary>Menu[^]*?<\/details>/)[0];
+  assert.ok(menu.includes('href="/start-here/"') && menu.includes('href="/chris-izworski/"'));
+});
+
 test('new pages can opt in with local shortcuts, keeping keyboard skip order', async () => {
   const skip = '<a class="skip" href="#main">Skip</a>';
   const link = '<a href="#lake" data-track-tool="lake">Lake map</a>';

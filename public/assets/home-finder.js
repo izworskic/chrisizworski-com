@@ -24,7 +24,13 @@
     ['/michigan-ice/?ice-region=thunder-bay#bay-report', 'Alpena’s Thunder Bay ice report', 'fishing'],
     ['/michigan-paddling-map/', 'Michigan river launches and takeouts', 'kayaking canoe canoeing paddling paddle'],
     ['/great-lakes-buoys/', 'Great Lakes buoy readings', 'wave water temperature wind'],
-    ['/chris-izworski/', 'About Chris Izworski', 'bio public safety 911'],
+    ['/chris-izworski/', 'About Chris Izworski', 'bio biography public safety 911'],
+    ['/start-here/', 'Start Here', 'Chris Izworski'],
+    ['/tools/', 'Michigan and Great Lakes tools', 'Chris Izworski all tools directory'],
+    ['/guides/', 'Michigan and Great Lakes guides', 'Chris Izworski field guides'],
+    ['/chris-izworski-photos/', 'Garden photos by Chris Izworski', 'photography photographs gallery Freighter View Farms'],
+    ['/outdoor-photo-journal/', 'Outdoor photos from the Chris Izworski collection', 'photography photographs canoe fishing trout camping'],
+    ['/timeline/', 'Chris Izworski’s 911 career timeline', 'public safety dispatch'],
     ['/ai/', 'AI in 911', 'chris izworski dispatch public safety'],
     ['/chris-izworski-works/', 'Chris Izworski’s publications', 'projects writing'],
     ['/national-tools/', 'U.S. tools', 'national'],
@@ -51,6 +57,7 @@
   // A broad search should start with the statewide report or lake-wide
   // map. A place name or a more specific topic uses the normal ranking.
   const broad = new Map([
+    ['tools', '/tools/'], ['guides', '/guides/'],
     ['chris', '/chris-izworski/'], ['izworski', '/chris-izworski/'],
     ['chris izworski', '/chris-izworski/'], ['snow', '/michigan-snow-totals/'], ['snowfall', '/michigan-snow-totals/'],
     ['ship', '/great-lakes-freighter-tracking/'], ['boat', '/great-lakes-freighter-tracking/'],

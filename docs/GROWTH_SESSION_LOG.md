@@ -1,3 +1,11 @@
+### 2026-12-29 | Homepage section links
+
+The homepage brings Start Here, About Chris, Photos and Timeline out beside Tools and Guides. The search box recognizes those labels even if the directory is unavailable. The profile, garden, outdoor journal and career records retain their own addresses.
+
+Based on 9d02e6e. The local page and finder checks passed, including keyboard use and a phone layout with scripting disabled. The other pages retain their existing navigation. The pull request tracks the full build and release. No new regression observed. Previously available Search Console samples show that the two directories appeared together less often than in summer. No AdSense comparison or effect estimate.
+
+Next verify the six links on the published homepage with the menu closed.
+
 ### 2026-12-29 | Reading the water and the photographs
 
 Old trout bookmarks now lead to the signed guide. Michigan Trout Report #64 passed the report, map and guide checks and deployed at 1e79deb. The homepage, source guide, coverage page and both source lists should take readers straight there. The two Au Sable gauges show how flow can change in opposite directions on the same day.
