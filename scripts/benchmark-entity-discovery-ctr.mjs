@@ -4,7 +4,8 @@ const data = JSON.parse(await readFile('benchmarks/entity-discovery-ctr-experime
 const expected = {
   timeline: { file:'public/timeline/index.html', title:'Chris Izworski Timeline: 911, AI &amp; Public Safety', h1:'Chris Izworski Career Timeline', canonical:'https://chrisizworski.com/timeline/' },
   tools: { file:'public/tools/index.html', title:'Michigan &amp; Great Lakes Live Tools | Chris Izworski', h1:'Michigan &amp; Great Lakes Live Tools', canonical:'https://chrisizworski.com/tools/' },
-  press: { file:'public/press/index.html', title:'Chris Izworski Press &amp; Media: 911, AI, Public Safety', h1:'Chris Izworski Press &amp; Media', canonical:'https://chrisizworski.com/press/' }
+  // The original title window ended 2026-09-21. Keep its historic record and pin the new publication title here.
+  press: { file:'public/press/index.html', title:'Chris Izworski | Press and Biography', h1:'Chris Izworski Press &amp; Media', canonical:'https://chrisizworski.com/press/' }
 };
 const failures=[];
 for (const page of data.pages) {

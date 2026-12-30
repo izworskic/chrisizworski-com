@@ -100,7 +100,7 @@ test('every homepage shelf and live link points to a real page', () => {
 
 test('homepage identity links match the named profiles', () => {
   assert.ok(home.includes('<title>Chris Izworski | Great Lakes Tools &amp; Photography</title>'));
-  assert.ok(home.includes('<meta name="description" content="Chris Izworski builds Great Lakes and outdoor tools, publishes Michigan trout and birding reports, and writes about gardening and public safety technology.">'));
+  assert.ok(home.includes('<meta name="description" content="Chris Izworski builds Great Lakes tools, photographs Michigan’s shoreline, writes Freighter View Farms and works at Prepared by Axon.">'));
   assert.ok(home.includes('<link rel="canonical" href="https://chrisizworski.com/">'));
   const identities = [...home.matchAll(/<link rel="me" href="([^"]+)"/g)].map(m => m[1]);
   assert.match(home, /<h1 class="hm-brand-title" itemprop="name"><a href="\/">Chris Izworski<\/a><\/h1>/);
