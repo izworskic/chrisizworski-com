@@ -59,7 +59,7 @@ test('the framing guide keeps one real file per example and both views need no s
 });
 
 test('new editorial photographs point to the exact archive entries, matching images and large preview permissions', () => {
-  const pages = ['chris-izworski','chris-izworski-author','chris-izworski-publications','chris-izworski-bay-city',
+  const pages = ['chris-izworski-trout-rivers','chris-izworski-author','chris-izworski-publications','chris-izworski-bay-city',
     'chris-izworski-biography','chris-izworski-save-our-shoreline','chris-izworski-trout-fishing',
     'chris-izworski-freighter-view-farms','projects'];
   const seen = new Set();
