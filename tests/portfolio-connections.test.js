@@ -96,6 +96,7 @@ test('the directory preserves verified destination IDs, including pages that are
     [site + '/isle-royale-ferry/', '#webpage'],
     [site + '/living-garden/', '#app'],
     [site + '/white-christmas-michigan/', '#page'],
+    ['https://michiganoutdoorsnow.chrisizworski.com/', '#outdoor-planner'],
     ['https://tcwine.chrisizworski.com/', '#app'],
     ['https://picturedrocks.chrisizworski.com/', '#app'],
     ['https://weekend.chrisizworski.com/', ''],
@@ -110,7 +111,7 @@ test('the directory preserves verified destination IDs, including pages that are
     ids.set(phenology + slug, '#webpage');
   }
   for (const [url, suffix] of ids) assert.equal(items.get(url)?.['@id'], url + suffix, url);
-  for (const url of [trout + 'salmon-run/', site + '/tahquamenon-falls/', phenology,
+  for (const url of ['https://ausable.chrisizworski.com/', trout + 'salmon-run/', site + '/tahquamenon-falls/', phenology,
     'https://morel.chrisizworski.com/', 'https://whitetail.chrisizworski.com/', 'https://saginawbay.chrisizworski.com/']) {
     assert.equal(items.get(url)?.mainEntityOfPage?.['@id'], url + '#webpage', url);
     assert.notEqual(items.get(url)['@id'], url + '#webpage', 'App and page must stay distinct');
@@ -122,12 +123,24 @@ test('the directory preserves verified destination IDs, including pages that are
   }
 });
 
-test('the links between directories fit a phone and a desktop with site scripts disabled', t => {
+function inspectOffline(t, frames, inspect, expected) {
   const browser = [process.env.CHROME_PATH, 'google-chrome', 'chromium'].filter(Boolean)
     .find(bin => spawnSync(bin, ['--version'], {timeout: 3000}).status === 0);
   if (!browser) return t.skip('Chrome unavailable');
   const dir = mkdtempSync(join(tmpdir(), 'directory-links-'));
   t.after(() => rmSync(dir, {recursive: true, force: true}));
+  const file = join(dir, 'directories.html');
+  writeFileSync(file, '<!doctype html><meta charset="utf-8">' +
+    '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; frame-src \'self\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'">' +
+    '<body>' + frames + '<script>window.onload=()=>{document.body.textContent=(' +
+    inspect.toString() + ')(' + expected + ')}</script>');
+  const html = execFileSync(browser, ['--headless', '--disable-background-networking', '--disable-dev-shm-usage',
+    '--user-data-dir=' + dir, '--dump-dom', pathToFileURL(file).href], {encoding: 'utf8', timeout: 40000,
+    maxBuffer: 6 * 1024 * 1024, stdio: 'pipe'});
+  assert.ok(html.includes('<body>passed</body>'), html.slice(-300));
+}
+
+test('the links between directories fit a phone and a desktop with site scripts disabled', t => {
   // Use the real HTML and local styles. The fixture never loads ads, live data or external resources.
   const frames = hubs.map(url => {
     const source = pages.get(url).html
@@ -158,13 +171,80 @@ test('the links between directories fit a phone and a desktop with site scripts 
     }
     return 'passed';
   }
-  const file = join(dir, 'directories.html');
-  writeFileSync(file, '<!doctype html><meta charset="utf-8">' +
-    '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; frame-src \'self\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'">' +
-    '<body>' + frames + '<script>window.onload=()=>{document.body.textContent=(' +
-    checkLayout.toString() + ')()}</script>');
-  const html = execFileSync(browser, ['--headless', '--disable-background-networking', '--disable-dev-shm-usage',
-    '--user-data-dir=' + dir, '--dump-dom', pathToFileURL(file).href], {encoding: 'utf8', timeout: 40000,
-    maxBuffer: 4 * 1024 * 1024, stdio: 'pipe'});
-  assert.ok(html.includes('<body>passed</body>'), html.slice(-300));
+  inspectOffline(t, frames, checkLayout, 6);
+});
+
+// These are reader destinations, not links inferred from the JSON-LD.
+const report = 'https://michigantroutreport.com/';
+const water = report + 'how-to-read-michigan-trout-water/';
+const fieldExamples = [
+  ['/', water],
+  ['/chris-izworski-source-guide/', water],
+  ['/chris-izworski-news-coverage/', water],
+  ['/chris-izworski/', 'https://izworskic.github.io/about/#riverbank'],
+  ['/chris-izworski-save-our-shoreline/', 'https://izworskic.github.io/saginaw-bay/notebook/#write'],
+  ['/heirloom-tomatoes-michigan/', 'https://freighterviewfarms.com/about/#tomato-notes'],
+  ['/chris-izworski-photos/', 'https://michiganbirdingreport.com/chris-izworski#waterline'],
+  ['/chris-izworski-trout-fishing/', report + 'chris-izworski/#two-gauges'],
+];
+
+test('readers can reach the field examples directly, including from the original photographs', () => {
+  for (const [path, target] of fieldExamples) {
+    const url = site + path;
+    const page = pages.get(url) || source(url);
+    assert.ok(page.links.has(target), path + ' needs a reader link to ' + target);
+    assert.ok(page.html.includes('rel="canonical" href="' + url + '"'), url);
+    assert.ok(page.nodes.some(n => n['@id'] === person && n.name === 'Chris Izworski'), path);
+    const date = page.html.match(/"dateModified":\s*"([0-9-]+)"/)?.[1];
+    const block = read('sitemap.xml').split('<url>').find(s => s.includes('<loc>' + url + '</loc>'));
+    assert.ok(date && block?.includes('<lastmod>' + date + '</lastmod>'), path);
+  }
+  for (const [slug, id, suffix] of [['chris-izworski-photos', 'frame-127', '#waterline'],
+                                    ['heirloom-tomatoes-michigan', 'ribbed-tomato', '#tomato-notes']]) {
+    const fig = read(slug + '/index.html').split('id="' + id + '"')[1]?.split('</figure>')[0];
+    assert.ok(fig?.includes('<img ') && fig.includes('<figcaption>') && fig.includes(suffix + '"'), id);
+  }
+});
+
+test('guide references stay current in the source lists and the reader pages', () => {
+  const old = report + 'chris-izworski-michigan-trout-field-notes';
+  for (const {html} of pages.values()) assert.ok(!html.includes(old), 'retired trout guide address');
+  for (const file of ['sources.json', 'llms.txt']) {
+    const body = read(file);
+    assert.ok(!body.includes(old) && body.includes(water), file);
+  }
+  const item = [...objects(JSON.parse(read('sources.json')))].find(n => n.url === report && n.field_notes_url);
+  assert.equal(item?.field_notes_url, water + '#au-sable');
+  assert.equal(item?.authored_guide_url, water);
+});
+
+// Use the same offline Chromium harness for the field examples. Keep the real
+// CSS, text, image dimensions and breakpoints. Never contact remote sites.
+test('field links are readable without JavaScript at phone and desktop widths', t => {
+  const frames = fieldExamples.map(([path, target]) => {
+    const content = read(path.substring(1) + 'index.html')
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+      .replace(/<link rel="stylesheet" href="\/(assets\/[\w./-]+\.css)(?:\?[^"]*)?"[^>]*>/g,
+        (_, file) => '<style>' + read(file) + '</style>');
+    const attr = content.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
+    return [390, 1440].map(width => '<iframe width="' + width + '" height="844" data-url="' +
+      target + '" srcdoc="' + attr + '"></iframe>').join('');
+  }).join('');
+  function inspectLinks(expected) {
+    const all = [...document.querySelectorAll('iframe')];
+    if (all.length !== expected) return 'missing frames';
+    for (const frame of all) {
+      const doc = frame.contentDocument;
+      const link = [...doc.querySelectorAll('a[href]')].find(a =>
+        a.getAttribute('href') === frame.dataset.url && a.textContent.trim());
+      const width = doc.documentElement.clientWidth;
+      const rects = link && [...link.getClientRects()].filter(r => r.width && r.height);
+      if (!rects?.length || rects.some(r => r.left < -1 || r.right > width + 1) ||
+          doc.defaultView.getComputedStyle(link).visibility !== 'visible') {
+        return doc.title + ' at ' + width + ' missing or clipped link ' + frame.dataset.url;
+      }
+    }
+    return 'passed';
+  }
+  inspectOffline(t, frames, inspectLinks, fieldExamples.length * 2);
 });

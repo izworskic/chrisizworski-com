@@ -1,3 +1,13 @@
+### 2026-12-29 | Reading the water and the photographs
+
+Old trout bookmarks now lead to the signed guide. Michigan Trout Report #64 passed the report, map and guide checks and deployed at 1e79deb. The homepage, source guide, coverage page and both source lists should take readers straight there. The two Au Sable gauges show how flow can change in opposite directions on the same day.
+
+The personal profile points to the riverbank picture. The shoreline photograph leads to a two-visit comparison, and the full frame in the gallery leads to a closer look at the standing bird. The tomato guide keeps both views of the fruit and offers the gardener’s notes on taste and growing space. Michigan Outdoors Now identifies its planner. The Au Sable map identifies the page around its application.
+
+Based on 79dad24. Existing Search Console records through December 26 show stronger discovery for the tomato guide than the seed library guide. Keep the latter stable for comparison. No AdSense comparison or outcome estimate. Source checks found no loss of homepage content. Follow this PR for the final build, release and public checks.
+
+Next verify the guide, photograph and garden links on the published pages.
+
 ### 2026-12-29 | Connecting the tool directory, projects and publications
 
 A reader can follow a ship report to the live tracker and see how a slow final mile changes an arrival estimate. Birding and trout readers can go from a dated edition to the relevant field guide. The directory also links the planting tools to the garden on Saginaw Bay. Existing links, photographs, tool controls, titles, canonical URLs, advertising and measurement scripts stay in place.
