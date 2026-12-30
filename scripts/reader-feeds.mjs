@@ -80,11 +80,8 @@ export function catalog() {
     if(row && new URL(p.image).origin===origin) row.picture=p;
   }
   for(const [id,[label,path]] of Object.entries(national)) add(id,new URL(path,origin).href,label);
-  const guides = text('public/tools/index.html').split('<h3 id="browse-field-guides">')[1]?.split('<h3 id="fieldbook-comparisons">')[0];
-  if (!guides) throw new Error('Missing field guide groups');
-  for (const [,path,label] of guides.matchAll(/<li><a href="(\/[^"]+)">([^<]+)<\/a><\/li>/g)) {
-    const name = label.replaceAll('&amp;','&').replaceAll('&#x27;',"'").replaceAll('&quot;','"');
-    add('guide-'+path,new URL(path,origin).href,name);
+  for(const {path,title} of data('config/reading-guides.json')) {
+    add('guide-'+path,new URL(path,origin).href,title);
   }
   for (const p of fieldbook.pages) {
     add('worksheet-'+p.slug,new URL(fieldbook.route(p),origin).href,p.title);

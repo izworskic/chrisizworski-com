@@ -1,4 +1,5 @@
 import {connect} from './related-reading.mjs';
+import {publishReadingGuides} from './reading-guides.mjs';
 import {publishFeeds} from './reader-feeds.mjs';
 import { publishGuides } from './project-guides.mjs';
 import {categoryLinks, linkCategory} from './tool-category-links.mjs';
@@ -65,4 +66,5 @@ if (inspect && sitemap!==read('public/image-sitemap.xml')) throw Error('Tool ima
 if (!inspect) write('public/image-sitemap.xml',sitemap);
 console.log('Canonical tool previews checked for '+pages.length+' static pages and '+proxy.length+' shell records.');
 
+publishReadingGuides({read,write,inspect});
 publishFeeds(inspect);
