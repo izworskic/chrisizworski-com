@@ -1,3 +1,11 @@
+### 2026-12-30 | National tool photographs and field links
+
+Release #2520 at ae415df is live. Both RSS outputs matched the build. All 279 directory destinations resolved and both reporting pages linked to all 20 original sources. The new links and image metadata were checked on the live tools. Search Console and AdSense direction for the new release is unmeasured.
+
+Add credited reference photos where the tool did not yet offer an image preview. Keep the elk guide aligned with its source project. Follow the original photograph or open one related guide without changing the live result. No changes to controls, data, attribution of other photos, analytics or ads. The PR records checks and source revisions.
+
+Next verify the photographic credits and next links on the public national guides.
+
 ### 2026-12-30 | Skyway sitemap date after the Fieldbook release
 
 Release #2518 is live at 6555e0c. Production served all 50 distinct project notes and original destinations, plus 14 individual worksheets and their return links. The build inserted the Skyway entry using a fixed December 22 date although the live guide was updated on December 30. The generator now reads its canonical WebPage date. The PR covers insertion, replacement and invalid dates. No tool decision, live source, ad or visitor interface changes. No traffic or revenue effect measured.
