@@ -98,3 +98,22 @@ test('the publishing pass is repeatable, leaves the source alone and registers e
   cache.set(key,options.read(key).replace('id="project-guide"', 'id="wrong"'));
   assert.throws(() => publishGuides({...options,inspect:true}),/stale content/);
 });
+
+test('the dated page or article identifies its published photo section independently of app and data updates', () => {
+  for (const { path } of pairs) {
+    const html = render(read(fileOf(path)), path, pages.get(path), chapters, read);
+    const nodes = [...html.matchAll(/<script type="application\/ld\+json">([^]*?)<\/script>/g)]
+      .map(m => JSON.parse(m[1])).flatMap(data => data['@graph'] || [data]);
+    const id = base + path + '#field-photographs';
+    const owners = nodes.filter(n => n.hasPart?.['@id'] === id);
+    assert.equal(owners.length, 1, path);
+    const owner = owners[0];
+    assert.ok(['WebPage','CollectionPage','Article'].includes(owner['@type']), path);
+    assert.equal(owner.url || owner['@id']?.split('#')[0], base + path, path);
+    // The site freshness check reads the first modification date on the page.
+    const stamp = html.match(/"dateModified"\s*:\s*"(\d{4}-\d\d-\d\d)/)?.[1];
+    assert.ok(stamp && stamp >= '2026-12-29', path);
+    assert.equal(owner.dateModified?.slice(0,10), stamp, path);
+    assert.equal(nodes.filter(n => n['@id'] === id && n.image?.length === 2).length, 1, path);
+  }
+});

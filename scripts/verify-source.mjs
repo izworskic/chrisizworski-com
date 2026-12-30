@@ -522,7 +522,7 @@ const committedDriftHashEntries = [
   ["/chris-izworski-biography/", "c5c6c07cfb6102886563b658499dc71fff1b1339de41a5d13e8d9e149c221ef1"],
   // Oct 8 2026: feature four flagship tools and link reviewed engineering evidence.
   // Dec 22 2026: link the fishing, dispatch and implementation articles from their two project descriptions.
-  ["/chris-izworski-works/", "be13af1e861001f11f2dff8490879a9fdb20a388053ca9d7cb33363f03347f28"],
+  ["/chris-izworski-works/", "f87ad5eb945f4a12f7ccf0eb52c0c559f45ce7e937b3ad4f79dc3f6801a39771"],
   ["/fall-color/ann-arbor-irish-hills-fall-color/", "ee05322133166c076ca3ec0d02389524f703830e1bd5104c15de67d229490a61"],
   ["/fall-color/au-sable-river-fall-color/", "30927270360c024f9f0c63c492fe276aa9a529ad530563d6f3984edc2623b5a4"],
   ["/fall-color/mackinac-island-fall-color/", "3c7e2b336da1380a9b1501e04b5581fed9c9dbd323d94215f52bd344e802da07"],
@@ -589,7 +589,7 @@ const committedDriftHashEntries = [
   ["/great-lakes-beaches/whitefish-point/", "74db52b313c7f5ed7d0e48da942e2a00bcf26806cad3fcfe5e174fd1f68e9dd4"],
   ["/great-lakes-beaches/wilderness-state-park/", "5caea63bf19bea813d01fa935317acd020edfcd0c8e41357af67c1dc35c9802e"],
   // Dec 29 2026. Updated lastmod on the reviewed directory and public record pages.
-  ["/sitemap-reputation.xml", "ee012603e2654ebe05ccf11bfbc77ad51b88b78ad4fec77940338e1f3b2a0b89"],
+  ["/sitemap-reputation.xml", "bba3822761c1cddab77eabb9b121b4f2675e96ee2b77f992bc967b8d4e9bd39a"],
   // Dec 9 2026: repinned after the page-specific social preview image correction; page copy is unchanged.
   ["/zone-6a-planting-calendar/", "091ce902c945734ff144c9809116b2d8e5ffdd37a4a0a4267a757c17e47d80ca"],
   ["/great-lakes-beaches/ludington-state-park/", "0bf715840798576ecf6dec3cc4cbeb5a0d895dc619f57b6160f809d31606ec5e"],
