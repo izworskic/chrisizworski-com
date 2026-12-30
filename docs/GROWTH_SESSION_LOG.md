@@ -1,3 +1,11 @@
+### 2026-12-30 | Standalone Fieldbook comparisons
+
+Release #2519 restored the actual Skyway date in production. The Fieldbook now pairs each of 50 project entries with a printable, two-case worksheet. Visitors can test their own dates, distances or observations and see what changes, with an explanation of Chris Izworski’s work and direct links to the original tools. The main tools still own the current answer. No feeds, product mirrors, redirects, storage, ad logic or tracking changes. No measured traffic or revenue lift.
+
+Each new path returned its own title, byline, canonical, examples and original-tool link on a protected preview before sitemap inclusion. The public PR records local tests, browser checks and the release review. The existing Works digest was refreshed only for the new links and asset version.
+
+Next compare planner discovery, original-tool clicks and combined search clicks after 28 complete reporting days with the preceding period. Check for displaced visits to the original tools.
+
 ### 2026-12-30 | Skyway sitemap date after the Fieldbook release
 
 Release #2518 is live at 6555e0c. Production served all 50 distinct project notes and original destinations, plus 14 individual worksheets and their return links. The build inserted the Skyway entry using a fixed December 22 date although the live guide was updated on December 30. The generator now reads its canonical WebPage date. The PR covers insertion, replacement and invalid dates. No tool decision, live source, ad or visitor interface changes. No traffic or revenue effect measured.

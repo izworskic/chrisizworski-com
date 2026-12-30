@@ -242,6 +242,8 @@ async function main() {
     assert.equal(await fieldbook.locator('.fb-guide > summary:visible').count(), 50);
     assert.deepEqual(runtimeErrors, [], 'the worksheet and Projects handoff must not throw');
     report.fieldbook = {widths, linkedGuide:'michigan-cross-country-skiing', result:'PASS'};
+    report.fieldbook.planners = await require('./fieldbook-browser-acceptance.cjs')({page, skiGuide, baseUrl, outDir, widths});
+    assert.deepEqual(runtimeErrors, [], 'standalone Fieldbook planners must not throw');
 
     report.result = 'PASS';
   } catch (error) {
