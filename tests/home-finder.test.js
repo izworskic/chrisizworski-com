@@ -29,6 +29,17 @@ test('broad searches find the regional tool and specific searches keep the place
   assert.deepEqual(find(items, 'missing town'), []);
 });
 
+function checkShortcuts(items) {
+  for (const [query, route] of [
+    ['Tools', '/tools/'], ['Guides', '/guides/'], ['Start Here', '/start-here/'],
+    ['About Chris', '/chris-izworski/'], ['Photos', '/chris-izworski-photos/'], ['Timeline', '/timeline/'],
+    ['Chris Izworski photos', '/chris-izworski-photos/'], ['canoe photos', '/outdoor-photo-journal/'],
+    ['911 timeline', '/timeline/'], ['Chris biography', '/chris-izworski/']
+  ]) assert.equal(find(items, query)[0]?.href, route, query);
+}
+
+test('the six header labels work before the catalog loads', () => checkShortcuts(catalog(local)));
+
 test('fallback destinations exist and untrusted link schemes do not become results', () => {
   for (const { href } of local) {
     const page = href.split(/[?#]/)[0];
@@ -68,6 +79,7 @@ test('the build publishes the whole registered tools directory for lookup', t =>
   const entries = JSON.parse(fs.readFileSync(path.join(cwd, 'public/assets/home-tools.json'), 'utf8'));
   assert.equal(entries.length, (tools.match(/class="tool-card"/g) || []).length);
   assert.equal(catalog(entries).length, entries.length);
+  checkShortcuts(catalog([...local, ...entries]));
   assert.ok(entries.every(item => item.title && tools.includes('href="' + item.href + '"')));
   assert.ok(find(catalog(entries), 'mackinac').length);
 });

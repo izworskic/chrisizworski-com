@@ -115,8 +115,35 @@ a.hf-card:not(.hf-card--more)::after {
 .hm-page .hm-masthead { position: relative; top: auto; }
 [data-analytics-page="home"] .hm-brand-title { font-size: clamp(1.55rem, 2.3vw, 2.05rem); }
 [data-analytics-page="home"] .hm-brand-sub { font-size: .82rem; line-height: 1.4; }
-[data-analytics-page="home"] .hm-brand-sub a { font-weight: 700; text-decoration: underline; }
+[data-analytics-page="home"] .hm-section-header p a { font-weight: 650; text-decoration: underline; }
 [data-analytics-page="home"] .hm-primary-nav a { font-size: .9rem; }
+/* The published masthead keeps all four shortcuts in reach without a swipe. */
+[data-analytics-page="home"] #ci-nav > nav + nav {
+  gap: 0;
+  padding-inline: max(4px, (100% - 1184px) / 2);
+  background: #edf2e9;
+  color: var(--hf-pine);
+}
+[data-analytics-page="home"] #ci-nav > nav + nav a {
+  position: relative;
+  padding: 6px clamp(12px, 3vw, 38px);
+  font-weight: 650;
+}
+[data-analytics-page="home"] #ci-nav > nav + nav a:first-child { padding-inline-start: 0; }
+[data-analytics-page="home"] #ci-nav > nav + nav a + a::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  height: 1em;
+  border-left: 1px solid var(--hm-line-strong);
+}
+[data-analytics-page="home"] #ci-nav > nav + nav a:is(:focus-visible,:hover) { color: var(--hf-rust); }
+@media (max-width: 680px) {
+  [data-analytics-page="home"] #ci-nav > nav + nav a {
+    flex: 1 0 auto;
+    padding-inline: 4px;
+  }
+}
 .hf-menu { display: none; }
 .hf-dateline { display: grid; grid-template-columns: 1fr minmax(320px, 37%); align-items: center; gap: 14px; padding-block: 18px; }
 .hf-bay { display: flex; align-items: center; gap: 17px; }
