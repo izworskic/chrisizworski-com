@@ -1,3 +1,11 @@
+### 2026-12-30 | From the outdoor journal to the trail guides
+
+Six photographs now have short notes pointing to the paddling, fish, waterfall, trail and camp guides and the official Colonial Michilimackinac visitor page. The journal keeps the same lead, files, credits and enlarged captions.
+
+Based on 9c4ed24. Eight focused tests passed. The local preview showed no regressions on narrow or wide screens, with and without JavaScript. The pull request tracks verification and production status. Search Console and AdSense were not used for this edit. Impact is unmeasured.
+
+Next check the published journal notes and their destinations after deployment.
+
 ### 2026-12-30 | A closer look at the field photographs
 
 Eight existing guides now connect observations on the bay, in the garden and on the Au Sable to the photographs and records behind them. The guide directory lists seven field notes in reading order with their section links and author. Four previews use the corresponding journal images. Five live pages had listed JPEGs as PNGs. The maritime table now scrolls within the page on narrow screens.
