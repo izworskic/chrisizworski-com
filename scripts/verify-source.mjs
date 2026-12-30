@@ -519,21 +519,21 @@ const committedDriftHashEntries = [
   // pages. Verified semantically (parsed JSON-LD compared property by property) that nothing but
   // url / description / alumniOf moved on these routes. Re-crawl after deploy and these pins can
   // go back to the live snapshot.
-  ["/chris-izworski-biography/", "991b89f1cf1883a6fd1501a9e409f37343f02a6eb29a7f745f92278402d40bbd"],
+  ["/chris-izworski-biography/", "db6d0ee7e3840d87a8b06802514e9f740df02acb86db2afb0ebe1ec202395d7a"],
   // Oct 8 2026: feature four flagship tools and link reviewed engineering evidence.
   // Dec 22 2026: link the fishing, dispatch and implementation articles from their two project descriptions.
-  ["/chris-izworski-works/", "f87ad5eb945f4a12f7ccf0eb52c0c559f45ce7e937b3ad4f79dc3f6801a39771"],
-  ["/fall-color/ann-arbor-irish-hills-fall-color/", "ee05322133166c076ca3ec0d02389524f703830e1bd5104c15de67d229490a61"],
-  ["/fall-color/au-sable-river-fall-color/", "30927270360c024f9f0c63c492fe276aa9a529ad530563d6f3984edc2623b5a4"],
-  ["/fall-color/mackinac-island-fall-color/", "3c7e2b336da1380a9b1501e04b5581fed9c9dbd323d94215f52bd344e802da07"],
-  ["/fall-color/porcupine-mountains-fall-color/", "20cd16e7164188f32a27b8e67795731a5453f38f2aa220a2d93de4ff51df2d54"],
-  ["/fall-color/saginaw-bay-fall-color/", "b1819775067b66889e154c8ff6a65dbb1dd0968219c2861b5a1baec4252b9d8c"],
-  ["/fall-color/saugatuck-southwest-michigan-fall-color/", "41dfca2d305fcc0d33641cc9526d7acafb53248d78414216d7490d5051a2a11b"],
-  ["/fall-color/sleeping-bear-dunes-fall-color/", "f573040df0ee00c1a5d0f3b865b4b15af979aa9ed9e1f31cee9af9c9f1efa35f"],
-  ["/fall-color/tahquamenon-falls-fall-color/", "dba3bab61486c451fec87e30433f5ce25829a10ca96520a601de3758706b57dd"],
-  ["/fall-color/upper-peninsula-fall-color/", "47f23fd4a1936831e73c6e54279d76e13e90615c5d568c29f2b14902aa70f461"],
-  ["/fall-color/when-do-leaves-peak-in-michigan/", "636d5d477487af31b94354efb33c77f816449476b7454d841bcde40eeed18a21"],
-  ["/great-lakes-maritime-history/", "db1b4428d0ff090257074a820b9ec6af610187f0db522e9d3c2f66dcdd37e0f3"],
+  ["/chris-izworski-works/", "635218308f751301cf71da6cb4c4f8e184831e8244e15f743129a15b4296f2ac"],
+  ["/fall-color/ann-arbor-irish-hills-fall-color/", "b09cf8f2ea138c8c93f732d02d31ef1fc7bc0aa6c7f6646d3a3e1393345fa41b"],
+  ["/fall-color/au-sable-river-fall-color/", "bc4295a31bf03c996741140690a858dbeb369cb1c67f0d37a4c6d736c24cc642"],
+  ["/fall-color/mackinac-island-fall-color/", "9e0f6b3231f27f111babdeb14392402ecc0cf03f54ce2d69eb8140e56f90da93"],
+  ["/fall-color/porcupine-mountains-fall-color/", "1fb49b54f772dc8d242eb98989567a0bec75585000f8eeafd06fd67afb426b8b"],
+  ["/fall-color/saginaw-bay-fall-color/", "29f77e121358ce61b3d7518aea7bed459a1f767f068b72665a2c4507ec8725fa"],
+  ["/fall-color/saugatuck-southwest-michigan-fall-color/", "f3ff3e45adcfa1f4b9b89175b8be66b1e683da14b039d89399e580ffb5c61dd4"],
+  ["/fall-color/sleeping-bear-dunes-fall-color/", "0ba9a52d38ce20b7fc4ac1ee37acbaa1448b76bd5612f0f7d294609859248fd5"],
+  ["/fall-color/tahquamenon-falls-fall-color/", "e6201a5fa52f188ece92896347337010a70636e2ab57b6cef4ce514d62bdfb40"],
+  ["/fall-color/upper-peninsula-fall-color/", "0b49f52e0ab61b03fa0b5d9c51965cac09f7ac044710585b392bdc87580aa99f"],
+  ["/fall-color/when-do-leaves-peak-in-michigan/", "f1c19640ff1504c9a6f3ceee05d5636d4253fcaec548194d4dfd96c7b51da401"],
+  ["/great-lakes-maritime-history/", "425bcce058f137df0decf064c7a777974902d7bb39a6f3d465dcd76b9f4272c5"],
   ["/au-sable-river/", "bfcb10e74a9f0a321cdb3b5c177995c6b7cf2597bea68a92598343623be6f342"],
   // Nov 29: source-reviewed historical corrections and mobile roster; pin exact reviewed content until next clean production crawl.
   ["/edmund-fitzgerald/", "2af9140c52edc709cfbe06a8529c237f5c2f336fb75dab7c63466cb680d9c918"],
@@ -589,7 +589,7 @@ const committedDriftHashEntries = [
   ["/great-lakes-beaches/whitefish-point/", "74db52b313c7f5ed7d0e48da942e2a00bcf26806cad3fcfe5e174fd1f68e9dd4"],
   ["/great-lakes-beaches/wilderness-state-park/", "5caea63bf19bea813d01fa935317acd020edfcd0c8e41357af67c1dc35c9802e"],
   // Dec 30 2026. Refresh lastmod for the reviewed journal and profile edits. The profile URL list is unchanged.
-  ["/sitemap-reputation.xml", "c2889bfebfc26e89ec4054b64004dd5182734a387232c9c1262fded16ba91302"],
+  ["/sitemap-reputation.xml", "2f9c37576441bdcaaa362c9f57d8d175306aac81730ea8062b0d6ada62987255"],
   // Dec 9 2026: repinned after the page-specific social preview image correction; page copy is unchanged.
   ["/zone-6a-planting-calendar/", "091ce902c945734ff144c9809116b2d8e5ffdd37a4a0a4267a757c17e47d80ca"],
   ["/great-lakes-beaches/ludington-state-park/", "0bf715840798576ecf6dec3cc4cbeb5a0d895dc619f57b6160f809d31606ec5e"],
