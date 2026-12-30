@@ -15,17 +15,35 @@
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": "WebPage",
+      "@type": "CollectionPage",
       "@id": "https://chrisizworski.com/guides/",
       "url": "https://chrisizworski.com/guides/",
       "name": "Guides | Chris Izworski, AI Operations and Zone 6a Michigan Gardening",
-      "description": "Practical guides on AI deployment in public safety and Zone 6a Michigan gardening.",
+      "description": "Field notes and guides on Great Lakes travel, Michigan gardening and public safety operations.",
+      "mainEntity": { "@id": "https://chrisizworski.com/guides/#field-notes" },
+      "breadcrumb": { "@id": "https://chrisizworski.com/guides/#breadcrumb" },
       "author": { "@type": "Person", "@id": "https://chrisizworski.com/#person", "name": "Chris Izworski", "url": "https://chrisizworski.com/" },
       "dateModified": "2026-12-30",
       "inLanguage": "en-US"
     },
     {
+      "@type": "ItemList",
+      "@id": "https://chrisizworski.com/guides/#field-notes",
+      "name": "From the field notes",
+      "numberOfItems": 7,
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "item": {"@type": "WebPageElement", "@id": "https://chrisizworski.com/great-lakes/#ship-on-the-bay", "name": "Is that freighter moving?", "url": "https://chrisizworski.com/great-lakes/#ship-on-the-bay", "author": {"@id": "https://chrisizworski.com/#person"}, "isPartOf": {"@type": "WebPage", "url": "https://chrisizworski.com/great-lakes/"}} },
+        { "@type": "ListItem", "position": 2, "item": {"@type": "WebPageElement", "@id": "https://chrisizworski.com/great-lakes-maritime-history/#two-poe-locks", "name": "How much room does a freighter have in the Poe Lock?", "url": "https://chrisizworski.com/great-lakes-maritime-history/#two-poe-locks", "author": {"@id": "https://chrisizworski.com/#person"}, "isPartOf": {"@type": "WebPage", "url": "https://chrisizworski.com/great-lakes-maritime-history/"}} },
+        { "@type": "ListItem", "position": 3, "item": {"@type": "WebPageElement", "@id": "https://chrisizworski.com/saginaw-bay-ecology/#count-the-birds", "name": "Count the birds on Saginaw Bay", "url": "https://chrisizworski.com/saginaw-bay-ecology/#count-the-birds", "author": {"@id": "https://chrisizworski.com/#person"}, "isPartOf": {"@type": "WebPage", "url": "https://chrisizworski.com/saginaw-bay-ecology/"}} },
+        { "@type": "ListItem", "position": 4, "item": {"@type": "CreativeWork", "@id": "https://chrisizworski.com/great-lakes-birding/#field-note", "name": "Watch the water below the gulls", "url": "https://chrisizworski.com/great-lakes-birding/#field-note", "author": {"@id": "https://chrisizworski.com/#person"}, "isPartOf": {"@type": "WebPage", "url": "https://chrisizworski.com/great-lakes-birding/"}} },
+        { "@type": "ListItem", "position": 5, "item": {"@type": "WebPageElement", "@id": "https://chrisizworski.com/great-lakes-fish/#catfish-tail", "name": "Compare a channel catfish with a bullhead", "url": "https://chrisizworski.com/great-lakes-fish/#catfish-tail", "author": {"@id": "https://chrisizworski.com/#person"}, "isPartOf": {"@type": "WebPage", "url": "https://chrisizworski.com/great-lakes-fish/"}} },
+        { "@type": "ListItem", "position": 6, "item": {"@type": "WebPageElement", "@id": "https://chrisizworski.com/au-sable-river/#which-gauge", "name": "Choose the right gauge for an Au Sable trip", "url": "https://chrisizworski.com/au-sable-river/#which-gauge", "author": {"@id": "https://chrisizworski.com/#person"}, "isPartOf": {"@type": "WebPage", "url": "https://chrisizworski.com/au-sable-river/"}} },
+        { "@type": "ListItem", "position": 7, "item": {"@type": "WebPageElement", "@id": "https://chrisizworski.com/michigan-gardening/#heirloom-tomato-notes", "name": "Which tomatoes earn their space in a small bed?", "url": "https://chrisizworski.com/michigan-gardening/#heirloom-tomato-notes", "author": {"@id": "https://chrisizworski.com/#person"}, "isPartOf": {"@type": "WebPage", "url": "https://chrisizworski.com/michigan-gardening/"}} }
+      ]
+    },
+    {
       "@type": "BreadcrumbList",
+      "@id": "https://chrisizworski.com/guides/#breadcrumb",
       "itemListElement": [
         { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://chrisizworski.com/" },
         { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://chrisizworski.com/guides/" }
@@ -47,6 +65,11 @@ h1.page-title{font:500 clamp(2.1rem,3.6vw,3rem)/1.08 var(--hm-display);letter-sp
 .sub{font:400 1.12rem/1.55 var(--hm-display);color:var(--hm-ink-soft);font-style:italic;margin:0 0 16px;border-bottom:1px solid var(--hm-line);padding-bottom:16px}
 .body p{font-size:.98rem;margin-bottom:18px;color:var(--hm-ink-soft);line-height:1.68}
 .guides-hero p:last-child{margin-bottom:0}
+.guide-notes{list-style:disc;padding-left:1.15rem;margin:12px 0 18px}
+.guide-notes li{margin:.3rem 0;line-height:1.45}
+.guide-notes a{display:inline-block;padding:3px 0;color:var(--hm-ink);text-decoration:underline;text-underline-offset:.17em}
+.guide-notes a:hover,.guide-notes a:focus-visible{color:var(--hm-accent)}
+#field-notes{scroll-margin-top:6rem}
 .guides-index-box{background:var(--hm-paper);border:1px solid var(--hm-line-strong);border-radius:8px;padding:20px 22px}
 .guides-index-box h2{font:700 .74rem/1.2 var(--hm-body);letter-spacing:.12em;text-transform:uppercase;color:var(--hm-copper);margin:0 0 12px}
 .guides-index-links{display:flex;flex-direction:column;gap:8px}
@@ -186,7 +209,16 @@ h2.section-head{font:500 clamp(1.5rem,2.4vw,1.95rem)/1.18 var(--hm-display);colo
 
 <section class="guides-hero" aria-label="About the full guide collection">
   <div>
-    <p>Start with a photograph. <a href="/saginaw-bay-ecology/#count-the-birds">Count the birds on Saginaw Bay</a> or <a href="/great-lakes-fish/#catfish-tail">compare two catfish tails</a>. For a river trip, see <a href="/au-sable-river/#which-gauge">why the North Branch and Mio can tell different stories</a>.</p>
+    <h2 class="guides-kicker" id="field-notes">From the field notes</h2>
+    <ul class="guide-notes">
+      <li><a href="/great-lakes/#ship-on-the-bay">Is that freighter moving?</a></li>
+      <li><a href="/great-lakes-maritime-history/#two-poe-locks">How much room does a freighter have in the Poe Lock?</a></li>
+      <li><a href="/saginaw-bay-ecology/#count-the-birds">Count the birds on Saginaw Bay</a></li>
+      <li><a href="/great-lakes-birding/#field-note">Watch the water below the gulls</a></li>
+      <li><a href="/great-lakes-fish/#catfish-tail">Compare a channel catfish with a bullhead</a></li>
+      <li><a href="/au-sable-river/#which-gauge">Choose the right gauge for an Au Sable trip</a></li>
+      <li><a href="/michigan-gardening/#heirloom-tomato-notes">Which tomatoes earn their space in a small bed?</a></li>
+    </ul>
     <p>Chris Izworski writes the gardening guides at <a href="https://freighterviewfarms.com" target="_blank" rel="noopener">Freighter View Farms</a> on Saginaw Bay. The <a href="/chris-izworski-freighter-view-farms/" data-growth-cta="guides-fvf-authority">project guide</a> follows the garden from seed selection to harvest.</p>
   </div>
   <aside class="guides-index-box" aria-label="Guide collections on this page">

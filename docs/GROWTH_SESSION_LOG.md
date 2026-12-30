@@ -1,6 +1,6 @@
 ### 2026-12-30 | A closer look at the field photographs
 
-Eight existing guides now connect observations on the bay, in the garden and on the Au Sable to the photographs and records behind them. Four previews use the corresponding journal images. Five live pages had listed JPEGs as PNGs. The maritime table now scrolls within the page on narrow screens.
+Eight existing guides now connect observations on the bay, in the garden and on the Au Sable to the photographs and records behind them. The guide directory lists seven field notes in reading order with their section links and author. Four previews use the corresponding journal images. Five live pages had listed JPEGs as PNGs. The maritime table now scrolls within the page on narrow screens.
 
 Based on 6bef1f3. The focused tests and source checks passed. The built pages retained their addresses, titles and script lists. The original image credits are intact. The pull request tracks full verification and release. No new regression observed in the focused checks. Search Console and AdSense were not compared for this change. Impact is unmeasured.
 

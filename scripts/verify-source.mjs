@@ -533,7 +533,7 @@ const committedDriftHashEntries = [
   ["/fall-color/tahquamenon-falls-fall-color/", "dba3bab61486c451fec87e30433f5ce25829a10ca96520a601de3758706b57dd"],
   ["/fall-color/upper-peninsula-fall-color/", "47f23fd4a1936831e73c6e54279d76e13e90615c5d568c29f2b14902aa70f461"],
   ["/fall-color/when-do-leaves-peak-in-michigan/", "636d5d477487af31b94354efb33c77f816449476b7454d841bcde40eeed18a21"],
-  ["/great-lakes-maritime-history/", "45dc0fdca7b0fd99f290d40717347d9af9b6a7b90dc0bd431790c35a55efe5e1"],
+  ["/great-lakes-maritime-history/", "db1b4428d0ff090257074a820b9ec6af610187f0db522e9d3c2f66dcdd37e0f3"],
   ["/au-sable-river/", "bfcb10e74a9f0a321cdb3b5c177995c6b7cf2597bea68a92598343623be6f342"],
   // Nov 29: source-reviewed historical corrections and mobile roster; pin exact reviewed content until next clean production crawl.
   ["/edmund-fitzgerald/", "2af9140c52edc709cfbe06a8529c237f5c2f336fb75dab7c63466cb680d9c918"],

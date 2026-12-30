@@ -58,9 +58,28 @@ test('the two retained JPEG previews advertise the right type', () => {
   }
 });
 
-test('each guide directory example opens the matching section without scripting', () => {
-  for (const [slug, id] of [['saginaw-bay-ecology','count-the-birds'], ['great-lakes-fish','catfish-tail'], ['au-sable-river','which-gauge']]) {
-    assert.ok(page('guides').includes('href="/' + slug + '/#' + id + '"'));
-    assert.equal(page(slug).split('id="' + id + '"').length, 2);
-  }
+test('the guide collection matches all seven visible section links and their author', () => {
+  const html = page('guides');
+  const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([^]*?)<\/script>/)[1])['@graph'];
+  const directory = graph.find(n => n['@type'] === 'CollectionPage');
+  const list = graph.find(n => n['@id'] === directory.mainEntity['@id']);
+  const crumbs = graph.find(n => n['@id'] === directory.breadcrumb['@id']);
+  assert.equal(crumbs['@type'], 'BreadcrumbList');
+  assert.equal(list['@type'], 'ItemList');
+  const section = html.split('<ul class="guide-notes">')[1].split('</ul>')[0];
+  const links = [...section.matchAll(/<a href="\/([\w-]+)\/#([\w-]+)">([^<]+)<\/a>/g)];
+  assert.equal(new Set(links.map(match => match[1])).size, 7);
+  assert.equal(list.numberOfItems, links.length);
+  assert.equal(list.itemListElement.length, links.length);
+  links.forEach(([, slug, id, label], index) => {
+    const { position, item } = list.itemListElement[index];
+    const url = site + '/' + slug + '/';
+    assert.equal(position, index + 1);
+    assert.equal(item.name, label);
+    assert.equal(item.author['@id'], site + '/#person');
+    assert.equal(item.url, url + '#' + id);
+    assert.equal(item['@id'], item.url);
+    assert.equal(item.isPartOf.url, url);
+    assert.equal(page(slug).split('id="' + id + '"').length, 2, slug);
+  });
 });
