@@ -48,7 +48,7 @@ function checkSitemapLastmod() {
   const sitemap = fs.readFileSync('public/sitemap-winter.xml', 'utf8');
   const match = sitemap.match(/<url>\s*<loc>https:\/\/chrisizworski\.com\/michigan-cross-country-skiing\/<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/);
   assert.ok(match, 'winter sitemap must contain the canonical Michigan XC page');
-  assert.equal(match[1], '2026-12-16', 'sitemap lastmod must match the actual content review date');
+  assert.equal(match[1], '2026-12-30', 'sitemap lastmod must match the actual content review date');
   return match[1];
 }
 
@@ -61,7 +61,7 @@ async function main() {
     const itemList = nodes.find(node => node['@type'] === 'ItemList');
     const collection = nodes.find(node => node['@type'] === 'CollectionPage');
     assert.ok(person && person['@id'] === 'https://chrisizworski.com/#person', 'canonical Person identity must remain unchanged');
-    assert.ok(collection && collection.dateModified === '2026-12-16', 'CollectionPage dateModified must reflect the real edit date');
+    assert.ok(collection && collection.dateModified === '2026-12-30', 'CollectionPage dateModified must reflect the real edit date');
     assert.ok(itemList && itemList.numberOfItems === 8 && itemList.itemListElement.length === 8, 'editorial shortlist schema must contain exactly eight entries');
     const schemaEntries = itemList.itemListElement.map(entry => entry.url);
     assert.deepEqual(schemaEntries, expectedTrails.map(entry => 'https://xcski.chrisizworski.com/trails/' + entry[0] + '/'));
@@ -209,6 +209,39 @@ async function main() {
     };
     await slowPage.screenshot({ path: path.join(outDir, 'xc-search-slow-360.png'), fullPage: true });
     await slowContext.close();
+
+    // Follow the skier's link into Projects, keeping the map and operator links intact.
+    const worksheet = page.locator('#field-worksheet');
+    await worksheet.locator('summary').click();
+    const numbers = worksheet.locator('input');
+    for (const [i, value] of ['4.5', '3', '15'].entries()) await numbers.nth(i).fill(value);
+    assert.match(await worksheet.locator('output').innerText(), /1 hr 45 min/);
+    await worksheet.getByRole('link', {name:'Open the Fieldbook entry'}).click();
+    const fieldbook = page.locator('#fieldbook');
+    const skiGuide = fieldbook.locator('#fieldbook-michigan-cross-country-skiing');
+    await skiGuide.getByRole('button', {name:'Try an example'}).waitFor({state:'visible', timeout:6000});
+    assert.equal(await skiGuide.locator('.fb-links a').first().getAttribute('href'), '/michigan-cross-country-skiing/');
+    assert.match(await skiGuide.locator('.fb-origin').innerText(), /Chris/);
+    await skiGuide.getByRole('button', {name:'Try an example'}).click();
+    assert.match(await skiGuide.locator('output').innerText(), /1 hr 45 min/);
+    const widths = [];
+    for (const width of [360, 390, 768, 1440]) {
+      await page.setViewportSize({width, height:844});
+      const fits = await fieldbook.evaluate(el=>el.scrollWidth<=el.clientWidth && el.getBoundingClientRect().right<=innerWidth);
+      assert.equal(fits, true, 'Fieldbook must fit at ' + width);
+      widths.push(width);
+      if (width === 390 || width === 1440) {
+        await skiGuide.screenshot({path:path.join(outDir,'xc-fieldbook-'+width+'.png'),animations:'disabled'});
+      }
+    }
+    await skiGuide.getByRole('button', {name:'Clear'}).click();
+    assert.match(await skiGuide.locator('output').innerText(), /Enter all/);
+    await fieldbook.getByRole('searchbox').fill('ski trail conditions');
+    assert.equal(await fieldbook.locator('#fieldbook-xcski > summary').isVisible(), true);
+    await fieldbook.getByRole('button', {name:'Reset filters'}).click();
+    assert.equal(await fieldbook.locator('.fb-guide > summary:visible').count(), 50);
+    assert.deepEqual(runtimeErrors, [], 'the worksheet and Projects handoff must not throw');
+    report.fieldbook = {widths, linkedGuide:'michigan-cross-country-skiing', result:'PASS'};
 
     report.result = 'PASS';
   } catch (error) {
