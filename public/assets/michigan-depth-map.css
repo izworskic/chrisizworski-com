@@ -69,3 +69,4 @@
   .sd-chosen #sdNext,.sd-chosen #sdList:not(:empty){margin-top:.2rem}
   .sd-chosen .sd-actions a{padding:.3rem 0;font-size:.89rem}
 }
+.sd-title .wrap,.sd.wrap{box-sizing:border-box}

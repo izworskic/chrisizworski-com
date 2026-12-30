@@ -1,3 +1,4 @@
+import { publishGuides } from './project-guides.mjs';
 import {categoryLinks, linkCategory} from './tool-category-links.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -36,9 +37,13 @@ for (const p of [...pages,...proxy]) {
     if(!output.includes('data-tool-preview="1"') || !output.includes('primaryImageOfPage')) throw Error('Incomplete picture on '+p.id);
     if (!inspect && output!==html) write(p.file,output);
   }
+  addImage(p.canonical, p.image);
+}
+
+function addImage(canonical, image) {
   // Preserve editorial images, including photography outside the tool directory.
-  const loc='<loc>'+entities(p.canonical)+'</loc>';
-  const pic='<image:loc>'+entities(p.image)+'</image:loc>';
+  const loc='<loc>'+entities(canonical)+'</loc>';
+  const pic='<image:loc>'+entities(image)+'</image:loc>';
   const add='    <image:image>\n      '+pic+'\n    </image:image>';
   const i=sitemap.indexOf(loc);
   if (i<0) sitemap=sitemap.replace('</urlset>',()=> '  <url>\n    '+loc+'\n'+add+'\n  </url>\n</urlset>');
@@ -48,6 +53,11 @@ for (const p of [...pages,...proxy]) {
     if(!sitemap.slice(i,j).includes(pic)) sitemap=sitemap.slice(0,j).trimEnd()+'\n'+add+'\n  '+sitemap.slice(j);
   }
 }
+
+publishGuides({
+  read, write, inspect, addImage, previews: pages,
+  bytes: file => fs.readFileSync(path.join(root, file)),
+});
 if (inspect && sitemap!==read('public/image-sitemap.xml')) throw Error('Tool image sitemap is incomplete');
 if (!inspect) write('public/image-sitemap.xml',sitemap);
 console.log('Canonical tool previews checked for '+pages.length+' static pages and '+proxy.length+' shell records.');
