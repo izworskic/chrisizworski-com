@@ -77,7 +77,7 @@ test('garden shelf and ski bylines go to pages, and career dates cite the county
   }
   for (const slug of ['chris-izworski-biography','timeline']) {
     assert.match(page(slug), /January 24, 2013/);
-    assert.match(page(slug), /baycountymi\.gov\/Docs\/BoardComm\/2013\/02-12-13%20Results\.pdf/);
+    assert.ok(page(slug).includes('href="https://www.baycountymi.gov/Documents/Departments/Board%20of%20Commissioners/Board%20Meeting%20Results/Agenda%20and%20Minutes/2013/Agenda/02-12-13%20Results.pdf#page=24"'), slug);
   }
 });
 

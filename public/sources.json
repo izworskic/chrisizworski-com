@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-29",
+  "version": "2026-12-30",
   "entity": {
     "name": "Chris Izworski",
     "canonical_person_id": "https://chrisizworski.com/#person",
@@ -172,16 +172,124 @@
       "topic": "Regional 911 collaboration"
     },
     {
-      "name": "Regional 911 Phone Consortium Expanding",
-      "publisher": "WSGW",
-      "url": "https://www.wsgw.com/regional-911-phone-consortium-expanding/",
-      "topic": "Bay County 911 and regional phone-system collaboration"
+      "name": "Choosing two outdoor siren sites",
+      "publisher": "MLive / Bay City Times",
+      "url": "https://www.mlive.com/news/bay-city/2010/07/bay_county_to_install_two_new.html",
+      "topic": "How Chris Izworski and Leonard Norman chose a location near the Saginaw River"
     },
     {
-      "name": "Saginaw County 911 to Use AI for Non-Emergency Calls",
-      "publisher": "WSGW",
-      "url": "https://www.wsgw.com/saginaw-county-911-to-use-ai-for-non-emergency-calls/",
-      "topic": "Saginaw County 911 non-emergency call technology"
+      "name": "A nursing home evacuation drill",
+      "publisher": "MLive / Bay City Times",
+      "url": "https://www.mlive.com/news/bay-city/2011/05/bay_county_to_conduct_evacuati.html",
+      "topic": "Hampton Township emergency preparedness"
+    },
+    {
+      "name": "How September 11 changed emergency response",
+      "publisher": "MLive / Bay City Times",
+      "url": "https://www.mlive.com/news/bay-city/2011/09/how_911_changed_bay_countys_em_1.html",
+      "topic": "Interview with the Bay County emergency management coordinator"
+    },
+    {
+      "name": "Leonard Norman’s retirement",
+      "publisher": "MLive / Bay City Times",
+      "url": "https://www.mlive.com/news/bay-city/2013/01/bay_county_central_dispatch_di.html",
+      "topic": "The offer to succeed Norman as Bay County 911 director"
+    },
+    {
+      "name": "Six outdoor sirens pass their first test",
+      "publisher": "MLive / Bay City Times",
+      "url": "https://www.mlive.com/news/bay-city/2013/05/bay_countys_new_emergency_sire.html",
+      "topic": "Bay County warning systems"
+    },
+    {
+      "name": "Bay Alerts and mobile phones",
+      "publisher": "MLive / Bay City Times",
+      "url": "https://www.mlive.com/news/bay-city/2014/11/it_has_the_potential_to_save_l.html",
+      "topic": "Izworski on the growing share of 911 calls from cellphones"
+    },
+    {
+      "name": "A funnel cloud near Frankenmuth",
+      "publisher": "MLive",
+      "url": "https://www.mlive.com/news/saginaw-bay-city/2023/07/funnel-cloud-sighting-near-frankenmuth-prompted-sirens-before-weather-calmed.html",
+      "topic": "The July 6, 2023 sighting and dispatch update"
+    },
+    {
+      "name": "Saginaw County Central Dispatch announces a new phone system",
+      "publisher": "MLive",
+      "url": "https://www.mlive.com/news/saginaw-bay-city/2024/08/saginaw-county-central-dispatch-launches-new-ai-based-phone-system.html",
+      "topic": "The planned start of the non-emergency line"
+    },
+    {
+      "name": "Glenn honors Bay, Midland 911 directors",
+      "publisher": "Midland Daily News",
+      "url": "https://www.ourmidland.com/news/article/Glenn-honors-Bay-Midland-911-directors-9213809.php",
+      "topic": "Michigan House September 11 observance in 2016"
+    },
+    {
+      "name": "Voice imitation and impersonation scams",
+      "publisher": "WNEM TV5",
+      "url": "https://www.wnem.com/2023/05/02/experts-discuss-dangers-ai/",
+      "topic": "Interview with Chris Izworski in May 2023"
+    },
+    {
+      "name": "Siren policies around mid-Michigan",
+      "publisher": "WNEM TV5",
+      "url": "https://www.wnem.com/2025/05/21/siren-policies-around-mid-michigan-during-times-severe-weather/",
+      "topic": "Countywide activation and local maintenance in 2025"
+    },
+    {
+      "name": "Past award winners",
+      "publisher": "Michigan APCO",
+      "url": "https://www.miapco.org/past-award-winners.html",
+      "topic": "Christopher Izworski, 2021 Director award recipient for Bay County"
+    },
+    {
+      "name": "2022 ECC nominations and awards",
+      "publisher": "APCO International",
+      "url": "https://www.apcointl.org/membership/awards-recognition/ecc-awards/2022-ecc-award-winners/",
+      "topic": "Christopher Izworski, Communications Center Director of the Year nominee"
+    },
+    {
+      "name": "Lessons from automating non-emergency calls",
+      "publisher": "APCO International",
+      "url": "https://www.apcointl.org/courses/lessons-learned-from-the-first-eccs-to-automate-non-emergency-calls-webinar-78131/",
+      "topic": "August 26, 2025 webinar with Saginaw County and MACC 911"
+    },
+    {
+      "name": "2009 annual report, page 14",
+      "publisher": "Bay County Health Department",
+      "url": "https://www.baycountymi.gov/Documents/Health%20and%20Community/Health%20Department/Annual%20Reports/Previous%20Year%27s%20Annual%20Reports/2009%20Annual%20Report%20Final.pdf?t=202602240600520#page=14",
+      "topic": "Emergency management support for the H1N1 response"
+    },
+    {
+      "name": "January 2013 personnel changes, PDF page 24",
+      "publisher": "Bay County",
+      "url": "https://www.baycountymi.gov/Documents/Departments/Board%20of%20Commissioners/Board%20Meeting%20Results/Agenda%20and%20Minutes/2013/Agenda/02-12-13%20Results.pdf#page=24",
+      "topic": "Transfer to 911 director on January 24, 2013"
+    },
+    {
+      "name": "2018 regional phone proposal, page 1",
+      "publisher": "Isabella County",
+      "url": "https://www.isabellacounty.org/images/stories/agenda_minutes/boc/2018/9-4-18/BOC_Documents/Letter_of_Intent_GLB_911_Consortium.pdf",
+      "topic": "Two host systems in Midland and Bay counties"
+    },
+    {
+      "name": "Fourth quarter of 2019, page 4",
+      "publisher": "Bay County",
+      "url": "https://www.baycountymi.gov/Documents/Departments/Executive/Reports%20to%20the%20County%20Executive/2019%204th%20Quarter.pdf?t=202602270805190#page=4",
+      "topic": "Limited text-to-911 rollout and Saginaw joining the regional phone system"
+    },
+    {
+      "name": "January 2025 emergency planning committee",
+      "publisher": "Saginaw County",
+      "url": "https://www.saginawcountymi.gov/media/vgzlr5kt/1-30-2025-local-emergency-planning-committee.pdf",
+      "topic": "Roster for January 30, 2025"
+    },
+    {
+      "name": "Board of Directors",
+      "publisher": "Save Our Shoreline",
+      "url": "https://www.saveourshoreline.org/board-of-directors",
+      "topic": "Organization directory for Great Lakes shoreline work"
     },
     {
       "name": "AI to answer non-emergency calls in Saginaw Co.",

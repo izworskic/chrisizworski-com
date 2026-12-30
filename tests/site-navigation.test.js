@@ -67,3 +67,17 @@ test('leave garden shortcuts, custom controls, embeds and mirrored products alon
     assert.equal(await build(simple, path), simple);
   }
 });
+
+test('homepage groups the profile links separately and preserves all six shortcuts when built', async () => {
+  const html = read('public/index.html');
+  const sections = html.match(/<nav class="hm-primary-nav"[^>]*>([^]*?)<\/nav>\s*<nav class="hm-primary-nav hm-profile-nav"[^>]*>([^]*?)<\/nav>/);
+  assert.ok(sections);
+  const paths = nav => [...nav.matchAll(/href="([^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual(paths(sections[1]), ['/', '/tools/', '/national-tools/', '/michigan-gardening/', '/guides/']);
+  assert.deepEqual(paths(sections[2]), ['/start-here/', '/chris-izworski/', '/chris-izworski-photos/', '/timeline/']);
+  const singleRow = html.replace(sections[0], '<nav class="hm-primary-nav">' + sections[1] + sections[2] + '</nav>');
+  assert.equal(await build(html), await build(singleRow));
+  const interactive = html.replace(sections[2], sections[2] + '<button>More</button>');
+  assert.equal(await build(interactive), interactive);
+  assert.equal(await build(html, '/tools/'), html);
+});

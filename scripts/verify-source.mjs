@@ -494,7 +494,7 @@ const intentionalChanges = new Set([
 // the routes from future parity checks.
 const committedDriftHashEntries = [
   // Dec 29 2026. The coverage card and its structured label now identify original sources.
-  ["/chris-izworski-source-guide/", "3e6f5a396a7b48365ce257ade6022b4a4b3b97f0e1f6de2526c3c04a63760a9b"],
+  ["/chris-izworski-source-guide/", "bf0f9c00c607ecd6f589837a51bb015d34a37ebcbb77d1b4e4257ccfff1cc57d"],
   ["/blog/public-trust-ai-911-operations/", "58b6f7ed35340face9c4d32cc3f4f5d806da4b5a96d418c239cc4f81bc81f44c"],
   // Dec 22 2026: reviewed XMP for seven garden studies and one alternate file.
   // garden-photography.test.js also verifies the untagged originals and credits.
@@ -519,7 +519,7 @@ const committedDriftHashEntries = [
   // pages. Verified semantically (parsed JSON-LD compared property by property) that nothing but
   // url / description / alumniOf moved on these routes. Re-crawl after deploy and these pins can
   // go back to the live snapshot.
-  ["/chris-izworski-biography/", "c5c6c07cfb6102886563b658499dc71fff1b1339de41a5d13e8d9e149c221ef1"],
+  ["/chris-izworski-biography/", "34735a415f173f65bcfa44dbf47892f6bf2c04c5808fe3a65031bafde2a7335a"],
   // Oct 8 2026: feature four flagship tools and link reviewed engineering evidence.
   // Dec 22 2026: link the fishing, dispatch and implementation articles from their two project descriptions.
   ["/chris-izworski-works/", "f87ad5eb945f4a12f7ccf0eb52c0c559f45ce7e937b3ad4f79dc3f6801a39771"],

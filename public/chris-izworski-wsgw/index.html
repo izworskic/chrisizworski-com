@@ -28,8 +28,8 @@
         "https://www.youtube.com/@izworskic"
       ],
       "subjectOf": [
-        { "@type": "NewsArticle", "name": "Regional 911 Phone Consortium Expanding", "url": "https://www.wsgw.com/regional-911-phone-consortium-expanding/", "publisher": { "@type": "Organization", "name": "WSGW" } },
-        { "@type": "NewsArticle", "name": "Saginaw County 911 to Use AI for Non-Emergency Calls", "url": "https://www.wsgw.com/saginaw-county-911-to-use-ai-for-non-emergency-calls/", "publisher": { "@type": "Organization", "name": "WSGW" } }
+        {"@type": "NewsArticle", "name": "Bay, Midland and Tuscola County 911 upgrade", "url": "https://www.mlive.com/news/bay-city/2014/01/bay_midland_and_tuscola_county.html"},
+        {"@type": "NewsArticle", "name": "AI chatbots now taking non-emergency calls in Grand Traverse County", "url": "https://radio.wcmu.org/local-regional-news/2025-10-15/ai-chatbots-now-taking-non-emergency-calls-in-grand-traverse-county"}
       ]
     },
     {
@@ -40,7 +40,7 @@
       "description": "WSGW radio coverage of Chris Izworski on regional 911 phone collaboration, Bay County 911 leadership, and Saginaw County 911 non-emergency call technology.",
       "isPartOf": { "@id": "https://chrisizworski.com/#website" },
       "about": { "@id": "https://chrisizworski.com/#person" },
-      "dateModified": "2026-12-25", "author": {"@id": "https://chrisizworski.com/#person"}, "publisher": { "@id": "https://chrisizworski.com/#person" }, "citation": ["https://www.wsgw.com/regional-911-phone-consortium-expanding/", "https://www.wsgw.com/saginaw-county-911-to-use-ai-for-non-emergency-calls/"],
+      "dateModified": "2026-12-30", "author": {"@id": "https://chrisizworski.com/#person"}, "publisher": { "@id": "https://chrisizworski.com/#person" }, "citation": ["https://www.mlive.com/news/bay-city/2014/01/bay_midland_and_tuscola_county.html", "https://www.isabellacounty.org/images/stories/agenda_minutes/boc/2018/9-4-18/BOC_Documents/Letter_of_Intent_GLB_911_Consortium.pdf", "https://www.baycountymi.gov/Documents/Departments/Executive/Reports%20to%20the%20County%20Executive/2019%204th%20Quarter.pdf?t=202602270805190#page=4", "https://www.mlive.com/news/saginaw-bay-city/2024/08/saginaw-county-central-dispatch-launches-new-ai-based-phone-system.html", "https://www.wnem.com/2024/08/23/ai-answer-non-emergency-calls-saginaw-co/", "https://radio.wcmu.org/local-regional-news/2025-10-15/ai-chatbots-now-taking-non-emergency-calls-in-grand-traverse-county", "https://www.apcointl.org/courses/lessons-learned-from-the-first-eccs-to-automate-non-emergency-calls-webinar-78131/"],
       "inLanguage": "en-US"
     },
     {
@@ -56,8 +56,8 @@
       "@id": "https://chrisizworski.com/chris-izworski-wsgw/#sources",
       "name": "Chris Izworski WSGW Radio Coverage source list",
       "itemListElement": [
-        { "@type": "ListItem", "position": 1, "item": { "@type": "NewsArticle", "name": "Regional 911 Phone Consortium Expanding", "url": "https://www.wsgw.com/regional-911-phone-consortium-expanding/", "publisher": { "@type": "Organization", "name": "WSGW" } } },
-        { "@type": "ListItem", "position": 2, "item": { "@type": "NewsArticle", "name": "Saginaw County 911 to Use AI for Non-Emergency Calls", "url": "https://www.wsgw.com/saginaw-county-911-to-use-ai-for-non-emergency-calls/", "publisher": { "@type": "Organization", "name": "WSGW" } } }
+        {"@type": "ListItem", "position": 1, "item": {"@type": "NewsArticle", "name": "Regional 911 Phone Consortium Expanding", "publisher": {"@type": "Organization", "name": "WSGW"}, "datePublished": "2020-02-04"}},
+        {"@type": "ListItem", "position": 2, "item": {"@type": "NewsArticle", "name": "Saginaw County 911 to Use AI for Non-Emergency Calls", "publisher": {"@type": "Organization", "name": "WSGW"}, "datePublished": "2024-08-21"}}
       ]
     }
   ]
@@ -78,9 +78,9 @@ h1.page-title{font-size:36px;font-weight:normal;color:#2c2c2c;margin-bottom:10px
 .body p{font-size:16px;margin-bottom:18px;color:#3a3a3a}
 h2.section-head{font-size:21px;font-weight:normal;color:#2c5f2d;margin:38px 0 14px;border-bottom:1px solid #e8e4dc;padding-bottom:8px}
 .source-card{margin-bottom:18px;padding:18px 20px;border:1px solid #e0dbd2;background:#fff;border-radius:3px}
-.source-meta{font-size:12px!important;text-transform:uppercase;letter-spacing:.5px;color:#999!important;margin-bottom:4px!important}
-h2.source-title{font-size:18px;font-weight:normal;line-height:1.35;margin:0 0 8px;color:#2c2c2c}
-h2.source-title a{color:#2c2c2c}h2.source-title a:hover{color:#2c5f2d}
+.source-meta{font-size:12px!important;text-transform:uppercase;letter-spacing:.5px;color:#665f54!important;margin-bottom:4px!important}
+.source-title{font-size:18px;font-weight:normal;line-height:1.35;margin:0 0 8px;color:#2c2c2c}
+.source-title a{color:#2c2c2c}.source-title a:hover{color:#2c5f2d}
 .link-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
 .link-row a{font-size:13px;color:#2c5f2d;border:1px solid #c8dfc8;border-radius:2px;padding:4px 10px;background:#f4f9f4}
 .link-row a:hover{background:#e4f2e4;text-decoration:none}
@@ -113,30 +113,26 @@ h2.source-title a{color:#2c2c2c}h2.source-title a:hover{color:#2c5f2d}
 <div class="breadcrumb"><a href="/">Home</a> &rsaquo; Verified Source</div>
 <h1 class="page-title">Chris Izworski WSGW Radio Coverage</h1>
 <p class="sub">Local radio coverage of regional 911 collaboration, Bay County 911 leadership, and Saginaw County 911 technology.</p>
-<p>WSGW adds a useful local-radio source layer to the Chris Izworski public record. The coverage connects Bay County 911 regional phone-system collaboration in 2020 with later Saginaw County 911 technology coverage in 2024.</p>
-<p>The two WSGW reports answer different questions: what regional phone-system collaboration involved during Chris Izworski's Bay County tenure, and what Saginaw County planned for non-emergency calls four years later. Read them in date order to follow the change in setting and project scope.</p>
+<p>The two original WSGW links no longer open the stories. The dates and titles below identify the radio coverage. The linked interviews and county records document the same projects.</p>
 
-<h2 class="section-head">Primary Sources</h2>
-
+<h2 class="section-head" id="regional">What did the counties share?</h2>
 <div class="source-card">
   <p class="source-meta">WSGW &middot; February 4, 2020</p>
-  <h2 class="source-title"><a href="https://www.wsgw.com/regional-911-phone-consortium-expanding/" target="_blank" rel="noopener">Regional 911 Phone Consortium Expanding</a></h2>
-  <p>WSGW coverage of regional 911 phone-system collaboration, identifying Chris Izworski as Bay County 911 Director and covering multi-county public safety technology coordination.</p>
+  <h3 class="source-title">Regional 911 Phone Consortium Expanding</h3>
+  <p>A single phone system could handle more lines than three counties needed together. In 2014, <a href="https://www.mlive.com/news/bay-city/2014/01/bay_midland_and_tuscola_county.html">Bay County director Chris Izworski explained to MLive</a> why Bay, Midland and Tuscola planned a joint purchase.</p>
+  <p>In 2018, <a href="https://www.isabellacounty.org/images/stories/agenda_minutes/boc/2018/9-4-18/BOC_Documents/Letter_of_Intent_GLB_911_Consortium.pdf">Isabella County described the two host systems (PDF, page 1)</a>, one in Midland and one in Bay County. <a href="https://www.baycountymi.gov/Documents/Departments/Executive/Reports%20to%20the%20County%20Executive/2019%204th%20Quarter.pdf?t=202602270805190#page=4">Bay County confirmed in late 2019 (PDF, page 4)</a> that Saginaw had joined the Great Lakes Bay 911 Phone Consortium.</p>
 </div>
 
+<h2 class="section-head" id="saginaw">Who reviewed calls to the non-emergency line?</h2>
 <div class="source-card">
   <p class="source-meta">WSGW &middot; August 21, 2024</p>
-  <h2 class="source-title"><a href="https://www.wsgw.com/saginaw-county-911-to-use-ai-for-non-emergency-calls/" target="_blank" rel="noopener">Saginaw County 911 to Use AI for Non-Emergency Calls</a></h2>
-  <p>WSGW reported on August 21 that Saginaw County planned to begin automated answering on its non-emergency line on August 27. The station also described the dispatcher’s role in reviewing calls.</p>
+  <h3 class="source-title">Saginaw County 911 to Use AI for Non-Emergency Calls</h3>
+  <p><a href="https://www.mlive.com/news/saginaw-bay-city/2024/08/saginaw-county-central-dispatch-launches-new-ai-based-phone-system.html">MLive reported the planned August 27 start</a>. Before the system began taking calls, <a href="https://www.wnem.com/2024/08/23/ai-answer-non-emergency-calls-saginaw-co/">WNEM played a sample call about a fallen sign</a>. Izworski explained when a dispatcher would take over.</p>
+  <p>A year later, <a href="https://radio.wcmu.org/local-regional-news/2025-10-15/ai-chatbots-now-taking-non-emergency-calls-in-grand-traverse-county">WCMU tried the line and interviewed Izworski</a>. He explained that staff reviewed the reports and decided what to do next. The <a href="https://www.apcointl.org/courses/lessons-learned-from-the-first-eccs-to-automate-non-emergency-calls-webinar-78131/">APCO webinar</a> pairs Saginaw County’s experience with that of MACC 911.</p>
 </div>
 
-<h2 class="section-head">Why This Source Matters</h2>
-<p>The 2020 report concerns shared 911 infrastructure across counties. The 2024 report concerns a specific non-emergency call workflow in Saginaw County. Reading them together connects Chris Izworski's experience coordinating regional infrastructure with later work on how a dispatch center handles routine demand.</p>
-<p>The distinction matters when citing this work: regional phone infrastructure and non-emergency automation are separate projects. A launch report documents what was described at that time; it does not, on its own, establish long-term performance or current operating policy. Use the original articles for quotations and the related timeline for career dates.</p>
-
-<p>This source guide is published on Chris Izworski's personal site. WSGW is the publisher of the linked reporting; the comparison above is this site's synthesis.</p>
 <h2 class="section-head">Related Context</h2>
-<p>These related pages connect this source to the larger public record around Chris Izworski, 911 operations, regional media coverage, and public safety communications.</p>
+<p>Find the dates in the career timeline or browse reports from other outlets.</p>
 <div class="link-row">
   <a href="/chris-izworski-news-coverage/">News coverage hub</a>
   <a href="/chris-izworski-source-guide/">Source guide</a>
@@ -151,6 +147,6 @@ h2.source-title a{color:#2c2c2c}h2.source-title a:hover{color:#2c5f2d}
 </div>
 <p>For the full background, see the <a href="/chris-izworski/">Chris Izworski profile</a>.</p>
 </div>
-<div class="footer">&copy; 2026 Chris Izworski &middot; Bay City, Michigan &middot; Updated December 25, 2026</div>
+<div class="footer">&copy; 2026 Chris Izworski &middot; Bay City, Michigan &middot; Updated December 30, 2026</div>
 </body>
 </html>
