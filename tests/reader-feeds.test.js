@@ -1,0 +1,55 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {readFileSync} = require('node:fs');
+const read = path => readFileSync(path,'utf8');
+const origin = 'https://chrisizworski.com/';
+const normalize = value => new URL(value,origin).href.split('#')[0].replace(/\/$/,'');
+const links = text => new Set([...text.split(/<body\b/i).pop().replace(/<script\b[^>]*>[^]*?<\/script>/gi,'').matchAll(/<a\b[^>]*?href="([^"]+)"/gi)].map(m=>normalize(m[1])));
+
+test('report subscriptions keep each original publication and byline distinct', async()=>{
+  const {channels,rss} = await import('../scripts/reader-feeds.mjs');
+  const reporting=channels().find(c=>c.path==='/citations/reporting.xml');
+  const feed=rss(reporting);
+  const news=links(read('public/chris-izworski-news-coverage/index.html'));
+  const citations=links(read('public/citations/index.html'));
+  assert.equal(reporting.rows.length,20);
+  assert.equal(new Set(reporting.rows.map(r=>r.publisher)).size,5);
+  assert.doesNotMatch(feed,/<pubDate>|<dc:creator>Chris Izworski/);
+  for(const r of reporting.rows) {
+    assert.ok(news.has(normalize(r.url)) && citations.has(normalize(r.url)),r.url);
+    assert.ok(r.authors.length && !r.url.startsWith(origin));
+    assert.match(r.date,/^\d{4}-\d{2}-\d{2}$/);
+    assert.ok(feed.includes('<link>'+r.url+'</link>'));
+  }
+  assert.throws(()=>rss({...reporting,rows:[...reporting.rows,reporting.rows[0]]}),/duplicate/);
+  assert.throws(()=>rss({...reporting,rows:[{url:'http://internal.invalid/',title:'Removed'}]}),/destination/);
+});
+
+test('directory subscriptions use one canonical per tool and XML-safe text',async()=>{
+  const {catalog,channels,rss} = await import('../scripts/reader-feeds.mjs');
+  const tools=catalog(), urls=new Set(tools.map(t=>normalize(t.url)));
+  assert.equal(urls.size,tools.length);
+  const directory=links(read('public/tools/index.html'));
+  for(const t of tools) {
+    assert.ok(t.title.trim());
+    assert.ok(directory.has(normalize(t.url)),t.url);
+    assert.ok(!t.url.includes('vercel.app'));
+  }
+  const sample={...channels()[0],rows:[{title:'Wet & windy <today>',url:origin+'water/'}]};
+  assert.match(rss(sample),/Wet &amp; windy &lt;today&gt;/);
+  assert.ok(urls.has(normalize(origin+'melvin-price/')));
+  assert.ok(!urls.has(normalize(origin+'national-tools/melvin-price-live/')));
+});
+
+test('contextual links keep the decision, the sources and existing anchors intact',async()=>{
+  const {followUps,connect}=await import('../scripts/related-reading.mjs');
+  const registry=JSON.parse(read('benchmarks/tool-network-registry.json'));
+  const pages=JSON.parse(read('config/tool-images.json'));
+  for(const [id,[to]] of followUps) {
+    const p=pages.find(v=>v.id===id);
+    const before=read(p.file), next=connect(before,id,registry);
+    assert.equal(next,connect(next,id,registry),id);
+    assert.ok(links(next).has(normalize(registry.tools.find(x=>x.id===to).canonical)),id);
+    assert.equal(next.replace(/\n<p data-reader-next[^]*?<\/p>\n/,''),before,id);
+  }
+});

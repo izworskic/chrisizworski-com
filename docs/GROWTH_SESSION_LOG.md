@@ -28,6 +28,14 @@ The pull request records the content, link, date and release checks. This editor
 
 Next compare the published biography with the project introductions and test the guide filters.
 
+### 2026-12-30 | Browse regional tools and follow original reporting
+
+The profile update in #2516 is live at 1a009ab. Michigan Birding Daily #10 is live and the archive links to its feed. The Tools directory groups additional destinations by subject. The reporting page links to original stories. The deployment build creates RSS feeds for both directories.
+
+The pull request records the source, browser and release checks. There are no post-release Search Console or AdSense measurements for these changes yet.
+
+Next open a feed item on the live site and compare the link and attribution with the original publication.
+
 ### 2026-12-30 | Michigan 911 reporting and citations
 
 The outdoor photo comparison in #2514 is live at c7dd295. The press and news pages now lead readers to the newspaper accounts of the Bay and Saginaw County appointments. Two 2011 reports cover river flooding and the start of Bay Alerts. The citation file has 20 distinct stories from five outlets and links to the original publications.

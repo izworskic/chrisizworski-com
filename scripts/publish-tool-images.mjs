@@ -1,3 +1,5 @@
+import {connect} from './related-reading.mjs';
+import {publishFeeds} from './reader-feeds.mjs';
 import { publishGuides } from './project-guides.mjs';
 import {categoryLinks, linkCategory} from './tool-category-links.mjs';
 import fs from 'node:fs';
@@ -8,6 +10,7 @@ import {applyToolImage} from '../lib/tool-images.js';
 const root = path.resolve(import.meta.dirname, '..');
 const read = file => fs.readFileSync(path.join(root,file),'utf8');
 const write = (file,s) => fs.writeFileSync(path.join(root,file),s);
+const registry = JSON.parse(read('benchmarks/tool-network-registry.json'));
 const pages = JSON.parse(read('config/tool-images.json'));
 const proxy = JSON.parse(read('lib/tool-shell-images.json'));
 const inspect = process.argv.includes('--check');
@@ -28,7 +31,7 @@ for (const p of [...pages,...proxy]) {
   if(p.file!=='shell') {
     const html=read(p.file);
     const preview=inspect?html:applyToolImage(html,[p]);
-    const output=linkCategory(preview,categories.get(p.canonical));
+    const output=connect(linkCategory(preview,categories.get(p.canonical)),p.id,registry);
     if (inspect && output!==html) throw Error('Missing category link on '+p.id);
     for(const tag of ['og:image','twitter:image']) {
       const tags=output.match(new RegExp('<meta (?:property|name)="'+tag+'"[^>]*>', 'gi'))||[];
@@ -61,3 +64,5 @@ publishGuides({
 if (inspect && sitemap!==read('public/image-sitemap.xml')) throw Error('Tool image sitemap is incomplete');
 if (!inspect) write('public/image-sitemap.xml',sitemap);
 console.log('Canonical tool previews checked for '+pages.length+' static pages and '+proxy.length+' shell records.');
+
+publishFeeds(inspect);
