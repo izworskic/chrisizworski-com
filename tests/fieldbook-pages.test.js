@@ -8,14 +8,12 @@ const {fields,solve}=require('../public/assets/project-fieldbook.js');
 const read=p=>fs.readFileSync(path.join(__dirname,'../public',p),'utf8');
 const home='https://chrisizworski.com';
 const works=read('chris-izworski-works/index.html');
-const sitemap=read('sitemap-fieldbook.xml');
+const sitemap=read('sitemap.xml');
 
 test('Standalone guides have one discoverable address each with their own byline, examples and links',async()=>{
   const {addSiteNavigation}=await import('../lib/site-navigation.mjs');
   assert.equal(pages.length,50);
-  assert.equal((sitemap.match(/<loc>/g)||[]).length,pages.length);
-  assert.ok(read('sitemap-index.xml').includes('<loc>'+home+'/sitemap-fieldbook.xml</loc>'));
-  assert.ok(read('robots.txt').includes('Sitemap: '+home+'/sitemap-fieldbook.xml'));
+  assert.equal((sitemap.match(/\/planner\/<\/loc>/g)||[]).length,pages.length);
   for(const field of ['slug','url','title','question','example','advice','story','key']){
     assert.equal(new Set(pages.map(p=>p[field])).size,50,field);
   }

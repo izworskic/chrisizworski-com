@@ -802,7 +802,7 @@
     ]
   },
   {
-    "slug": "duluth-canal-park",
+    "slug": "duluth-canal-park-arrival",
     "updated": "2026-12-30",
     "name": "Duluth Canal Park",
     "title": "Duluth Canal Park Arrival Planner",
@@ -2015,7 +2015,7 @@
     ],
     "related": [
       "welland-canal",
-      "duluth-canal-park"
+      "duluth-canal-park-arrival"
     ]
   },
   {
@@ -2325,7 +2325,7 @@
     ]
   },
   {
-    "slug": "vandenberg-rocket-launch-viewing",
+    "slug": "vandenberg-launch-viewing",
     "updated": "2026-12-30",
     "name": "Vandenberg launch viewing",
     "title": "Vandenberg Launch Viewing Window Planner",
@@ -2440,7 +2440,7 @@
       "Check the longest driving day separately"
     ],
     "related": [
-      "duluth-canal-park",
+      "duluth-canal-park-arrival",
       "marquette-ore-dock",
       "manitou-island-ferry"
     ],
@@ -2881,7 +2881,7 @@
     ],
     "related": [
       "days-getting-longer",
-      "vandenberg-rocket-launch-viewing"
+      "vandenberg-launch-viewing"
     ]
   },
   {
