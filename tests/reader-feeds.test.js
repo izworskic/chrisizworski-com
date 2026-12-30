@@ -41,10 +41,15 @@ test('directory subscriptions use one canonical per tool and XML-safe text',asyn
   for (const worksheet of pages) {
     const link = route(worksheet);
     assert.ok(urls.has(normalize(link)),link);
+    assert.ok(urls.has(normalize(worksheet.url)),worksheet.url);
     const guide = read('public'+link+'index.html');
     assert.ok(guide.includes('href="'+origin+'tools/feed.xml"'));
     assert.ok(guide.includes('href="'+worksheet.url+'"'));
   }
+  const guides=read('public/tools/index.html').split('id="browse-field-guides"')[1].split('id="fieldbook-comparisons"')[0];
+  const destinations=links(guides);
+  assert.ok(destinations.size>=68);
+  for (const url of destinations) assert.ok(urls.has(url),url);
   assert.ok(urls.has(normalize('https://garden.chrisizworski.com/')));
   assert.ok(urls.has(normalize(origin+'melvin-price/')));
   assert.ok(!urls.has(normalize(origin+'national-tools/melvin-price-live/')));

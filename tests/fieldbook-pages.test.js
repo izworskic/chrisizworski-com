@@ -34,6 +34,13 @@ test('Standalone guides have one discoverable address each with their own byline
     assert.ok(addSiteNavigation(doc,route(p)).includes('id="ci-nav"'),p.slug);
     const graph=JSON.parse(doc.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1])['@graph'];
     assert.equal(graph[0].url,url);
+    assert.equal(graph[0].image,p.image[0],p.slug);
+    assert.match(p.image[0],/^https:\/\//);
+    assert.ok(p.image[1].trim().length,p.slug);
+    for(const tag of ['property="og:image"', 'name="twitter:image"']) {
+      assert.equal(doc.split(tag).length,2,p.slug);
+      assert.ok(doc.includes(tag+' content="'+p.image[0].replaceAll('&','&amp;')+'"'),p.slug);
+    }
     assert.equal(graph[0].author['@id'],home+'/#person');
     assert.equal(graph[1]['@id'],graph[0].author['@id']);
     assert.equal(graph[0].dateModified,p.updated);
