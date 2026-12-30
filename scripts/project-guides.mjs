@@ -120,6 +120,11 @@ function projectIndex(chapters, read, graph, pair) {
     const mentions = c.tools.map(tool => {
       // A catalog URL is sufficient for a link. Only reuse an observed ID.
       const entity = tool.file && tool.file !== 'shell' && existingEntity(read(tool.file), tool.canonical);
+      // A typed Dataset here would publish a second, incomplete dataset on Works.
+      // Keep its canonical identity and leave the definition on its landing page.
+      if (entity && [].concat(entity.type).includes('Dataset')) {
+        return { '@id':entity.id, url:tool.canonical };
+      }
       return entity ? { '@id':entity.id, '@type':entity.type, url:tool.canonical } :
         { '@type':'WebPage', url:tool.canonical };
     });

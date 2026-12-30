@@ -25,6 +25,14 @@ test('each project question links the reader to distinct real destinations witho
   const section = output.split('<section id="project-guide"')[1].split('<!-- /field -->')[0];
   const nodes = JSON.parse(section.match(/<script type="application\/ld\+json">([^]*?)<\/script>/)[1])['@graph'];
   assert.equal(nodes.filter(n => n.mentions).length, guides.length);
+  // A mention points to the explorer. Only the explorer publishes the Dataset.
+  const shipwrecks = base + '/great-lakes-shipwrecks/';
+  const references = nodes.flatMap(n => n.mentions || []).filter(n => n.url === shipwrecks);
+  assert.deepEqual(references, [{ '@id':shipwrecks, url:shipwrecks }]);
+  const dataset = [...read(fileOf('/great-lakes-shipwrecks/')).matchAll(/<script type="application\/ld\+json">([^]*?)<\/script>/g)]
+    .flatMap(m => JSON.parse(m[1])['@graph'] || []).find(n => n['@id'] === shipwrecks);
+  assert.equal(dataset['@type'], 'Dataset');
+  assert.ok(dataset.name.trim() && dataset.description.trim());
   for (const chapter of chapters) {
     assert.ok(section.includes('href="#' + chapter.id + '"'));
     assert.ok(section.includes('<section id="' + chapter.id + '">'));
