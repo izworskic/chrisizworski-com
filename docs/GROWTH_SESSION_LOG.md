@@ -1,3 +1,11 @@
+### 2026-12-30 | Current work and field guides
+
+The Michigan reporting and citations update in #2515 is live at 8399e3c. The homepage, biography and short press bios now introduce the Great Lakes tools, photography, garden and current role at Prepared. The guide opens with outdoor topics. The dated career record and original reporting remain available. The same author description accompanies the field guides.
+
+The pull request records the content, link, date and release checks. This editorial change has no measured traffic or revenue outcome.
+
+Next compare the published biography with the project introductions and test the guide filters.
+
 ### 2026-12-30 | Michigan 911 reporting and citations
 
 The outdoor photo comparison in #2514 is live at c7dd295. The press and news pages now lead readers to the newspaper accounts of the Bay and Saginaw County appointments. Two 2011 reports cover river flooding and the start of Bay Alerts. The citation file has 20 distinct stories from five outlets and links to the original publications.
