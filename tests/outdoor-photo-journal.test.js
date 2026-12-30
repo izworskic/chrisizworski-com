@@ -151,3 +151,23 @@ test('the two fishing guides share the actual lead frame with the journal and pr
     assert.doesNotMatch(html, /June 12 opener|2026 opener weekend|michigan-trout-report\.vercel\.app/);
   }
 });
+
+test('journal notes link each photograph to its guide without replacing the viewer caption or credit', () => {
+  const guides = {
+    'wooden-paddle': '/michigan-paddling/#field-photographs',
+    'catfish-from-a-boat': '/great-lakes-fish/#catfish-tail',
+    'waterfall-overlook': '/upper-peninsula-waterfalls/#field-photographs',
+    'forest-trail': '/michigan-destinations/#field-photographs',
+    'guitar-at-camp': '/lake-superior-provincial-park/#field-photographs',
+    'colonial-michilimackinac': 'https://www.mackinacparks.com/attraction/colonial-michilimackinac/'
+  };
+  for (const [id, href] of Object.entries(guides)) {
+    const photo = gallery.image.find(p => p.url.endsWith('#' + id));
+    const figure = page.split('id="' + id + '"')[1].split('</figure>')[0];
+    const caption = figure.split('<figcaption>')[1].split('</figcaption>')[0];
+    assert.ok(caption.startsWith(photo.caption + '<span class="art-credit" hidden>' + photo.creditText + '</span>'), id);
+    const link = caption.match(/<span class="photo-note">[^<]*<a href="([^"]+)">([^<]+)<\/a>/);
+    assert.equal(link?.[1], href, id);
+    assert.ok(link[2].trim().length > 0, id);
+  }
+});
