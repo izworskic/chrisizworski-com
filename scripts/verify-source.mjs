@@ -533,8 +533,8 @@ const committedDriftHashEntries = [
   ["/fall-color/tahquamenon-falls-fall-color/", "dba3bab61486c451fec87e30433f5ce25829a10ca96520a601de3758706b57dd"],
   ["/fall-color/upper-peninsula-fall-color/", "47f23fd4a1936831e73c6e54279d76e13e90615c5d568c29f2b14902aa70f461"],
   ["/fall-color/when-do-leaves-peak-in-michigan/", "636d5d477487af31b94354efb33c77f816449476b7454d841bcde40eeed18a21"],
-  ["/great-lakes-maritime-history/", "9bb601c956924248b5906620e61a5af905235c2c89b8324ae30dc6fcc2fd52f2"],
-  ["/au-sable-river/", "fa36c47fb8f61618e4f52f8db6ba56e6f3d630e178cc137499f00a6fc4dfef42"],
+  ["/great-lakes-maritime-history/", "45dc0fdca7b0fd99f290d40717347d9af9b6a7b90dc0bd431790c35a55efe5e1"],
+  ["/au-sable-river/", "bfcb10e74a9f0a321cdb3b5c177995c6b7cf2597bea68a92598343623be6f342"],
   // Nov 29: source-reviewed historical corrections and mobile roster; pin exact reviewed content until next clean production crawl.
   ["/edmund-fitzgerald/", "2af9140c52edc709cfbe06a8529c237f5c2f336fb75dab7c63466cb680d9c918"],
   // Dec 9 2026: repinned after the page-specific social preview image correction; page copy is unchanged.
@@ -589,7 +589,7 @@ const committedDriftHashEntries = [
   ["/great-lakes-beaches/whitefish-point/", "74db52b313c7f5ed7d0e48da942e2a00bcf26806cad3fcfe5e174fd1f68e9dd4"],
   ["/great-lakes-beaches/wilderness-state-park/", "5caea63bf19bea813d01fa935317acd020edfcd0c8e41357af67c1dc35c9802e"],
   // Dec 30 2026. Only lastmod changed on 18 reviewed pages. The URL list is identical.
-  ["/sitemap-reputation.xml", "31dce7532960e99e6d0a35ed5672fc508fecd1a5c4b8b9f1510df6dea850f178"],
+  ["/sitemap-reputation.xml", "6d1f0d4fef6a7e20bfcf7acd5849e3a11a394ed369272280cb9e01e0f653f78d"],
   // Dec 9 2026: repinned after the page-specific social preview image correction; page copy is unchanged.
   ["/zone-6a-planting-calendar/", "091ce902c945734ff144c9809116b2d8e5ffdd37a4a0a4267a757c17e47d80ca"],
   ["/great-lakes-beaches/ludington-state-park/", "0bf715840798576ecf6dec3cc4cbeb5a0d895dc619f57b6160f809d31606ec5e"],
