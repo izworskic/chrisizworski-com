@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "checkedAt": "2026-12-28T21:36:38.148Z",
+  "checkedAt": "2026-12-30T03:54:56.786Z",
   "seasonYear": 2027,
   "counts": {
-    "season": 22,
+    "season": 21,
     "blocked": 4,
-    "reachable": 3,
-    "error": 1
+    "error": 2,
+    "reachable": 3
   },
   "results": {
     "baker-creek": {
@@ -40,9 +40,9 @@
       "status": 403
     },
     "fedco": {
-      "state": "season",
-      "reason": "names 2027",
-      "status": 200
+      "state": "error",
+      "reason": "did not respond",
+      "status": null
     },
     "high-mowing": {
       "state": "season",
