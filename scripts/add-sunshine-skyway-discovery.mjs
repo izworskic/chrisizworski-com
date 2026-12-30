@@ -3,7 +3,13 @@ import fs from 'node:fs';
 const KEY='sunshine-skyway';
 const URL='https://chrisizworski.com/sunshine-skyway-bridge/';
 const REL='/sunshine-skyway-bridge/';
-const LASTMOD='2026-12-22';
+// This route is inserted at build time, after source sitemap dates are synchronized.
+const source=fs.readFileSync('public/sunshine-skyway-bridge/index.html','utf8');
+const graph=source.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+const LASTMOD=graph && JSON.parse(graph[1])['@graph']?.find(node=>node['@type']==='WebPage' && node.url===URL)?.dateModified;
+if(!/^\d{4}-\d{2}-\d{2}$/.test(LASTMOD) || !Number.isFinite(Date.parse(LASTMOD)) || new Date(LASTMOD).toISOString().slice(0,10)!==LASTMOD){
+  throw new Error('Sunshine Skyway discovery: missing or invalid canonical page dateModified');
+}
 const NAME='Sunshine Skyway Bridge Live';
 const DESC='Check Sunshine Skyway closures, FL511 traffic and camera video, wind context and current all-electronic tolls before crossing I-275 Tampa Bay.';
 
