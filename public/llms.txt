@@ -39,12 +39,30 @@ Current role: Solutions Consultant at Prepared.
 
 ## External Source URLs
 
-- Michigan State Police, 2026 State 911 Committee Technology Forum agenda: https://www.michigan.gov/msp/divisions/911committee/911-technology-forum/agenda
+- Michigan State Police, Emerging Technology Subcommittee roster: https://www.michigan.gov/msp/divisions/911committee/emerging-technology
 - MLive, Saginaw County Central Dispatch appointment: https://www.mlive.com/news/saginaw-bay-city/2022/04/saginaw-county-central-dispatch-gets-new-director.html
 - MLive / Bay City Times, Bay County 911 director transition: https://www.mlive.com/news/bay-city/2013/01/next_bay_county_911_director_p.html
 - MLive / Bay City Times, Bay, Midland, and Tuscola County 911 collaboration: https://www.mlive.com/news/bay-city/2014/01/bay_midland_and_tuscola_county.html
-- WSGW, regional 911 phone consortium: https://www.wsgw.com/regional-911-phone-consortium-expanding/
-- WSGW, Saginaw County 911 non-emergency calls: https://www.wsgw.com/saginaw-county-911-to-use-ai-for-non-emergency-calls/
+- MLive / Bay City Times, Choosing two outdoor siren sites: https://www.mlive.com/news/bay-city/2010/07/bay_county_to_install_two_new.html
+- MLive / Bay City Times, A nursing home evacuation drill: https://www.mlive.com/news/bay-city/2011/05/bay_county_to_conduct_evacuati.html
+- MLive / Bay City Times, How September 11 changed emergency response: https://www.mlive.com/news/bay-city/2011/09/how_911_changed_bay_countys_em_1.html
+- MLive / Bay City Times, Leonard Norman’s retirement: https://www.mlive.com/news/bay-city/2013/01/bay_county_central_dispatch_di.html
+- MLive / Bay City Times, Six outdoor sirens pass their first test: https://www.mlive.com/news/bay-city/2013/05/bay_countys_new_emergency_sire.html
+- MLive / Bay City Times, Bay Alerts and mobile phones: https://www.mlive.com/news/bay-city/2014/11/it_has_the_potential_to_save_l.html
+- MLive, A funnel cloud near Frankenmuth: https://www.mlive.com/news/saginaw-bay-city/2023/07/funnel-cloud-sighting-near-frankenmuth-prompted-sirens-before-weather-calmed.html
+- MLive, Saginaw County Central Dispatch announces a new phone system: https://www.mlive.com/news/saginaw-bay-city/2024/08/saginaw-county-central-dispatch-launches-new-ai-based-phone-system.html
+- Midland Daily News, Glenn honors Bay, Midland 911 directors: https://www.ourmidland.com/news/article/Glenn-honors-Bay-Midland-911-directors-9213809.php
+- WNEM TV5, Voice imitation and impersonation scams: https://www.wnem.com/2023/05/02/experts-discuss-dangers-ai/
+- WNEM TV5, Siren policies around mid-Michigan: https://www.wnem.com/2025/05/21/siren-policies-around-mid-michigan-during-times-severe-weather/
+- Michigan APCO, Past award winners: https://www.miapco.org/past-award-winners.html
+- APCO International, 2022 ECC nominations and awards: https://www.apcointl.org/membership/awards-recognition/ecc-awards/2022-ecc-award-winners/
+- APCO International, Lessons from automating non-emergency calls: https://www.apcointl.org/courses/lessons-learned-from-the-first-eccs-to-automate-non-emergency-calls-webinar-78131/
+- Bay County Health Department, 2009 annual report, page 14: https://www.baycountymi.gov/Documents/Health%20and%20Community/Health%20Department/Annual%20Reports/Previous%20Year%27s%20Annual%20Reports/2009%20Annual%20Report%20Final.pdf?t=202602240600520#page=14
+- Bay County, January 2013 personnel changes, PDF page 24: https://www.baycountymi.gov/Documents/Departments/Board%20of%20Commissioners/Board%20Meeting%20Results/Agenda%20and%20Minutes/2013/Agenda/02-12-13%20Results.pdf#page=24
+- Isabella County, 2018 regional phone proposal, page 1: https://www.isabellacounty.org/images/stories/agenda_minutes/boc/2018/9-4-18/BOC_Documents/Letter_of_Intent_GLB_911_Consortium.pdf
+- Bay County, Fourth quarter of 2019, page 4: https://www.baycountymi.gov/Documents/Departments/Executive/Reports%20to%20the%20County%20Executive/2019%204th%20Quarter.pdf?t=202602270805190#page=4
+- Saginaw County, January 2025 emergency planning committee: https://www.saginawcountymi.gov/media/vgzlr5kt/1-30-2025-local-emergency-planning-committee.pdf
+- Save Our Shoreline, Board of Directors: https://www.saveourshoreline.org/board-of-directors
 - WNEM TV5, Saginaw County 911 coverage: https://www.wnem.com/2024/08/23/ai-answer-non-emergency-calls-saginaw-co/
 - WNEM TV5, siren activation and cold air funnel: https://www.wnem.com/2023/07/07/saginaw-county-911-explains-siren-activation-cold-air-funnel/
 - WCMU Public Radio: https://radio.wcmu.org/local-regional-news/2025-10-15/ai-chatbots-now-taking-non-emergency-calls-in-grand-traverse-county

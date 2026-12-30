@@ -1,3 +1,11 @@
+### 2026-12-30 | From the career timeline to the reporting
+
+The six section links from #2507 are live outside the menu at 16b8b89. The news guide, timeline and profile now point readers to original interviews, county records and professional recognition. Two old WSGW URLs returned 404s. Keep the titles and dates and use the companion coverage and government records for those projects. The Bay County transfer is on page 24 of the current scan, printed page 27.
+
+Based on 16b8b89. Local source, profile, citation and navigation checks passed. The homepage benchmark also passes with the two separate navigation groups. The PR records the full build and publication. No new regression observed in focused tests. Search Console and AdSense were not compared for this change. Impact is unmeasured.
+
+Next check the news guide’s source links against the next crawl.
+
 ### 2026-12-29 | Homepage section links
 
 The homepage brings Start Here, About Chris, Photos and Timeline out beside Tools and Guides. The search box recognizes those labels even if the directory is unavailable. The profile, garden, outdoor journal and career records retain their own addresses.
