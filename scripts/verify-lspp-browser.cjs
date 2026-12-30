@@ -70,42 +70,73 @@ async function main(){
    // Every government-located bubble needs a Google Maps place link.
    // Five confirmed destination positions may show driving directions for a future
    // operating season; the closed Agawa Rock pictograph site must remain view-only.
-   const bubbleLabels=[];
-   for(let mi=0;mi<pins;mi++){
-     await page.locator('.leaflet-marker-icon').nth(mi).dispatchEvent('click');
-     const popup=page.locator('.leaflet-popup-content:visible').last();
-     await popup.waitFor({state:'visible',timeout:5000});
-     const place=popup.locator('a.lspp-google-place');
-     need(await place.count()===1,size.name+' marker '+mi+' Google Maps location link');
-     const placeUrl=new URL(await place.getAttribute('href'));
-     need(placeUrl.hostname==='www.google.com' && placeUrl.pathname==='/maps/search/' && placeUrl.searchParams.get('api')==='1',
-       size.name+' marker '+mi+' Google Maps location URL invalid');
-     const name=await popup.locator('strong').first().innerText();
-     const directions=popup.locator('a.lspp-google-directions');
-     if(name.includes('Agawa Rock')){
-       need(await directions.count()===0,size.name+' sacred pictograph marker must never give driving directions');
-       need((await popup.innerText()).includes('closed'),size.name+' sacred pictograph marker must explain closure');
-     }else{
-       need(await directions.count()===1,size.name+' '+name+' missing driving directions');
-       const driveUrl=new URL(await directions.getAttribute('href'));
-       need(driveUrl.hostname==='www.google.com' && driveUrl.pathname==='/maps/dir/' && driveUrl.searchParams.get('api')==='1',
-         size.name+' '+name+' Google directions URI invalid');
-       need(/^47\.[0-9]+,-84\.[0-9]+$/.test(driveUrl.searchParams.get('destination')||''),
-         size.name+' '+name+' directions destination missing coordinates');
-       need(driveUrl.searchParams.get('travelmode')==='driving' && !driveUrl.searchParams.has('origin'),
-         size.name+' '+name+' directions should use visitor-supplied current origin');
+   // Check the actual snapshot first. Separately exercise both sides of the
+   // 30-day deadline with a browser clock. Never edit the source dates.
+   const reviewed=JSON.parse(fs.readFileSync(path.join(root,'assets/lake-superior-provincial-park-access.json'),'utf8')).researchedAt;
+   const deadline=Date.parse(reviewed+'T12:00:00Z')+30*86400000;
+   need(Number.isFinite(deadline),'missing access review date');
+   async function checkMap(target,expired){
+     need((await target.locator('#source-expiry-warning').isVisible())===expired,size.name+' access review warning');
+     const bubbleLabels=[];
+     for(let mi=0;mi<pins;mi++){
+       await target.locator('.leaflet-marker-icon').nth(mi).dispatchEvent('click');
+       const popup=target.locator('.leaflet-popup-content:visible').last();
+       await popup.waitFor({state:'visible',timeout:5000});
+       const place=popup.locator('a.lspp-google-place');
+       need(await place.count()===1,size.name+' marker '+mi+' Google Maps location link');
+       const placeUrl=new URL(await place.getAttribute('href'));
+       need(placeUrl.hostname==='www.google.com' && placeUrl.pathname==='/maps/search/' && placeUrl.searchParams.get('api')==='1',
+         size.name+' marker '+mi+' Google Maps location URL invalid');
+       const name=await popup.locator('strong').first().innerText();
+       const directions=popup.locator('a.lspp-google-directions');
+       if(name.includes('Agawa Rock')){
+         need(await directions.count()===0,size.name+' sacred pictograph marker must never give driving directions');
+         need((await popup.innerText()).includes('closed'),size.name+' sacred pictograph marker must explain closure');
+       }else if(expired){
+         need(await directions.count()===0,size.name+' expired '+name+' offered directions');
+         need((await popup.innerText()).includes('Driving directions are paused'),size.name+' expired pin explanation');
+       }else{
+         need(await directions.count()===1,size.name+' '+name+' missing driving directions');
+         const driveUrl=new URL(await directions.getAttribute('href'));
+         need(driveUrl.hostname==='www.google.com' && driveUrl.pathname==='/maps/dir/' && driveUrl.searchParams.get('api')==='1',
+           size.name+' '+name+' Google directions URI invalid');
+         need(/^47\.[0-9]+,-84\.[0-9]+$/.test(driveUrl.searchParams.get('destination')||''),
+           size.name+' '+name+' directions destination missing coordinates');
+         need(driveUrl.searchParams.get('travelmode')==='driving' && !driveUrl.searchParams.has('origin'),
+           size.name+' '+name+' directions should use visitor-supplied current origin');
+       }
+       bubbleLabels.push(name);
      }
-     bubbleLabels.push(name);
-   }
-   need(bubbleLabels.length===6,size.name+' all six map bubbles tested');
+     need(bubbleLabels.length===6,size.name+' all six map bubbles tested');
 
-   await page.locator('#season').selectOption('future');
-   await page.locator('#budget').selectOption('480');
-   await page.locator('#build').click();
-   need(!(await page.locator('#planStops').innerText()).includes('Agawa Rock'),size.name+' Agawa not recommended');
-   const route=page.locator('#verified-drive-route a[href*="maps/dir"]');
-   need(await route.count()===1,size.name+' future map route link');
-   need(!(await route.getAttribute('href')).includes('47.370316'),size.name+' no sacred site routing');
+     await target.locator('#season').selectOption('future');
+     await target.locator('#budget').selectOption('480');
+     await target.locator('#build').click();
+     need(!(await target.locator('#planStops').innerText()).includes('Agawa Rock'),size.name+' Agawa not recommended');
+     const route=target.locator('#verified-drive-route a[href*="maps/dir"]');
+     if(expired){
+       need(await route.count()===0,size.name+' expired access must block future route links');
+     }else{
+       need(await route.count()===1,size.name+' future map route link');
+       need(!(await route.getAttribute('href')).includes('47.370316'),size.name+' no sacred site routing');
+     }
+     return bubbleLabels;
+   }
+   const expired=Date.now()>deadline;
+   const bubbleLabels=await checkMap(page,expired);
+   for(const offset of [0,1000]){
+     const atBoundary=await ctx.newPage();
+     await atBoundary.clock.setFixedTime(new Date(deadline+offset));
+     await atBoundary.goto(url,{waitUntil:'domcontentloaded'});
+     await atBoundary.waitForFunction(()=>document.querySelectorAll('.leaflet-marker-icon').length===6,null,{timeout:20000});
+     await atBoundary.locator('#season').selectOption('future');
+     await atBoundary.locator('#budget').selectOption('480');
+     await atBoundary.locator('#showClosed').check();
+     await checkMap(atBoundary,offset>0);
+     await atBoundary.close();
+   }
+   // The Playwright clock is shared by pages in this context.
+   await page.clock.setFixedTime(new Date());
    // Test a fresh default-season load independently of the future-season run.
    // This avoids Leaflet's transient cached popup nodes after sequential pin checks.
    await page.reload({waitUntil:'domcontentloaded'});
@@ -121,7 +152,7 @@ async function main(){
    await page.locator('#build').click();
    need((await page.locator('#planIntro').innerText()).includes('No current-season itinerary'),size.name+' off-season access gate');
    need(await page.locator('#verified-drive-route a[href*="maps/dir"]').count()===0,size.name+' no current driving route');
-   report.cases.push({viewport:size.name,photos:photos.length,tiles,pins,googleMapsPopups:bubbleLabels.length,closedSiteViewOnly:true,overflow:false,routeGuard:true});
+   report.cases.push({viewport:size.name,photos:photos.length,tiles,pins,googleMapsPopups:bubbleLabels.length,accessExpired:expired,boundaryChecked:true,closedSiteViewOnly:true,overflow:false,routeGuard:true});
    await ctx.close();
   }
   const ctx=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});

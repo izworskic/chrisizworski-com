@@ -150,8 +150,13 @@ test("existing map continues to use the same pure engine and unchanged canonical
 test("dateModified and sitemap remain honest for edited Manistee page",()=>{
   const html=fs.readFileSync("public/manistee-river-map/index.html","utf8");
   const xml=fs.readFileSync("public/sitemap-manistee.xml","utf8");
-  const date=html.match(/"dateModified":"(\d{4}-\d{2}-\d{2})"/)?.[1];
-  assert.ok(date && date>="2026-11-29" && date<=new Date().toISOString().slice(0,10),"Modification date must reflect the release, not a pinned prior edition");
-  assert.equal(xml.match(/<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/)?.[1],date);
+  const page=[...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+    .map(m=>JSON.parse(m[1])).flatMap(n=>n['@graph']||[n])
+    .find(n=>n['@type']==='WebPage' && n.url==='https://chrisizworski.com/manistee-river-map/');
+  const date=page?.dateModified;
+  assert.equal(page?.mainEntity?.['@id'],page?.url+'#app');
+  assert.match(date,/^\d{4}-\d{2}-\d{2}$/);
+  assert.ok(date>="2026-12-29" && date<=new Date().toISOString().slice(0,10),"Use the page release date");
+  assert.equal(xml.match(/<loc>https:\/\/chrisizworski\.com\/manistee-river-map\/<\/loc>\s*<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/)?.[1],date);
   assert.doesNotMatch(xml,/<\/lastmod>>/);
 });
