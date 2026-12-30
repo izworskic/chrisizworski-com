@@ -29,7 +29,8 @@ export function reports(ris) {
     };
     const date = one('DA').replaceAll('/','-');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || new Date(date).toISOString().slice(0,10)!==date) throw new Error('Check report date');
-    const authors = fields('AU').map(name => name.replace(/^([^,]+), (.+)$/,'$2 $1'));
+    // RIS writes a person as "Family, Given" and an organization as "Name," with nothing after the comma.
+    const authors = fields('AU').map(name => name.replace(/^([^,]+), (.+)$/,'$2 $1').replace(/,$/,'').trim());
     const url = one('UR');
     if(!['NEWS','ELEC'].includes(one('TY')) || new URL(url).origin===origin) throw new Error('Expected reporting at its source');
     return {title:one('TI'),url,date,authors,publisher:one('T2')};
@@ -104,7 +105,8 @@ export function rss({title,path,home,description,rows}) {
       fields.push('      <dc:publisher>'+esc(publisher)+'</dc:publisher>');
       for(const author of authors) fields.push('      <dc:creator>'+esc(author)+'</dc:creator>');
       fields.push('      <dc:date>'+date+'</dc:date>',
-        '      <description>'+esc([publisher,...authors,date].join(' · '))+'</description>');
+        // A staff byline that repeats the outlet's name is shown once.
+        '      <description>'+esc([publisher,...authors.filter(a=>a.replace(/^The /,'')!==publisher),date].join(' · '))+'</description>');
     }
     if(picture) fields.push('      <media:thumbnail url="'+esc(picture.image)+'" width="'+picture.width+'" height="'+picture.height+'"/>');
     return [...fields,'    </item>'].join('\n');

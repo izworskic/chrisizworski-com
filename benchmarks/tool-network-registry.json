@@ -11528,6 +11528,158 @@
       "strength": "optional",
       "surface": "river-trip",
       "reason": "The atlas links to the Manistee field map for local access and conditions."
+    },
+    {
+      "from": "detroit-freighters",
+      "to": "gazette",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "great-lakes-shipping",
+      "reason": "A ship watch times one passage; the Gazette is the daily report of freighter movements on the lakes."
+    },
+    {
+      "from": "st-clair-river-ships",
+      "to": "gazette",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "great-lakes-shipping",
+      "reason": "A ship watch times one passage; the Gazette is the daily report of freighter movements on the lakes."
+    },
+    {
+      "from": "saginaw-river-ship-watch",
+      "to": "gazette",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "great-lakes-shipping",
+      "reason": "A ship watch times one passage; the Gazette is the daily report of freighter movements on the lakes."
+    },
+    {
+      "from": "calumet-river-watch",
+      "to": "gazette",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "great-lakes-shipping",
+      "reason": "A ship watch times one passage; the Gazette is the daily report of freighter movements on the lakes."
+    },
+    {
+      "from": "cuyahoga-river-watch",
+      "to": "gazette",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "great-lakes-shipping",
+      "reason": "A ship watch times one passage; the Gazette is the daily report of freighter movements on the lakes."
+    },
+    {
+      "from": "toledo-freighter-watch",
+      "to": "gazette",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "great-lakes-shipping",
+      "reason": "A ship watch times one passage; the Gazette is the daily report of freighter movements on the lakes."
+    },
+    {
+      "from": "rogers-city-freighter-watch",
+      "to": "gazette",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "great-lakes-shipping",
+      "reason": "A ship watch times one passage; the Gazette is the daily report of freighter movements on the lakes."
+    },
+    {
+      "from": "thunder-bay-freighter-watch",
+      "to": "gazette",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "great-lakes-shipping",
+      "reason": "A ship watch times one passage; the Gazette is the daily report of freighter movements on the lakes."
+    },
+    {
+      "from": "hamilton-freighter-watch",
+      "to": "gazette",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "great-lakes-shipping",
+      "reason": "A ship watch times one passage; the Gazette is the daily report of freighter movements on the lakes."
+    },
+    {
+      "from": "milwaukee-freighter-watch",
+      "to": "gazette",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "great-lakes-shipping",
+      "reason": "A ship watch times one passage; the Gazette is the daily report of freighter movements on the lakes."
+    },
+    {
+      "from": "green-bay-freighter-watch",
+      "to": "gazette",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "great-lakes-shipping",
+      "reason": "A ship watch times one passage; the Gazette is the daily report of freighter movements on the lakes."
+    },
+    {
+      "from": "sturgeon-bay-ship-watch",
+      "to": "gazette",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "great-lakes-shipping",
+      "reason": "A ship watch times one passage; the Gazette is the daily report of freighter movements on the lakes."
+    },
+    {
+      "from": "mackinac-bridge-ship-watch",
+      "to": "gazette",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "great-lakes-shipping",
+      "reason": "A ship watch times one passage; the Gazette is the daily report of freighter movements on the lakes."
+    },
+    {
+      "from": "two-harbors-ore-dock",
+      "to": "gazette",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "great-lakes-shipping",
+      "reason": "A ship watch times one passage; the Gazette is the daily report of freighter movements on the lakes."
+    },
+    {
+      "from": "marquette-ore-dock",
+      "to": "gazette",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "great-lakes-shipping",
+      "reason": "A ship watch times one passage; the Gazette is the daily report of freighter movements on the lakes."
+    },
+    {
+      "from": "welland-canal",
+      "to": "gazette",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "great-lakes-shipping",
+      "reason": "A ship watch times one passage; the Gazette is the daily report of freighter movements on the lakes."
+    },
+    {
+      "from": "st-lawrence-seaway",
+      "to": "gazette",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "great-lakes-shipping",
+      "reason": "A ship watch times one passage; the Gazette is the daily report of freighter movements on the lakes."
+    },
+    {
+      "from": "eisenhower-lock",
+      "to": "gazette",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "great-lakes-shipping",
+      "reason": "A ship watch times one passage; the Gazette is the daily report of freighter movements on the lakes."
+    },
+    {
+      "from": "thousand-islands-ships",
+      "to": "gazette",
+      "type": "decision-next",
+      "strength": "strong",
+      "surface": "great-lakes-shipping",
+      "reason": "A ship watch times one passage; the Gazette is the daily report of freighter movements on the lakes."
     }
   ],
   "cannibalizationGroups": [
