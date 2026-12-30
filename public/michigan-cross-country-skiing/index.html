@@ -107,6 +107,8 @@
 <script defer src="/_vercel/insights/script.js"></script>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script defer src="/_vercel/speed-insights/script.js"></script>
+<link rel="stylesheet" href="/assets/field-worksheets.css?v=1">
+<script defer src="/assets/field-worksheets.js?v=1"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to Michigan ski planning</a>
@@ -168,7 +170,24 @@
       </ol>
     </section>
 
-    <nav class="xc-region-links" aria-labelledby="xc-regions-title">
+    <details class="ciw" data-ci-worksheet="loop" id="field-worksheet">
+  <summary>How long will this ski loop take?</summary>
+  <div class="ciw-body">
+    <p>Divide the loop distance in miles by your usual speed on similar terrain, then add breaks. Check whether the trail map uses miles or kilometers and verify the grooming report separately.</p>
+    <div class="ciw-panel" hidden>
+      <div class="ciw-grid">
+        <label>Loop distance (mi)<input type="number" min="0.01" max="200" step="any" inputmode="decimal"></label>
+        <label>Moving speed (mph)<input type="number" min="0.1" max="50" step="any" inputmode="decimal"></label>
+        <label>Breaks (min)<input type="number" min="0" max="720" step="1" inputmode="numeric"></label>
+      </div>
+      <output aria-live="polite"></output>
+      <button type="button">Clear entries</button>
+    </div>
+    <p class="ciw-credit"><a href="/chris-izworski-works/#trail-plans">Chris Izworski</a> separates choosing a Michigan ski trail from checking its condition today. His route guide covers terrain and distance, while the trail map points to operator reports.</p>
+  </div>
+</details>
+
+<nav class="xc-region-links" aria-labelledby="xc-regions-title">
       <h2 id="xc-regions-title">Find trails by region</h2>
       <ul>
         <li><a href="https://xcski.chrisizworski.com/regions/southeast-michigan/">Southeast Michigan</a></li>

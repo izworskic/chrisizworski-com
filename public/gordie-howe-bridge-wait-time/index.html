@@ -59,6 +59,8 @@
 <script>window.si=window.si||function(){(window.siq=window.siq||[]).push(arguments)};</script>
 <script defer src="/_vercel/speed-insights/script.js"></script>
 <script defer src="/assets/michigan-border-crossings.js"></script>
+<link rel="stylesheet" href="/assets/field-worksheets.css?v=1">
+<script defer src="/assets/field-worksheets.js?v=1"></script>
 </head>
 <body class="detail-page" data-analytics-page="gordie-howe-bridge-wait-time" data-border-page="detail" data-border-detail="gordie-howe">
 <a class="skip-link" href="#main">Skip to live Gordie Howe wait</a>
@@ -180,7 +182,25 @@
           <li><strong>Not included:</strong> driving time from your origin, toll-plaza activity, secondary inspection or time after leaving customs.</li>
         </ul>
 
-        <h2>Frequently asked questions</h2>
+        <details class="ciw" data-ci-worksheet="border" id="field-worksheet">
+  <summary>How long is the trip on each side of customs?</summary>
+  <div class="ciw-body">
+    <p>Compare Gordie Howe (A) with another eligible crossing (B) in the same direction. Add the drive on both sides to the reported lane wait. If your route estimate already includes the queue, leave it out of this comparison. Leave unknown waits blank.</p>
+    <div class="ciw-panel" hidden>
+      <div class="ciw-grid">
+        <label>A · drive without wait (min)<input type="number" min="0" max="720" step="1" inputmode="numeric"></label>
+        <label>A · wait (min)<input type="number" min="0" max="720" step="1" inputmode="numeric"></label>
+        <label>B · drive without wait (min)<input type="number" min="0" max="720" step="1" inputmode="numeric"></label>
+        <label>B · wait (min)<input type="number" min="0" max="720" step="1" inputmode="numeric"></label>
+      </div>
+      <output aria-live="polite"></output>
+      <button type="button">Clear entries</button>
+    </div>
+    <p class="ciw-credit"><a href="/chris-izworski-works/#crossing">Chris Izworski</a> pairs the Gordie Howe approach camera with separate waits for each direction. The comparison below adds the drive through Detroit and Windsor.</p>
+  </div>
+</details>
+
+<h2>Frequently asked questions</h2>
         <h3>Is the Gordie Howe Bridge open 24 hours?</h3>
         <p>It normally operates 24 hours. The live card also reads the U.S. port-status field so a reported closure is not converted into a wait estimate.</p>
         <h3>Does Gordie Howe have NEXUS and FAST lanes?</h3>

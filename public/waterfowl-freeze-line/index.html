@@ -26,6 +26,8 @@
 <link rel="stylesheet" href="/assets/wildlife-field.css?v=1">
 <script defer src="/assets/wildlife-field-evidence.js?v=1"></script>
 <script defer src="/waterfowl-freeze-line/app.js?v=6"></script>
+<link rel="stylesheet" href="/assets/field-worksheets.css?v=1">
+<script defer src="/assets/field-worksheets.js?v=1"></script>
 </head>
 <body>
 <a class="skip" href="#explore">Skip to tracker</a>
@@ -116,6 +118,24 @@
 <div class="snow-panel"><div><p class="eyebrow">08 / Snow depth and habitat reality check</p><h3>Snow coverage, snow depth and wetland ice are not interchangeable.</h3>
 <p>The tracker now samples official NOAA <strong>snow/ice coverage classes</strong> at one 1-km reference cell per region, plus Great Lakes ice-chart data where geographically relevant. NOAA NOHRSC snow-depth model values and mapped ranges appear above, alongside official dated marsh counts. Snow depth is intentionally kept separate from the preliminary cold-exposure rating. Local wetlands and agricultural fields may differ substantially from these mapped reference cells.</p></div><div class="snow-links"><a class="button button-light" href="https://www.nohrsc.noaa.gov/nsa/" target="_blank" rel="noopener">NOAA snow-depth analysis ↗</a><a class="button button-light" href="https://www.ducks.org/migrationmap" target="_blank" rel="noopener">Ducks Unlimited field reports ↗</a></div></div>
 </section>
+<details class="ciw" data-ci-worksheet="count" id="field-worksheet">
+  <summary>Did the second marsh really have more birds?</summary>
+  <div class="ciw-body">
+    <p>Use two timed counts of the same species. Divide each count by minutes watched and multiply by 60. A high rate from a short visit may reflect just one passing flock.</p>
+    <div class="ciw-panel" hidden>
+      <div class="ciw-grid">
+        <label>First count<input type="number" min="0" max="100000" step="1" inputmode="numeric"></label>
+        <label>First visit (min)<input type="number" min="1" max="1440" step="1" inputmode="numeric"></label>
+        <label>Second count<input type="number" min="0" max="100000" step="1" inputmode="numeric"></label>
+        <label>Second visit (min)<input type="number" min="1" max="1440" step="1" inputmode="numeric"></label>
+      </div>
+      <output aria-live="polite"></output>
+      <button type="button">Clear entries</button>
+    </div>
+    <p class="ciw-credit"><a href="/chris-izworski-works/#bay-watch">Chris Izworski</a> photographs waterfowl along Saginaw Bay. His freeze-line map puts field sightings beside the weather that can change which parts of a marsh remain open.</p>
+  </div>
+</details>
+
 <section class="section guide" aria-labelledby="guide-title"><p class="eyebrow">09 / Read the movement</p><h2 id="guide-title">How to use the freeze line without being fooled by it</h2>
 <div class="guide-grid"><article><span class="step">01</span><h3>Watch northern pressure</h3><p>A run of subfreezing hours points to possible habitat changes, especially in shallow sheltered waters. It cannot establish ice cover by itself.</p></article><article><span class="step">02</span><h3>Look for available habitat</h3><p>Ducks and geese may move south, east or west to find feeding habitat and open water. Rivers, deeper lakes and managed wetland units respond differently.</p></article><article><span class="step">03</span><h3>Check actual evidence</h3><p>Review the dates and species of reports before visiting. A report does not verify a flock remains there or that the area is open to visitors or hunters.</p></article></div>
 <div class="source-strip"><strong>Methods &amp; sources</strong><p><a href="https://www.weather.gov/documentation/services-web-api" target="_blank" rel="noopener">National Weather Service API</a> · <a href="https://www.nohrsc.noaa.gov/nsa/" target="_blank" rel="noopener">NOAA National Snow Analyses</a> · <a href="https://www.michigan.gov/dnr/things-to-do/hunting/where/wetland-wonders" target="_blank" rel="noopener">Michigan DNR weekly managed-waterfowl counts</a> · <a href="https://usicecenter.gov/Products/ImsHome" target="_blank" rel="noopener">NOAA USNIC 1-km snow/ice</a> · <a href="https://usicecenter.gov/Products/GreatLakesData" target="_blank" rel="noopener">NOAA dated Great Lakes ice charts</a> · <a href="https://www.inaturalist.org/pages/api+recommended+practices" target="_blank" rel="noopener">iNaturalist public observations</a> · <a href="https://www.ducks.org/hunting/waterfowl-hunting-tips/hunting-the-freeze-line" target="_blank" rel="noopener">Ducks Unlimited on hunting the freeze line</a>. The simple freeze-pressure categories are exploratory heuristics, not a validated migration model. This page does not redistribute Ducks Unlimited reports.</p></div>
