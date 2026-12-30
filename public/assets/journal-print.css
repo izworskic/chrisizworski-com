@@ -1,0 +1,27 @@
+/* Keep the original proportions, with the text beside a narrow photograph. */
+figure.journal-print {
+  box-sizing:border-box;
+  width:100%;
+  max-width:44rem;
+  margin:1.8rem auto;
+  padding-block:1.15rem;
+  border-block:1px solid #c8d1c4;
+  display:grid;
+  grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);
+  gap:clamp(1rem,2.6vw,1.6rem);
+  align-items:center;
+  clear:both;
+  scroll-margin-top:1rem;
+}
+figure.journal-print.upright { grid-template-columns:minmax(0,2fr) minmax(0,3fr) }
+figure.journal-print>a { display:block }
+figure.journal-print img {display:block;width:100%;height:auto;max-height:none;border-radius:2px}
+figure.journal-print figcaption { margin:0;color:#253e32;font:1rem/1.52 Georgia,serif;text-align:left }
+figure.journal-print strong { display:block;font:600 1.18rem/1.18 Georgia,serif;margin-bottom:.5rem }
+figure.journal-print small { display:block;margin-top:.6rem;font:.86rem/1.65 system-ui,sans-serif;color:#49564d }
+figure.journal-print a { color:#21563d;text-decoration:underline;text-underline-offset:.17em }
+figure.journal-print a:focus-visible {outline:3px solid #a23c18;outline-offset:3px}
+@media(max-width:660px) {
+  figure.journal-print,figure.journal-print.upright{grid-template-columns:1fr}
+  figure.journal-print.upright>a{width:min(100%,18rem);justify-self:center}
+}
