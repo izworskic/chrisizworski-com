@@ -477,6 +477,14 @@ const candidates = [
 return candidates.find((c) => c.length <= 60) || base;
 ```
 
+**Tools always carry the byline (owner decision, 2026-12-30).** Every page in the
+Tools feed publishes `| Chris Izworski` at the end of its `<title>`, as every tool
+page did in June 2026. Keep writing the query-first title to fit 60 characters.
+When the byline does not fit inside that, `scripts/complete-creator-titles.mjs`
+adds it to the built page, so a published tool title can run past 60. Do not strip
+it, and do not shorten a working query-first title to make room. Tools published
+by other apps follow the same rule in their own repositories.
+
 Query-first titles are welcome — "Soo Locks Schedule Today", "Northern Lights
 Michigan Tonight", "How Deep Is Saginaw Bay?" all outperform a bare topic. Just
 keep the byline when it fits, and keep the title consistent with the page's H1

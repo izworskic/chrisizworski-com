@@ -1,3 +1,11 @@
+### 2026-12-30 | Tool titles name the maker
+
+Release #2525 at 5bc4162 is live. The June 2026 site, read back from its archived deployments, ended every tool title with the maker's name. Of the 362 tool and guide addresses on this host in the Tools feed, 145 no longer did, because the query-first title left no room for the byline inside 60 characters. Search Console was not read for this change, so direction is unmeasured.
+
+By owner decision, every page in the Tools feed now publishes `| Chris Izworski` at the end of its title. A build step adds it to the 132 pages built here that lacked it, including the national pages kept in the synced folder. The page shell adds it for tools hosted by their own apps. The written query-first title, social titles, headings, body copy, canonicals, calculations, ads and tracking are unchanged. Source titles still fit 60 characters and the length benchmark still measures them. AGENTS.md section 3 records the rule.
+
+Next verify the titles on production tool pages, then repeat the change in the owning repositories for the tools served directly by their own apps.
+
 ### 2026-12-30 | Child page previews and the daily shipping report
 
 Release #2524 at 6bf747f is live. A read of 605 live pages from the tools feed and the main sitemap found every page answering at its own address. Of the 240 preview pictures on this host, 238 loaded and none contradicted a declared size or type. The two that returned 404 belong to the Platte crane tool, whose own project sets those addresses. Search Console and AdSense were not read for this change, so direction is unmeasured.
