@@ -6,6 +6,7 @@ import {categoryLinks, linkCategory} from './tool-category-links.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
+import xPreview from '../lib/x-preview.js';
 import {applyToolImage} from '../lib/tool-images.js';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -36,7 +37,10 @@ for (const p of [...pages,...proxy]) {
     if (inspect && output!==html) throw Error('Missing category link on '+p.id);
     for(const tag of ['og:image','twitter:image']) {
       const tags=output.match(new RegExp('<meta (?:property|name)="'+tag+'"[^>]*>', 'gi'))||[];
-      if(tags.length!==1 || !tags[0].includes('content="'+entities(p.image)+'"')) throw Error('Check '+tag+' on '+p.id);
+      // The final metadata pass writes the X card after the original image.
+      const card = tag === 'twitter:image' && xPreview(p.canonical);
+      const expected = card && (inspect || tags[0]?.includes(card.image)) ? card.image : p.image;
+      if(tags.length!==1 || !tags[0].includes('content="'+entities(expected)+'"')) throw Error('Check '+tag+' on '+p.id);
     }
     if(!output.includes('data-tool-preview="1"') || !output.includes('primaryImageOfPage')) throw Error('Incomplete picture on '+p.id);
     if (!inspect && output!==html) write(p.file,output);
@@ -63,6 +67,12 @@ publishGuides({
   read, write, inspect, addImage, previews: pages,
   bytes: file => fs.readFileSync(path.join(root, file)),
 });
+// Publish the branded card alongside each tool's existing image entries.
+// Never add a page or change its canonical just to list a share card.
+for (const [, canonical] of sitemap.matchAll(/<loc>(https:\/\/chrisizworski\.com\/[^<]+)<\/loc>/g)) {
+  const card = xPreview(canonical);
+  if (card) addImage(canonical, card.image);
+}
 if (inspect && sitemap!==read('public/image-sitemap.xml')) throw Error('Tool image sitemap is incomplete');
 if (!inspect) write('public/image-sitemap.xml',sitemap);
 console.log('Canonical tool previews checked for '+pages.length+' static pages and '+proxy.length+' shell records.');

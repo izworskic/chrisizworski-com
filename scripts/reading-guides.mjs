@@ -1,3 +1,4 @@
+import xPreview from '../lib/x-preview.js';
 // Run after generated and imported guides have reached the public directory.
 // A reader preview belongs in the head. Do not alter the live decision or its sources.
 const origin = 'https://chrisizworski.com';
@@ -27,8 +28,9 @@ export function previewForGuide(html,{path,preview,alt,replace}) {
   meta('property','og:image',preview,[replace]);
   meta('property','og:image:alt',alt);
   meta('name','twitter:card','summary_large_image',['summary']);
-  meta('name','twitter:image',preview,[replace]);
-  meta('name','twitter:image:alt',alt);
+  const card = xPreview(canonical);
+  meta('name','twitter:image',card?.image || preview,[replace,preview]);
+  meta('name','twitter:image:alt',card?.alt || alt,[alt]);
   if(!head.includes('type="application/rss+xml"')) tags.push(feed);
   return head+(tags.length?'\n'+tags.join('\n')+'\n':'')+html.slice(i);
 }
