@@ -101,6 +101,7 @@ export function rss({title,path,home,description,rows}) {
     seen.add(key);
     const fields=['    <item>','      <title>'+esc(title)+'</title>','      <link>'+esc(url)+'</link>',
       '      <guid isPermaLink="true">'+esc(url)+'</guid>'];
+    if(path==='/tools/feed.xml') fields.push('      <dc:creator>Chris Izworski</dc:creator>');
     if(publisher) {
       fields.push('      <dc:publisher>'+esc(publisher)+'</dc:publisher>');
       for(const author of authors) fields.push('      <dc:creator>'+esc(author)+'</dc:creator>');

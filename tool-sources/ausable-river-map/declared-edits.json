@@ -33,5 +33,45 @@
     "reason": "Make the existing Au Sable field map picture visible below the places list (2026-12-23)",
     "original": "  <div id=\"index\"></div>",
     "replacement": "  <div id=\"index\"></div>\n  <figure style=\"margin:18px 16px 28px\">\n   <img src=\"https://ausable.chrisizworski.com/og.png\" width=\"1200\" height=\"630\" loading=\"lazy\" decoding=\"async\" style=\"display:block;width:100%;height:auto;border-radius:8px\" alt=\"Map of access points and float-time segments along Michigan's Au Sable River.\">\n   <figcaption style=\"margin-top:6px;font-size:14px;line-height:1.45\">Au Sable River field map by <a href=\"https://chrisizworski.com/chris-izworski/\">Chris Izworski</a>. Use the planner above for individual float times.</figcaption>\n  </figure>"
+  },
+  {
+    "reason": "Credit Chris Izworski in the river map metadata (2026-12-30)",
+    "original": "<title>Au Sable River Canoe &amp; Kayak Map: Access, Float Times</title>",
+    "replacement": "<title>Au Sable River Canoe &amp; Kayak Map: Access, Float Times | Chris Izworski</title>"
+  },
+  {
+    "reason": "Credit Chris Izworski in the river map metadata (2026-12-30)",
+    "original": "<meta name=\"description\" content=\"Canoe or kayak the Au Sable River, Michigan: 70 access points, canoe rentals, live flow and float times, camping, fly-fishing regs, Grayling to Lake Huron.\">",
+    "replacement": "<meta name=\"description\" content=\"Plan an Au Sable River float from Grayling to Lake Huron with 70 access points, rental options, live USGS flow and float times. By Chris Izworski.\">"
+  },
+  {
+    "reason": "Credit Chris Izworski in the river map metadata (2026-12-30)",
+    "original": "<meta name=\"author\" content=\"Chris Izworski\">",
+    "replacement": "<meta name=\"author\" content=\"Chris Izworski\">\n<meta name=\"creator\" content=\"Chris Izworski\">\n<link rel=\"author\" href=\"https://chrisizworski.com/chris-izworski/\">"
+  },
+  {
+    "reason": "Credit Chris Izworski in the river map metadata (2026-12-30)",
+    "original": "<meta property=\"og:site_name\" content=\"The Au Sable River Field Map\">",
+    "replacement": "<meta property=\"og:site_name\" content=\"The Au Sable River Field Map | Chris Izworski\">"
+  },
+  {
+    "reason": "Credit Chris Izworski in the river map metadata (2026-12-30)",
+    "original": "<meta property=\"og:title\" content=\"Au Sable River Canoe &amp; Kayak Map: Float Planner\">",
+    "replacement": "<meta property=\"og:title\" content=\"Au Sable River Canoe &amp; Kayak Map: Float Planner | Chris Izworski\">"
+  },
+  {
+    "reason": "Credit Chris Izworski in the river map metadata (2026-12-30)",
+    "original": "<meta property=\"og:description\" content=\"70 verified access points, canoe and kayak rentals, live USGS flow, and float times for every reach of Michigan's Au Sable, Grayling to Lake Huron.\">",
+    "replacement": "<meta property=\"og:description\" content=\"Plan an Au Sable River float from Grayling to Lake Huron with 70 access points, rental options, live USGS flow and float times. By Chris Izworski.\">"
+  },
+  {
+    "reason": "Credit Chris Izworski in the river map metadata (2026-12-30)",
+    "original": "<meta name=\"twitter:title\" content=\"Au Sable River Canoe &amp; Kayak Map: Float Planner\">",
+    "replacement": "<meta name=\"twitter:title\" content=\"Au Sable River Canoe &amp; Kayak Map: Float Planner | Chris Izworski\">"
+  },
+  {
+    "reason": "Credit Chris Izworski in the river map metadata (2026-12-30)",
+    "original": "<meta name=\"twitter:description\" content=\"70 verified access points, canoe and kayak rentals, live USGS flow, and float times for every reach of Michigan's Au Sable, Grayling to Lake Huron.\">",
+    "replacement": "<meta name=\"twitter:description\" content=\"Plan an Au Sable River float from Grayling to Lake Huron with 70 access points, rental options, live USGS flow and float times. By Chris Izworski.\">"
   }
 ]
