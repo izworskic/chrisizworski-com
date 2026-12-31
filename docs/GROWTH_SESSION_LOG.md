@@ -1,3 +1,7 @@
+### 2026-12-31 | Complete page titles and descriptions
+
+The site owner requested the full name on all published pages. The final build step now covers both search fields outside the catalog and on published reference pages, including waterfall research, while preserving noindex and third-party credits. Privacy, terms and Melvin Price have individually written descriptions. Checked the title, creator and X preview tests, built HTML and a second run for stability. Check the live HTML after rollout. Search performance was not measured.
+
 ### 2026-12-30 | Every page title names the maker
 
 Release #2526 at d82ceae is live. All 362 tool and guide addresses on this host in the Tools feed now name the maker in the title on production. The owner then asked for the same on the pages under them. Search Console was not read for this change, so direction is unmeasured.
