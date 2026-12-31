@@ -107,3 +107,25 @@ test('visitor score rewards confirmed current lock activity', () => {
   assert.equal(score.confidence, 'High');
   assert.match(score.reasons.join(' '), /locking now/i);
 });
+
+test('the generated main sitemap uses the page modification date exactly once', t => {
+  const { execFileSync } = require('node:child_process');
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'melvin-sitemap-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const index = path.join(dir, 'public', 'melvin-price', 'index.html');
+  const sitemap = path.join(dir, 'public', 'sitemap.xml');
+  const build = path.resolve(__dirname, '../scripts/add-melvin-price-to-sitemap.mjs');
+  fs.mkdirSync(path.dirname(index), { recursive: true });
+  const other = '<url><loc>https://chrisizworski.com/</loc><lastmod>2026-12-30</lastmod></url>';
+  fs.writeFileSync(sitemap, '<urlset>\n' + other + '\n</urlset>\n');
+  for (const date of ['2026-12-31', '2027-01-02']) {
+    fs.writeFileSync(index, page.replace(/"dateModified"\s*:\s*"[^"]+"/, '"dateModified": "' + date + '"'));
+    execFileSync(process.execPath, [build], { cwd: dir });
+    const once = fs.readFileSync(sitemap, 'utf8');
+    assert.ok(once.includes(other));
+    assert.equal(once.split('<loc>https://chrisizworski.com/melvin-price/</loc>').length, 2);
+    assert.ok(once.includes('<lastmod>' + date + '</lastmod>'));
+    execFileSync(process.execPath, [build], { cwd: dir });
+    assert.equal(fs.readFileSync(sitemap, 'utf8'), once);
+  }
+});
