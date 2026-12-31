@@ -1,0 +1,1446 @@
+{
+  "cycle_at": "2026-12-30T12:00:00Z",
+  "errors": [],
+  "finished_at": "2026-12-31T02:53:10.413324Z",
+  "mos": {
+    "captured_at": "2026-12-31T02:53:02.087086Z",
+    "coastal_proxy": true,
+    "cycle_at": "2026-12-30T12:00:00Z",
+    "lakes": {
+      "Erie": {
+        "pairs": [
+          [
+            {
+              "temperature_f": 27,
+              "valid_at": "2026-12-31T12:00:00Z",
+              "wind_kt": 5
+            },
+            {
+              "temperature_f": 44,
+              "valid_at": "2027-01-01T00:00:00Z",
+              "wind_kt": 8
+            }
+          ],
+          [
+            {
+              "temperature_f": 29,
+              "valid_at": "2027-01-01T12:00:00Z",
+              "wind_kt": 7
+            },
+            {
+              "temperature_f": 44,
+              "valid_at": "2027-01-02T00:00:00Z",
+              "wind_kt": 11
+            }
+          ],
+          [
+            {
+              "temperature_f": 34,
+              "valid_at": "2027-01-02T12:00:00Z",
+              "wind_kt": 10
+            },
+            {
+              "temperature_f": 41,
+              "valid_at": "2027-01-03T00:00:00Z",
+              "wind_kt": 10
+            }
+          ],
+          [
+            {
+              "temperature_f": 29,
+              "valid_at": "2027-01-03T12:00:00Z",
+              "wind_kt": 7
+            },
+            {
+              "temperature_f": 43,
+              "valid_at": "2027-01-04T00:00:00Z",
+              "wind_kt": 10
+            }
+          ],
+          [
+            {
+              "temperature_f": 29,
+              "valid_at": "2027-01-04T12:00:00Z",
+              "wind_kt": 8
+            },
+            {
+              "temperature_f": 47,
+              "valid_at": "2027-01-05T00:00:00Z",
+              "wind_kt": 11
+            }
+          ],
+          [
+            {
+              "temperature_f": 32,
+              "valid_at": "2027-01-05T12:00:00Z",
+              "wind_kt": 8
+            },
+            {
+              "temperature_f": 47,
+              "valid_at": "2027-01-06T00:00:00Z",
+              "wind_kt": 9
+            }
+          ],
+          [
+            {
+              "temperature_f": 34,
+              "valid_at": "2027-01-06T12:00:00Z",
+              "wind_kt": 8
+            },
+            {
+              "temperature_f": 45,
+              "valid_at": "2027-01-07T00:00:00Z",
+              "wind_kt": 10
+            }
+          ]
+        ],
+        "station": "KCLE"
+      },
+      "Huron": {
+        "pairs": [
+          [
+            {
+              "temperature_f": 21,
+              "valid_at": "2026-12-31T12:00:00Z",
+              "wind_kt": 2
+            },
+            {
+              "temperature_f": 40,
+              "valid_at": "2027-01-01T00:00:00Z",
+              "wind_kt": 7
+            }
+          ],
+          [
+            {
+              "temperature_f": 26,
+              "valid_at": "2027-01-01T12:00:00Z",
+              "wind_kt": 6
+            },
+            {
+              "temperature_f": 37,
+              "valid_at": "2027-01-02T00:00:00Z",
+              "wind_kt": 6
+            }
+          ],
+          [
+            {
+              "temperature_f": 32,
+              "valid_at": "2027-01-02T12:00:00Z",
+              "wind_kt": 9
+            },
+            {
+              "temperature_f": 37,
+              "valid_at": "2027-01-03T00:00:00Z",
+              "wind_kt": 9
+            }
+          ],
+          [
+            {
+              "temperature_f": 25,
+              "valid_at": "2027-01-03T12:00:00Z",
+              "wind_kt": 5
+            },
+            {
+              "temperature_f": 39,
+              "valid_at": "2027-01-04T00:00:00Z",
+              "wind_kt": 10
+            }
+          ],
+          [
+            {
+              "temperature_f": 28,
+              "valid_at": "2027-01-04T12:00:00Z",
+              "wind_kt": 6
+            },
+            {
+              "temperature_f": 43,
+              "valid_at": "2027-01-05T00:00:00Z",
+              "wind_kt": 14
+            }
+          ],
+          [
+            {
+              "temperature_f": 30,
+              "valid_at": "2027-01-05T12:00:00Z",
+              "wind_kt": 11
+            },
+            {
+              "temperature_f": 39,
+              "valid_at": "2027-01-06T00:00:00Z",
+              "wind_kt": 11
+            }
+          ],
+          [
+            {
+              "temperature_f": 28,
+              "valid_at": "2027-01-06T12:00:00Z",
+              "wind_kt": 10
+            },
+            {
+              "temperature_f": 44,
+              "valid_at": "2027-01-07T00:00:00Z",
+              "wind_kt": 12
+            }
+          ]
+        ],
+        "station": "KAPN"
+      },
+      "Michigan": {
+        "pairs": [
+          [
+            {
+              "temperature_f": 28,
+              "valid_at": "2026-12-31T12:00:00Z",
+              "wind_kt": 6
+            },
+            {
+              "temperature_f": 43,
+              "valid_at": "2027-01-01T00:00:00Z",
+              "wind_kt": 14
+            }
+          ],
+          [
+            {
+              "temperature_f": 31,
+              "valid_at": "2027-01-01T12:00:00Z",
+              "wind_kt": 10
+            },
+            {
+              "temperature_f": 43,
+              "valid_at": "2027-01-02T00:00:00Z",
+              "wind_kt": 6
+            }
+          ],
+          [
+            {
+              "temperature_f": 31,
+              "valid_at": "2027-01-02T12:00:00Z",
+              "wind_kt": 7
+            },
+            {
+              "temperature_f": 41,
+              "valid_at": "2027-01-03T00:00:00Z",
+              "wind_kt": 9
+            }
+          ],
+          [
+            {
+              "temperature_f": 27,
+              "valid_at": "2027-01-03T12:00:00Z",
+              "wind_kt": 7
+            },
+            {
+              "temperature_f": 41,
+              "valid_at": "2027-01-04T00:00:00Z",
+              "wind_kt": 13
+            }
+          ],
+          [
+            {
+              "temperature_f": 26,
+              "valid_at": "2027-01-04T12:00:00Z",
+              "wind_kt": 13
+            },
+            {
+              "temperature_f": 46,
+              "valid_at": "2027-01-05T00:00:00Z",
+              "wind_kt": 21
+            }
+          ],
+          [
+            {
+              "temperature_f": 31,
+              "valid_at": "2027-01-05T12:00:00Z",
+              "wind_kt": 15
+            },
+            {
+              "temperature_f": 43,
+              "valid_at": "2027-01-06T00:00:00Z",
+              "wind_kt": 15
+            }
+          ],
+          [
+            {
+              "temperature_f": 38,
+              "valid_at": "2027-01-06T12:00:00Z",
+              "wind_kt": 10
+            },
+            {
+              "temperature_f": 44,
+              "valid_at": "2027-01-07T00:00:00Z",
+              "wind_kt": 16
+            }
+          ]
+        ],
+        "station": "KMKG"
+      },
+      "Ontario": {
+        "pairs": [
+          [
+            {
+              "temperature_f": 24,
+              "valid_at": "2026-12-31T12:00:00Z",
+              "wind_kt": 7
+            },
+            {
+              "temperature_f": 42,
+              "valid_at": "2027-01-01T00:00:00Z",
+              "wind_kt": 7
+            }
+          ],
+          [
+            {
+              "temperature_f": 24,
+              "valid_at": "2027-01-01T12:00:00Z",
+              "wind_kt": 5
+            },
+            {
+              "temperature_f": 43,
+              "valid_at": "2027-01-02T00:00:00Z",
+              "wind_kt": 8
+            }
+          ],
+          [
+            {
+              "temperature_f": 32,
+              "valid_at": "2027-01-02T12:00:00Z",
+              "wind_kt": 7
+            },
+            {
+              "temperature_f": 37,
+              "valid_at": "2027-01-03T00:00:00Z",
+              "wind_kt": 11
+            }
+          ],
+          [
+            {
+              "temperature_f": 25,
+              "valid_at": "2027-01-03T12:00:00Z",
+              "wind_kt": 8
+            },
+            {
+              "temperature_f": 38,
+              "valid_at": "2027-01-04T00:00:00Z",
+              "wind_kt": 8
+            }
+          ],
+          [
+            {
+              "temperature_f": 23,
+              "valid_at": "2027-01-04T12:00:00Z",
+              "wind_kt": 8
+            },
+            {
+              "temperature_f": 36,
+              "valid_at": "2027-01-05T00:00:00Z",
+              "wind_kt": 9
+            }
+          ],
+          [
+            {
+              "temperature_f": 20,
+              "valid_at": "2027-01-05T12:00:00Z",
+              "wind_kt": 6
+            },
+            {
+              "temperature_f": 40,
+              "valid_at": "2027-01-06T00:00:00Z",
+              "wind_kt": 9
+            }
+          ],
+          [
+            {
+              "temperature_f": 27,
+              "valid_at": "2027-01-06T12:00:00Z",
+              "wind_kt": 6
+            },
+            {
+              "temperature_f": 40,
+              "valid_at": "2027-01-07T00:00:00Z",
+              "wind_kt": 10
+            }
+          ]
+        ],
+        "station": "KROC"
+      },
+      "Superior": {
+        "pairs": [
+          [
+            {
+              "temperature_f": 19,
+              "valid_at": "2026-12-31T12:00:00Z",
+              "wind_kt": 7
+            },
+            {
+              "temperature_f": 30,
+              "valid_at": "2027-01-01T00:00:00Z",
+              "wind_kt": 7
+            }
+          ],
+          [
+            {
+              "temperature_f": 23,
+              "valid_at": "2027-01-01T12:00:00Z",
+              "wind_kt": 8
+            },
+            {
+              "temperature_f": 31,
+              "valid_at": "2027-01-02T00:00:00Z",
+              "wind_kt": 9
+            }
+          ],
+          [
+            {
+              "temperature_f": 20,
+              "valid_at": "2027-01-02T12:00:00Z",
+              "wind_kt": 10
+            },
+            {
+              "temperature_f": 31,
+              "valid_at": "2027-01-03T00:00:00Z",
+              "wind_kt": 12
+            }
+          ],
+          [
+            {
+              "temperature_f": 25,
+              "valid_at": "2027-01-03T12:00:00Z",
+              "wind_kt": 14
+            },
+            {
+              "temperature_f": 36,
+              "valid_at": "2027-01-04T00:00:00Z",
+              "wind_kt": 17
+            }
+          ],
+          [
+            {
+              "temperature_f": 29,
+              "valid_at": "2027-01-04T12:00:00Z",
+              "wind_kt": 19
+            },
+            {
+              "temperature_f": 37,
+              "valid_at": "2027-01-05T00:00:00Z",
+              "wind_kt": 16
+            }
+          ],
+          [
+            {
+              "temperature_f": 30,
+              "valid_at": "2027-01-05T12:00:00Z",
+              "wind_kt": 14
+            },
+            {
+              "temperature_f": 35,
+              "valid_at": "2027-01-06T00:00:00Z",
+              "wind_kt": 12
+            }
+          ],
+          [
+            {
+              "temperature_f": 25,
+              "valid_at": "2027-01-06T12:00:00Z",
+              "wind_kt": 8
+            },
+            {
+              "temperature_f": 33,
+              "valid_at": "2027-01-07T00:00:00Z",
+              "wind_kt": 10
+            }
+          ]
+        ],
+        "station": "KDLH"
+      }
+    },
+    "model": "MEX",
+    "note": "Runtime not issuance; record actual capture. Extrema pairs extend 12h after final nominal horizon; cannot be used without explicit target alignment.",
+    "state": "CAPTURED"
+  },
+  "observations": {
+    "captured_at": "2026-12-31T02:53:01.811275Z",
+    "publication_time_verified": false,
+    "rows": {
+      "2026-11-27": {
+        "Erie": 0.0,
+        "Huron": 0.0,
+        "Michigan": 0.0,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.0,
+        "Total": 0.0
+      },
+      "2026-11-28": {
+        "Erie": 0.0,
+        "Huron": 0.0,
+        "Michigan": 0.0,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.01,
+        "Total": 0.0
+      },
+      "2026-11-29": {
+        "Erie": 0.0,
+        "Huron": 0.0,
+        "Michigan": 0.0,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.0,
+        "Total": 0.0
+      },
+      "2026-11-30": {
+        "Erie": 0.0,
+        "Huron": 0.0,
+        "Michigan": 0.0,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.0,
+        "Total": 0.0
+      },
+      "2026-12-01": {
+        "Erie": 0.0,
+        "Huron": 0.0,
+        "Michigan": 0.0,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.0,
+        "Total": 0.0
+      },
+      "2026-12-02": {
+        "Erie": 0.0,
+        "Huron": 0.0,
+        "Michigan": 0.0,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.0,
+        "Total": 0.0
+      },
+      "2026-12-03": {
+        "Erie": 0.0,
+        "Huron": 0.0,
+        "Michigan": 0.0,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.0,
+        "Total": 0.0
+      },
+      "2026-12-04": {
+        "Erie": 0.0,
+        "Huron": 0.0,
+        "Michigan": 0.0,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.0,
+        "Total": 0.0
+      },
+      "2026-12-05": {
+        "Erie": 0.0,
+        "Huron": 0.0,
+        "Michigan": 0.0,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.0,
+        "Total": 0.0
+      },
+      "2026-12-06": {
+        "Erie": 0.0,
+        "Huron": 0.0,
+        "Michigan": 0.0,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.0,
+        "Total": 0.0
+      },
+      "2026-12-07": {
+        "Erie": 0.0,
+        "Huron": 0.0,
+        "Michigan": 0.0,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.0,
+        "Total": 0.0
+      },
+      "2026-12-08": {
+        "Erie": 0.0,
+        "Huron": 0.0,
+        "Michigan": 0.0,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.0,
+        "Total": 0.0
+      },
+      "2026-12-09": {
+        "Erie": 0.0,
+        "Huron": 0.0,
+        "Michigan": 0.0,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.0,
+        "Total": 0.0
+      },
+      "2026-12-10": {
+        "Erie": 0.0,
+        "Huron": 0.0,
+        "Michigan": 0.0,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.0,
+        "Total": 0.0
+      },
+      "2026-12-11": {
+        "Erie": 0.0,
+        "Huron": 0.0,
+        "Michigan": 0.0,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.0,
+        "Total": 0.0
+      },
+      "2026-12-12": {
+        "Erie": 0.0,
+        "Huron": 0.0,
+        "Michigan": 0.0,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.01,
+        "Total": 0.0
+      },
+      "2026-12-13": {
+        "Erie": 0.0,
+        "Huron": 0.0,
+        "Michigan": 0.0,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.01,
+        "Total": 0.0
+      },
+      "2026-12-14": {
+        "Erie": 0.0,
+        "Huron": 0.0,
+        "Michigan": 0.0,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.03,
+        "Total": 0.01
+      },
+      "2026-12-15": {
+        "Erie": 0.0,
+        "Huron": 0.0,
+        "Michigan": 0.01,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.25,
+        "Total": 0.09
+      },
+      "2026-12-16": {
+        "Erie": 0.0,
+        "Huron": 0.0,
+        "Michigan": 0.06,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.23,
+        "Total": 0.1
+      },
+      "2026-12-17": {
+        "Erie": 0.0,
+        "Huron": 0.0,
+        "Michigan": 0.08,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.18,
+        "Total": 0.08
+      },
+      "2026-12-18": {
+        "Erie": 0.0,
+        "Huron": 0.06,
+        "Michigan": 0.1,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.23,
+        "Total": 0.12
+      },
+      "2026-12-19": {
+        "Erie": 0.0,
+        "Huron": 0.1,
+        "Michigan": 0.28,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.44,
+        "Total": 0.25
+      },
+      "2026-12-20": {
+        "Erie": 0.0,
+        "Huron": 0.1,
+        "Michigan": 0.14,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.41,
+        "Total": 0.2
+      },
+      "2026-12-21": {
+        "Erie": 0.0,
+        "Huron": 0.1,
+        "Michigan": 0.13,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.41,
+        "Total": 0.2
+      },
+      "2026-12-22": {
+        "Erie": 0.0,
+        "Huron": 0.09,
+        "Michigan": 0.1,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.4,
+        "Total": 0.19
+      },
+      "2026-12-23": {
+        "Erie": 0.0,
+        "Huron": 0.1,
+        "Michigan": 0.03,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.44,
+        "Total": 0.19
+      },
+      "2026-12-24": {
+        "Erie": 0.0,
+        "Huron": 0.02,
+        "Michigan": 0.0,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.39,
+        "Total": 0.15
+      },
+      "2026-12-25": {
+        "Erie": 0.0,
+        "Huron": 0.16,
+        "Michigan": 0.02,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.41,
+        "Total": 0.19
+      },
+      "2026-12-26": {
+        "Erie": 0.0,
+        "Huron": 0.41,
+        "Michigan": 0.08,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.43,
+        "Total": 0.27
+      },
+      "2026-12-27": {
+        "Erie": 0.0,
+        "Huron": 0.43,
+        "Michigan": 0.61,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.48,
+        "Total": 0.42
+      },
+      "2026-12-28": {
+        "Erie": 0.0,
+        "Huron": 0.58,
+        "Michigan": 1.27,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.75,
+        "Total": 0.7
+      },
+      "2026-12-29": {
+        "Erie": 0.0,
+        "Huron": 0.31,
+        "Michigan": 1.25,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.82,
+        "Total": 0.66
+      },
+      "2026-12-30": {
+        "Erie": 0.0,
+        "Huron": 0.45,
+        "Michigan": 1.25,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.79,
+        "Total": 0.68
+      }
+    },
+    "season": 2026,
+    "status": {
+      "age_from_utc_midnight_hours": 26.883836465277778,
+      "latest_date": "2026-12-30",
+      "state": "CURRENT_DATE_PROXY",
+      "timestamp_precision": "calendar date; actual publication time unknown",
+      "values": {
+        "Erie": 0.0,
+        "Huron": 0.45,
+        "Michigan": 1.25,
+        "Ontario": 0.0,
+        "StClair": 0.0,
+        "Superior": 0.79,
+        "Total": 0.68
+      }
+    }
+  },
+  "physical": [
+    {
+      "etag": "\"a36387ea045203626164a80391d3168f-23\"",
+      "etag_is_not_sha256": true,
+      "key": "lsofs/netcdf/2026/12/30/lsofs.t12z.20261230.fields.f072.nc",
+      "lead_hours": 72,
+      "model": "lsofs",
+      "object_bytes": 189375245,
+      "object_last_modified": "2026-12-30T15:12:48Z",
+      "state": "INVENTORY_ONLY"
+    },
+    {
+      "etag": "\"cd843ebc9d464bda91288731e306d4a2-23\"",
+      "etag_is_not_sha256": true,
+      "key": "lsofs/netcdf/2026/12/30/lsofs.t12z.20261230.fields.f120.nc",
+      "lead_hours": 120,
+      "model": "lsofs",
+      "object_bytes": 189375245,
+      "object_last_modified": "2026-12-30T15:13:01Z",
+      "state": "INVENTORY_ONLY"
+    },
+    {
+      "etag": "\"3010bfc447517b1460353c4ede5a13e8-23\"",
+      "etag_is_not_sha256": true,
+      "key": "lmhofs/netcdf/2026/12/30/lmhofs.t12z.20261230.fields.f072.nc",
+      "lead_hours": 72,
+      "model": "lmhofs",
+      "object_bytes": 187953590,
+      "object_last_modified": "2026-12-30T15:15:09Z",
+      "state": "INVENTORY_ONLY"
+    },
+    {
+      "etag": "\"eb199f9db5cf5c3bc39e327df2517f7e-23\"",
+      "etag_is_not_sha256": true,
+      "key": "lmhofs/netcdf/2026/12/30/lmhofs.t12z.20261230.fields.f120.nc",
+      "lead_hours": 120,
+      "model": "lmhofs",
+      "object_bytes": 187953590,
+      "object_last_modified": "2026-12-30T15:15:22Z",
+      "state": "INVENTORY_ONLY"
+    },
+    {
+      "etag": "\"64392dc202bcb07c05174edc3fc4d2cb-2\"",
+      "etag_is_not_sha256": true,
+      "key": "leofs/netcdf/2026/12/30/leofs.t12z.20261230.fields.f072.nc",
+      "lead_hours": 72,
+      "model": "leofs",
+      "object_bytes": 12650484,
+      "object_last_modified": "2026-12-30T14:32:00Z",
+      "state": "INVENTORY_ONLY"
+    },
+    {
+      "etag": "\"f4c7f4201c80fa2e1374055d9898d125-2\"",
+      "etag_is_not_sha256": true,
+      "key": "leofs/netcdf/2026/12/30/leofs.t12z.20261230.fields.f120.nc",
+      "lead_hours": 120,
+      "model": "leofs",
+      "object_bytes": 12650484,
+      "object_last_modified": "2026-12-30T14:32:02Z",
+      "state": "INVENTORY_ONLY"
+    },
+    {
+      "etag": "\"46d4dda8f42ea9cd9251d17ae4a52406-9\"",
+      "etag_is_not_sha256": true,
+      "key": "loofs/netcdf/2026/12/30/loofs.t12z.20261230.fields.f072.nc",
+      "lead_hours": 72,
+      "model": "loofs",
+      "object_bytes": 70159473,
+      "object_last_modified": "2026-12-30T14:43:29Z",
+      "state": "INVENTORY_ONLY"
+    },
+    {
+      "etag": "\"3030134bd5cf5f6a900a5644f25aa416-9\"",
+      "etag_is_not_sha256": true,
+      "key": "loofs/netcdf/2026/12/30/loofs.t12z.20261230.fields.f120.nc",
+      "lead_hours": 120,
+      "model": "loofs",
+      "object_bytes": 70159473,
+      "object_last_modified": "2026-12-30T14:43:35Z",
+      "state": "INVENTORY_ONLY"
+    },
+    {
+      "can_promote": false,
+      "captured_at": "2026-12-31T02:53:07.029592Z",
+      "coverage_pct": 0.012560917646951147,
+      "cycle_at": "2026-12-30T12:00:00Z",
+      "domain_reviewed": false,
+      "etag": "\"64392dc202bcb07c05174edc3fc4d2cb-2\"",
+      "etag_is_not_sha256": true,
+      "key": "leofs/netcdf/2026/12/30/leofs.t12z.20261230.fields.f072.nc",
+      "lead_hours": 72,
+      "mesh_derived_sha256": "e3fffb0a78e6af7f88d784d254517e7453f4e0427290020b41c4b48dcbd93476",
+      "model": "leofs",
+      "node_count": 6106,
+      "object_bytes": 12650484,
+      "object_last_modified": "2026-12-30T14:32:00Z",
+      "scope": "entire model domain only; Michigan-Huron not split; mask and units unreviewed",
+      "state": "PROVISIONAL",
+      "valid_at": "2027-01-02T12:00:00Z",
+      "wet_area_fraction": 1.0,
+      "wet_nodes": 6106
+    },
+    {
+      "can_promote": false,
+      "captured_at": "2026-12-31T02:53:10.404283Z",
+      "coverage_pct": 0.029195727714044897,
+      "cycle_at": "2026-12-30T12:00:00Z",
+      "domain_reviewed": false,
+      "etag": "\"f4c7f4201c80fa2e1374055d9898d125-2\"",
+      "etag_is_not_sha256": true,
+      "key": "leofs/netcdf/2026/12/30/leofs.t12z.20261230.fields.f120.nc",
+      "lead_hours": 120,
+      "mesh_derived_sha256": "e3fffb0a78e6af7f88d784d254517e7453f4e0427290020b41c4b48dcbd93476",
+      "model": "leofs",
+      "node_count": 6106,
+      "object_bytes": 12650484,
+      "object_last_modified": "2026-12-30T14:32:02Z",
+      "scope": "entire model domain only; Michigan-Huron not split; mask and units unreviewed",
+      "state": "PROVISIONAL",
+      "valid_at": "2027-01-04T12:00:00Z",
+      "wet_area_fraction": 1.0,
+      "wet_nodes": 6106
+    }
+  ],
+  "receipts": [
+    {
+      "bytes": 2514,
+      "captured_at": "2026-12-31T02:53:01.811268Z",
+      "etag": "\"9d2-663e213a5f2b6\"",
+      "last_modified": "Wed, 30 Dec 2026 23:15:03 GMT",
+      "sha256": "b58f24fca853190d611063fef1153b5b1e9f25850034ac69571d7d675bf27c7d",
+      "started_at": "2026-12-31T02:53:01.438529Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://apps.glerl.noaa.gov/coastwatch/webdata/statistic/ice/dat/g2026_2027_ice.dat"
+    },
+    {
+      "bytes": 9092,
+      "captured_at": "2026-12-31T02:53:02.087070Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "a2bb41f6e1d2bee30daa9533eeed9b52a8a2ff11257fe703167aa09a9708919c",
+      "started_at": "2026-12-31T02:53:01.811584Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://mesonet.agron.iastate.edu/api/1/mos.txt?station=KDLH&station=KMKG&station=KAPN&station=KCLE&station=KROC&runtime=2026-12-30+12%3A00Z&model=MEX"
+    },
+    {
+      "bytes": 652,
+      "captured_at": "2026-12-31T02:53:02.226585Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "f05832dcf0ca6f0abe29cb52bf422d279068ddebfe534654fbb5a92d01eaf274",
+      "started_at": "2026-12-31T02:53:02.092062Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://noaa-nos-ofs-pds.s3.amazonaws.com/?list-type=2&max-keys=5&prefix=lsofs%2Fnetcdf%2F2026%2F12%2F30%2Flsofs.t12z.20261230.fields.f072.nc"
+    },
+    {
+      "bytes": 652,
+      "captured_at": "2026-12-31T02:53:02.368769Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "b36b455a19d30093401f908190aedb77c63287691ddf598e76c752f501430dde",
+      "started_at": "2026-12-31T02:53:02.226762Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://noaa-nos-ofs-pds.s3.amazonaws.com/?list-type=2&max-keys=5&prefix=lsofs%2Fnetcdf%2F2026%2F12%2F30%2Flsofs.t12z.20261230.fields.f120.nc"
+    },
+    {
+      "bytes": 656,
+      "captured_at": "2026-12-31T02:53:02.511497Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "30643d3bababeebb44aafab3a777708be5882d3e9a00a47e5ca775762884a27f",
+      "started_at": "2026-12-31T02:53:02.368892Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://noaa-nos-ofs-pds.s3.amazonaws.com/?list-type=2&max-keys=5&prefix=lmhofs%2Fnetcdf%2F2026%2F12%2F30%2Flmhofs.t12z.20261230.fields.f072.nc"
+    },
+    {
+      "bytes": 656,
+      "captured_at": "2026-12-31T02:53:02.643214Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "74ccbfcb95d827f1411541f45e1030972730e5b1f061586055abffe0bb8b0f2f",
+      "started_at": "2026-12-31T02:53:02.511612Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://noaa-nos-ofs-pds.s3.amazonaws.com/?list-type=2&max-keys=5&prefix=lmhofs%2Fnetcdf%2F2026%2F12%2F30%2Flmhofs.t12z.20261230.fields.f120.nc"
+    },
+    {
+      "bytes": 650,
+      "captured_at": "2026-12-31T02:53:02.790283Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "39998b2ef501c058dd7d23a6f15b26bda645e121db5cb7cd29d85512a9bc72f7",
+      "started_at": "2026-12-31T02:53:02.643317Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://noaa-nos-ofs-pds.s3.amazonaws.com/?list-type=2&max-keys=5&prefix=leofs%2Fnetcdf%2F2026%2F12%2F30%2Fleofs.t12z.20261230.fields.f072.nc"
+    },
+    {
+      "bytes": 650,
+      "captured_at": "2026-12-31T02:53:02.909028Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "7791f95c0bf97cd563344a247f95d464966a87cfdfcc7ae72ecee57eee515e7b",
+      "started_at": "2026-12-31T02:53:02.790387Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://noaa-nos-ofs-pds.s3.amazonaws.com/?list-type=2&max-keys=5&prefix=leofs%2Fnetcdf%2F2026%2F12%2F30%2Fleofs.t12z.20261230.fields.f120.nc"
+    },
+    {
+      "bytes": 650,
+      "captured_at": "2026-12-31T02:53:03.011290Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "7953a469c5bbbb8c3818ac99df4444751daa01d37a2bd9c33220f330241a9cf2",
+      "started_at": "2026-12-31T02:53:02.909131Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://noaa-nos-ofs-pds.s3.amazonaws.com/?list-type=2&max-keys=5&prefix=loofs%2Fnetcdf%2F2026%2F12%2F30%2Floofs.t12z.20261230.fields.f072.nc"
+    },
+    {
+      "bytes": 650,
+      "captured_at": "2026-12-31T02:53:03.124528Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "33f2349e9eca6f83efb73dde94d3c793365566dadcc661c544efd0867997936b",
+      "started_at": "2026-12-31T02:53:03.011392Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://noaa-nos-ofs-pds.s3.amazonaws.com/?list-type=2&max-keys=5&prefix=loofs%2Fnetcdf%2F2026%2F12%2F30%2Floofs.t12z.20261230.fields.f120.nc"
+    },
+    {
+      "bytes": 650,
+      "captured_at": "2026-12-31T02:53:03.244851Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "39998b2ef501c058dd7d23a6f15b26bda645e121db5cb7cd29d85512a9bc72f7",
+      "started_at": "2026-12-31T02:53:03.124638Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://noaa-nos-ofs-pds.s3.amazonaws.com/?list-type=2&max-keys=5&prefix=leofs%2Fnetcdf%2F2026%2F12%2F30%2Fleofs.t12z.20261230.fields.f072.nc"
+    },
+    {
+      "bytes": 2758,
+      "captured_at": "2026-12-31T02:53:03.618961Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "37b588f4ffb44f93650466410d16d0a83b30cb74c4cfa17a017972df331a3ca3",
+      "started_at": "2026-12-31T02:53:03.244935Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://opendap.co-ops.nos.noaa.gov/thredds/dodsC/NOAA/LEOFS/MODELS/2026/12/30/leofs.t12z.20261230.fields.f072.nc.dds"
+    },
+    {
+      "bytes": 14515,
+      "captured_at": "2026-12-31T02:53:03.840742Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "d99e100249ba25d6ecefa25c10df0816d5e9764c1011751a08946e1092255a47",
+      "started_at": "2026-12-31T02:53:03.618973Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://opendap.co-ops.nos.noaa.gov/thredds/dodsC/NOAA/LEOFS/MODELS/2026/12/30/leofs.t12z.20261230.fields.f072.nc.das"
+    },
+    {
+      "bytes": 190,
+      "captured_at": "2026-12-31T02:53:04.072530Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "86939fec9bc50adb0b18ae2f859bfe4f828dd606ab8f27d9232237addeba71ae",
+      "started_at": "2026-12-31T02:53:03.840757Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://opendap.co-ops.nos.noaa.gov/thredds/dodsC/NOAA/LEOFS/MODELS/2026/12/30/leofs.t12z.20261230.fields.f072.nc.ascii?Times"
+    },
+    {
+      "bytes": 14550,
+      "captured_at": "2026-12-31T02:53:04.247498Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "20d17bb9c8b5b0b5bc1c50e7ae89f412c5f447c635216ecbe639f5c0ca911110",
+      "started_at": "2026-12-31T02:53:04.072665Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://opendap.co-ops.nos.noaa.gov/thredds/dodsC/NOAA/LEOFS/MODELS/2026/12/30/leofs.t12z.20261230.fields.f072.nc.ascii?aice%5B0%5D%5B0%3A1%3A2047%5D"
+    },
+    {
+      "bytes": 10432,
+      "captured_at": "2026-12-31T02:53:04.480559Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "e7ece7f0fff8da36a4f298f2d95e52b416e80c79426bbbd6e9bb4393e700deb7",
+      "started_at": "2026-12-31T02:53:04.248698Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://opendap.co-ops.nos.noaa.gov/thredds/dodsC/NOAA/LEOFS/MODELS/2026/12/30/leofs.t12z.20261230.fields.f072.nc.ascii?aice%5B0%5D%5B2048%3A1%3A4095%5D"
+    },
+    {
+      "bytes": 10443,
+      "captured_at": "2026-12-31T02:53:04.647003Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "edb8bcbfac026cbbe2aeedb58d2b50c9f67394d0be7ce2839e48e5a8ea2a1b21",
+      "started_at": "2026-12-31T02:53:04.481554Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://opendap.co-ops.nos.noaa.gov/thredds/dodsC/NOAA/LEOFS/MODELS/2026/12/30/leofs.t12z.20261230.fields.f072.nc.ascii?aice%5B0%5D%5B4096%3A1%3A6105%5D"
+    },
+    {
+      "bytes": 6335,
+      "captured_at": "2026-12-31T02:53:04.825066Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "5d412ffcfd9b815c97dd264e2f09884bc33be16a02c25a9e453f85b7c4243de2",
+      "started_at": "2026-12-31T02:53:04.648003Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://opendap.co-ops.nos.noaa.gov/thredds/dodsC/NOAA/LEOFS/MODELS/2026/12/30/leofs.t12z.20261230.fields.f072.nc.ascii?wet_nodes%5B0%5D%5B0%3A1%3A2047%5D"
+    },
+    {
+      "bytes": 6335,
+      "captured_at": "2026-12-31T02:53:04.963015Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "5d412ffcfd9b815c97dd264e2f09884bc33be16a02c25a9e453f85b7c4243de2",
+      "started_at": "2026-12-31T02:53:04.825965Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://opendap.co-ops.nos.noaa.gov/thredds/dodsC/NOAA/LEOFS/MODELS/2026/12/30/leofs.t12z.20261230.fields.f072.nc.ascii?wet_nodes%5B0%5D%5B2048%3A1%3A4095%5D"
+    },
+    {
+      "bytes": 6221,
+      "captured_at": "2026-12-31T02:53:05.145938Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "f4eca554529571d0da4d1bccdbde93404039abeca671f5224105425fc513b880",
+      "started_at": "2026-12-31T02:53:04.963926Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://opendap.co-ops.nos.noaa.gov/thredds/dodsC/NOAA/LEOFS/MODELS/2026/12/30/leofs.t12z.20261230.fields.f072.nc.ascii?wet_nodes%5B0%5D%5B4096%3A1%3A6105%5D"
+    },
+    {
+      "bytes": 22520,
+      "captured_at": "2026-12-31T02:53:05.365284Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "cf8f1e67ee51bbb8c2e86e0280a14caada1d541a6ea8e0fe61b19df85b5cbf75",
+      "started_at": "2026-12-31T02:53:05.146866Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://opendap.co-ops.nos.noaa.gov/thredds/dodsC/NOAA/LEOFS/MODELS/2026/12/30/leofs.t12z.20261230.fields.f072.nc.ascii?art1%5B0%3A1%3A2047%5D"
+    },
+    {
+      "bytes": 22702,
+      "captured_at": "2026-12-31T02:53:05.554607Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "e71f8edfde0f2e90e4fcdcaf95c3fc1cdfd5a4349135b11aab8e17346bfc913d",
+      "started_at": "2026-12-31T02:53:05.366414Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://opendap.co-ops.nos.noaa.gov/thredds/dodsC/NOAA/LEOFS/MODELS/2026/12/30/leofs.t12z.20261230.fields.f072.nc.ascii?art1%5B2048%3A1%3A4095%5D"
+    },
+    {
+      "bytes": 22218,
+      "captured_at": "2026-12-31T02:53:05.780118Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "dd6d6d89c981dbcc61b1541fda06483c33ac40a2b19cabe9622dbdac778c0036",
+      "started_at": "2026-12-31T02:53:05.555659Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://opendap.co-ops.nos.noaa.gov/thredds/dodsC/NOAA/LEOFS/MODELS/2026/12/30/leofs.t12z.20261230.fields.f072.nc.ascii?art1%5B4096%3A1%3A6105%5D"
+    },
+    {
+      "bytes": 21970,
+      "captured_at": "2026-12-31T02:53:06.008161Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "3224849545cc7e7afaca4d86d377331b7db5e78abda969c2260b17e12abe680d",
+      "started_at": "2026-12-31T02:53:05.781176Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://opendap.co-ops.nos.noaa.gov/thredds/dodsC/NOAA/LEOFS/MODELS/2026/12/30/leofs.t12z.20261230.fields.f072.nc.ascii?lon%5B0%3A1%3A2047%5D"
+    },
+    {
+      "bytes": 22036,
+      "captured_at": "2026-12-31T02:53:06.190675Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "3e01f037024c2c23555bdd5dde7efec6befcbc4b6d502af22fdd33db54cc3edd",
+      "started_at": "2026-12-31T02:53:06.009227Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://opendap.co-ops.nos.noaa.gov/thredds/dodsC/NOAA/LEOFS/MODELS/2026/12/30/leofs.t12z.20261230.fields.f072.nc.ascii?lon%5B2048%3A1%3A4095%5D"
+    },
+    {
+      "bytes": 21567,
+      "captured_at": "2026-12-31T02:53:06.469009Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "74e3b0a21c5e50ed9d359b6464014ebd74783516d8e78e607a341eaab04d9224",
+      "started_at": "2026-12-31T02:53:06.191743Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://opendap.co-ops.nos.noaa.gov/thredds/dodsC/NOAA/LEOFS/MODELS/2026/12/30/leofs.t12z.20261230.fields.f072.nc.ascii?lon%5B4096%3A1%3A6105%5D"
+    },
+    {
+      "bytes": 21735,
+      "captured_at": "2026-12-31T02:53:06.652094Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "ca7d2a244cf0dae44ab070315f2bc450f812195bc73662a437b37914ca769565",
+      "started_at": "2026-12-31T02:53:06.470057Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://opendap.co-ops.nos.noaa.gov/thredds/dodsC/NOAA/LEOFS/MODELS/2026/12/30/leofs.t12z.20261230.fields.f072.nc.ascii?lat%5B0%3A1%3A2047%5D"
+    },
+    {
+      "bytes": 21815,
+      "captured_at": "2026-12-31T02:53:06.821001Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "168352242ecb9420e24d58cb83459fcfc9abc77536a674ce200a92817f3df1e4",
+      "started_at": "2026-12-31T02:53:06.653162Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://opendap.co-ops.nos.noaa.gov/thredds/dodsC/NOAA/LEOFS/MODELS/2026/12/30/leofs.t12z.20261230.fields.f072.nc.ascii?lat%5B2048%3A1%3A4095%5D"
+    },
+    {
+      "bytes": 21377,
+      "captured_at": "2026-12-31T02:53:07.028529Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "854eb8b1ca9c7989a8ab8029a7cd66df389a80886e7123b26fbdc7377e4c5e12",
+      "started_at": "2026-12-31T02:53:06.822076Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://opendap.co-ops.nos.noaa.gov/thredds/dodsC/NOAA/LEOFS/MODELS/2026/12/30/leofs.t12z.20261230.fields.f072.nc.ascii?lat%5B4096%3A1%3A6105%5D"
+    },
+    {
+      "bytes": 650,
+      "captured_at": "2026-12-31T02:53:07.175815Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "7791f95c0bf97cd563344a247f95d464966a87cfdfcc7ae72ecee57eee515e7b",
+      "started_at": "2026-12-31T02:53:07.039001Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://noaa-nos-ofs-pds.s3.amazonaws.com/?list-type=2&max-keys=5&prefix=leofs%2Fnetcdf%2F2026%2F12%2F30%2Fleofs.t12z.20261230.fields.f120.nc"
+    },
+    {
+      "bytes": 2758,
+      "captured_at": "2026-12-31T02:53:07.366912Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "b84d82e039a6efc07830047d7b5821ae5501d10d065d126799282798472b9b62",
+      "started_at": "2026-12-31T02:53:07.175925Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://opendap.co-ops.nos.noaa.gov/thredds/dodsC/NOAA/LEOFS/MODELS/2026/12/30/leofs.t12z.20261230.fields.f120.nc.dds"
+    },
+    {
+      "bytes": 14515,
+      "captured_at": "2026-12-31T02:53:07.543994Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "d99e100249ba25d6ecefa25c10df0816d5e9764c1011751a08946e1092255a47",
+      "started_at": "2026-12-31T02:53:07.366924Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://opendap.co-ops.nos.noaa.gov/thredds/dodsC/NOAA/LEOFS/MODELS/2026/12/30/leofs.t12z.20261230.fields.f120.nc.das"
+    },
+    {
+      "bytes": 190,
+      "captured_at": "2026-12-31T02:53:07.703414Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "a18dfcdba8e88983baf80a17c93416abdc4ec9ec6ca89a963b8cbd3d22ac6e13",
+      "started_at": "2026-12-31T02:53:07.544008Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://opendap.co-ops.nos.noaa.gov/thredds/dodsC/NOAA/LEOFS/MODELS/2026/12/30/leofs.t12z.20261230.fields.f120.nc.ascii?Times"
+    },
+    {
+      "bytes": 12966,
+      "captured_at": "2026-12-31T02:53:07.862802Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "c631d67474bf8c3479413b8c1c59f543d174f49b57835092cd144f6d0315152c",
+      "started_at": "2026-12-31T02:53:07.703437Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://opendap.co-ops.nos.noaa.gov/thredds/dodsC/NOAA/LEOFS/MODELS/2026/12/30/leofs.t12z.20261230.fields.f120.nc.ascii?aice%5B0%5D%5B0%3A1%3A2047%5D"
+    },
+    {
+      "bytes": 10432,
+      "captured_at": "2026-12-31T02:53:08.031439Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "766f7f73dcae76b8698113be9a1afb07a875ff360b4611368aefb8781879b008",
+      "started_at": "2026-12-31T02:53:07.863851Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://opendap.co-ops.nos.noaa.gov/thredds/dodsC/NOAA/LEOFS/MODELS/2026/12/30/leofs.t12z.20261230.fields.f120.nc.ascii?aice%5B0%5D%5B2048%3A1%3A4095%5D"
+    },
+    {
+      "bytes": 10377,
+      "captured_at": "2026-12-31T02:53:08.203276Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "70de4f744d0779c680051e0b3db57bccf4321278165b13548350525b91e81e65",
+      "started_at": "2026-12-31T02:53:08.032423Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://opendap.co-ops.nos.noaa.gov/thredds/dodsC/NOAA/LEOFS/MODELS/2026/12/30/leofs.t12z.20261230.fields.f120.nc.ascii?aice%5B0%5D%5B4096%3A1%3A6105%5D"
+    },
+    {
+      "bytes": 6335,
+      "captured_at": "2026-12-31T02:53:08.418069Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "2cfadc857e2db2c98d3beaecb852001345b20a34965d707634665f2fe3c6d542",
+      "started_at": "2026-12-31T02:53:08.204251Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://opendap.co-ops.nos.noaa.gov/thredds/dodsC/NOAA/LEOFS/MODELS/2026/12/30/leofs.t12z.20261230.fields.f120.nc.ascii?wet_nodes%5B0%5D%5B0%3A1%3A2047%5D"
+    },
+    {
+      "bytes": 6335,
+      "captured_at": "2026-12-31T02:53:08.556908Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "2cfadc857e2db2c98d3beaecb852001345b20a34965d707634665f2fe3c6d542",
+      "started_at": "2026-12-31T02:53:08.418969Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://opendap.co-ops.nos.noaa.gov/thredds/dodsC/NOAA/LEOFS/MODELS/2026/12/30/leofs.t12z.20261230.fields.f120.nc.ascii?wet_nodes%5B0%5D%5B2048%3A1%3A4095%5D"
+    },
+    {
+      "bytes": 6221,
+      "captured_at": "2026-12-31T02:53:08.697537Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "0f54d1882d939478c7c7c1451d811578239cad7a611e8cb68c5d3d601ef1adb0",
+      "started_at": "2026-12-31T02:53:08.557800Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://opendap.co-ops.nos.noaa.gov/thredds/dodsC/NOAA/LEOFS/MODELS/2026/12/30/leofs.t12z.20261230.fields.f120.nc.ascii?wet_nodes%5B0%5D%5B4096%3A1%3A6105%5D"
+    },
+    {
+      "bytes": 22520,
+      "captured_at": "2026-12-31T02:53:08.894340Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "476839f90a79fd02ffad64598a6f8003be08d64f8907b04f59def0ab492900ae",
+      "started_at": "2026-12-31T02:53:08.698399Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://opendap.co-ops.nos.noaa.gov/thredds/dodsC/NOAA/LEOFS/MODELS/2026/12/30/leofs.t12z.20261230.fields.f120.nc.ascii?art1%5B0%3A1%3A2047%5D"
+    },
+    {
+      "bytes": 22702,
+      "captured_at": "2026-12-31T02:53:09.107551Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "dfa74d753c2200540c853f8d194ca7f545d7319ff6200f7fd4ad4c7df4b04999",
+      "started_at": "2026-12-31T02:53:08.895375Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://opendap.co-ops.nos.noaa.gov/thredds/dodsC/NOAA/LEOFS/MODELS/2026/12/30/leofs.t12z.20261230.fields.f120.nc.ascii?art1%5B2048%3A1%3A4095%5D"
+    },
+    {
+      "bytes": 22218,
+      "captured_at": "2026-12-31T02:53:09.295341Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "e1676c3d63f634ec0d687198e2079aea9e34b8be2a7556a732a6abf731dc1f3a",
+      "started_at": "2026-12-31T02:53:09.108584Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://opendap.co-ops.nos.noaa.gov/thredds/dodsC/NOAA/LEOFS/MODELS/2026/12/30/leofs.t12z.20261230.fields.f120.nc.ascii?art1%5B4096%3A1%3A6105%5D"
+    },
+    {
+      "bytes": 21970,
+      "captured_at": "2026-12-31T02:53:09.480245Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "c7c155e5e96f6315f4b7d73fbbcd2d729deb9138c588b5a177bb4eca91b50788",
+      "started_at": "2026-12-31T02:53:09.296381Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://opendap.co-ops.nos.noaa.gov/thredds/dodsC/NOAA/LEOFS/MODELS/2026/12/30/leofs.t12z.20261230.fields.f120.nc.ascii?lon%5B0%3A1%3A2047%5D"
+    },
+    {
+      "bytes": 22036,
+      "captured_at": "2026-12-31T02:53:09.661205Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "0ba67c2cd15876566664be04121577196924a6a8bf4af6c92b5a1f4bdea36294",
+      "started_at": "2026-12-31T02:53:09.481294Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://opendap.co-ops.nos.noaa.gov/thredds/dodsC/NOAA/LEOFS/MODELS/2026/12/30/leofs.t12z.20261230.fields.f120.nc.ascii?lon%5B2048%3A1%3A4095%5D"
+    },
+    {
+      "bytes": 21567,
+      "captured_at": "2026-12-31T02:53:09.831309Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "ec22b9eaa510fea20b89802e1203357fa4fda066ce75b15fcc34dc819abbc909",
+      "started_at": "2026-12-31T02:53:09.662220Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://opendap.co-ops.nos.noaa.gov/thredds/dodsC/NOAA/LEOFS/MODELS/2026/12/30/leofs.t12z.20261230.fields.f120.nc.ascii?lon%5B4096%3A1%3A6105%5D"
+    },
+    {
+      "bytes": 21735,
+      "captured_at": "2026-12-31T02:53:10.014438Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "29733b7db7b5b85d7e857f74ee07d6fe4b310025d9b7427f71c54017dd93fc60",
+      "started_at": "2026-12-31T02:53:09.832342Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://opendap.co-ops.nos.noaa.gov/thredds/dodsC/NOAA/LEOFS/MODELS/2026/12/30/leofs.t12z.20261230.fields.f120.nc.ascii?lat%5B0%3A1%3A2047%5D"
+    },
+    {
+      "bytes": 21815,
+      "captured_at": "2026-12-31T02:53:10.226826Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "e67cb6810fe9319bc3e3d931ebeb31bc25e782d450c0e132e88697476d3aa856",
+      "started_at": "2026-12-31T02:53:10.015473Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://opendap.co-ops.nos.noaa.gov/thredds/dodsC/NOAA/LEOFS/MODELS/2026/12/30/leofs.t12z.20261230.fields.f120.nc.ascii?lat%5B2048%3A1%3A4095%5D"
+    },
+    {
+      "bytes": 21377,
+      "captured_at": "2026-12-31T02:53:10.403260Z",
+      "etag": null,
+      "last_modified": null,
+      "sha256": "753543ed34f4f04afc9169c9671c14a70372841188786addb6c8bc01d80b5e4b",
+      "started_at": "2026-12-31T02:53:10.227875Z",
+      "state": "CAPTURED",
+      "status": 200,
+      "url": "https://opendap.co-ops.nos.noaa.gov/thredds/dodsC/NOAA/LEOFS/MODELS/2026/12/30/leofs.t12z.20261230.fields.f120.nc.ascii?lat%5B4096%3A1%3A6105%5D"
+    }
+  ],
+  "release_eligible": false,
+  "season": 2026,
+  "started_at": "2026-12-31T02:53:01.438516Z",
+  "state": "CAPTURED_NOT_QUALIFIED"
+}
