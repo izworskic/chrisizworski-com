@@ -57,19 +57,47 @@ test('the build names the maker on every tool page published here and reports th
   write('old-locks/index.html', page('/soo-locks/', '<title>Soo Locks Schedule Today</title>'));
   // A page that is not in the Tools feed is outside this rule.
   write('privacy/index.html', page('/privacy/', '<title>Privacy</title>'));
-  const rows = ['/soo-locks/', '/great-lakes-buoys/', '/michigan-ice/ice-safety.html', '/old-locks/', '/national-tools/elk-rut/']
+  // A page kept in another folder of this site and served at its public address by an exact rewrite.
+  write('synced-national-tools/rockies/index.html', page('/national-tools/rockies/', '<title>Rockies Outdoor Conditions</title>'));
+  const rewrites = [
+    {source: '/national-tools/rockies', destination: '/synced-national-tools/rockies/index.html'},
+    {source: '/national-tools/rockies/', destination: '/synced-national-tools/rockies/index.html'},
+    {source: '/national-tools/aurora/', destination: '/api/public-tool-shell?tool=aurora'},
+    {source: '/national-tools/:path*', destination: '/synced-national-tools/rockies/index.html'},
+    {source: '/national-tools/elk-rut/', destination: 'https://example.vercel.app/elk-rut/index.html'},
+  ];
+  const rows = ['/soo-locks/', '/great-lakes-buoys/', '/michigan-ice/ice-safety.html', '/old-locks/', '/national-tools/elk-rut/',
+    '/national-tools/rockies/', '/national-tools/aurora/']
     .map(p => ({url: origin + p})).concat([{url: 'https://garden.chrisizworski.com/'}, {url: origin + '/soo-locks'}]);
-  assert.throws(() => publishTitles({publicDir: dir, rows, check: true}), /do not name Chris Izworski in the title: \/soo-locks\//);
-  const {changed, elsewhere} = publishTitles({publicDir: dir, rows});
-  assert.deepEqual(changed, ['/soo-locks/', '/michigan-ice/ice-safety.html']);
-  assert.deepEqual(elsewhere, ['/national-tools/elk-rut/'], 'a tool served by another app is counted, not guessed at');
+  assert.throws(() => publishTitles({publicDir: dir, rows, rewrites, check: true}), /do not name Chris Izworski in the title: \/soo-locks\//);
+  const {changed, elsewhere} = publishTitles({publicDir: dir, rows, rewrites});
+  assert.deepEqual(changed, ['/soo-locks/', '/michigan-ice/ice-safety.html', '/national-tools/rockies/']);
+  assert.deepEqual(elsewhere, ['/national-tools/elk-rut/', '/national-tools/aurora/'], 'a tool served by another app is counted, not guessed at');
+  assert.equal(titleText(fs.readFileSync(path.join(dir, 'synced-national-tools/rockies/index.html'), 'utf8')), 'Rockies Outdoor Conditions | Chris Izworski');
   const read = rel => titleText(fs.readFileSync(path.join(dir, rel), 'utf8'));
   assert.equal(read('soo-locks/index.html'), 'Soo Locks Schedule Today | Chris Izworski');
   assert.equal(read('michigan-ice/ice-safety.html'), 'Ice Safety by Thickness | Chris Izworski');
   assert.equal(read('old-locks/index.html'), 'Soo Locks Schedule Today');
   assert.equal(read('privacy/index.html'), 'Privacy');
-  assert.deepEqual(publishTitles({publicDir: dir, rows, check: true}).changed, [], 'the built pages pass the release check');
+  assert.deepEqual(publishTitles({publicDir: dir, rows, rewrites, check: true}).changed, [], 'the built pages pass the release check');
   fs.rmSync(dir, {recursive: true, force: true});
+});
+
+test('a tool hosted by its own app is published with the maker in its title', async t => {
+  const handler = require('../api/public-tool-shell');
+  const sources = require('../lib/public-tool-sources');
+  const canonical = origin + '/national-tools/aurora/';
+  const original = '<html><head><title>Northern Lights Tonight Near Me: Local Aurora Forecast</title><link rel="canonical" href="' + canonical +
+    '"></head><body><main><h1>Northern Lights Tonight</h1><p>Owner content</p></main></body></html>';
+  t.mock.method(globalThis, 'fetch', async url => {
+    assert.equal(url, sources.aurora);
+    return new Response(original, {headers: {'content-type': 'text/html'}});
+  });
+  const res = {headers: {}, setHeader(k, v) { this.headers[k.toLowerCase()] = v; }, status(s) { this.code = s; return this; }, send(body) { this.body = body; return this; }};
+  await handler({method: 'GET', query: {tool: 'aurora'}, url: '/national-tools/aurora/'}, res);
+  assert.equal(res.code, 200);
+  assert.ok(res.body.includes('<title>Northern Lights Tonight Near Me: Local Aurora Forecast | Chris Izworski</title>'));
+  assert.ok(res.body.includes('<h1>Northern Lights Tonight</h1>') && res.body.includes('<p>Owner content</p>'), 'the owner\'s page is otherwise as sent');
 });
 
 test('the build and the release check both run the step, and the rule is written down', () => {
