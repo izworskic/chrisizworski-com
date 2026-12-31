@@ -203,8 +203,8 @@ const PICTURED_ROCKS_HEAD_META = `<link rel="icon" href="/favicon.ico" sizes="an
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${PICTURED_ROCKS_TITLE}">
 <meta name="twitter:description" content="${PICTURED_ROCKS_DESCRIPTION}">
-<meta name="twitter:image" content="${PICTURED_ROCKS_SOCIAL_IMAGE}">
-<meta name="twitter:image:alt" content="Colored sandstone cliffs rising from Lake Superior at Pictured Rocks National Lakeshore">
+<meta name="twitter:image" content="https://chrisizworski.com/assets/x-cards/pictured-rocks-trip-planner-2027-map-itinerar-03e6def1-chris-izworski.jpg">
+<meta name="twitter:image:alt" content="Pictured Rocks Trip Planner 2027: Map, Itinerary &amp; Weather. Page by Chris Izworski.">
 ${PICTURED_ROCKS_SEARCH_SCHEMA}
 <style data-pictured-rocks-ssr>.trip-shapes .trip-thumb{height:118px;overflow:hidden;background:#dce8e7}.trip-shapes .trip-thumb img{width:100%;height:100%;object-fit:cover;display:block}</style>`;
 const NETWORK_ADS_TAG = '<script defer src="https://chrisizworski.com/assets/network-ads-v1.js"></script>';
