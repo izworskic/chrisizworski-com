@@ -113,3 +113,20 @@ test('the build and the release check both run the step, and the rule is written
   const rules = fs.readFileSync(path.join(root, 'AGENTS.md'), 'utf8');
   assert.ok(rules.includes('scripts/complete-creator-titles.mjs'), 'AGENTS.md section 3 explains why a published title can pass 60 characters');
 });
+
+test('page credit preserves other authors, image rights, indexing and the body', async () => {
+  const {completeSearchTags} = await import('../lib/creator-metadata.mjs');
+  const details = '<meta name="author" content="Guest writer">' +
+    '<meta name="robots" content="noindex,follow"><meta property="og:image:alt" content="Photo by a guest">' +
+    '<script>const text = \'<meta name="description" content="Not the page">\'</script>';
+  const src = page('/privacy/', '<title>Privacy &amp; cookies</title>',
+    details + '<meta content="How the site uses cookies." name="description">');
+  const out = completeSearchTags(src);
+  assert.equal(out, src.replace('cookies</title>', 'cookies | Chris Izworski</title>')
+    .replace('<meta content="How the site uses cookies." name="description">', '<meta name="description" content="How the site uses cookies. By Chris Izworski.">'));
+  assert.equal(completeSearchTags(out), out);
+  const bare = page('/photo/', '<title>A &amp; B "views"</title>', details);
+  assert.ok(completeSearchTags(bare).includes('content="A &amp; B &quot;views&quot; | Chris Izworski"'));
+  const moved = bare.replace('</head>', '<meta http-equiv="refresh" content="0; url=/"></head>');
+  assert.equal(completeSearchTags(moved), moved);
+});
