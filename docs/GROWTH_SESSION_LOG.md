@@ -1,3 +1,9 @@
+### 2026-12-31 | Bay County reporting and Great Lakes civic work
+
+Release #2532 at c5405329 was live at intake. The homepage, biography, press page and news guide now lead their source sections with Bay County or the shoreline. The guide keeps the original reporting and separates later interviews from the earlier county work. WCMU and Bridge Michigan now use their current article addresses on the homepage and profile. Bay City Times references use the existing archive because MLive limits automated access. Search Console and AdSense were not measured. The release PR records checks and deployment.
+
+Next, verify the publisher links and matching references on the four live pages.
+
 ### 2026-12-31 | Complete page titles and descriptions
 
 The site owner requested the full name on all published pages. The final build step now covers both search fields outside the catalog and on published reference pages, including waterfall research, while preserving noindex and third-party credits. Privacy, terms and Melvin Price have individually written descriptions. Checked the title, creator and X preview tests, built HTML and a second run for stability. Check the live HTML after rollout. Search performance was not measured.

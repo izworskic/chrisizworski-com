@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {readFileSync} = require('node:fs');
 
-const read = slug => readFileSync('public/' + slug + '/index.html', 'utf8');
+const read = slug => readFileSync('public/' + (slug ? slug + '/' : '') + 'index.html', 'utf8');
 const content = slug => read(slug).split('<body')[1].replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
 const links = html => [...html.matchAll(/<a\s[^>]*?href="([^"]+)"/g)].map(match => match[1]);
 const graph = slug => [...read(slug).matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
@@ -134,4 +134,59 @@ test('downloadable references lead to the original stories shown on the citation
   assert.equal(new Set(urls).size, records.length);
   assert.ok(records.find(row => row.includes(flood)).includes('AU  - Coleman, LaNia'));
   assert.ok(records.find(row => row.includes('gets-new-director.html')).includes('AU  - Waterman, Cole'));
+});
+
+test('the homepage and profile link readers directly to the stories listed about Chris', () => {
+  const catalog = JSON.parse(readFileSync('public/sources.json', 'utf8')).external_sources;
+  const official = new Set(catalog.map(source => source.url));
+  const shoreline = 'https://www.saveourshoreline.org/christopherizworski';
+  for (const slug of ['', 'chris-izworski']) {
+    const nodes = graph(slug);
+    const person = nodes.filter(n => n['@id'] === 'https://chrisizworski.com/#person');
+    const profiles = person.flatMap(n => n.sameAs || []);
+    const articles = person.flatMap(n => n.subjectOf || []).filter(n => n['@type'] === 'NewsArticle');
+    const direct = links(content(slug));
+    const urls = articles.map(n => n.url);
+    for (const item of articles) {
+      assert.equal(item.publisher.name, catalog.find(s => s.url === item.url)?.publisher, item.url);
+      assert.match(item.datePublished, /^\d{4}-\d{2}-\d{2}$/);
+    }
+    assert.equal(new Set(urls).size, urls.length);
+    for (const suffix of ['next_bay_county_911_director_p.html', 'gets-new-director.html',
+      '911-directors-9213809.php', 'calls-saginaw-co/', 'in-grand-traverse-county', '911-dispatchers/']) {
+      assert.ok(urls.some(url => url.endsWith(suffix)), slug + ' ' + suffix);
+    }
+    for (const url of [...urls, shoreline]) {
+      assert.ok(official.has(url), 'publisher address missing from sources.json ' + url);
+      assert.equal(direct.filter(u => u === url).length, 1, 'visible link to ' + url);
+      assert.ok(!profiles.includes(url), url);
+    }
+    assert.doesNotMatch(read(slug), /radio\.wcmu\.org|bridgemi\.com\/michigan-government\//);
+  }
+});
+
+test('Bay County reporting precedes the later appointment and published sources stay visible', () => {
+  const shoreline = 'https://www.saveourshoreline.org/christopherizworski';
+  for (const slug of ['', 'chris-izworski', 'press', guide]) {
+    const direct = links(content(slug));
+    const later = direct.findIndex(url => url.endsWith('gets-new-director.html'));
+    for (const suffix of [shoreline, flood, 'next_bay_county_911_director_p.html', '911-directors-9213809.php']) {
+      const position = direct.findIndex(url => url.endsWith(suffix));
+      assert.ok(position >= 0 && position < later, slug + ' ' + suffix);
+    }
+    const nodes = graph(slug);
+    if (slug === guide || slug === 'press') {
+      const {citation} = nodes.find(n => Array.isArray(n.citation));
+      assert.equal(citation.length, new Set(citation).size);
+      for (const url of [shoreline, flood, alerts]) assert.ok(citation.includes(url) && direct.includes(url), url);
+    }
+    if (slug === guide) {
+      const list = nodes.find(n => n['@type'] === 'CollectionPage').mainEntity.itemListElement;
+      assert.deepEqual(list.slice(0, 2).map(r => r.item.url), [flood, shoreline]);
+      for (const [i, row] of list.entries()) {
+        assert.equal(row.position, i+1);
+        assert.ok(direct.includes(row.item.url), row.item.url);
+      }
+    }
+  }
 });

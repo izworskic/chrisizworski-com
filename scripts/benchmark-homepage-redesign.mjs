@@ -132,12 +132,14 @@ const REQUIRED_INTERNAL_SPOKES = [
 
 const REQUIRED_EXTERNAL_LINKS = [
   'https://www.wnem.com/2024/08/23/ai-answer-non-emergency-calls-saginaw-co/',
-  'https://radio.wcmu.org/local-regional-news/2025-10-15/ai-chatbots-now-taking-non-emergency-calls-in-grand-traverse-county',
+  'https://www.wcmu.org/local-regional-news/2025-10-15/ai-chatbots-now-taking-non-emergency-calls-in-grand-traverse-county',
   // The old WSGW story now returns a 404. Check the reporting and the chapter record directly.
   'https://www.mlive.com/news/saginaw-bay-city/2022/04/saginaw-county-central-dispatch-gets-new-director.html',
+  'https://www.mlive.com/news/bay-city/2013/01/next_bay_county_911_director_p.html',
+  'https://www.saveourshoreline.org/christopherizworski',
   'https://www.ourmidland.com/news/article/Glenn-honors-Bay-Midland-911-directors-9213809.php',
   'https://www.miapco.org/past-award-winners.html',
-  'https://bridgemi.com/michigan-government/long-shifts-low-pay-high-stress-why-michigan-cant-find-911-dispatchers/',
+  'https://bridgemi.com/michigan-politics/long-shifts-low-pay-high-stress-why-michigan-cant-find-911-dispatchers/',
   'https://izworskic.github.io/',
   'https://freighterviewfarms.com/about/',
   'https://michigantroutreport.com',
