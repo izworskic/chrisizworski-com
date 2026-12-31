@@ -64,3 +64,11 @@ test('Au Sable shows the existing social picture in the Places pane', () => {
   assert.equal(createHash('sha1').update(readFileSync(path.join(root,'og.png'))).digest('hex'),
     provenance.originalFiles.find(file => file.path === 'og.png').sha);
 });
+
+test('Au Sable document title names its maker and leaves the social titles as written', () => {
+  assert.equal(html.match(/<title>[^<]*<\/title>/g).length, 1);
+  assert.ok(html.includes('<title>Au Sable River Canoe &amp; Kayak Map: Access, Float Times | Chris Izworski</title>'));
+  assert.ok(html.includes('<meta property="og:title" content="Au Sable River Canoe &amp; Kayak Map: Float Planner">'));
+  assert.ok(html.includes('<meta name="twitter:title" content="Au Sable River Canoe &amp; Kayak Map: Float Planner">'));
+  assert.ok(html.includes('<link rel="canonical" href="https://ausable.chrisizworski.com/">'));
+});

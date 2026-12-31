@@ -1,3 +1,13 @@
+### 2026-12-30 | Au Sable map title names the maker
+
+Release #2527 at 403a627 is live. All 151 pages under the tools that lacked the maker's name now end their published title with it on production, with the written title, canonical, robots and social titles unchanged.
+
+The Au Sable field map on its own host is published from `tool-sources/ausable-river-map` and takes no part in the hub build, so its title is changed in that source and recorded as a declared edit. The recovery test still proves every other original byte. That project now builds from `main` when its folder changes, so this merge deploys it.
+
+The Pictured Rocks planner title is left as written. Its metadata record asks for no further title change until settled data exists for the December 19 title, so adding the byline there is the owner's call.
+
+Next verify the Au Sable title on its production host.
+
 ### 2026-12-30 | Every page title names the maker
 
 Release #2526 at d82ceae is live. All 362 tool and guide addresses on this host in the Tools feed now name the maker in the title on production. The owner then asked for the same on the pages under them. Search Console was not read for this change, so direction is unmeasured.

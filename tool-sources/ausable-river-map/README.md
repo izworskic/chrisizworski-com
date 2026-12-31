@@ -43,6 +43,15 @@ Neither change reaches production until this page is redeployed to the
 `ausable-river-map` Vercel project as described above (only `index.html`
 replaced). A merge here does not deploy it.
 
+- 2026-12-30: the document title gained `| Chris Izworski` after the written
+  title (owner decision). The social titles, canonical, description and every
+  other byte are unchanged.
+
+Deployment note (2026-12-30): the `ausable-river-map` Vercel project now builds
+from this repository's `main` branch and skips commits that leave this folder
+unchanged. Its production deployment of December 23 came from the merge of
+#2473. A merge that changes this folder therefore does deploy it.
+
 ## Files recovered into the repo (2026-12-09)
 
 `vercel.json`, `robots.txt`, `sitemap.xml`, the Google verification file,

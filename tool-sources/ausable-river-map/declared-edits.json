@@ -33,5 +33,10 @@
     "reason": "Make the existing Au Sable field map picture visible below the places list (2026-12-23)",
     "original": "  <div id=\"index\"></div>",
     "replacement": "  <div id=\"index\"></div>\n  <figure style=\"margin:18px 16px 28px\">\n   <img src=\"https://ausable.chrisizworski.com/og.png\" width=\"1200\" height=\"630\" loading=\"lazy\" decoding=\"async\" style=\"display:block;width:100%;height:auto;border-radius:8px\" alt=\"Map of access points and float-time segments along Michigan's Au Sable River.\">\n   <figcaption style=\"margin-top:6px;font-size:14px;line-height:1.45\">Au Sable River field map by <a href=\"https://chrisizworski.com/chris-izworski/\">Chris Izworski</a>. Use the planner above for individual float times.</figcaption>\n  </figure>"
+  },
+  {
+    "reason": "The page title names its maker after the written title (owner decision 2026-12-30)",
+    "original": "<title>Au Sable River Canoe &amp; Kayak Map: Access, Float Times</title>",
+    "replacement": "<title>Au Sable River Canoe &amp; Kayak Map: Access, Float Times | Chris Izworski</title>"
   }
 ]
