@@ -43,7 +43,7 @@ test('titles that already name him, drafts and pages without a title are left al
     'a title inside a comment is skipped');
 });
 
-test('the build names the maker on every tool page published here and reports the rest', async () => {
+test('the build names the maker on every page published here and reports the tools hosted elsewhere', async () => {
   const {publishTitles} = await import('../scripts/complete-creator-titles.mjs');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'creator-titles-'));
   const write = (rel, html) => {
@@ -55,8 +55,10 @@ test('the build names the maker on every tool page published here and reports th
   write('michigan-ice/ice-safety.html', page('/michigan-ice/ice-safety.html', '<title>Ice Safety by Thickness</title>'));
   // An alternate address of another page is not this tool's own page.
   write('old-locks/index.html', page('/soo-locks/', '<title>Soo Locks Schedule Today</title>'));
-  // A page that is not in the Tools feed is outside this rule.
-  write('privacy/index.html', page('/privacy/', '<title>Privacy</title>'));
+  // A page under a tool is covered whether or not the Tools feed lists it.
+  write('soo-locks/plan-your-visit/index.html', page('/soo-locks/plan-your-visit/', '<title>Plan a Soo Locks Visit</title>'));
+  // A draft kept out of search keeps its title.
+  write('lab/index.html', page('/lab/', '<title>Pilot Map</title>', '<meta name="robots" content="noindex,follow">\n'));
   // A page kept in another folder of this site and served at its public address by an exact rewrite.
   write('synced-national-tools/rockies/index.html', page('/national-tools/rockies/', '<title>Rockies Outdoor Conditions</title>'));
   const rewrites = [
@@ -69,16 +71,17 @@ test('the build names the maker on every tool page published here and reports th
   const rows = ['/soo-locks/', '/great-lakes-buoys/', '/michigan-ice/ice-safety.html', '/old-locks/', '/national-tools/elk-rut/',
     '/national-tools/rockies/', '/national-tools/aurora/']
     .map(p => ({url: origin + p})).concat([{url: 'https://garden.chrisizworski.com/'}, {url: origin + '/soo-locks'}]);
-  assert.throws(() => publishTitles({publicDir: dir, rows, rewrites, check: true}), /do not name Chris Izworski in the title: \/soo-locks\//);
+  assert.throws(() => publishTitles({publicDir: dir, rows, rewrites, check: true}), /do not name Chris Izworski in the title: .*\/soo-locks\//);
   const {changed, elsewhere} = publishTitles({publicDir: dir, rows, rewrites});
-  assert.deepEqual(changed, ['/soo-locks/', '/michigan-ice/ice-safety.html', '/national-tools/rockies/']);
+  assert.deepEqual(changed, ['/michigan-ice/ice-safety.html', '/soo-locks/', '/soo-locks/plan-your-visit/', '/national-tools/rockies/']);
   assert.deepEqual(elsewhere, ['/national-tools/elk-rut/', '/national-tools/aurora/'], 'a tool served by another app is counted, not guessed at');
   assert.equal(titleText(fs.readFileSync(path.join(dir, 'synced-national-tools/rockies/index.html'), 'utf8')), 'Rockies Outdoor Conditions | Chris Izworski');
   const read = rel => titleText(fs.readFileSync(path.join(dir, rel), 'utf8'));
   assert.equal(read('soo-locks/index.html'), 'Soo Locks Schedule Today | Chris Izworski');
   assert.equal(read('michigan-ice/ice-safety.html'), 'Ice Safety by Thickness | Chris Izworski');
   assert.equal(read('old-locks/index.html'), 'Soo Locks Schedule Today');
-  assert.equal(read('privacy/index.html'), 'Privacy');
+  assert.equal(read('soo-locks/plan-your-visit/index.html'), 'Plan a Soo Locks Visit | Chris Izworski');
+  assert.equal(read('lab/index.html'), 'Pilot Map');
   assert.deepEqual(publishTitles({publicDir: dir, rows, rewrites, check: true}).changed, [], 'the built pages pass the release check');
   fs.rmSync(dir, {recursive: true, force: true});
 });

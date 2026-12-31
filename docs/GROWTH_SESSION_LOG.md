@@ -1,3 +1,11 @@
+### 2026-12-30 | Every page title names the maker
+
+Release #2526 at d82ceae is live. All 362 tool and guide addresses on this host in the Tools feed now name the maker in the title on production. The owner then asked for the same on the pages under them. Search Console was not read for this change, so direction is unmeasured.
+
+The build step now covers every indexable page built here, not only the Tools feed. It adds `| Chris Izworski` to 151 more pages, such as the ski hill, waterfall, wine venue, beach and aurora town pages, for 283 in all. After the build, all 701 indexable pages carry the name and the 108 noindex drafts are untouched. The three protected titles are unchanged. Written titles, social titles, headings, body copy, canonicals, calculations, ads and tracking are unchanged. AGENTS.md section 3 states the wider rule.
+
+Next verify the titles on production sub-pages.
+
 ### 2026-12-30 | Tool titles name the maker
 
 Release #2525 at 5bc4162 is live. The June 2026 site, read back from its archived deployments, ended every tool title with the maker's name. Of the 362 tool and guide addresses on this host in the Tools feed, 145 no longer did, because the query-first title left no room for the byline inside 60 characters. Search Console was not read for this change, so direction is unmeasured.
