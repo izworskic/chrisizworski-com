@@ -190,7 +190,7 @@ const PICTURED_ROCKS_HEAD_META = `<link rel="icon" href="/favicon.ico" sizes="an
 <meta name="apple-mobile-web-app-title" content="${PICTURED_ROCKS_SITE_NAME}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
-<meta property="og:site_name" content="${PICTURED_ROCKS_SITE_NAME}">
+<meta property="og:site_name" content="${PICTURED_ROCKS_SITE_NAME} | Chris Izworski">
 <meta property="og:title" content="${PICTURED_ROCKS_TITLE}">
 <meta property="og:description" content="${PICTURED_ROCKS_DESCRIPTION}">
 <meta property="og:url" content="${PICTURED_ROCKS_SITE_URL}">
