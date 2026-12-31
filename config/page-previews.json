@@ -1,0 +1,26 @@
+{
+  "inheritFrom": [
+    "/ballard-locks/",
+    "/michigan-ice/",
+    "/michigan-paddling-map/",
+    "/michigan-ski-hills/",
+    "/michigan-swimmers-itch/",
+    "/northern-lights-michigan/",
+    "/soo-locks/"
+  ],
+  "largeImagePreview": [
+    "/ai/",
+    "/case-studies/",
+    "/chris-izworski-bridge-michigan/",
+    "/chris-izworski-gpt-trainer-case-study/",
+    "/chris-izworski-mlive/",
+    "/chris-izworski-nena-the-call/",
+    "/chris-izworski-news-coverage/",
+    "/chris-izworski-source-guide/",
+    "/chris-izworski-wcmu-public-radio/",
+    "/chris-izworski-wnem-tv5/",
+    "/chris-izworski-wsgw/",
+    "/great-lakes-maritime-history/",
+    "/guides/"
+  ]
+}

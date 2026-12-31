@@ -1,3 +1,13 @@
+### 2026-12-30 | Child page previews and the daily shipping report
+
+Release #2524 at 6bf747f is live. A read of 605 live pages from the tools feed and the main sitemap found every page answering at its own address. Of the 240 preview pictures on this host, 238 loaded and none contradicted a declared size or type. The two that returned 404 belong to the Platte crane tool, whose own project sets those addresses. Search Console and AdSense were not read for this change, so direction is unmeasured.
+
+Forty-six pages published under seven reviewed tools had no preview picture: the ski hill, swimmer's itch lake, ice region, aurora town, paddling river, Soo Locks visit and Ballard Locks pages. A build step now gives each one its parent tool's reviewed picture and alt text. Seventy-one pages that named one preview picture now name it in both image tags. Thirteen profile, reporting and guide pages opt in to large image previews. The step changes the document head only and is checked against the built pages.
+
+Nineteen ship watches now end with one sentence leading to the Great Lakes Gazette, the daily shipping report. The shared site menu no longer counts as that link, and the sentence sits above the footer on every page that uses it. The reporting feed prints a staff byline as the outlet wrote it. No titles, canonicals, calculations, sources, ads or tracking changed.
+
+Next verify the preview tags and the Gazette sentence on the production ship watch, ski hill and aurora town pages.
+
 ### 2026-12-30 | National tool photographs and field links
 
 Release #2520 at ae415df is live. Both RSS outputs matched the build. All 279 directory destinations resolved and both reporting pages linked to all 20 original sources. The new links and image metadata were checked on the live tools. Search Console and AdSense direction for the new release is unmeasured.

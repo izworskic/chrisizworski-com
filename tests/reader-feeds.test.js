@@ -15,6 +15,11 @@ test('report subscriptions keep each original publication and byline distinct', 
   assert.equal(reporting.rows.length,20);
   assert.equal(new Set(reporting.rows.map(r=>r.publisher)).size,5);
   assert.doesNotMatch(feed,/<pubDate>|<dc:creator>Chris Izworski/);
+  // A staff byline is an organization in the citation file. Print it as the outlet wrote it.
+  assert.doesNotMatch(feed,/,<\/dc:creator>|, · /);
+  assert.match(feed,/<dc:creator>The Midland Daily News<\/dc:creator>/);
+  assert.match(feed,/<description>Midland Daily News · 2016-09-10<\/description>/);
+  assert.match(feed,/<description>MLive · Cole Waterman · 2022-04-07<\/description>/);
   for(const r of reporting.rows) {
     assert.ok(news.has(normalize(r.url)) && citations.has(normalize(r.url)),r.url);
     assert.ok(r.authors.length && !r.url.startsWith(origin));
@@ -65,7 +70,22 @@ test('contextual links keep the decision, the sources and existing anchors intac
     assert.equal(next,connect(next,id,registry),id);
     assert.ok(links(next).has(normalize(registry.tools.find(x=>x.id===to).canonical)),id);
     assert.equal(next.replace(/\n<p data-reader-next[^]*?<\/p>\n/,''),before,id);
+    // A reader should not need the footer to find the next step.
+    const at=next.indexOf('<p data-reader-next');
+    if(at>=0) assert.equal((next.slice(0,at).match(/<footer\b/g)||[]).length,(next.slice(0,at).match(/<\/footer\b/g)||[]).length,id);
   }
+  // The shared site menu links to the Gazette on every page. The reader still gets the sentence in the page.
+  const {addSiteNavigation}=await import('../lib/site-navigation.mjs');
+  const detroit=addSiteNavigation(read('public/detroit-river-freighters/index.html'),'/detroit-river-freighters/');
+  assert.ok(detroit.includes('<div class="ci-more">') && detroit.includes('href="/great-lakes-gazette/">Gazette</a>'));
+  const linked=connect(detroit,'detroit-freighters',registry);
+  assert.equal((linked.match(/data-reader-next/g)||[]).length,1);
+  assert.ok(linked.includes('Once your ship clears the Detroit River, read <a style="color:inherit;text-decoration:underline" href="/great-lakes-gazette/">the Great Lakes Gazette</a> for the day’s freighter movements across the lakes.'));
+  assert.equal(connect(linked,'detroit-freighters',registry),linked);
+  // Every ship watch that times a passage leads to the daily shipping report.
+  const toGazette=[...followUps].filter(([,[to]])=>to==='gazette').map(([id])=>id);
+  assert.equal(toGazette.length,19);
+  for(const id of toGazette) assert.equal(registry.tools.find(t=>t.id===id).cluster,'great-lakes-shipping',id);
 });
 
 test('guide metadata survives regeneration without changing body, source or calculations', async()=>{
