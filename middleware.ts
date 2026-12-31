@@ -28,8 +28,8 @@ const PICTURED_ROCKS_SITE_URL = 'https://picturedrocks.chrisizworski.com/';
 const PICTURED_ROCKS_SITE_NAME = 'Pictured Rocks Trip Planner';
 const PICTURED_ROCKS_AUTHOR_URL = 'https://chrisizworski.com/chris-izworski/';
 const PICTURED_ROCKS_INDEXABLE_ROBOTS = '<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1">';
-const PICTURED_ROCKS_TITLE = 'Pictured Rocks Trip Planner 2027: Map, Itinerary & Weather';
-const PICTURED_ROCKS_DESCRIPTION = 'Plan Pictured Rocks National Lakeshore with an interactive map, current weather and access, best stops, boat vs. hike choices, and 1- or 2-day itineraries.';
+const PICTURED_ROCKS_TITLE = 'Pictured Rocks Trip Planner 2027: Map, Itinerary & Weather | Chris Izworski';
+const PICTURED_ROCKS_DESCRIPTION = 'Plan a day or two at Pictured Rocks National Lakeshore with an interactive map, weather, access and boat vs. hike options. By Chris Izworski.';
 const PICTURED_ROCKS_H1 = 'Pictured Rocks National Lakeshore Trip Planner';
 const PICTURED_ROCKS_SOCIAL_IMAGE = 'https://www.nps.gov/common/uploads/structured_data/683601AF-F157-7262-38F31A30A2EA6224.jpg?maxHeight=800&maxWidth=1200&quality=90';
 // Only these reviewed main-site documents move off the planner. Never infer
@@ -185,6 +185,7 @@ const PICTURED_ROCKS_HEAD_META = `<link rel="icon" href="/favicon.ico" sizes="an
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="author" href="${PICTURED_ROCKS_AUTHOR_URL}">
 <meta name="author" content="Chris Izworski">
+<meta name="creator" content="Chris Izworski">
 <meta name="application-name" content="${PICTURED_ROCKS_SITE_NAME}">
 <meta name="apple-mobile-web-app-title" content="${PICTURED_ROCKS_SITE_NAME}">
 <meta property="og:type" content="website">

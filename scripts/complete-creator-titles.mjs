@@ -7,11 +7,9 @@
 // the byline, this step adds it to the built page, so the published title can
 // run past 60.
 //
-// Runs after every generator. It changes the text inside <title> and nothing
-// else: no social titles, no headings, no body copy, no requests. Drafts marked
-// noindex and alternates of another address are left alone. Tools hosted by
-// their own apps get the same title from lib/public-tool-page.js or from their
-// own repository.
+// Runs after every generator. The tool catalog also scopes creator metadata
+// to tools and their child guides. Profile, press and policy pages stay separate.
+import {creditMetadata} from '../lib/creator-metadata.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -45,9 +43,15 @@ function walk(dir, base = dir, out = []) {
   return out;
 }
 
-// rows: the Tools feed catalog, used only to count tools that another app publishes.
+// rows: the Tools feed catalog, excluding off-site hosts when selecting sections.
 // rewrites: vercel.json rewrites.
 export function publishTitles({publicDir, rows = [], rewrites = [], check = false}) {
+  const sections = new Set(['tools','guides','lake-huron-water-temperature','michigan-trout-streams']);
+  for (const row of rows) {
+    const url = new URL(row.url);
+    if (url.origin === origin && url.pathname !== '/') sections.add(url.pathname.split('/')[1]);
+  }
+  const metadata = [];
   const local = localRoutes(rewrites);
   const served = new Map();
   for (const [route, destination] of local) if (!served.has(fileOf(destination))) served.set(fileOf(destination), route);
@@ -61,9 +65,11 @@ export function publishTitles({publicDir, rows = [], rewrites = [], check = fals
     // Leave redirect stubs and alternates of another address alone.
     const route = same(canonical, origin + own) ? own : moved && same(canonical, origin + moved) ? moved : null;
     if (!route) continue;
-    const next = creditTitle(html);
+    const titled = creditTitle(html);
+    const next = sections.has(route.split('/')[1]) ? creditMetadata(titled) : titled;
     if (next === html) continue;
-    changed.push(new URL(canonical).pathname);
+    if (titled !== html) changed.push(new URL(canonical).pathname);
+    if (next !== titled) metadata.push(new URL(canonical).pathname);
     if (!check) fs.writeFileSync(full, next);
   }
   const elsewhere = [];
@@ -77,7 +83,8 @@ export function publishTitles({publicDir, rows = [], rewrites = [], check = fals
   }
   if (check && changed.length) throw Error('Built pages do not name ' + creator + ' in the title: ' +
     changed.slice(0, 12).join(', ') + (changed.length > 12 ? ' and ' + (changed.length - 12) + ' more' : ''));
-  return {changed, elsewhere};
+  if (check && metadata.length) throw Error('Missing tool creator metadata on ' + metadata.slice(0,12).join(', '));
+  return {changed, metadata, elsewhere};
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -85,7 +92,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const check = process.argv.includes('--check');
   const {catalog} = await import('./reader-feeds.mjs');
   const rewrites = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8')).rewrites || [];
-  const {changed, elsewhere} = publishTitles({publicDir: path.join(root, 'public'), rows: catalog(), rewrites, check});
+  const {changed, metadata, elsewhere} = publishTitles({publicDir: path.join(root, 'public'), rows: catalog(), rewrites, check});
   console.log(check ? 'Every page built here names ' + creator + ' in its title.' :
-    creator + ' added to the title of ' + changed.length + ' pages. ' + elsewhere.length + ' tools are published by other apps.');
+    creator + ' added to the title of ' + changed.length + ' pages. Creator metadata completed on ' + metadata.length + ' tool pages. ' + elsewhere.length + ' tools are published by other apps.');
 }
