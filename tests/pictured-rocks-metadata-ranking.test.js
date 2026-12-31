@@ -20,7 +20,7 @@ test('Pictured Rocks subdomain declares a distinct site identity', () => {
   assert.match(middleware, /PICTURED_ROCKS_SITE_NAME = 'Pictured Rocks Trip Planner'/);
   assert.match(middleware, /'@type': 'WebSite'/);
   assert.match(middleware, /alternateName: \['Pictured Rocks Planner', 'picturedrocks\.chrisizworski\.com'\]/);
-  assert.match(middleware, /property=\"og:site_name\" content=\"\$\{PICTURED_ROCKS_SITE_NAME\}\"/);
+  assert.match(middleware, /property=\"og:site_name\" content=\"\$\{PICTURED_ROCKS_SITE_NAME\} \| Chris Izworski\"/);
 });
 
 test('page, app, place, author and image form a linked entity graph', () => {

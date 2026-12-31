@@ -11,6 +11,7 @@ test('canonical Pictured Rocks shell emits share and favicon metadata', async t 
   const {html} = await canonicalResponse(t);
   assert.match(html, /<link rel="icon" href="\/favicon\.ico" sizes="any">/);
   assert.match(html, /<meta property="og:title" content="Pictured Rocks Trip Planner 2027: Map, Itinerary & Weather \| Chris Izworski">/);
+  assert.ok(html.includes('<meta property="og:site_name" content="Pictured Rocks Trip Planner | Chris Izworski">'));
   assert.match(html, /<meta property="og:url" content="https:\/\/picturedrocks\.chrisizworski\.com\/">/);
   assert.match(html, /<meta property="og:image" content="https:[^"]+">/);
   assert.match(html, /<meta name="twitter:card" content="summary_large_image">/);
