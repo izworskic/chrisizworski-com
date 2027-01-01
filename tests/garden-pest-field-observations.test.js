@@ -62,12 +62,22 @@ test('source dates and canonical links are preserved, adult life stage never pre
  assert.ok(!JSON.stringify(d).includes('43.5945'));
  await assert.rejects(F.fetchRecords(site,2026,{fetcher:async()=>({ok:false}),now:new Date('2026-11-03T16:00:00Z')}),/UNAVAILABLE/);
 });
-test('API rejects future season, unknown species and bad Michigan ZIP',async()=>{
+test('API rejects future season, unknown species and bad Michigan ZIP',async t=>{
+ // At 04:59:59 UTC it is still December 31 in Michigan.
+ t.mock.timers.enable({apis:['Date'],now:Date.parse('2027-01-01T04:59:59Z')});
+ const source=t.mock.method(F,'fetchRecords',async (_site,year)=>({year}));
  for(const [req,status] of [
    [{method:'POST',query:{}},405],[{method:'GET',query:{year:'2027'}},400],
    [{method:'GET',query:{species:'unknown'}},400],[{method:'GET',query:{zip:'90210'}},400],
    [{method:'GET',query:{site:'non-existent'}},400]
  ]){const x=res();await API(req,x);assert.equal(x.code,status);}
+ assert.equal(source.mock.callCount(),0);
+ t.mock.timers.tick(1000);
+ const current=res();
+ await API({method:'GET',query:{year:'2027'}},current);
+ assert.equal(current.code,200);
+ assert.equal(current.body.year,2027);
+ assert.equal(source.mock.callCount(),1);
 });
 test('API returns 503 UNKNOWN on provider failure; no fake zero',async()=>{
  const original=F.fetchRecords;F.fetchRecords=async()=>{throw Error('timeout')};
