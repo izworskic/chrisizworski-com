@@ -1,5 +1,5 @@
 {
-  "as_of": "2027-01-01T00:20:55.409685Z",
+  "as_of": "2027-01-01T02:59:20.420193Z",
   "forecast_states": {
     "INVENTORY_ONLY": 207,
     "MISSING_FORECAST": 24,
@@ -11,7 +11,7 @@
     "NOT_YET_DUE": 752
   },
   "quarantined_receipts": [],
-  "raw_receipts": 1667,
+  "raw_receipts": 1714,
   "reason": "Date-only outcome time, domain masks and prospective independent validation remain unqualified.",
   "rejected_observations": [],
   "release_eligible": false,
