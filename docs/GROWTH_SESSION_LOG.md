@@ -1,3 +1,9 @@
+### 2027-01-01 | Chris Izworski profile links
+
+Production at intake was 5a6cc18d from #2538. Its main verification and deployment passed. The homepage and biography named different sets of profiles. The proposed update connects both to the same 12 verified identity pages and keeps the existing Person identifier. A source comparison of 43 pages confirmed that the photos, news citations and project relationships were unchanged. Local profile and search checks passed. Release checks and deployment status are tracked in the pull request. Search Console and AdSense were not measured.
+
+Next, compare the published profile links with the verified list after deployment.
+
 ### 2026-12-31 | Shoreline profiles and Bay County records
 
 Release #2537 at a34e6554 passed verification and merged. The news guide already included the six public links in Wikidata Q138283432. The source guide displayed no direct link to the shoreline profile. It now pairs the board roster with that profile and identifies the older employment reference. The citations page, Bay City page, biography and APCO guide distinguish local reporting from original records, including the Michigan chapter’s 2021 award and the separate 2022 national nomination. Checked the roster, the chapter list on page 5 and the national list. No search or revenue measurements were taken.

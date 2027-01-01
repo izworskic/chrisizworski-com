@@ -49,7 +49,6 @@ const normalizedHtmlText = norm(html);
 // rel=me identifies personal profiles. The external link check below separately
 // protects access to the garden, news, planner and tool homepages.
 const REQUIRED_REL_ME = [
-  'https://www.linkedin.com/in/chris-izworski-15294510',
   'https://github.com/izworskic',
   'https://izworskic.github.io/',
   'https://www.wikidata.org/wiki/Q138283432',
@@ -60,6 +59,7 @@ const REQUIRED_REL_ME = [
   'https://freighterviewfarms.com/about/',
   'https://michigantroutreport.com/chris-izworski/',
   'https://michiganbirdingreport.com/chris-izworski',
+  'https://greatlakeslevels.org/chris-izworski',
   'https://gazette.chrisizworski.com/chris-izworski',
 ];
 
