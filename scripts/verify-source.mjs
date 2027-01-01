@@ -497,7 +497,7 @@ const committedDriftHashEntries = [
   ["/ai-adoption-statistics/", "4d71a979993252ba250ae8f3897dc11c4e35622f98fdbd1cee68807d3e55c32b"],
   ["/ai-tools-small-business/", "cf67ae607d53088c3d9f8c024a5148d97ec3fface9cedcb5352b70edba82542d"],
   // Dec 29 2026. The coverage card and its structured label now identify original sources.
-  ["/chris-izworski-source-guide/", "c47af0f97f2244f37e77669b6295c27850aa156265674e34692e49425b22301c"],
+  ["/chris-izworski-source-guide/", "10ef86f3d4df799e4187a1dcd01dde69b2665ed85bf3b65ff67e024ecef767e6"],
   ["/blog/public-trust-ai-911-operations/", "8b38dd7d935fb42d144f85cbad563b84fb3bdc829375abcd6ce9de0b14500064"],
   // Dec 22 2026: reviewed XMP for seven garden studies and one alternate file.
   // garden-photography.test.js also verifies the untagged originals and credits.
@@ -592,7 +592,7 @@ const committedDriftHashEntries = [
   ["/great-lakes-beaches/whitefish-point/", "74db52b313c7f5ed7d0e48da942e2a00bcf26806cad3fcfe5e174fd1f68e9dd4"],
   ["/great-lakes-beaches/wilderness-state-park/", "5caea63bf19bea813d01fa935317acd020edfcd0c8e41357af67c1dc35c9802e"],
   // Dec 30 2026. Refresh lastmod for the reviewed journal and profile edits. The profile URL list is unchanged.
-  ["/sitemap-reputation.xml", "efcacb076e8b2f20b55bb5ca0e31157889b68cc7f17f32447339a724a0d80579"],
+  ["/sitemap-reputation.xml", "56b3b5bc30c56d91212c51b703f81728848d1c94197ac2be89b36d7d2421c319"],
   // Dec 9 2026: repinned after the page-specific social preview image correction; page copy is unchanged.
   ["/zone-6a-planting-calendar/", "091ce902c945734ff144c9809116b2d8e5ffdd37a4a0a4267a757c17e47d80ca"],
   ["/great-lakes-beaches/ludington-state-park/", "0bf715840798576ecf6dec3cc4cbeb5a0d895dc619f57b6160f809d31606ec5e"],
