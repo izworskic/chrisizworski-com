@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "status": "closed",
-  "checkedAt": "2026-12-28",
+  "status": "seasonal-review",
+  "checkedAt": "2027-01-01",
   "dayUse": {
-    "start": "2026-05-01",
-    "end": "2026-10-25",
-    "year": 2026
+    "start": "2027-05-07",
+    "end": "2027-10-24",
+    "year": 2027
   },
   "currentDayUseActive": false,
   "source": {
@@ -13,7 +13,7 @@
     "operatingDates": "https://www.ontarioparks.ca/park/lakesuperior"
   },
   "historical2026Closure": "2026-09-11",
-  "evidence": "Current or undated official Agawa closure notice.",
+  "evidence": "Outside published operating dates, or newer dates not yet published.",
   "culturalSite": true,
   "parkingPinVerified": false
 }

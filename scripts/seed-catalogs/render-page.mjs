@@ -77,7 +77,7 @@ export function renderJsonLd(companies, dateModified) {
         name: 'Chris Izworski',
         url: 'https://chrisizworski.com/',
         sameAs: [
-          'https://www.linkedin.com/in/chris-izworski-15294510',
+          'https://github.com/izworskic',
           'https://www.wikidata.org/wiki/Q138283432',
           'https://www.youtube.com/@izworskic',
         ],
