@@ -1,6 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "version": 2,
+  "git": {
+    "deploymentEnabled": {
+      "pukaskwa-conditions-data": false
+    }
+  },
   "buildCommand": "npm run build:site",
   "outputDirectory": "public",
   "functions": {
