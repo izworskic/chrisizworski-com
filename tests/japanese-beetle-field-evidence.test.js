@@ -66,11 +66,21 @@ test('fetch evidence retains data lineage and refuses failed iNaturalist source'
  await assert.rejects(E.fetchEvidence(site,2026,{fetcher:async()=>({ok:false}),now:new Date('2026-11-02T18:00:00Z')}));
 });
 function fakeRes(){return {code:200,headers:{},body:null,setHeader(k,v){this.headers[k]=v},status(code){this.code=code;return this},json(data){this.body=data;return this}}}
-test('API validates method, Michigan reference and future dates',async()=>{
+test('API validates method, Michigan reference and future dates',async t=>{
+ // At 04:59:59 UTC it is still December 31 in Michigan.
+ t.mock.timers.enable({apis:['Date'],now:Date.parse('2027-01-01T04:59:59Z')});
+ const source=t.mock.method(E,'fetchEvidence',async (_site,year)=>({year}));
  for(const [req,status] of [[{method:'POST',query:{}},405],[{method:'GET',query:{year:'2027'}},400],
   [{method:'GET',query:{zip:'00000'}},400],[{method:'GET',query:{site:'invalid-site'}},400]]){
   const res=fakeRes();await A(req,res);assert.equal(res.code,status);
  }
+ assert.equal(source.mock.callCount(),0);
+ t.mock.timers.tick(1000);
+ const current=fakeRes();
+ await A({method:'GET',query:{year:'2027'}},current);
+ assert.equal(current.code,200);
+ assert.equal(current.body.year,2027);
+ assert.equal(source.mock.callCount(),1);
 });
 test('API provider outage yields 503 unknown instead of no sightings',async()=>{
  const saved=E.fetchEvidence;E.fetchEvidence=async()=>{throw Error('network')};
