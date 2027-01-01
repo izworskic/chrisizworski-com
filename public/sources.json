@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-30",
+  "version": "2027-01-01",
   "entity": {
     "name": "Chris Izworski",
     "canonical_person_id": "https://chrisizworski.com/#person",
@@ -18,14 +18,17 @@
     },
     "same_as": [
       "https://github.com/izworskic",
+      "https://www.youtube.com/@izworskic",
       "https://izworskic.github.io/",
-      "https://www.linkedin.com/in/chris-izworski-15294510",
       "https://www.wikidata.org/wiki/Q138283432",
       "https://orcid.org/0009-0002-7268-6083",
       "https://medium.com/@izworski",
       "https://about.me/chrisizworski",
-      "https://www.youtube.com/@izworskic",
-      "https://freighterviewfarms.com/about/"
+      "https://freighterviewfarms.com/about/",
+      "https://michigantroutreport.com/chris-izworski/",
+      "https://michiganbirdingreport.com/chris-izworski",
+      "https://greatlakeslevels.org/chris-izworski",
+      "https://gazette.chrisizworski.com/chris-izworski"
     ]
   },
   "owned_pages": [
@@ -364,12 +367,12 @@
       "url": "https://github.com/izworskic"
     },
     {
-      "name": "GitHub Pages",
-      "url": "https://izworskic.github.io/"
+      "name": "YouTube",
+      "url": "https://www.youtube.com/@izworskic"
     },
     {
-      "name": "LinkedIn",
-      "url": "https://www.linkedin.com/in/chris-izworski-15294510"
+      "name": "GitHub Pages",
+      "url": "https://izworskic.github.io/"
     },
     {
       "name": "Wikidata",
@@ -388,12 +391,24 @@
       "url": "https://about.me/chrisizworski"
     },
     {
-      "name": "YouTube",
-      "url": "https://www.youtube.com/@izworskic"
-    },
-    {
       "name": "Freighter View Farms About",
       "url": "https://freighterviewfarms.com/about/"
+    },
+    {
+      "name": "Michigan Trout Report",
+      "url": "https://michigantroutreport.com/chris-izworski/"
+    },
+    {
+      "name": "Michigan Birding Report",
+      "url": "https://michiganbirdingreport.com/chris-izworski"
+    },
+    {
+      "name": "Great Lakes Levels",
+      "url": "https://greatlakeslevels.org/chris-izworski"
+    },
+    {
+      "name": "Great Lakes Gazette",
+      "url": "https://gazette.chrisizworski.com/chris-izworski"
     }
   ],
   "authored_guides": [
