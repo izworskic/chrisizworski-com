@@ -1,3 +1,9 @@
+### 2026-12-31 | Shoreline profiles and Bay County records
+
+Release #2537 at a34e6554 passed verification and merged. The news guide already included the six public links in Wikidata Q138283432. The source guide displayed no direct link to the shoreline profile. It now pairs the board roster with that profile and identifies the older employment reference. The citations page, Bay City page, biography and APCO guide distinguish local reporting from original records, including the Michigan chapter’s 2021 award and the separate 2022 national nomination. Checked the roster, the chapter list on page 5 and the national list. No search or revenue measurements were taken.
+
+Next, confirm the original links and publication dates on all five live pages.
+
 ### 2026-12-31 | Bay County reporting and Great Lakes civic work
 
 Release #2532 at c5405329 was live at intake. The homepage, biography, press page and news guide now lead their source sections with Bay County or the shoreline. The guide keeps the original reporting and separates later interviews from the earlier county work. WCMU and Bridge Michigan now use their current article addresses on the homepage and profile. Bay City Times references use the existing archive because MLive limits automated access. Search Console and AdSense were not measured. The release PR records checks and deployment.

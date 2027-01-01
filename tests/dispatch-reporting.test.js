@@ -190,3 +190,39 @@ test('Bay County reporting precedes the later appointment and published sources 
     }
   }
 });
+
+test('shoreline and Bay County records are visible where they are cited', () => {
+  const roster = 'https://www.saveourshoreline.org/board-of-directors';
+  const profile = 'https://www.saveourshoreline.org/christopherizworski';
+  const award = 'https://www.miapco.org/uploads/7/6/5/7/7657490/past_award_winners.pdf#page=5';
+  const guide = 'chris-izworski-source-guide';
+  const city = 'chris-izworski-bay-city';
+  const bio = 'chris-izworski-biography';
+  const apco = 'chris-izworski-apco';
+  const nominee = 'https://www.apcointl.org/membership/awards-recognition/ecc-awards/2022-ecc-award-winners/';
+  const localStory = links(content(city)).find(url => url.startsWith('https://www.ourmidland.com/'));
+  assert.ok(localStory);
+  for (const [slug, records] of [
+    [guide, [roster, profile, file, award, localStory]],
+    ['citations', [roster, profile, file, award, nominee]],
+    [city, [roster, profile, localStory]],
+    [bio, [roster, localStory, award, file]],
+    [apco, [award, nominee, localStory]]
+  ]) {
+    const direct = links(content(slug));
+    const citations = graph(slug).flatMap(n => n.citation || []);
+    for (const url of records) {
+      assert.ok(direct.includes(url) && citations.includes(url), slug + ' ' + url);
+    }
+    if (records.includes(profile)) assert.ok(direct.indexOf(roster) < direct.indexOf(profile), slug);
+    if (slug === apco) assert.ok(direct.indexOf(award) < direct.indexOf(nominee));
+  }
+  const person = graph(guide).find(n => n['@type'] === 'Person');
+  assert.equal(person.alternateName, 'Christopher Izworski');
+  assert.ok(person.sameAs.includes('https://www.wikidata.org/wiki/Q138283432'));
+  assert.ok(!person.sameAs.includes(profile));
+  assert.ok(person.subjectOf.some(item => item.url === profile));
+  for (const item of person.subjectOf.filter(item => item['@type'] === 'NewsArticle')) {
+    assert.ok(links(content(guide)).includes(item.url), item.url);
+  }
+});
