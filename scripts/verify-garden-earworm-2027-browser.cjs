@@ -87,13 +87,20 @@ async function testPage(browser,width,d){
   await ready();
   browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',headless:true,
    args:['--no-sandbox','--disable-dev-shm-usage']});
-  const baseline=await context(browser,false),p=await baseline.newPage();
-  await p.route('**/*',r=>r.request().url().startsWith(ORIGIN)?r.continue():r.abort());
-  await p.goto(ORIGIN+'/michigan-garden-pest-watch/',{waitUntil:'domcontentloaded'});
-  await p.waitForFunction(()=>document.querySelector('#earworm-2027-summary')?.textContent.includes('not underway yet'));
-  assert.ok(await p.locator('#earworm-2027-observations').isHidden());
-  assert.match(await p.locator('#earworm-readout').innerText(),/2026 season closed/i);
-  await baseline.close();
+  // Check the published baseline one second before and at Michigan midnight.
+  for(const [instant,summary,archive] of [
+   ['2027-01-01T04:59:59Z','not underway yet',/2026 season closed/i],
+   ['2027-01-01T05:00:00Z','not currently source-verified',/2026 archive · no 2027 trap data/i]
+  ]){
+   const baseline=await context(browser,false),p=await baseline.newPage();
+   await p.clock.setFixedTime(new Date(instant));
+   await p.route('**/*',r=>r.request().url().startsWith(ORIGIN)?r.continue():r.abort());
+   await p.goto(ORIGIN+'/michigan-garden-pest-watch/',{waitUntil:'domcontentloaded'});
+   await p.waitForFunction(text=>document.querySelector('#earworm-2027-summary')?.textContent.includes(text),summary);
+   assert.ok(await p.locator('#earworm-2027-observations').isHidden());
+   assert.match(await p.locator('#earworm-readout').innerText(),archive);
+   await baseline.close();
+  }
   for(const width of frames)await testPage(browser,width,fixture());
   // A flagged official table cannot become a published numeric chart.
   const flagged=await context(browser,true),a=await flagged.newPage();
