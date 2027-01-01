@@ -1,13 +1,13 @@
 {
   "schemaVersion": "glwu-research-cycle-summary-v1",
-  "generatedAt": "2026-12-31T21:01:18.000Z",
+  "generatedAt": "2027-01-01T00:23:38.000Z",
   "status": "MULTIPLE_ISSUES_AVAILABLE_FOR_RESEARCH",
   "source": "NOAA_GLWU_MODEL_OUTPUT",
   "modelCycleCounts": {
     "500m-greatlakes": {
-      "cycles": 30,
-      "analysis": 30,
-      "issuedForecasts": 1221,
+      "cycles": 29,
+      "analysis": 29,
+      "issuedForecasts": 1182,
       "distinctCells": 1,
       "readyFor14DayBaseline": false
     }
@@ -33,27 +33,9 @@
     },
     "500m-greatlakes": {
       "grid": "500m-greatlakes",
-      "matchedPairs": 92,
-      "unmatchedForecastRows": 1129,
+      "matchedPairs": 90,
+      "unmatchedForecastRows": 1092,
       "matches": [
-        {
-          "issuedAt": "2026-12-11T00:00:00.000Z",
-          "validAt": "2026-12-11T18:00:00.000Z",
-          "cellId": "glwu:500m-greatlakes:46.68000:-85.98498",
-          "leadHours": 18,
-          "predictedWaveHeightM": 0.43,
-          "laterModelInitialHeightM": 0.45,
-          "deltaM": -0.02
-        },
-        {
-          "issuedAt": "2026-12-11T00:00:00.000Z",
-          "validAt": "2026-12-12T12:00:00.000Z",
-          "cellId": "glwu:500m-greatlakes:46.68000:-85.98498",
-          "leadHours": 36,
-          "predictedWaveHeightM": 0.2,
-          "laterModelInitialHeightM": 0.15,
-          "deltaM": 0.05
-        },
         {
           "issuedAt": "2026-12-11T18:00:00.000Z",
           "validAt": "2026-12-12T12:00:00.000Z",
@@ -867,14 +849,14 @@
       ],
       "leadBuckets": {
         "13-24h": {
-          "pairs": 27,
+          "pairs": 26,
           "meanAbsoluteChangeM": 0.02,
-          "meanSignedChangeM": 0.0089
+          "meanSignedChangeM": 0.01
         },
         "25-48h": {
-          "pairs": 44,
-          "meanAbsoluteChangeM": 0.025,
-          "meanSignedChangeM": 0.0164
+          "pairs": 43,
+          "meanAbsoluteChangeM": 0.0244,
+          "meanSignedChangeM": 0.0156
         },
         "7-12h": {
           "pairs": 12,
