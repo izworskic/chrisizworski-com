@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import {LIGHTS,MARINE_ZONES,overlandPR,intensity,degreesFrom,onshore,scoreHour,bestWindow,persistence,isFresh} from '../lib/frozen-lighthouse.mjs';
 import handler,{parseGLSEA,normalizeStation,forecastHours,iceContext,evaluatePier,pickWater} from '../api/lighthouse-ice.js';
 
-const clock=Date.now();
+// Keep the daily observation and the handler on the same UTC clock, including on January 1.
+const clock=Date.UTC(2026,0,15,18);
 const iso=(hours=0)=>new Date(clock+hours*3600000).toISOString();
 const first=LIGHTS[0];
 const midYear=new Date(clock).getUTCFullYear();
-const observedDay=new Date(clock-(new Date(clock).getUTCHours()<13?24:0)*3600000);
-const dayOfYear=Math.floor((Date.UTC(observedDay.getUTCFullYear(),observedDay.getUTCMonth(),observedDay.getUTCDate())-Date.UTC(observedDay.getUTCFullYear(),0,1))/86400000)+1;
+const dayOfYear=15;
 const civil=iso().slice(0,16).replace('T',' ');
 const wind='WNW';
 
@@ -91,6 +91,13 @@ test('shore and GLSEA water temperature are explicitly source-scoped and age-che
  assert.equal(pickWater(first,{coops:normalizeStation(coops,clock),glsea:parseGLSEA(csv,midYear,clock)}).kind,'lakewide-proxy');
 });
 
+test('GLSEA day 365 on New Year’s morning belongs to the previous year',()=>{
+ const now=Date.UTC(2027,0,1,1);
+ const csv='Day,Average (1995-2025),2026\n365,42,36\n';
+ assert.equal(parseGLSEA(csv,2026,now).observedAt,'2026-12-31T12:00:00.000Z');
+ assert.equal(parseGLSEA(csv.replace('2026','2027'),2027,now),null);
+});
+
 test('missing and stale ice observation stays unknown rather than zero',()=>{
  const observed=new Date(clock-7*3600000).toISOString().slice(0,10);
  assert.equal(iceContext({cover:null},clock).pct,null);
@@ -112,7 +119,8 @@ test('rolling hour fixture finds best window and avoids invented persistence pro
  assert.equal(isFresh(iso(-100),clock,6),false);
 });
 
-test('the single API fails each external signal independently and never invents waves',async()=>{
+test('the single API fails each external signal independently and never invents waves',async t=>{
+ t.mock.method(Date,'now',()=>clock);
  const original=globalThis.fetch;
  const csv='Day,Average (1995-2025),'+midYear+'\n'+dayOfYear+',42,36\n';
  let nIce=0,nAlerts=0,nHourly=0;
