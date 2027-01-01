@@ -494,7 +494,7 @@ const intentionalChanges = new Set([
 // the routes from future parity checks.
 const committedDriftHashEntries = [
   // Dec 29 2026. The coverage card and its structured label now identify original sources.
-  ["/chris-izworski-source-guide/", "d9b518549204f1533e18dd381bfe1744ee323f6a0441f02cc041c2206285fd1e"],
+  ["/chris-izworski-source-guide/", "f40fbef017bf2328762959c05023159dd931ac96783482f82aea1c1c63bb3094"],
   ["/blog/public-trust-ai-911-operations/", "58b6f7ed35340face9c4d32cc3f4f5d806da4b5a96d418c239cc4f81bc81f44c"],
   // Dec 22 2026: reviewed XMP for seven garden studies and one alternate file.
   // garden-photography.test.js also verifies the untagged originals and credits.
@@ -519,7 +519,7 @@ const committedDriftHashEntries = [
   // pages. Verified semantically (parsed JSON-LD compared property by property) that nothing but
   // url / description / alumniOf moved on these routes. Re-crawl after deploy and these pins can
   // go back to the live snapshot.
-  ["/chris-izworski-biography/", "942736b3ceb89a706dd9408eb74e2ef8ad13aa4e4ca1c12409196ec75f09f175"],
+  ["/chris-izworski-biography/", "84532892a739c6a6288bca7e45b833af18ee433eb756cbd30ee0cbd1907de9d2"],
   // Oct 8 2026: feature four flagship tools and link reviewed engineering evidence.
   // Dec 22 2026: link the fishing, dispatch and implementation articles from their two project descriptions.
   ["/chris-izworski-works/", "44797bbae3b079434b8fa2b1bcb9a821ceef8c266d60ec6f641ca367da966cad"],
@@ -589,7 +589,7 @@ const committedDriftHashEntries = [
   ["/great-lakes-beaches/whitefish-point/", "74db52b313c7f5ed7d0e48da942e2a00bcf26806cad3fcfe5e174fd1f68e9dd4"],
   ["/great-lakes-beaches/wilderness-state-park/", "5caea63bf19bea813d01fa935317acd020edfcd0c8e41357af67c1dc35c9802e"],
   // Dec 30 2026. Refresh lastmod for the reviewed journal and profile edits. The profile URL list is unchanged.
-  ["/sitemap-reputation.xml", "389699d683c5bbc16d0c5a480d20d75e7eda2e0e0a7d618c10a85bd3defb7010"],
+  ["/sitemap-reputation.xml", "505fe26d72c6539d62baf3081291864e0cfe1c500b7c27a1164928349484b7f9"],
   // Dec 9 2026: repinned after the page-specific social preview image correction; page copy is unchanged.
   ["/zone-6a-planting-calendar/", "091ce902c945734ff144c9809116b2d8e5ffdd37a4a0a4267a757c17e47d80ca"],
   ["/great-lakes-beaches/ludington-state-park/", "0bf715840798576ecf6dec3cc4cbeb5a0d895dc619f57b6160f809d31606ec5e"],
