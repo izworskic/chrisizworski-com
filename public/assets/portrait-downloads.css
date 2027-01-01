@@ -1,0 +1,6 @@
+.portrait-files{clear:both;margin:1rem 0 0;border-block:1px solid #c3cec6;color:#234636;font:15px/1.5 system-ui,sans-serif;text-align:left}
+.portrait-files summary{padding:.7rem 0;cursor:pointer;font-weight:600}
+.portrait-files a[download]{display:block;padding:.6rem 0;color:inherit;text-decoration:underline;text-underline-offset:.19em}
+.portrait-files small{display:block;padding:.4rem 0 .8rem;font-size:.88rem}
+.portrait-files :focus-visible{outline:2px solid #975325;outline-offset:3px}
+@media print{.portrait-files{display:none}}
