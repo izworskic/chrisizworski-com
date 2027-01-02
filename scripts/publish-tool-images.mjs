@@ -1,3 +1,4 @@
+import fieldbookFigures from './fieldbook-figures.cjs';
 import {connect} from './related-reading.mjs';
 import {publishReadingGuides} from './reading-guides.mjs';
 import {publishFeeds} from './reader-feeds.mjs';
@@ -62,6 +63,14 @@ function addImage(canonical, image) {
   }
 }
 
+// Preserve the social file, and list the separate visible teaching figure.
+for (const item of JSON.parse(read('config/fieldbook-planners.json'))) {
+  addImage('https://chrisizworski.com/'+item.slug+'/planner/',fieldbookFigures.visual(item).image.contentUrl);
+}
+// Only pre-existing, already routed city pages. Release the owner site first.
+for (const [, city] of read('public/sitemap-white-christmas.xml').matchAll(/<loc>(https:\/\/chrisizworski\.com\/national-tools\/white-christmas\/cities\/[a-z0-9-]+\/)<\/loc>/g)) {
+  addImage(city, city+'december-25-snow-cover.svg');
+}
 publishReadingGuides({read,write,inspect});
 publishGuides({
   read, write, inspect, addImage, previews: pages,

@@ -27,15 +27,17 @@ function fieldset(p,[label,values],n) {
     </fieldset>`;
 }
 
+const {visual} = require('./fieldbook-figures.cjs');
 function render(p) {
+  const {markup,image} = visual(p);
   const url = site+route(p);
   const title = text(p.title)+' | Chris Izworski';
   const description = p.question+' Compare two examples and try your own numbers with Chris Izworski.';
   const person = {'@id':site+'/#person'};
   const graph = {'@context':'https://schema.org','@graph':[
     {'@type':'WebPage','@id':url+'#page',url,name:p.title,description,inLanguage:'en-US',author:person,publisher:person,
-      datePublished:p.updated,dateModified:p.updated,isBasedOn:p.url,...(p.image?{image:p.image[0]}:{})},
-    {'@type':'Person',...person,name:'Chris Izworski',url:site+'/'}
+      primaryImageOfPage:{'@id':image['@id']},datePublished:p.updated,dateModified:p.updated,isBasedOn:p.url,image:image.contentUrl},
+    {'@type':'Person',...person,name:'Chris Izworski',url:site+'/'},image
   ]};
   const artwork = p.image?`
 <meta property="og:image" content="${text(p.image[0])}">
@@ -114,7 +116,7 @@ function render(p) {
     </section>
   </div>
   <section id="story" aria-labelledby="story-title">
-    ${p.photo?`<figure><img src="${text(p.image[0])}" alt="${text(p.image[1])}" loading="lazy" decoding="async"><figcaption>Photograph by Chris Izworski</figcaption></figure>`:''}
+    ${markup}
     <div><p class="cap">Behind the tool</p>
       <h2 id="story-title">${text(p.name)} and Chris Izworski</h2>
       <p>${text(p.story)}</p>
