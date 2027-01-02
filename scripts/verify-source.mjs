@@ -522,7 +522,8 @@ const committedDriftHashEntries = [
   // pages. Verified semantically (parsed JSON-LD compared property by property) that nothing but
   // url / description / alumniOf moved on these routes. Re-crawl after deploy and these pins can
   // go back to the live snapshot.
-  ["/chris-izworski-biography/", "174d07b066a671b19cd11f8401d699f9b98439cdc9e6ead2ee0286f870ecf6b6"],
+  // Jan 1 2027. Lead with current work and link the two published water studies.
+  ["/chris-izworski-biography/", "8c0fd970ce7c0f197e46ee80b18338774cf4f3979f3874dc6e2e823faf9ae358"],
   // Oct 8 2026: feature four flagship tools and link reviewed engineering evidence.
   // Dec 22 2026: link the fishing, dispatch and implementation articles from their two project descriptions.
   ["/chris-izworski-works/", "b279f97a43b7f9358ec938323298dc42bedd10be1a2e31693fa199291c1acfab"],

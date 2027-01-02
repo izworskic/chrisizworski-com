@@ -70,3 +70,40 @@
   .media-jumps { display: grid; grid-template-columns: auto 1fr; gap: 0 1.4rem }
   .media-jumps a { padding: .7rem 0 }
 }
+
+/* Bay City uses a narrower article wrapper than the journal. */
+.wrap .research-note h2 {
+  font: bold clamp(1.4rem, 4vw, 1.65rem)/1.28 Georgia, serif;
+  margin: 0 0 .8rem;
+  color: #17392f;
+  border: 0;
+}
+.wrap .research-note h3 { font: bold 1.2rem/1.35 Georgia, serif; margin: 1.5rem 0 .7rem }
+.wrap .research-note .note-byline {
+  font: 600 .9rem/1.5 system-ui, sans-serif;
+  color: #455d50;
+  margin-bottom: .6rem;
+}
+.wrap .research-note figure { max-width: 37rem; margin: 1rem auto }
+.wrap .research-note figcaption, .wrap .research-note .note-method {
+  font: 1rem/1.55 Georgia, serif;
+  color: #394c43;
+}
+.wrap .research-note figcaption { margin-top: .6rem }
+.bay-counts { border-block: 1px solid #bdccbe; margin: 1.3rem 0; color: #1b493a }
+.bay-counts summary { cursor: pointer; padding: .85rem 0; font: bold 1.025rem/1.4 Georgia, serif }
+.bay-counts summary:focus-visible { outline: 3px solid #a3511c }
+.bay-counts table {
+  width: 100%;
+  border-collapse: collapse;
+  font: clamp(.8rem, 3vw, 1rem)/1.3 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: .8rem;
+  color: #19382e;
+}
+.bay-counts caption { font: 1rem/1.4 Georgia, serif; text-align: left; padding-bottom: .75rem }
+.bay-counts tbody tr:nth-child(odd) { background: #eef2e8 }
+.bay-counts :is(th, td) { text-align: right; padding: .45rem clamp(.14rem, 1.2vw, .6rem) }
+.bay-counts th:first-child { text-align: left }
+.bay-counts thead th { vertical-align: bottom }
+.bay-counts tfoot { font-weight: bold; border-top: 1px solid #829585 }
