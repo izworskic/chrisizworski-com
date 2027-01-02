@@ -83,5 +83,15 @@
     "reason": "Display the page creator on the X preview and in its image description (2026-12-30)",
     "original": "<meta name=\"twitter:image:alt\" content=\"Map of access points and float-time segments along Michigan's Au Sable River.\">",
     "replacement": "<meta name=\"twitter:image:alt\" content=\"Map of access points and float-time segments along Michigan's Au Sable River. Page by Chris Izworski.\">"
+  },
+  {
+    "reason": "Link the map byline to the local paddler profile (2027-01-02)",
+    "original": "<a class=\"toplink\" href=\"https://chrisizworski.com/\" target=\"_blank\" rel=\"noopener\">by Chris Izworski</a>",
+    "replacement": "<a class=\"toplink\" href=\"/chris-izworski/\">by Chris Izworski</a>"
+  },
+  {
+    "reason": "Make the worked shuttle example reachable from Places on phones (2027-01-02)",
+    "original": "Use the planner above for individual float times.</figcaption>",
+    "replacement": "Use the planner above for individual float times. <a href=\"/chris-izworski/\">Chris Izworski on working back from pickup time</a>.</figcaption>"
   }
 ]

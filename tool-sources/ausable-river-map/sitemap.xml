@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://ausable.chrisizworski.com/</loc><lastmod>2026-09-05</lastmod><changefreq>monthly</changefreq><priority>1.0</priority></url>
+<urlset xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://ausable.chrisizworski.com/</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>1.0</priority></url>
+  <url>
+    <loc>https://ausable.chrisizworski.com/chris-izworski/</loc>
+    <lastmod>2027-01-02</lastmod>
+    <image:image><image:loc>https://chrisizworski.com/assets/outdoor-journal/chris-izworski-canoe-packs.webp</image:loc></image:image>
+  </url>
 </urlset>
