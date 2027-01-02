@@ -523,7 +523,7 @@ const committedDriftHashEntries = [
   // url / description / alumniOf moved on these routes. Re-crawl after deploy and these pins can
   // go back to the live snapshot.
   // Jan 1 2027. Lead with current work and link the two published water studies.
-  ["/chris-izworski-biography/", "8c0fd970ce7c0f197e46ee80b18338774cf4f3979f3874dc6e2e823faf9ae358"],
+  ["/chris-izworski-biography/", "0c4d3fc323dcc4b26c70df7e609289f9ff7051d42da55a47321f1cb7f7534444"],
   // Oct 8 2026: feature four flagship tools and link reviewed engineering evidence.
   // Dec 22 2026: link the fishing, dispatch and implementation articles from their two project descriptions.
   ["/chris-izworski-works/", "b279f97a43b7f9358ec938323298dc42bedd10be1a2e31693fa199291c1acfab"],
