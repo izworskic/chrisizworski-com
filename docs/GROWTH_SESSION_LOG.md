@@ -1,3 +1,9 @@
+### 2027-01-01 | Field notes, reporting and full name
+
+The release at intake included the new portraits. The Lake Huron comparison landed during the edit and is preserved. Readers can now follow the biography directly to the Essexville and Monte Gusto observations alongside the Au Sable and Lake Huron studies. The author page pairs the river and birding essays. The home, profile, fishing and dispatch pages connect claims to identifiable records and newspaper interviews. The existing person identifier now carries the full name where both forms appear in the page. Sources remain separate from identity accounts.
+
+Static checks covered visible evidence, source links, the 2021 state recognition versus 2022 nomination, canonical URLs, image credits, anchors and the reviewed biography digest. No tools, ads or tracking changed. AdSense impact is unmeasured. See the pull request for verification and rollback.
+
 ### 2027-01-01 | A five-year comparison on Saginaw Bay
 
 The previous release of field notes (#2543, 33d84efe) passed production verification. The planner update in #2544 landed during this work. Its sitemap dates and source checks have been carried forward. Private search data supported the existing Bay City article as the next place for original research. The earlier shoreline note compares two dates. This study compares hourly heights at Essexville and Harbor Beach over 1,789 complete dates in 2021 through 2025. Another 37 dates lacked usable observations. The blog shows what two readings 12 hours apart could miss. Media, the author page and the biography link to the new work. No ads, analytics or tool logic changed. AdSense impact was not measured.
