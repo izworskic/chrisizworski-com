@@ -34,7 +34,10 @@ test('Standalone guides have one discoverable address each with their own byline
     assert.ok(addSiteNavigation(doc,route(p)).includes('id="ci-nav"'),p.slug);
     const graph=JSON.parse(doc.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1])['@graph'];
     assert.equal(graph[0].url,url);
-    assert.equal(graph[0].image,p.image[0],p.slug);
+    // The visible teaching figure now owns WebPage.image. OG and X keep their original artwork below.
+    const displayed = doc.split('<figure data-fieldbook-figure>')[1].split('</figure>')[0].match(/<img src="([^"]+)"/)[1];
+    assert.equal(graph[0].image,displayed,p.slug);
+    assert.equal(graph[0].image,graph.find(node=>node['@id']===graph[0].primaryImageOfPage['@id']).contentUrl,p.slug);
     assert.match(p.image[0],/^https:\/\//);
     assert.ok(p.image[1].trim().length,p.slug);
     for(const tag of ['property="og:image"', 'name="twitter:image"']) {
