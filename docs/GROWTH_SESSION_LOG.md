@@ -1,3 +1,11 @@
+### 2027-01-01 | Michigan field notes and media archive
+
+At intake, production ran 697a1fcc. The most recent verified editorial release was #2542. Private Search Console data supported starting with the existing trout and shoreline pages. The Au Sable comparison links to the full study and explains missing days. The Essexville comparison uses NOAA hourly heights. The garden record covers one trellis in one season. Media separates these field notes from reporting, and the career pages date the former county roles. No advertising or tracking changes were made. AdSense impact was not measured.
+
+Local checks covered the calculations, existing links, current role, canonical URLs and layouts at four widths. See the pull request for release checks and deployment status.
+
+Next, compare impressions and clicks for the three existing pages after a complete 28-day window.
+
 ### 2027-01-01 | Chris Izworski profile links
 
 Production at intake was 5a6cc18d from #2538. Its main verification and deployment passed. The homepage and biography named different sets of profiles. The proposed update connects both to the same 12 verified identity pages and keeps the existing Person identifier. A source comparison of 43 pages confirmed that the photos, news citations and project relationships were unchanged. Local profile and search checks passed. Release checks and deployment status are tracked in the pull request. Search Console and AdSense were not measured.
