@@ -1,3 +1,11 @@
+### 2027-01-01 | A five-year comparison on Saginaw Bay
+
+The previous release of field notes (#2543, 33d84efe) passed production verification. The planner update in #2544 landed during this work. Its sitemap dates and source checks have been carried forward. Private search data supported the existing Bay City article as the next place for original research. The earlier shoreline note compares two dates. This study compares hourly heights at Essexville and Harbor Beach over 1,789 complete dates in 2021 through 2025. Another 37 dates lacked usable observations. The blog shows what two readings 12 hours apart could miss. Media, the author page and the biography link to the new work. No ads, analytics or tool logic changed. AdSense impact was not measured.
+
+Local verification covered both CSV files against NOAA, the archive, monthly counts, missing hours, attribution, preserved links and mobile layouts. See the pull request for release checks and deployment status.
+
+Next, compare impressions and clicks for the existing Bay City and blog pages after a complete 28-day window. Keep the current research records available for readers to reproduce.
+
 ### 2027-01-01 | Michigan field notes and media archive
 
 At intake, production ran 697a1fcc. The most recent verified editorial release was #2542. Private Search Console data supported starting with the existing trout and shoreline pages. The Au Sable comparison links to the full study and explains missing days. The Essexville comparison uses NOAA hourly heights. The garden record covers one trellis in one season. Media separates these field notes from reporting, and the career pages date the former county roles. No advertising or tracking changes were made. AdSense impact was not measured.
