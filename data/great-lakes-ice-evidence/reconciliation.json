@@ -1,17 +1,18 @@
 {
-  "as_of": "2027-01-01T02:59:20.420193Z",
+  "as_of": "2027-01-02T02:48:16.745546Z",
   "forecast_states": {
-    "INVENTORY_ONLY": 207,
+    "INVENTORY_ONLY": 213,
     "MISSING_FORECAST": 24,
-    "NOT_YET_DUE": 720,
-    "PROVISIONAL_FIELD": 65
+    "NOT_YET_DUE": 712,
+    "PROVISIONAL_FIELD": 67
   },
   "outcome_states": {
     "DATE_MATCHED_UNQUALIFIED": 264,
-    "NOT_YET_DUE": 752
+    "MISSING_OR_AMBIGUOUS": 8,
+    "NOT_YET_DUE": 744
   },
   "quarantined_receipts": [],
-  "raw_receipts": 1714,
+  "raw_receipts": 1761,
   "reason": "Date-only outcome time, domain masks and prospective independent validation remain unqualified.",
   "rejected_observations": [],
   "release_eligible": false,
@@ -8759,8 +8760,10 @@
       "lead_hours": 120,
       "model": "lsofs",
       "mos_captured": true,
-      "outcome_state": "NOT_YET_DUE",
-      "outcomes": {},
+      "outcome_state": "MISSING_OR_AMBIGUOUS",
+      "outcomes": {
+        "Superior": null
+      },
       "provisional_domain_pct": null,
       "score_eligible": false,
       "valid_at": "2027-01-01T12:00:00Z"
@@ -8818,8 +8821,11 @@
       "lead_hours": 120,
       "model": "lmhofs",
       "mos_captured": true,
-      "outcome_state": "NOT_YET_DUE",
-      "outcomes": {},
+      "outcome_state": "MISSING_OR_AMBIGUOUS",
+      "outcomes": {
+        "Huron": null,
+        "Michigan": null
+      },
       "provisional_domain_pct": null,
       "score_eligible": false,
       "valid_at": "2027-01-01T12:00:00Z"
@@ -8861,8 +8867,10 @@
       "lead_hours": 120,
       "model": "leofs",
       "mos_captured": true,
-      "outcome_state": "NOT_YET_DUE",
-      "outcomes": {},
+      "outcome_state": "MISSING_OR_AMBIGUOUS",
+      "outcomes": {
+        "Erie": null
+      },
       "provisional_domain_pct": 0.0511326179265087,
       "score_eligible": false,
       "valid_at": "2027-01-01T12:00:00Z"
@@ -8904,8 +8912,10 @@
       "lead_hours": 120,
       "model": "loofs",
       "mos_captured": true,
-      "outcome_state": "NOT_YET_DUE",
-      "outcomes": {},
+      "outcome_state": "MISSING_OR_AMBIGUOUS",
+      "outcomes": {
+        "Ontario": null
+      },
       "provisional_domain_pct": null,
       "score_eligible": false,
       "valid_at": "2027-01-01T12:00:00Z"
@@ -9105,8 +9115,10 @@
       "lead_hours": 72,
       "model": "lsofs",
       "mos_captured": true,
-      "outcome_state": "NOT_YET_DUE",
-      "outcomes": {},
+      "outcome_state": "MISSING_OR_AMBIGUOUS",
+      "outcomes": {
+        "Superior": null
+      },
       "provisional_domain_pct": null,
       "score_eligible": false,
       "valid_at": "2027-01-01T12:00:00Z"
@@ -9131,8 +9143,11 @@
       "lead_hours": 72,
       "model": "lmhofs",
       "mos_captured": true,
-      "outcome_state": "NOT_YET_DUE",
-      "outcomes": {},
+      "outcome_state": "MISSING_OR_AMBIGUOUS",
+      "outcomes": {
+        "Huron": null,
+        "Michigan": null
+      },
       "provisional_domain_pct": null,
       "score_eligible": false,
       "valid_at": "2027-01-01T12:00:00Z"
@@ -9157,8 +9172,10 @@
       "lead_hours": 72,
       "model": "leofs",
       "mos_captured": true,
-      "outcome_state": "NOT_YET_DUE",
-      "outcomes": {},
+      "outcome_state": "MISSING_OR_AMBIGUOUS",
+      "outcomes": {
+        "Erie": null
+      },
       "provisional_domain_pct": 0.0692629319820743,
       "score_eligible": false,
       "valid_at": "2027-01-01T12:00:00Z"
@@ -9183,8 +9200,10 @@
       "lead_hours": 72,
       "model": "loofs",
       "mos_captured": true,
-      "outcome_state": "NOT_YET_DUE",
-      "outcomes": {},
+      "outcome_state": "MISSING_OR_AMBIGUOUS",
+      "outcomes": {
+        "Ontario": null
+      },
       "provisional_domain_pct": null,
       "score_eligible": false,
       "valid_at": "2027-01-01T12:00:00Z"
@@ -9413,10 +9432,10 @@
     {
       "cycle_at": "2027-01-01T12:00:00Z",
       "decision_cutoff": "2027-01-02T12:00:00Z",
-      "forecast_state": "NOT_YET_DUE",
+      "forecast_state": "INVENTORY_ONLY",
       "lead_hours": 72,
       "model": "lsofs",
-      "mos_captured": false,
+      "mos_captured": true,
       "outcome_state": "NOT_YET_DUE",
       "outcomes": {},
       "provisional_domain_pct": null,
@@ -9426,10 +9445,10 @@
     {
       "cycle_at": "2027-01-01T12:00:00Z",
       "decision_cutoff": "2027-01-02T12:00:00Z",
-      "forecast_state": "NOT_YET_DUE",
+      "forecast_state": "INVENTORY_ONLY",
       "lead_hours": 120,
       "model": "lsofs",
-      "mos_captured": false,
+      "mos_captured": true,
       "outcome_state": "NOT_YET_DUE",
       "outcomes": {},
       "provisional_domain_pct": null,
@@ -9439,10 +9458,10 @@
     {
       "cycle_at": "2027-01-01T12:00:00Z",
       "decision_cutoff": "2027-01-02T12:00:00Z",
-      "forecast_state": "NOT_YET_DUE",
+      "forecast_state": "INVENTORY_ONLY",
       "lead_hours": 72,
       "model": "lmhofs",
-      "mos_captured": false,
+      "mos_captured": true,
       "outcome_state": "NOT_YET_DUE",
       "outcomes": {},
       "provisional_domain_pct": null,
@@ -9452,10 +9471,10 @@
     {
       "cycle_at": "2027-01-01T12:00:00Z",
       "decision_cutoff": "2027-01-02T12:00:00Z",
-      "forecast_state": "NOT_YET_DUE",
+      "forecast_state": "INVENTORY_ONLY",
       "lead_hours": 120,
       "model": "lmhofs",
-      "mos_captured": false,
+      "mos_captured": true,
       "outcome_state": "NOT_YET_DUE",
       "outcomes": {},
       "provisional_domain_pct": null,
@@ -9465,36 +9484,36 @@
     {
       "cycle_at": "2027-01-01T12:00:00Z",
       "decision_cutoff": "2027-01-02T12:00:00Z",
-      "forecast_state": "NOT_YET_DUE",
+      "forecast_state": "PROVISIONAL_FIELD",
       "lead_hours": 72,
       "model": "leofs",
-      "mos_captured": false,
+      "mos_captured": true,
       "outcome_state": "NOT_YET_DUE",
       "outcomes": {},
-      "provisional_domain_pct": null,
+      "provisional_domain_pct": 0.12049144233201056,
       "score_eligible": false,
       "valid_at": "2027-01-04T12:00:00Z"
     },
     {
       "cycle_at": "2027-01-01T12:00:00Z",
       "decision_cutoff": "2027-01-02T12:00:00Z",
-      "forecast_state": "NOT_YET_DUE",
+      "forecast_state": "PROVISIONAL_FIELD",
       "lead_hours": 120,
       "model": "leofs",
-      "mos_captured": false,
+      "mos_captured": true,
       "outcome_state": "NOT_YET_DUE",
       "outcomes": {},
-      "provisional_domain_pct": null,
+      "provisional_domain_pct": 0.009208577466018353,
       "score_eligible": false,
       "valid_at": "2027-01-06T12:00:00Z"
     },
     {
       "cycle_at": "2027-01-01T12:00:00Z",
       "decision_cutoff": "2027-01-02T12:00:00Z",
-      "forecast_state": "NOT_YET_DUE",
+      "forecast_state": "INVENTORY_ONLY",
       "lead_hours": 72,
       "model": "loofs",
-      "mos_captured": false,
+      "mos_captured": true,
       "outcome_state": "NOT_YET_DUE",
       "outcomes": {},
       "provisional_domain_pct": null,
@@ -9504,10 +9523,10 @@
     {
       "cycle_at": "2027-01-01T12:00:00Z",
       "decision_cutoff": "2027-01-02T12:00:00Z",
-      "forecast_state": "NOT_YET_DUE",
+      "forecast_state": "INVENTORY_ONLY",
       "lead_hours": 120,
       "model": "loofs",
-      "mos_captured": false,
+      "mos_captured": true,
       "outcome_state": "NOT_YET_DUE",
       "outcomes": {},
       "provisional_domain_pct": null,
