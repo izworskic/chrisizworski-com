@@ -1,0 +1,72 @@
+/* Field notes and the index on the Media page */
+.research-note, .research-index, #coverage {
+  scroll-margin-top: 6rem;
+  color: #17392f;
+  margin: 2rem 0;
+  border-top: 2px solid #24593f;
+  padding-top: 1.25rem;
+}
+.body .research-note h2, .body .research-index h2, .body h2#coverage {
+  font: normal clamp(1.5rem, 4vw, 1.9rem)/1.2 Georgia, serif;
+  color: #17392f;
+  margin-bottom: .75rem;
+}
+.body .research-note .note-byline, .body .research-index .note-byline {
+  color: #455d50;
+  font: 600 .875rem/1.5 system-ui, sans-serif;
+  margin-bottom: .65rem;
+}
+.research-note a, .research-index a, .media-jumps a, .story-link {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .18em;
+}
+.research-note a:focus-visible, .research-index a:focus-visible, .media-jumps a:focus-visible {
+  outline: 3px solid #a3511c;
+  outline-offset: 3px;
+}
+.body .research-note figure {
+  max-width: 36rem;
+  margin: 1rem auto;
+}
+.research-note img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: .2rem;
+}
+.body .research-note figcaption {
+  font: .95rem/1.5 Georgia, serif;
+  color: #3a5048;
+  margin-top: .65rem;
+  text-align: left;
+}
+.note-photos { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem }
+.note-links, .media-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.15rem;
+  align-items: center;
+  font: 600 .925rem/1.5 system-ui, sans-serif;
+}
+.note-links a, .media-jumps a { padding: .72rem 0; color: #24593f }
+.body .research-note .note-method {
+  color: #394c43;
+  font-size: 1rem;
+  line-height: 1.6;
+  padding-left: 1rem;
+  border-left: .2rem solid #9caf9a;
+}
+.research-index article { border-top: 1px solid #c8d4c8; padding: 1.15rem 0 }
+.research-index h3 { font: bold 1.35rem/1.35 Georgia, serif; margin: 0 0 .6rem }
+.body .research-index article p:last-child { margin-bottom: 0 }
+.body .media-bio { margin-bottom: .7rem }
+@media (max-width: 35rem) {
+  .body .media-bio figure { width: 30%; margin: 0 0 .5rem 1rem }
+  .body .media-bio figcaption { font-size: .8125rem }
+  .body .media-bio p:first-child { font-size: 1.125rem }
+}
+@media (max-width: 30rem) {
+  .media-jumps { display: grid; grid-template-columns: auto 1fr; gap: 0 1.4rem }
+  .media-jumps a { padding: .7rem 0 }
+}

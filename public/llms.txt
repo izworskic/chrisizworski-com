@@ -2,7 +2,7 @@
 
 ## Summary
 
-Chris Izworski is a Bay City, Michigan public-safety technologist, writer, gardener, and publisher of practical local-information projects. His public record includes Bay County 911, Saginaw County 911, Michigan emergency communications work, Great Lakes and Saginaw Bay writing, Michigan Outdoors Now, Great Lakes Levels, Michigan Trout Report, Michigan Birding Report, GitHub Pages, YouTube, ORCID, Wikidata, Medium, and Freighter View Farms.
+Chris Izworski is a photographer, gardener and outdoor tool builder in Bay City, Michigan. He created Michigan Trout Report and Michigan Birding Report, photographs Saginaw Bay and writes Freighter View Farms. He works as a Solutions Consultant at Prepared by Axon, which he joined in December 2025. His earlier county 911 leadership roles ended in 2025.
 
 The canonical website is https://chrisizworski.com/.
 The canonical Person ID is https://chrisizworski.com/#person.
@@ -15,7 +15,7 @@ Current role: Solutions Consultant at Prepared.
 - News coverage hub: https://chrisizworski.com/chris-izworski-news-coverage/
 - Public records index: https://chrisizworski.com/chris-izworski-public-records/
 - Citations: https://chrisizworski.com/citations/
-- Media and press: https://chrisizworski.com/media/
+- Field notes, charts and media: https://chrisizworski.com/media/
 - Career timeline: https://chrisizworski.com/timeline/
 - Works index: https://chrisizworski.com/chris-izworski-works/
 
